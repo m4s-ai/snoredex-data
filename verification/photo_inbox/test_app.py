@@ -24,6 +24,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 from waitress.server import create_server
 
+import app as app_module
+import corners as card_corners
 from app import create_app
 from overview import STAGES, unique_labels
 import posting
@@ -731,6 +733,7 @@ def corner_checks(root, repo):
     assert found["size"] == [1700, 2300] and found["approved"] is None, "the upright photo's pixels"
     error = max(abs(a - b) for quad in found["candidates"][:1] for p, q in zip(quad, CARD) for a, b in zip(p, q))
     assert error <= 0.02 * 1080, found["candidates"]
+    agent_checks(client, job)
     approve = lambda corners: client.post(f"/jobs/{job}/corners", json={"corners": corners})
     assert approve(CARD).status_code == 400, "no printing, no corners"
     client.post(f"/jobs/{job}", json={"itemId": ITEMS["none"]})
@@ -753,6 +756,36 @@ def corner_checks(root, repo):
     mark_filed(repo, root / job, "SPEC-0960")
     assert approve(CARD).status_code == 409, "a filed job's corners are the catalogue's"
     number_checks(client, root)
+
+
+def agent_checks(client, job):
+    """An agent's frame, off by about 2 % as measured on owner photos, snaps to the card's edges and is
+    offered first, never approved (#710)."""
+    suggest = lambda corners, by="Claude": client.post(f"/jobs/{job}/corners/agent", json={"corners": corners, "by": by})
+    rough = [[(x + dx) / 1700, (y + dy) / 2300] for (x, y), (dx, dy) in zip(CARD, [(-20, 15), (18, -12), (15, 20), (-18, -15)])]
+    assert suggest(rough, by=" ").status_code == 400, "the agent names itself"
+    assert suggest(rough[:3]).status_code == 400 and suggest("frame").status_code == 400, "four pairs"
+    assert suggest(rough[::-1]).status_code == 400, "the approval's frame rules"
+    found = suggest(rough).json
+    error = max(abs(a - b) for p, q in zip(found["candidates"][0], CARD) for a, b in zip(p, q))
+    assert error <= 0.01 * 1080, found["candidates"][0]
+    assert found["agent"]["by"] == "Claude" and found["agent"]["corners"] == found["candidates"][0]
+    assert len(found["candidates"]) == 2, "the inbox's own suggestion stays a choice"
+    found = client.get(f"/jobs/{job}/corners").json
+    assert found["agent"]["by"] == "Claude" and found["approved"] is None, "a suggestion, never an approval"
+    frame = [[int(x * 1700), int(y * 2300)] for x, y in rough]
+    snapped = app_module.card_corners.refine
+    app_module.card_corners.refine = lambda image, quad: [[-5, 0], [1800, 0], [1800, 2000], [-5, 2000]]
+    try:
+        assert suggest(rough).json["candidates"][0] == frame, "only a frame the owner can approve unchanged"
+    finally:
+        app_module.card_corners.refine = snapped
+    opencv = sys.modules.get("cv2")
+    sys.modules["cv2"] = None  # an inbox without OpenCV keeps the agent's frame, as it then suggests nothing
+    try:
+        assert card_corners.refine(Image.new("RGB", (1700, 2300)), [[x + 0.4, y] for x, y in CARD]) == CARD
+    finally:
+        sys.modules["cv2"] = opencv
 
 
 def number_checks(client, root):
