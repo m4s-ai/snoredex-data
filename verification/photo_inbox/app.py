@@ -162,7 +162,9 @@ def job_summary(folder, catalogue=None):
     if filed:
         adopt_filing(folder, job, received, filed, catalogue.filed_item(filed))
     described = bool(job.get("specimenHint") or job.get("note") or job.get("itemId"))
-    return dict(job, receivedAt=received, described=described, filedAs=filed)
+    agent = folder / "corners-agent.json"
+    by = json.loads(agent.read_text(encoding="utf-8"))["by"] if agent.is_file() else None
+    return dict(job, receivedAt=received, described=described, filedAs=filed, cornersBy=by)
 
 
 def adopt_filing(folder, job, received, specimen, item_id):

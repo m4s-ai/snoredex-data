@@ -777,6 +777,8 @@ def agent_checks(client, job):
     assert len(found["candidates"]) == 2, "the inbox's own suggestion stays a choice"
     found = client.get(f"/jobs/{job}/corners").json
     assert found["agent"]["by"] == "Claude" and found["approved"] is None, "a suggestion, never an approval"
+    listed = next(row for row in client.get("/jobs").json["jobs"] if row["id"] == job)
+    assert listed["cornersBy"] == "Claude", "the photo list names the agent, for the photos tab's view"
     woven = post(client, card_photo(woven=True)).json["id"]
     low = [[x / 1700, (y - (60 if index > 1 else 0)) / 2300] for index, (x, y) in enumerate(CARD)]
     found = client.post(f"/jobs/{woven}/corners/agent", json={"corners": low, "by": "Claude"}).json
@@ -986,6 +988,7 @@ def browser_checks(root, files, repo, command, photos):
             overview_page(page)
             trash_page(page, new)
             corner_page(page, root)
+            agent_view(page)
             posts_page(page, root, uploader)
             assert page.evaluate("document.documentElement.scrollWidth") <= 375, "no sideways scroll on a phone"
             tab_checks(page, url)
@@ -1057,6 +1060,25 @@ def tab_checks(page, url):
     line = page.locator("#version").bounding_box()
     assert 720 <= line["y"] and line["y"] + line["height"] <= 800, ("the version line stays in view on a wide screen", line)
     page.set_viewport_size({"width": 375, "height": 812})
+
+
+def agent_view(page):
+    """An agent's frame waiting for the owner has its own view and counts on the photos tab (#710)."""
+    base = page.url.split("#")[0]
+    job = page.request.post(base + "uploads", data=card_photo(),
+                            headers={"Content-Type": "application/octet-stream"}).json()["id"]
+    page.request.post(base + f"jobs/{job}", data=json.dumps({"itemId": ITEMS["none"]}),
+                      headers={"Content-Type": "application/json"})
+    frame = [[x / 1700, y / 2300] for x, y in CARD]
+    page.request.post(base + f"jobs/{job}/corners/agent", data=json.dumps({"corners": frame, "by": "Claude"}),
+                      headers={"Content-Type": "application/json"})
+    page.goto(base + "#fotos")
+    page.reload()
+    page.select_option("#job-view", "agent")
+    page.locator(f'li.job[data-job="{job}"]').wait_for()
+    shown = page.locator("#jobs li.job").count()
+    assert shown == 1 and page.locator("#count-fotos").text_content() != "0", ("described, yet the owner's", shown)
+    page.select_option("#job-view", "all")
 
 
 def corner_page(page, root):
