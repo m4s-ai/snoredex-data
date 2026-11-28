@@ -44,11 +44,15 @@ def jpeg(colour=(200, 40, 40), size=(64, 48), gps=False):
 CARD = [[300, 400], [1380, 410], [1370, 1910], [310, 1900]]  # a card's corners in card_photo(), upright
 
 
-def card_photo(number=None):
+def card_photo(number=None, woven=False):
     """A phone photo stored sideways (orientation 6): one light card on a dark wall, as on its stand,
-    with its collector number printed at the bottom right when given."""
+    with its collector number printed at the bottom right when given; `woven` gives the wall the hard
+    pixel-scale texture of the owner's fabric backdrop."""
     upright = Image.new("RGB", (1700, 2300), (20, 20, 24))
     draw = ImageDraw.Draw(upright)
+    for x in range(0, 1700, 8) if woven else ():
+        draw.line([(x, 0), (x, 2300)], fill=(150, 150, 150), width=2)
+        draw.line([(0, x), (1700, x)], fill=(150, 150, 150), width=2)
     draw.polygon([tuple(p) for p in CARD], fill=(225, 205, 60))
     if number:
         draw.text((1080, 1800), number, fill=(10, 10, 10), font=ImageFont.load_default(size=56))
@@ -773,6 +777,11 @@ def agent_checks(client, job):
     assert len(found["candidates"]) == 2, "the inbox's own suggestion stays a choice"
     found = client.get(f"/jobs/{job}/corners").json
     assert found["agent"]["by"] == "Claude" and found["approved"] is None, "a suggestion, never an approval"
+    woven = post(client, card_photo(woven=True)).json["id"]
+    low = [[x / 1700, (y - (60 if index > 1 else 0)) / 2300] for index, (x, y) in enumerate(CARD)]
+    found = client.post(f"/jobs/{woven}/corners/agent", json={"corners": low, "by": "Claude"}).json
+    error = max(abs(a - b) for p, q in zip(found["candidates"][0], CARD) for a, b in zip(p, q))
+    assert error <= 0.01 * 1080, ("a bottom read 5.5 % high snaps past the fabric's texture", found["candidates"][0])
     frame = [[int(x * 1700), int(y * 2300)] for x, y in rough]
     snapped = app_module.card_corners.refine
     app_module.card_corners.refine = lambda image, quad: [[-5, 0], [1800, 0], [1800, 2000], [-5, 2000]]

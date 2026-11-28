@@ -53,9 +53,11 @@ an agent working from its app suggests the corners: Claude, or ChatGPT/Codex. No
 (owner, 28.11.2026). Following `.agents/skills/snoredex-inbox-corners`, the agent fetches the waiting
 photos with `agent_corners.py pending`. It reads each card's corners off a per-cent grid and sends them
 with `agent_corners.py submit`. `corners.refine` snaps each side to the card's edge, searching only
-within 5 % of the card width of the agent's side. A side whose edge strays more than 3 % keeps the
-agent's line. Measured, the agent's frame lies within 1–2 % of the card width, and within 0.6–1.7 %
-after snapping. The frame is stored as `corners-agent.json` with the agent's name. The editor starts
+within 7 % of the card width of the agent's side, on a slightly blurred image so a woven backdrop's
+texture does not win. A side keeps the agent's line when fewer than half its cross-sections agree on
+an edge, or when the edge turns more than about six degrees against it. Measured on the 28 owner
+approvals, frames off by up to 6 % land within 2 % of the card width in 22 of 28. On the first live
+batch, Claude's readings from four-photo sheets were up to 6 % off at the bottom edge. The frame is stored as `corners-agent.json` with the agent's name. The editor starts
 from it and says "Von <Agent> vorgeschlagen". The inbox's own suggestions stay a choice beside it.
 Approving stays the owner's.
 
