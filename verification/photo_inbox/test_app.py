@@ -24,6 +24,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 from waitress.server import create_server
 
+import app as app_module
+import corners as card_corners
 from app import create_app
 from overview import STAGES, unique_labels
 import posting
@@ -771,6 +773,19 @@ def agent_checks(client, job):
     assert len(found["candidates"]) == 2, "the inbox's own suggestion stays a choice"
     found = client.get(f"/jobs/{job}/corners").json
     assert found["agent"]["by"] == "Claude" and found["approved"] is None, "a suggestion, never an approval"
+    frame = [[int(x * 1700), int(y * 2300)] for x, y in rough]
+    snapped = app_module.card_corners.refine
+    app_module.card_corners.refine = lambda image, quad: [[-5, 0], [1800, 0], [1800, 2000], [-5, 2000]]
+    try:
+        assert suggest(rough).json["candidates"][0] == frame, "only a frame the owner can approve unchanged"
+    finally:
+        app_module.card_corners.refine = snapped
+    opencv = sys.modules.get("cv2")
+    sys.modules["cv2"] = None  # an inbox without OpenCV keeps the agent's frame, as it then suggests nothing
+    try:
+        assert card_corners.refine(Image.new("RGB", (1700, 2300)), [[x + 0.4, y] for x, y in CARD]) == CARD
+    finally:
+        sys.modules["cv2"] = opencv
 
 
 def number_checks(client, root):

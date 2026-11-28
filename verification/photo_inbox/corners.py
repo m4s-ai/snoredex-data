@@ -116,7 +116,6 @@ def suggest(image):
     return [[[round(float(x) / scale), round(float(y) / scale)] for x, y in quad] for quad in quads]
 
 
-
 def side_line(gray, a, b, inward, reach):
     """The card's edge near the rough side a-b: on each cross-section the outermost strong brightness step,
     then a line through those points with stray ones (stand, glare) dropped. None when too few remain."""
@@ -145,8 +144,13 @@ def side_line(gray, a, b, inward, reach):
 def refine(image, rough, reach=0.05, keep=0.03):
     """An agent's rough card frame snapped to the card's edges, searched only within `reach` of the card
     width around each rough side, so the stand and the backdrop stay out (#710). A side without a clear
-    edge, or whose edge lies more than `keep` of the width off the agent's side, keeps the agent's line."""
-    import numpy as np
+    edge, or whose edge lies more than `keep` of the width off the agent's side, keeps the agent's line;
+    without OpenCV every side does, as `suggest` then finds nothing."""
+    try:
+        import cv2  # noqa: F401  (side_line's)
+        import numpy as np
+    except ImportError:
+        return [[round(x), round(y)] for x, y in rough]
 
     rough = np.array(rough, float)
     width = float(np.linalg.norm(rough[1] - rough[0]))

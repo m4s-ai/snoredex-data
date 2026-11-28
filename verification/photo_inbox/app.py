@@ -660,6 +660,10 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
             return jsonify(error=str(error)), 400
         with Image.open(BytesIO(source_photo(folder))) as image:
             quad = card_corners.refine(ImageOps.exif_transpose(image).convert("RGB"), rough)
+        try:  # the editor starts from this frame, so it must be one the owner can approve unchanged
+            quad = approved_corners(quad, size)
+        except ValueError:
+            quad = approved_corners(rough, size)
         write_json(folder / "corners-agent.json", {"corners": quad, "by": by, "at": now()})
         return jsonify(suggested_corners(folder))
 
