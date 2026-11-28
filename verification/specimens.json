@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1144,
+  "count": 1145,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -24167,6 +24167,27 @@
         "basis": "The photographed face shows a blue circular foil reflection above the lower-right red apple and small circular reflections within the artwork; these round reflections establish the Cosmos Holo treatment. Strong diffuse glare across the upper artwork is ordinary glare, not the finish cue."
       },
       "listingUrl": "https://www.coleka.com/fr/cartes-de-collection/cartes-pokemon/pokemon-epee-et-bouclier/epee-et-bouclier/ronflex-cosmos-holographique_i1121101"
+    },
+    {
+      "specimenId": "SPEC-1145",
+      "setCode": "SM30A",
+      "number": "060/080",
+      "variant": "base",
+      "language": "Korean",
+      "heldBy": "third-party collector",
+      "inspectedFrom": "Photograph of a friend’s physical card. The private signed CDN query was omitted from photographSource for stable provenance; no location metadata was present.",
+      "photograph": "SPEC-1145.jpg",
+      "photographSource": "https://scontent-fra5-1.xx.fbcdn.net/v/t1.15752-9/933012156_1136639372334063_4668044038765769942_n.jpg",
+      "photographSha256": "sha256:f17a73ec70463d31ad64fbad056d8dca768b99f523d68825bad8c7b1b4a8d616",
+      "observed": "The physical card face visibly reads Korean 잠만보, HP150, SM30A C060/080 and Illus. Akira Komayama. The complete face identifies the Korean SM30A 060/080 printing; this photograph is not used to change the existing finish evidence.",
+      "recordedAt": "2026-11-29",
+      "citedBy": [
+        "KR:SM30A:060/080:base"
+      ],
+      "physicalObservation": {
+        "basis": "The visible card face reads 잠만보, SM30A C060/080, HP150 and Illus. Akira Komayama. No finish property is asserted from this photograph."
+      },
+      "listingUrl": null
     }
   ]
 }
