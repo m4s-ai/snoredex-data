@@ -4,8 +4,8 @@
     "schemaVersion": "1.1.0",
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
-    "dataAsOf": "2026-11-27",
-    "catalogueFingerprint": "sha256:86f0bee9cb6cb16a639ccac4fe1936e26c236af8fa155a1b2f37e23bdb8419bd",
+    "dataAsOf": "2026-11-29",
+    "catalogueFingerprint": "sha256:ff23139749a712f779a2667ecdc7e2479479b5d641dc5c3e84cd18942383a0b0",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://m4s-ai.github.io/snoredex-data/",
     "scope": {
@@ -43469,7 +43469,8 @@
       "finishUnitId": null,
       "sourceClaimRefs": [
         "CLAIM:reviewed-positive-evidence:SET-SRC-KR-SM30A-060-080-FINISH-20261007",
-        "CLAIM:source-first:KR:SM30A:060/080:base"
+        "CLAIM:source-first:KR:SM30A:060/080:base",
+        "CLAIM:specimen:SPEC-1145"
       ],
       "localizationId": "LOCALIZATION:KR:ko",
       "cardName": "Snorlax",
@@ -43503,14 +43504,16 @@
       "releaseDatePrecision": "day",
       "releaseApproximate": false,
       "releaseSortKey": "2019-12-24|LOCALIZATION:KR:ko|sm000000000030a|000000000060|claim:CLAIM:reviewed-positive-evidence:SET-SRC-KR-SM30A-060-080-FINISH-20261007",
-      "imageAssetId": "asset-9df77851-addc-55d0-8557-e7bcd5b73aa2",
-      "imageScope": "card-release",
+      "imageAssetId": "asset-3216f028-584c-5ee9-9f62-4543e84a047a",
+      "imageScope": "exact-printing",
       "sourceLinks": [
         "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM30A/SM30A_060.png?w=512",
+        "https://github.com/m4s-ai/snoredex-photos/blob/ef92c6c2979d2d931c704981e401b2b7f014a0c7/verification/specimens/SPEC-1145.jpg",
         "https://pokemoncard.co.kr/cards/detail/BS2019018060"
       ],
       "evidenceLinks": [
         "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM30A/SM30A_060.png?w=512",
+        "https://github.com/m4s-ai/snoredex-photos/blob/ef92c6c2979d2d931c704981e401b2b7f014a0c7/verification/specimens/SPEC-1145.jpg",
         "https://pokemoncard.co.kr/cards/detail/BS2019018060"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+SM30A+%E2%80%94+%EC%8D%AC%26%EB%AC%B8+%E3%80%8C%EB%9E%9C%EB%8D%A430%EC%9E%A5%EB%8D%B1%E3%80%8D+060+%28verified-printing%29&row-id=item-fd060d62-2b3f-5151-8f24-baea425fd415&card-name=Snorlax&set-code=SM30A+%E2%80%94+%EC%8D%AC%26%EB%AC%B8+%E3%80%8C%EB%9E%9C%EB%8D%A430%EC%9E%A5%EB%8D%B1%E3%80%8D&card-number=060&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
@@ -89682,6 +89685,20 @@
       }
     },
     {
+      "assetId": "asset-3216f028-584c-5ee9-9f62-4543e84a047a",
+      "path": "verification/specimens/SPEC-1145.jpg",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1145.jpg",
+      "sha256": "sha256:f17a73ec70463d31ad64fbad056d8dca768b99f523d68825bad8c7b1b4a8d616",
+      "mimeType": "image/jpeg",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Korean Snorlax 잠만보 — SM30A 060/080; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-33263f32-54f2-5cae-8fd9-90329334c8c9",
       "path": "verification/specimens/SPEC-1012.png",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1012.png",
@@ -100369,7 +100386,7 @@
       "researchPlaceholders": 0,
       "currentKnown": 932,
       "research": 1,
-      "assets": 920
+      "assets": 921
     },
     "predecessor": {
       "schema": "snoredex-checklist",
