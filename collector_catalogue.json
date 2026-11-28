@@ -4,8 +4,8 @@
     "schemaVersion": "1.1.0",
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
-    "dataAsOf": "2026-11-27",
-    "catalogueFingerprint": "sha256:86f0bee9cb6cb16a639ccac4fe1936e26c236af8fa155a1b2f37e23bdb8419bd",
+    "dataAsOf": "2026-11-29",
+    "catalogueFingerprint": "sha256:603a5d6436565d0d7cf335ab7a39c3d50708cf39eee54521169a96accd2a927e",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://m4s-ai.github.io/snoredex-data/",
     "scope": {
@@ -2886,6 +2886,26 @@
         "LOCALIZATION:TW:zh-Hant"
       ],
       "sortKey": "KR|m000000000003|mega 확장팩 「니힐제로」|LOCALSET:KR:m3"
+    },
+    {
+      "localSetId": "LOCALSET:KR:M6a",
+      "locality": "KR",
+      "localSetCode": "M6a",
+      "localSetName": "MEGA 확장팩 「30th CELEBRATION」",
+      "productKind": "physical-card-set-or-product",
+      "identityState": "identified",
+      "sourceRefs": [
+        "CLAIM:source-first:KR:M6a:095/103:base"
+      ],
+      "baseSetCode": "m6a",
+      "cardmarketSetCodes": [],
+      "cardmarketVariantPrefix": null,
+      "variantOfLocalSetId": null,
+      "availabilityGroupId": "LOCALSET:KR:M6a",
+      "knownLocalizationIds": [
+        "LOCALIZATION:KR:ko"
+      ],
+      "sortKey": "KR|m000000000006a|mega 확장팩 「000000000030th celebration」|LOCALSET:KR:M6a"
     },
     {
       "localSetId": "LOCALSET:KR:mC",
@@ -15643,6 +15663,28 @@
         "checkedAt": null
       },
       "sortKey": "2026-09-16|JP|m000000000006a|EDITION:JP:Japanese:M6a"
+    },
+    {
+      "setEditionId": "EDITION:KR:Korean:M6a",
+      "localSetId": "LOCALSET:KR:M6a",
+      "localizationId": "LOCALIZATION:KR:ko",
+      "localSetCode": "M6a",
+      "localSetName": "MEGA 확장팩 「30th CELEBRATION」",
+      "identityState": "identified",
+      "releaseDate": "2026-09-16",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:KR:M6a:launch-2026-09-16",
+      "printedSetCode": "m6a",
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "pokemon-card-korea",
+        "sourceUrl": "https://pokemoncard.co.kr/card/960",
+        "sourceRef": "verification/evidence/ko-m6a-095-20261129/observations.json",
+        "checkedAt": "2026-11-29"
+      },
+      "sortKey": "2026-09-16|KR|m000000000006a|EDITION:KR:Korean:M6a"
     },
     {
       "setEditionId": "EDITION:LATAM:Spanish:30C LA",
@@ -86838,6 +86880,67 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+M6a+%E2%80%94+30th+CELEBRATION+095+%28verified-printing%29&row-id=item-76767731-0c55-58c8-81cb-365030224a82&card-name=Snorlax&set-code=M6a+%E2%80%94+30th+CELEBRATION&card-number=095&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-e9ca639c-587f-4b30-ba35-68465bac05b0",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Snorlax-Good-Sleep-Collapse",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:KR:Korean:M6a",
+      "localSetId": "LOCALSET:KR:M6a",
+      "cardReleaseId": "RELEASE:KR:Korean:M6a:095/103:Snorlax-Good-Sleep-Collapse",
+      "physicalPrintingId": "PHYSICAL:source-first:KR:M6a:095/103:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:KR:M6a:095/103:base"
+      ],
+      "localizationId": "LOCALIZATION:KR:ko",
+      "cardName": "Snorlax",
+      "localCardName": "잠만보",
+      "localSetCode": "M6a",
+      "localSetName": "MEGA 확장팩 「30th CELEBRATION」",
+      "collectorNumber": "095",
+      "collectorNumberDenominator": "103",
+      "collectorNumberSortKey": "000000000095",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "owner-attested",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-27ec3584-07fa-4793-af74-4c3cb91c6028",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": null,
+        "normalizedId": null,
+        "evidenceStatus": "unknown",
+        "claimRefs": []
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-09-16",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-09-16|LOCALIZATION:KR:ko|m000000000006a|000000000095|claim:CLAIM:source-first:KR:M6a:095/103:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://pokemoncard.co.kr/cards/detail/BS2026006095",
+        "https://pokemoncard.co.kr/public-assets/home/data/cards.image_www/data/wmimages/MEGA/M6a/M6a_095.webp?w=512",
+        "https://pokemoncard.co.kr/card/960"
+      ],
+      "evidenceLinks": [
+        "https://pokemoncard.co.kr/cards/detail/BS2026006095",
+        "https://pokemoncard.co.kr/public-assets/home/data/cards.image_www/data/wmimages/MEGA/M6a/M6a_095.webp?w=512",
+        "https://pokemoncard.co.kr/card/960"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+M6a+%E2%80%94+MEGA+%ED%99%95%EC%9E%A5%ED%8C%A9+%E3%80%8C30th+CELEBRATION%E3%80%8D+095+%28verified-printing%29&row-id=item-e9ca639c-587f-4b30-ba35-68465bac05b0&card-name=Snorlax&set-code=M6a+%E2%80%94+MEGA+%ED%99%95%EC%9E%A5%ED%8C%A9+%E3%80%8C30th+CELEBRATION%E3%80%8D&card-number=095&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+owner-attested+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-4eadeaf8-dfd8-58a8-a1ee-d1d05fe2f422",
       "legacyChecklistIds": [],
       "active": true,
@@ -100358,16 +100461,16 @@
     "cardDiscoveryRun": "20261102T084220Z",
     "counts": {
       "localizations": 16,
-      "localSets": 268,
-      "setEditions": 468,
+      "localSets": 269,
+      "setEditions": 469,
       "works": 42,
-      "items": 971,
-      "activeItems": 933,
+      "items": 972,
+      "activeItems": 934,
       "inactiveItems": 38,
-      "verifiedPrintings": 932,
+      "verifiedPrintings": 933,
       "finishCandidates": 1,
       "researchPlaceholders": 0,
-      "currentKnown": 932,
+      "currentKnown": 933,
       "research": 1,
       "assets": 920
     },
@@ -100377,8 +100480,8 @@
       "rows": 888
     },
     "graphAccounting": {
-      "cardReleases": 631,
-      "physicalPrintings": 932
+      "cardReleases": 632,
+      "physicalPrintings": 933
     },
     "candidateProgressPolicy": {
       "progressClass": "research",
