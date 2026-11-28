@@ -367,6 +367,8 @@ def check_gallery(browser, origin):
     first.focus()
     assert first.locator(".gallery-caption").evaluate(
         "(caption) => getComputedStyle(caption).transitionDuration === '0s'")
+    first_data = page.locator("#gallery-data").evaluate("(node) => JSON.parse(node.textContent)[0]")
+    assert first_data["language"] in first.locator(".gallery-caption").inner_text()
     first.press("Enter")
     assert page.locator("#card-dialog").is_visible()
     assert page.get_by_text("#1", exact=True).is_visible()

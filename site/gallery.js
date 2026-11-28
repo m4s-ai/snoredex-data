@@ -132,6 +132,7 @@ function tile(card) {
   const caption = element("span", "", "gallery-caption");
   caption.append(element("strong", card.set || "Unknown set"),
     element("span", [card.printedSetCode || card.setCode, card.number].filter(Boolean).join(" ")),
+    element("span", [card.language, card.edition].filter(Boolean).join(" · ")),
     element("span", card.artist || "Unknown artist"));
   button.append(picture(card), caption);
   button.addEventListener("click", () => openCard(card, button));
