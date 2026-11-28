@@ -572,13 +572,15 @@ const JOB_VIEWS = {
   open: (job) => !job.described && !job.filedAs,
   unclassified: (job) => !job.itemId && !job.filedAs,
   filed: (job) => Boolean(job.filedAs),
+  agent: (job) => Boolean(job.cornersBy && !job.corners && !job.filedAs),
 };
+const forOwner = (job) => JOB_VIEWS.open(job) || JOB_VIEWS.agent(job);
 
 async function showJobs() {
   try {
     const reply = await call("/jobs");
     state.catalogue = reply.catalogue;
-    showCount("count-fotos", reply.jobs.filter(JOB_VIEWS.open).length);
+    showCount("count-fotos", reply.jobs.filter(forOwner).length);
     const jobs = reply.jobs.filter(JOB_VIEWS[field("job-view").value]);
     field("jobs").replaceChildren(...jobs.map(jobItem));
     field("jobs-status").textContent = jobs.length ? "" : "Keine Fotos.";
