@@ -47,6 +47,18 @@ card at least 600 px wide, as the gallery needs. Another printing drops the appr
 keeps its corners in the catalogue. Without OpenCV the inbox suggests nothing and the owner drags
 from the middle.
 
+**Agent corners (#710).** On the stand photos the edge search frames the stand or the backdrop
+instead of the card. Measured on 28 owner approvals on 28.11.2026, it hit none of 16 stand photos. So
+an agent working from its app suggests the corners: Claude, or ChatGPT/Codex. No API key is involved
+(owner, 28.11.2026). Following `.agents/skills/snoredex-inbox-corners`, the agent fetches the waiting
+photos with `agent_corners.py pending`. It reads each card's corners off a per-cent grid and sends them
+with `agent_corners.py submit`. `corners.refine` snaps each side to the card's edge, searching only
+within 5 % of the card width of the agent's side. A side whose edge strays more than 3 % keeps the
+agent's line. Measured, the agent's frame lies within 1–2 % of the card width, and within 0.6–1.7 %
+after snapping. The frame is stored as `corners-agent.json` with the agent's name. The editor starts
+from it and says "Von <Agent> vorgeschlagen". The inbox's own suggestions stay a choice beside it.
+Approving stays the owner's.
+
 **Number check (#658).** On approval the inbox reads the collector number from the bottom of the
 card face those corners frame, with Tesseract offline (`number_check.py`: two readings, grey and
 binarized, in the printing's language and English), and stores `numberCheck` (`result`, `expected`,
@@ -171,6 +183,7 @@ A JPEG is decoded completely. A DNG is checked at header level only (a TIFF whos
 | `POST /jobs/<id>` | JSON `{"specimen", "note", "itemId"}`: saves the description; another printing drops approved corners |
 | `GET /jobs/<id>/corners` | the photo's upright size, the suggested card quads and the approved corners |
 | `POST /jobs/<id>/corners` | JSON `{"corners"}`: approves them and reads the number; 400 without printing or for invalid corners, 409 when filed |
+| `POST /jobs/<id>/corners/agent` | JSON `{"corners", "by"}`: an agent's frame as fractions of width and height, snapped to the card's edges and offered first; never an approval; 400 for an invalid frame or no name |
 | `POST /jobs/<id>/number` | the owner confirms the printing although the number read differs; 400 without a mismatch |
 | `GET /jobs/<id>/cover?c=x1,y1,…` | the post's title image from these corners |
 | `DELETE /jobs/<id>` | moves an unfiled job to the trash; 409 when filed or without catalogue |

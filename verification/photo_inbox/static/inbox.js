@@ -408,7 +408,8 @@ function cornerEditor(item, panel, found) {
 
 function cornerStatus(editor, found) {
   const count = found.candidates.length;
-  const text = found.approved ? "Freigegebene Ecken." : count === 1 ? "Karte erkannt. Prüfe die Ecken und gib sie frei."
+  const text = found.approved ? "Freigegebene Ecken." : found.agent ? `Von ${found.agent.by} vorgeschlagen. Prüfe die Ecken und gib sie frei.`
+    : count === 1 ? "Karte erkannt. Prüfe die Ecken und gib sie frei."
     : count > 1 ? `${count} Karten erkannt. Tippe die richtige an.` : "Keine Karte erkannt. Ziehe die Ecken auf die Karte.";
   editor.panel.querySelector(".corners-status").textContent = text;
 }
@@ -417,7 +418,7 @@ function showChoices(editor, found) {
   const choices = editor.panel.querySelector(".choices");
   choices.hidden = found.candidates.length < 2;
   choices.replaceChildren(...(choices.hidden ? [] : found.candidates).map((quad, index) => {
-    const button = Object.assign(document.createElement("button"), {type: "button", className: "primary", textContent: `Karte ${index + 1}`});
+    const button = Object.assign(document.createElement("button"), {type: "button", className: "primary", textContent: index === 0 && found.agent ? found.agent.by : `Karte ${index + 1}`});
     button.addEventListener("click", () => { editor.quad = quad.map((p) => [...p]); drawQuad(editor); refreshCover(editor); });
     return button;
   }));

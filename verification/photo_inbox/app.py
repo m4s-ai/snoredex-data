@@ -251,7 +251,12 @@ def suggested_corners(folder):
             upright = ImageOps.exif_transpose(image)
             found = {"size": list(upright.size), "candidates": card_corners.suggest(upright)}
         write_json(cached, found)
-    return json.loads(cached.read_text(encoding="utf-8"))
+    found = json.loads(cached.read_text(encoding="utf-8"))
+    agent = folder / "corners-agent.json"
+    if agent.is_file():  # an agent's frame comes first: the editor starts from it (#710)
+        found["agent"] = json.loads(agent.read_text(encoding="utf-8"))
+        found["candidates"] = [found["agent"]["corners"], *found["candidates"]]
+    return found
 
 
 def approved_corners(value, size):
@@ -634,6 +639,29 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
             job["numberCheck"] = number_reading(folder, quad, item, catalogue.languages.get(item.get("localizationId")))
         write_json(folder / "job.json", job)
         return jsonify(with_intake(job_summary(folder, catalogue), folder, runner))
+
+    @app.post("/jobs/<job_id>/corners/agent")
+    def agent_corners(job_id):
+        """An agent's card frame as fractions of the upright photo, snapped to the card's edges and offered
+        first; never an approval, which stays the owner's (#710)."""
+        folder = job_folder(root, job_id)
+        form = request.get_json(silent=True) or {}
+        size = suggested_corners(folder)["size"]
+        try:
+            rough = [[float(x) * size[0], float(y) * size[1]] for x, y in form.get("corners")]
+        except (TypeError, ValueError):
+            return jsonify(error="Die Ecken sind vier [x, y]-Paare als Anteil von Breite und Höhe."), 400
+        by = str(form.get("by") or "").strip()[:40]
+        if not by:
+            return jsonify(error="Gib an, welcher Agent die Ecken vorschlägt."), 400
+        try:
+            approved_corners(rough, size)  # the same frame rules as an approval
+        except ValueError as error:
+            return jsonify(error=str(error)), 400
+        with Image.open(BytesIO(source_photo(folder))) as image:
+            quad = card_corners.refine(ImageOps.exif_transpose(image).convert("RGB"), rough)
+        write_json(folder / "corners-agent.json", {"corners": quad, "by": by, "at": now()})
+        return jsonify(suggested_corners(folder))
 
     @app.post("/jobs/<job_id>/number")
     def confirm_number(job_id):

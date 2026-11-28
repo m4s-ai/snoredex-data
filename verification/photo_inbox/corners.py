@@ -114,3 +114,59 @@ def suggest(image):
     horizontal = merged(segments[(angles < 12) | (angles > 168)], False)
     quads = outermost(list(card_quads(vertical, horizontal, near)))
     return [[[round(float(x) / scale), round(float(y) / scale)] for x, y in quad] for quad in quads]
+
+
+
+def side_line(gray, a, b, inward, reach):
+    """The card's edge near the rough side a-b: on each cross-section the outermost strong brightness step,
+    then a line through those points with stray ones (stand, glare) dropped. None when too few remain."""
+    import cv2
+    import numpy as np
+
+    offsets = np.arange(-reach, reach + 1)
+    points = []
+    for t in np.linspace(0.08, 0.92, 80):
+        line = a + t * (b - a) + offsets[:, None] * inward
+        xs = np.clip(line[:, 0].round().astype(int), 0, gray.shape[1] - 1)
+        ys = np.clip(line[:, 1].round().astype(int), 0, gray.shape[0] - 1)
+        step = np.abs(np.diff(gray[ys, xs]))
+        if step.max() >= 12:
+            points.append(line[int(np.argmax(step >= 0.5 * step.max()))])
+    for _ in range(2):
+        if len(points) < 20:
+            return None
+        vx, vy, x0, y0 = cv2.fitLine(np.array(points, np.float32), cv2.DIST_HUBER, 0, 0.01, 0.01).ravel()
+        normal = np.array([-vy, vx])
+        off = np.abs((np.array(points) - [x0, y0]) @ normal)
+        points = [p for p, o in zip(points, off) if o <= max(2.0, 2 * np.median(off))]
+    return np.array([x0, y0]), np.array([vx, vy])
+
+
+def refine(image, rough, reach=0.05, keep=0.03):
+    """An agent's rough card frame snapped to the card's edges, searched only within `reach` of the card
+    width around each rough side, so the stand and the backdrop stay out (#710). A side without a clear
+    edge, or whose edge lies more than `keep` of the width off the agent's side, keeps the agent's line."""
+    import numpy as np
+
+    rough = np.array(rough, float)
+    width = float(np.linalg.norm(rough[1] - rough[0]))
+    scale = min(1.0, 1000 / width)
+    small = image.convert("L").resize((round(image.width * scale), round(image.height * scale)))
+    gray = np.asarray(small, np.float32)
+    quad = rough * scale
+    centre = quad.mean(axis=0)
+    lines = []
+    for a, b in zip(quad, np.roll(quad, -1, axis=0)):
+        along = (b - a) / np.linalg.norm(b - a)
+        inward = np.array([-along[1], along[0]])
+        inward = inward if inward @ (centre - a) > 0 else -inward
+        found = side_line(gray, a, b, inward, round(reach * width * scale))
+        # an edge that tilts or moves away from the agent's side is glare or the stand, not the card
+        if found is None or max(abs((p - found[0]) @ [-found[1][1], found[1][0]]) for p in (a, b)) > keep * width * scale:
+            found = a, along
+        lines.append(found)
+    corners = []
+    for (p, d), (q, e) in zip(lines[-1:] + lines[:-1], lines):  # side before a corner, side after it
+        t = np.linalg.solve(np.array([d, -e]).T, q - p)[0]
+        corners.append(p + t * d)
+    return [[round(float(x) / scale), round(float(y) / scale)] for x, y in corners]

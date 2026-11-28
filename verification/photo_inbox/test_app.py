@@ -731,6 +731,7 @@ def corner_checks(root, repo):
     assert found["size"] == [1700, 2300] and found["approved"] is None, "the upright photo's pixels"
     error = max(abs(a - b) for quad in found["candidates"][:1] for p, q in zip(quad, CARD) for a, b in zip(p, q))
     assert error <= 0.02 * 1080, found["candidates"]
+    agent_checks(client, job)
     approve = lambda corners: client.post(f"/jobs/{job}/corners", json={"corners": corners})
     assert approve(CARD).status_code == 400, "no printing, no corners"
     client.post(f"/jobs/{job}", json={"itemId": ITEMS["none"]})
@@ -753,6 +754,23 @@ def corner_checks(root, repo):
     mark_filed(repo, root / job, "SPEC-0960")
     assert approve(CARD).status_code == 409, "a filed job's corners are the catalogue's"
     number_checks(client, root)
+
+
+def agent_checks(client, job):
+    """An agent's frame, off by about 2 % as measured on owner photos, snaps to the card's edges and is
+    offered first, never approved (#710)."""
+    suggest = lambda corners, by="Claude": client.post(f"/jobs/{job}/corners/agent", json={"corners": corners, "by": by})
+    rough = [[(x + dx) / 1700, (y + dy) / 2300] for (x, y), (dx, dy) in zip(CARD, [(-20, 15), (18, -12), (15, 20), (-18, -15)])]
+    assert suggest(rough, by=" ").status_code == 400, "the agent names itself"
+    assert suggest(rough[:3]).status_code == 400 and suggest("frame").status_code == 400, "four pairs"
+    assert suggest(rough[::-1]).status_code == 400, "the approval's frame rules"
+    found = suggest(rough).json
+    error = max(abs(a - b) for p, q in zip(found["candidates"][0], CARD) for a, b in zip(p, q))
+    assert error <= 0.01 * 1080, found["candidates"][0]
+    assert found["agent"]["by"] == "Claude" and found["agent"]["corners"] == found["candidates"][0]
+    assert len(found["candidates"]) == 2, "the inbox's own suggestion stays a choice"
+    found = client.get(f"/jobs/{job}/corners").json
+    assert found["agent"]["by"] == "Claude" and found["approved"] is None, "a suggestion, never an approval"
 
 
 def number_checks(client, root):
