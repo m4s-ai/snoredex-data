@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-11-29",
-    "catalogueFingerprint": "sha256:c254f64801db0e483cf7105ce38f98b71894d3e42bb976bf5013eb4b4b085047",
+    "catalogueFingerprint": "sha256:8451b9b3b04e6e4219c1ccb7512ad5712ac631c8e9a9f75ce324b08d0616412c",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://m4s-ai.github.io/snoredex-data/",
     "scope": {
@@ -27779,7 +27779,8 @@
       "finishUnitId": null,
       "sourceClaimRefs": [
         "CLAIM:source-first:KR:BS2:30/40:base",
-        "CLAIM:specimen:SPEC-0037"
+        "CLAIM:specimen:SPEC-0037",
+        "CLAIM:specimen:SPEC-1190"
       ],
       "localizationId": "LOCALIZATION:KR:ko",
       "cardName": "Snorlax Lv.35",
@@ -27813,7 +27814,7 @@
       "releaseDatePrecision": "day",
       "releaseApproximate": false,
       "releaseSortKey": "2010-06-17|LOCALIZATION:KR:ko|bs000000000002|000000000030|claim:CLAIM:specimen:SPEC-0037",
-      "imageAssetId": "asset-cf89dbd2-50e8-5a8f-9555-e52e170dbbf5",
+      "imageAssetId": "asset-32b89026-0ab4-5f13-a363-e34198557e1f",
       "imageScope": "exact-printing",
       "sourceLinks": [
         "https://bulbapedia.bulbagarden.net/wiki/Burning_Confrontation_(KTCG)",
@@ -89802,6 +89803,20 @@
       }
     },
     {
+      "assetId": "asset-32b89026-0ab4-5f13-a363-e34198557e1f",
+      "path": "verification/specimens/SPEC-1190.jpg",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1190.jpg",
+      "sha256": "sha256:c3eaea0fa0b6f19559137c2f55a64f5d963138a4b9120f6fe23cc4c516291b14",
+      "mimeType": "image/jpeg",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Snorlax Lv.35 — 불꽃 튀는 대결; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-33263f32-54f2-5cae-8fd9-90329334c8c9",
       "path": "verification/specimens/SPEC-1012.png",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1012.png",
@@ -100531,7 +100546,7 @@
       "researchPlaceholders": 0,
       "currentKnown": 933,
       "research": 1,
-      "assets": 924
+      "assets": 925
     },
     "predecessor": {
       "schema": "snoredex-checklist",
