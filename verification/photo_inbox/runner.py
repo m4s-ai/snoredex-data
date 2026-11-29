@@ -184,13 +184,15 @@ class GitHub:
 
     def checks(self, sha, required):
         """failure when any check run on the commit failed or a required one did not pass; success only
-        when every required check passed there; else pending. Other green checks never stand in for a
-        required one (#674): GitHub lists each name's latest run, a skipped one passes as it does for GitHub."""
+        when every required check passed there and no other check is still running; else pending. Other
+        green checks never stand in for a required one (#674), and a running side check is waited for: a
+        merge must not outrun a check that then fails (night of 2026-11-29, #890). GitHub lists each
+        name's latest run, a skipped one passes as it does for GitHub."""
         found = self.call("GET", f"/commits/{sha}/check-runs?per_page=100")
         runs = found["check_runs"]
         if any(run["conclusion"] in FAILED for run in runs):
             return "failure"
-        if found["total_count"] > len(runs):
+        if found["total_count"] > len(runs) or any(run["status"] != "completed" for run in runs):
             return "pending"  # a cut list cannot show that every required check passed
         for name, app in required:
             run = next((run for run in runs if run["name"] == name and app in (None, run["app"]["id"])), None)

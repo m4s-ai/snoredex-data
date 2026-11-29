@@ -371,7 +371,8 @@ An individual button run follows these steps:
    over with `--result`. The run then pushes the branch and opens its pull request.
 2. The pull request is merged at the head the run pushed, once every check main's ruleset requires
    (`gate (ubuntu-latest)`, `gate (windows-latest)`) passed there (#674). Another green check never
-   stands in for a required one. A red check, a head someone else moved, or a main that requires no
+   stands in for a required one, and a check still running, required or not, is waited for (#890's
+   follow-up). A red check, a head someone else moved, or a main that requires no
    check stops the run with its link.
 3. `Publish site` runs on main, when the filing changed a file the Pages artifact carries
    (`scripts/publish.py`); otherwise nothing is deployed (#675).

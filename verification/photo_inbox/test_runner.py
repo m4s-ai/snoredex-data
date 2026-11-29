@@ -788,6 +788,7 @@ def required_checks():
                            ([run(side)], "pending"),  # an early green side job stands in for nothing
                            ([run(side), run(ubuntu), run(windows, None)], "pending"),
                            ([run(ubuntu), run(windows), run(side, "skipped")], "success"),
+                           ([run(ubuntu), run(windows), run(side, None)], "pending"),  # a running side check waits
                            ([run(ubuntu), run(windows, "skipped")], "success"),
                            ([run(ubuntu), run(windows, "cancelled")], "failure"),
                            ([run(ubuntu), run(windows, "neutral"), run(side, "failure")], "failure")):
