@@ -448,6 +448,8 @@ def main() -> int:
             return 1
 
         page = browser.new_page()
+        from test_comparison import check_comparison
+        check_comparison(browser, origin)
         console_errors: list[str] = []
         page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: console_errors.append(str(e)))
@@ -1276,7 +1278,7 @@ def main() -> int:
         })""")
         check("a wide viewport restores the full section navigation",
               not nav_wide["toggleShown"] and nav_wide["listShown"] and nav_wide["open"]
-              and nav_wide["links"] == 7,
+              and nav_wide["links"] == 8,
               str(nav_wide))
 
         page.locator('#section-nav-list a[href="#about"]').click()

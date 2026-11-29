@@ -62,6 +62,13 @@ item when updating its target.
 
 ## Build and check
 
+[`comparison.html`](comparison.html) compares every active catalogue item with the retained
+CardCorpus Snorlax slice, including variants without a match in either direction. It treats
+CardCorpus as accepted for that comparison only; catalogue evidence is unchanged. The page works
+with the local HTTP server below and makes no external data requests. To explicitly refresh the
+pinned release snapshot, run `python scripts/cardcorpus_snapshot.py` (network access required).
+Source: [CardCorpus](https://github.com/cardcorpus/pokemon-card-dataset), CC BY 4.0.
+
 Python 3.11, standard library only; `requirements.txt` (Playwright) is for the browser suite.
 
 ```console

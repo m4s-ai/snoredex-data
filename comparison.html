@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snoredex × CardCorpus — Relaxo-Vergleich</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="site/comparison.css">
+<script type="module" src="site/comparison.js"></script>
+</head>
+<body>
+<main>
+<a href="index.html">Zum Katalog</a>
+<h1>Snoredex × CardCorpus</h1>
+<p>Alle aktiven Katalogeinträge links, die entsprechenden Relaxo-Karten und Varianten von CardCorpus rechts.</p>
+<p>Für diesen Vergleich gilt CardCorpus als legitimiert. Fehlende Zuordnungen sind hervorgehoben.
+„Kein Match“ bedeutet: hier nicht zugeordnet. „Zuordnung offen“ bedeutet: Karte gefunden, Variante oder Identität nicht eindeutig.</p>
+<p id="source">Daten werden geladen …</p>
+<div class="controls">
+<label>Suche <input id="search" type="search" placeholder="Set, Nummer, Karte …"></label>
+<label>Sprache <select id="language"><option value="">Alle Sprachen</option></select></label>
+<label>Anzeige <select id="status">
+<option value="">Alles</option>
+<option value="gaps">Alle Lücken und offenen Zuordnungen</option>
+<option value="snoredex-only">Snoredex ohne CardCorpus-Match</option>
+<option value="cardcorpus-only">CardCorpus ohne Snoredex-Match</option>
+<option value="uncertain">Zuordnung offen</option>
+<option value="match">Treffer</option>
+</select></label>
+</div>
+<p id="summary" role="status" aria-live="polite"></p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Snoredex</th><th scope="col">CardCorpus</th><th scope="col">Vergleich</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<noscript>Bitte JavaScript aktivieren, um den Vergleich anzuzeigen.</noscript>
+<footer><p>Daten: <a href="https://github.com/cardcorpus/pokemon-card-dataset">CardCorpus</a>,
+<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+Verglichen werden sämtliche Varianten der Art 143 (einschließlich Team- und Trainer-Pokémon).
+Trainerkarten mit Relaxo im Bild gehören bei CardCorpus nicht zur Artenliste und bleiben links gegebenenfalls ohne Match.
+Alle Einträge werden unabhängig von Bildern berücksichtigt.</p></footer>
+</main>
+</body>
+</html>

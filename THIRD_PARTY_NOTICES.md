@@ -45,6 +45,13 @@ material in the repository licences.
 
 ## Provider inventory
 
+The reduced CardCorpus snapshot in `site/cardcorpus-snorlax.json` is adapted from the
+[CardCorpus Pokémon Card Dataset](https://github.com/cardcorpus/pokemon-card-dataset),
+release 2026-11-27, © CardCorpus, under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The snapshot retains selected Snorlax
+card and variant fields; its source commit and file hashes are recorded in the file. No CardCorpus
+images are redistributed. This material retains its own licence.
+
 `METHODOLOGY.md` describes the provider inventory readably.
 `providers` in `data/evidence.json` is the machine-readable inventory. They record stable provider
 IDs, attribution wording, terms links, coverage limits, and evidence use.
