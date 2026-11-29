@@ -118,10 +118,21 @@ class StandIn:
     def pull(self, number):
         pull = self.pulls[number]
         sha = self.stale_heads.pop(0) if self.stale_heads else git("--git-dir", self.remote, "rev-parse", pull["branch"])
-        return dict(pull, head={"sha": sha})
+        return dict(pull, head={"sha": sha, "ref": pull["branch"]}, base={"ref": "main"})
 
     def required_checks(self):
         return self.required
+
+    def failed_checks(self, _sha, _required):
+        return "synthetic browser gate"
+
+    def reopen_pull(self, number):
+        self.pulls[number]["state"] = "open"
+        return self.pulls[number]
+
+    def supersede(self, pull, replacement):
+        if pull["state"] == "open":
+            self.pulls[pull["number"]].update(state="closed", superseded=replacement)
 
     def checks(self, _sha, required):
         assert required == self.required, "the checks main requires decide"
@@ -867,6 +878,8 @@ def page_button():
             assert client.post(f"/jobs/{JOB}/intake").status_code == 409, "a queued job is not started twice"
             assert inbox.ready_jobs(root, None) == [], "the night skips a queued job"
             assert client.delete(f"/jobs/{JOB}").status_code == 409, "a queued job stays out of the trash"
+            assert run.jobs.get_nowait() == JOB
+            run.waiting.discard(JOB)
             runner.write_state(root / JOB, {"status": "failed", "error": "x", "done": []})
             assert inbox.ready_jobs(root, None) == [JOB], "the night tries a failed job again"
             # filed, but publishing failed: the catalogue names the SPEC, and the run still resumes
@@ -894,7 +907,18 @@ def page_button():
         assert described["intake"] == client.get("/jobs").get_json()["jobs"][0]["intake"],             "a changed job answers with its intake state, so the page never shows a stale box"
 
 
+def names_red_checks():
+    client = runner.GitHub("token")
+    client.call = lambda *_args: {"check_runs": [
+        {"name": "UI browser gate", "status": "completed", "conclusion": "failure"},
+        {"name": "Release gate", "status": "completed", "conclusion": "action_required"},
+        {"name": "Another gate", "status": "in_progress", "conclusion": None},
+    ]}
+    assert client.failed_checks("head", []) == "Release gate, UI browser gate"
+
+
 def main():
+    names_red_checks()
     permalink_feedback()
     permalink_failure()
     permalink_local_gate()

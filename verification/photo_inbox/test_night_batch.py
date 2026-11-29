@@ -19,13 +19,17 @@ spec = f"SPEC-{n:04d}"
 count = pathlib.Path(os.environ["FAKE_COUNT"])
 count.write_text(str(int(count.read_text()) + 1) if count.exists() else "1")
 if source.get("refuse"):
-    sys.exit("Synthetic refused intake")
+    print("Synthetic refused intake", file=sys.stderr)
+    sys.exit(2)
 photo = photos / (spec + ".jpg")
 if not photo.exists():
     photo.write_bytes(b"photo" + str(n).encode())
     for args in (["add", "-A"], ["commit", "-q", "-m", spec], ["push", "-q"]):
         subprocess.run(["git", "-C", str(photos), *args], check=True)
-subprocess.run(["git", "switch", "-q", "-c", "intake/" + spec, "origin/main"], check=True)
+if "--expected-specimen" in sys.argv:
+    assert sys.argv[sys.argv.index("--expected-specimen") + 1] == spec and photo.is_file()
+if "--batch" not in sys.argv:
+    subprocess.run(["git", "switch", "-q", "-c", "intake/" + spec, "origin/main"], check=True)
 path = data / "verification/specimens.json"
 records = json.loads(path.read_text())
 records["specimens"].append({"specimenId": spec, "photographedBy": "collection owner", "citedBy": ["printing-" + str(n)]})
@@ -79,6 +83,16 @@ class GitHub(StandIn):
         return out.getvalue()
 
 
+FAKE_GATE = '''import json, os, pathlib, sys
+if "--photos" in sys.argv:
+    counter = pathlib.Path(os.environ["FAKE_COUNT"]).with_name("gate-count")
+    counter.write_text(str(int(counter.read_text()) + 1) if counter.exists() else "1")
+    records = json.loads(pathlib.Path("verification/specimens.json").read_text())["specimens"]
+    if any(record["specimenId"] == os.environ.get("FAKE_BAD_SPEC") for record in records):
+        sys.exit("Synthetic specimen gate failure")
+'''
+
+
 def setup(temp, count=10, existing=()):
     items = [f"item-{n:08x}-1111-5111-8111-{n:012x}" for n in range(1, count + 1)]
     catalogue = {"meta": {"assetBaseUrl": "https://example.invalid/", "dataAsOf": "2026-11-26"},
@@ -86,7 +100,7 @@ def setup(temp, count=10, existing=()):
                  "items": [{"itemId": item, "active": True, "localizationId": "en", "cardName": "Snorlax",
                             "sourcePrintingId": f"printing-{n}", "sourceClaimRefs": []}
                            for n, item in enumerate(items, 1)]}
-    data = remote(temp, "data", {"verification/photo_inbox/intake.py": FAKE_INTAKE, "scripts/regen.py": "",
+    data = remote(temp, "data", {"verification/photo_inbox/intake.py": FAKE_INTAKE, "scripts/regen.py": FAKE_GATE,
                                  "verification/publication_audit.py": "", "data/social.json": "[]\n",
                                  "collector_catalogue.json": json.dumps(catalogue),
                                  "verification/specimens.json": json.dumps({"specimens": []}),
@@ -137,7 +151,13 @@ def ten_photos():
         groups = dispatched(github, "yourls-pilot.yml")
         assert [len(group["item_ids"].split()) for group in groups] == [3, 3, 3, 1]
         assert [item for group in groups for item in group["item_ids"].split()] == items
-        assert len({state["aliasPr"] for state in states}) == 1 and github.opened == 11
+        assert len({state["aliasPr"] for state in states}) == 1 and github.opened == 2
+        assert len({state["pr"] for state in states}) == 1
+        assert len([number for number in github.merged if number == states[0]["pr"]]) == 1
+        history = git("--git-dir", data, "log", "--format=%s", "main").splitlines()
+        assert [subject for subject in history if subject.startswith("File SPEC-")] == [
+            f"File SPEC-{number:04d}" for number in range(10, 0, -1)]
+        assert (Path(temp) / "gate-count").read_text() == "1"
         assert len({state["publishRun"] for state in states}) == 1 and all(state["aliasRun"] for state in states)
         assert Path(os.environ["FAKE_COUNT"]).read_text() == "10"
         assert all(row["shortAlias"] == alias(row["itemId"]) for row in social_on(data, "main"))
@@ -145,7 +165,7 @@ def ten_photos():
         run.night_round(lambda: [])
         run.process_next(timeout=0)
         assert len(dispatched(github, "pages.yml")) == 2 and len(dispatched(github, "yourls-pilot.yml")) == 4
-        assert github.opened == 11
+        assert github.opened == 2
         run.night_round(lambda: [])
         assert run.jobs.empty(), "nothing pending: no further deploy"
 
@@ -162,7 +182,7 @@ def partial_and_restart():
         assert states[0]["alias"] == alias(items[0]) and states[2]["alias"] == alias(items[2]), states
         assert all(state["status"] == "failed" for state in states)
         assert all(state["step"] == "alias" for state in states), "the report names the actual failed phase"
-        assert github.opened == 3 and len(dispatched(github, "yourls-pilot.yml")) == 1
+        assert github.opened == 1 and len(dispatched(github, "yourls-pilot.yml")) == 1
         github.bad.clear()
         run = make(root, github, data, photos)
         run.recover()
@@ -170,7 +190,7 @@ def partial_and_restart():
         run.process_next(timeout=0)
         assert all(runner.read_state(root / job)["status"] == "done" for job in jobs)
         assert dispatched(github, "yourls-pilot.yml")[-1]["item_ids"] == items[1], "only the failed item is retried"
-        assert len(dispatched(github, "pages.yml")) == 1 and github.opened == 4
+        assert len(dispatched(github, "pages.yml")) == 1 and github.opened == 2
         assert Path(os.environ["FAKE_COUNT"]).read_text() == "3"
 
 
@@ -224,7 +244,7 @@ def interrupted_dispatch_and_results():
             run.process_next(timeout=0)
             assert all(runner.read_state(root / job)["status"] == "done" for job in jobs)
             assert len(dispatched(github, "pages.yml")) == len(dispatched(github, "yourls-pilot.yml")) == 1
-            assert github.opened == 3 and Path(os.environ["FAKE_COUNT"]).read_text() == "2"
+            assert github.opened == 2 and Path(os.environ["FAKE_COUNT"]).read_text() == "2"
 
 
 def wrong_artifact_and_foreign_branch():
@@ -269,7 +289,7 @@ def wrong_artifact_and_foreign_branch():
 
 def refused_and_public_check():
     with TemporaryDirectory() as temp:
-        root, data, photos, jobs, _items = setup(temp, count=2)
+        root, data, photos, jobs, _items = setup(temp, count=3)
         path = root / jobs[0] / "job.json"
         job = json.loads(path.read_text())
         path.write_text(json.dumps(dict(job, refuse=True)), encoding="utf-8", newline="\n")
@@ -279,6 +299,8 @@ def refused_and_public_check():
         run.process_next(timeout=0)
         assert runner.read_state(root / jobs[0])["batchExcluded"]
         assert runner.read_state(root / jobs[1])["status"] == "done", "a refused intake does not stop its neighbour"
+        assert github.opened == 2 and len(github.merged) == 2
+        assert [row["itemId"] for row in social_on(data, "main")] == _items[1:]
     with TemporaryDirectory() as temp:
         root, data, photos, jobs, _items = setup(temp, count=1)
         github = GitHub(data)
@@ -420,8 +442,128 @@ def failed_shared_run_keeps_link():
         assert Path(os.environ["FAKE_COUNT"]).read_text() == "2"
 
 
+def red_then_retry():
+    with TemporaryDirectory() as temp:
+        root, data, photos, jobs, _items = setup(temp, count=3)
+        github = GitHub(data)
+        github.result = "failure"
+        run = make(root, github, data, photos)
+        run.night_round(lambda: jobs)
+        run.process_next(timeout=0)
+        before = [runner.read_state(root / job) for job in jobs]
+        assert github.opened == 1 and not github.merged
+        assert all(state["step"] == "merge" and state["done"] == ["intake"] for state in before)
+        assert all("synthetic browser gate" in state["error"] for state in before)
+        commit_on(data, temp, "main")
+        github.result = "success"
+        assert run.submit(jobs[1]) and not run.submit(jobs[0])
+        run.process_next(timeout=0)
+        after = [runner.read_state(root / job) for job in jobs]
+        for old, new in zip(before, after):
+            assert new["status"] == "done"
+            assert (new["specimen"], new["approval"], new["pr"]) == (old["specimen"], old["approval"], old["pr"])
+            assert new["prHead"] != old["prHead"]
+        assert github.opened == 2 and len(dispatched(github, "pages.yml")) == 1
+        assert github.merged[0] == before[0]["pr"]
+        assert git("--git-dir", data, "show", "main:foreign.txt") == "main"
+        assert len(git("--git-dir", photos, "ls-tree", "--name-only", "main").splitlines()) == 4
+
+
+def twice_red_stops():
+    with TemporaryDirectory() as temp:
+        root, data, photos, jobs, _items = setup(temp, count=2)
+        github = GitHub(data)
+        github.result = "failure"
+        run = make(root, github, data, photos)
+        run.night_round(lambda: jobs)
+        run.process_next(timeout=0)
+        first = runner.read_state(root / jobs[0])
+        assert run.submit(jobs[1])
+        run.process_next(timeout=0)
+        second = runner.read_state(root / jobs[0])
+        assert second["pr"] == first["pr"] and second["prHead"] != first["prHead"]
+        assert "Zwei rote CI-Versuche" in second["error"] and "synthetic browser gate" in second["error"]
+        github.result = "success"
+        run.submit(jobs[0])
+        run.process_next(timeout=0)
+        stopped = runner.read_state(root / jobs[0])
+        assert stopped["status"] == "failed" and stopped["prHead"] == second["prHead"]
+        assert github.opened == 1 and not github.merged and not github.dispatched
+
+
+def foreign_intake_head():
+    with TemporaryDirectory() as temp:
+        root, data, photos, jobs, _items = setup(temp, count=2)
+        github = GitHub(data)
+        github.result = "failure"
+        run = make(root, github, data, photos)
+        run.night_round(lambda: jobs)
+        run.process_next(timeout=0)
+        state = runner.read_state(root / jobs[0])
+        branch = github.pulls[state["pr"]]["branch"]
+        head = state["prHead"]
+        tree = git("--git-dir", data, "rev-parse", head + "^{tree}")
+        foreign = git("--git-dir", data, "commit-tree", tree, "-p", head, "-m", "outside the runner")
+        git("--git-dir", data, "update-ref", "refs/heads/" + branch, foreign)
+        github.result = "success"
+        run.submit(jobs[0])
+        run.process_next(timeout=0)
+        failed = runner.read_state(root / jobs[0])
+        assert failed["status"] == "failed" and "fremden Stand" in failed["error"]
+        assert git("--git-dir", data, "rev-parse", branch) == foreign
+        assert Path(os.environ["FAKE_COUNT"]).read_text() == "2"
+        assert not github.merged
+
+
+def consolidate_single(foreign=False):
+    with TemporaryDirectory() as temp:
+        root, data, photos, jobs, _items = setup(temp, count=2)
+        github = GitHub(data)
+        github.result = "failure"
+        run = make(root, github, data, photos)
+        run.submit(jobs[0])
+        run.process_next(timeout=0)
+        old = runner.read_state(root / jobs[0])
+        branch = "intake/" + old["specimen"]
+        if foreign:
+            commit_on(data, temp, branch)
+        run.night_round(lambda: jobs)
+        run.process_next(timeout=0)
+        assert github.pulls[old["pr"]]["state"] == "open", "a red batch cannot retire an individual PR"
+        github.result = "success"
+        assert run.submit(jobs[1])
+        run.process_next(timeout=0)
+        first, second = [runner.read_state(root / job) for job in jobs]
+        assert first["status"] == second["status"] == "done"
+        assert first["specimen"] == old["specimen"] and first["approval"] == old["approval"]
+        assert first["pr"] == second["pr"] != old["pr"]
+        assert github.pulls[old["pr"]]["superseded"] == first["pr"]
+        assert bool(git("--git-dir", data, "branch", "--list", branch)) == foreign
+        assert len(dispatched(github, "pages.yml")) == 1
+
+
+def gate_refuses_one():
+    with TemporaryDirectory() as temp, patch.dict(os.environ, {"FAKE_BAD_SPEC": "SPEC-0002"}):
+        root, data, photos, jobs, items = setup(temp, count=3)
+        github = GitHub(data)
+        run = make(root, github, data, photos)
+        run.night_round(lambda: jobs)
+        run.process_next(timeout=0)
+        rejected = runner.read_state(root / jobs[1])
+        assert rejected["batchExcluded"] and "Synthetic specimen gate failure" in rejected["error"]
+        assert not runner.assignment_lock(rejected)
+        assert [row["itemId"] for row in social_on(data, "main")] == [items[0], items[2]]
+        assert github.opened == 2
+
+
 def main():
     ten_photos()
+    red_then_retry()
+    twice_red_stops()
+    foreign_intake_head()
+    consolidate_single()
+    consolidate_single(foreign=True)
+    gate_refuses_one()
     partial_and_restart()
     reused_and_button()
     interrupted_dispatch_and_results()

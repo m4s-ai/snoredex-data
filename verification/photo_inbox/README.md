@@ -386,10 +386,24 @@ request, and the printing's image and share row stay as they are.
 
 ### Shared nightly round (#679)
 
-- The queue freezes membership and approvals under `.work/night-batches/<id>/intake-run.json`
-  before queuing the batch. Each job names its batch, keeps its SPEC and intake PR, and uses the
-  same identity and exact-head merge guards as an individual run. A refused intake leaves the
-  group; its successful neighbours continue, and it may be corrected and tried again separately.
+- The queue freezes membership and approvals under `.work/night-batches/<id>/intake-run.json`.
+  The runner files one commit per SPEC on `intake/night-<id>`, builds and checks the combined
+  catalogue locally, then opens one intake PR. It merges only its own head after the required
+  checks pass and every check has finished. A refused photo leaves the group and its neighbours
+  continue. If the combined local gate fails, the runner first checks the base and then narrows the
+  failure to a prefix of the photo commits before excluding a photo.
+- Retrying any included job resumes its batch. Before merge, the runner files the group again on
+  current `main` from the frozen approvals. The archive hash matches each reserved SPEC, so a retry
+  keeps its number. Two red CI heads for the same tree stop further attempts at that tree, with the
+  failing check named on each job. Once the intake PR has merged, a retry resumes the remaining
+  delivery steps.
+- The next nightly round also collects failed individual filings with an unmerged PR, including
+  the open intake PRs from the night of 29 November. It uses their existing frozen approvals and
+  archived SPECs. Once those records are on `main` through the batch, it closes the superseded PRs
+  with a link to the batch PR. It deletes an old branch only at its recorded runner head and after
+  checking that its unmerged history belongs to the runner. A pre-#672 filing without a frozen
+  approval continues on its original path. Tapping “Übernehmen” on a fresh job still starts an
+  immediate individual run.
 - The successfully merged cohort gets one common initial Pages run if it changed public files.
   Its run ID stays on the batch and each job. The public social rows, card metadata and exact own
   preview bytes are checked against the prepared checkout before alias work starts.
