@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-11-29",
-    "catalogueFingerprint": "sha256:e938fb960e3796c2983a016e590018284f3169230cd151e2165766a1f19e7971",
+    "catalogueFingerprint": "sha256:c76cf66dd6bdb506c70de18a7829156f285fbae99807f8f628c8dcc9797a8e4d",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://m4s-ai.github.io/snoredex-data/",
     "scope": {
@@ -23390,8 +23390,8 @@
       "releaseDatePrecision": "day",
       "releaseApproximate": false,
       "releaseSortKey": "2004-04-09|LOCALIZATION:JP:ja|pcg000000000001|000000000074|claim:CLAIM:finish:PRINTING:8f2fea3a4e4de6b3d5ad84fe",
-      "imageAssetId": "asset-a342fc7f-1bc4-5f5a-bd25-058239a33cf0",
-      "imageScope": "legacy-product",
+      "imageAssetId": "asset-c3566bb2-b3a4-57f4-a476-a549bfb76cfe",
+      "imageScope": "exact-printing",
       "sourceLinks": [
         "https://api.tcgdex.net/v2/ja/cards/PCG1-074"
       ],
@@ -97810,6 +97810,20 @@
       }
     },
     {
+      "assetId": "asset-c3566bb2-b3a4-57f4-a476-a549bfb76cfe",
+      "path": "verification/specimens/SPEC-1155.jpg",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1155.jpg",
+      "sha256": "sha256:e5a7e8f3f38939a304a99b663a0a703f29badea5335f84adbb218c578a279875",
+      "mimeType": "image/jpeg",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Snorlax — Flight of Legends; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-c39cec96-6b1b-58c6-bdf1-5dbc1f23d177",
       "path": "verification/specimens/SPEC-0155.png",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-0155.png",
@@ -100881,7 +100895,7 @@
       "researchPlaceholders": 0,
       "currentKnown": 908,
       "research": 1,
-      "assets": 935
+      "assets": 936
     },
     "predecessor": {
       "schema": "snoredex-checklist",
