@@ -464,6 +464,24 @@ def red_ci_then_main_moves():
         assert state["prHead"] != first["prHead"] and state["pr"] == first["pr"] == github.merged[0], state
         assert git("--git-dir", photos, "rev-list", "--count", "main") == "2", "one archive copy, reused"
         assert git("--git-dir", data, "show", "main:foreign.txt") == "main", "main's newer commit is kept"
+    with TemporaryDirectory() as temp:  # the re-filing itself fails: the SPEC stays filed and locked
+        root, data, photos = setup(temp)
+        github = StandIn(data, checks="failure")
+        go(root, github, data, photos)
+        first = runner.read_state(root / JOB)
+        os.environ["FAKE_REFUSE"] = "1"
+        try:
+            go(root, github, data, photos)
+        finally:
+            del os.environ["FAKE_REFUSE"]
+        state = runner.read_state(root / JOB)
+        assert state["status"] == "failed" and state["step"] == "intake" and "Kartenecken" in state["error"], state
+        assert "intake" in state["done"] and runner.assignment_lock(state), "the filed SPEC keeps its lock"
+        write_job(root, itemId=OTHER)  # a changed assignment does not replace the frozen approval
+        go(root, github, data, photos)
+        state = runner.read_state(root / JOB)
+        assert state["approval"] == first["approval"] and state["status"] == "failed", state
+        assert "weichen von der Freigabe" in state["error"] and github.merged == [], state
 
 
 def commit_on(data_remote, temp, branch):

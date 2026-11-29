@@ -333,7 +333,7 @@ class Runner:
         state.setdefault("done", [])
         state.update(startedAt=now(), finishedAt=None)
         try:
-            self.refile(state)
+            self.refile(folder, state)
             for name in steps:
                 if name not in state["done"]:
                     state.update(step=name, error=None)
@@ -347,14 +347,18 @@ class Runner:
             write_state(folder, dict(state, status="failed", error=str(error) or type(error).__name__,
                                      finishedAt=now()))
 
-    def refile(self, state):
+    def refile(self, folder, state):
         """A filing whose pull request never merged is filed again on the current main: its old head can
-        stay red or conflict for good once main moves on. The approval stays frozen, intake.py finds the
-        pushed photo again by its bytes (same SPEC), and push() replaces only this run's own commit."""
+        stay red or conflict for good once main moves on. "intake" stays done throughout, since it marks
+        the SPEC as filed (the assignment lock, the frozen approval): a failed re-filing keeps both. The
+        approval is the frozen one, intake.py finds the pushed photo again by its bytes (same SPEC), and
+        push() replaces only this run's own commit."""
         done = state["done"]
         if "intake" in done and "merge" not in done and state.get("pr"):
             if not self.github.pull(state["pr"]).get("merged_at"):
-                done.remove("intake")
+                state.update(step="intake", error=None)
+                write_state(folder, dict(state, status="running"))
+                self.step_intake(folder, state)
 
     def git(self, cwd, *args):
         done = subprocess.run(["git", "-C", str(cwd), *args], env=self.env, capture_output=True, text=True,
