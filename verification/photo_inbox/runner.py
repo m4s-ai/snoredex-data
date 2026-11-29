@@ -352,9 +352,10 @@ class Runner:
         stay red or conflict for good once main moves on. "intake" stays done throughout, since it marks
         the SPEC as filed (the assignment lock, the frozen approval): a failed re-filing keeps both. The
         approval is the frozen one, intake.py finds the pushed photo again by its bytes (same SPEC), and
-        push() replaces only this run's own commit."""
+        push() replaces only this run's own commit. A run from before #672 froze no approval to file
+        against: it resumes at the merge as it did."""
         done = state["done"]
-        if "intake" in done and "merge" not in done and state.get("pr"):
+        if "intake" in done and "merge" not in done and state.get("pr") and state.get("approval"):
             if not self.github.pull(state["pr"]).get("merged_at"):
                 state.update(step="intake", error=None)
                 write_state(folder, dict(state, status="running"))

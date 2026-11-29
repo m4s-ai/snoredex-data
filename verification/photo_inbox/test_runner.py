@@ -646,6 +646,18 @@ def old_checkpoint():
         go(root, github, data, photos)
         state = runner.read_state(root / JOB)
         assert state["status"] == "failed" and "eindeutig" in state["error"] and len(github.dispatched) == 1, state
+    with TemporaryDirectory() as temp:  # an unmerged filing from before the freeze merges at its head
+        root, data, photos = setup(temp)
+        github = StandIn(data, checks="failure")
+        go(root, github, data, photos)
+        state = runner.read_state(root / JOB)
+        del state["approval"]
+        runner.write_state(root / JOB, state)
+        github.result = "success"
+        go(root, github, data, photos)
+        after = runner.read_state(root / JOB)
+        assert after["status"] == "done" and after["prHead"] == state["prHead"], after
+        assert Path(os.environ["FAKE_COUNT"]).read_text() == "1", "not filed again without a frozen approval"
 
 
 def own_run_only():
