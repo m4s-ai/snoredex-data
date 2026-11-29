@@ -1087,6 +1087,16 @@ def tab_checks(page, url):
     page.set_viewport_size({"width": 375, "height": 812})
 
 
+def choose_view(page, view, job):
+    """Choose a photo view and count what it lists once re-rendered. `job` is in the previous list too,
+    so waiting for it alone races the re-render: the old items are marked and must be gone."""
+    page.evaluate("document.querySelectorAll('#jobs li.job').forEach((li) => { li.dataset.stale = '1'; })")
+    page.select_option("#job-view", view)
+    page.wait_for_function("(job) => !document.querySelector('#jobs li.job[data-stale]')"
+                           " && Boolean(document.querySelector(`#jobs li.job[data-job='${job}']`))", arg=job, timeout=10000)
+    return page.locator("#jobs li.job").count()
+
+
 def agent_view(page):
     """An agent's frame waiting for the owner has its own view and counts on the photos tab (#710)."""
     base = page.url.split("#")[0]
@@ -1099,9 +1109,7 @@ def agent_view(page):
                       headers={"Content-Type": "application/json"})
     page.goto(base + "#fotos")
     page.reload()
-    page.select_option("#job-view", "agent")
-    page.locator(f'li.job[data-job="{job}"]').wait_for()
-    shown = page.locator("#jobs li.job").count()
+    shown = choose_view(page, "agent", job)
     assert shown == 1 and page.locator("#count-fotos").text_content() != "0", ("described, yet the owner's", shown)
     page.select_option("#job-view", "all")
 
@@ -1115,10 +1123,8 @@ def item_agent_view(page):
     page.request.post(base + f"jobs/{job}/item/agent", data=json.dumps(body), headers={"Content-Type": "application/json"})
     page.goto(base + "#fotos")
     page.reload()
-    page.select_option("#job-view", "item-agent")
+    assert choose_view(page, "item-agent", job) == 1
     card = page.locator(f'li.job[data-job="{job}"]')
-    card.wait_for()
-    assert page.locator("#jobs li.job").count() == 1
     assert "Von Claude vorgeschlagen" in card.locator(".item-agent-status").text_content()
     picks = card.locator(".item-agent-picks button")
     assert picks.count() == 2 and card.locator("input[name=item]").input_value() == "", "never prefilled: a saved note assigns nothing"
