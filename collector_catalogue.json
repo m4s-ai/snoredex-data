@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-11-29",
-    "catalogueFingerprint": "sha256:c254f64801db0e483cf7105ce38f98b71894d3e42bb976bf5013eb4b4b085047",
+    "catalogueFingerprint": "sha256:ca85f30329e56f2ae9bd66010ab9512769bcc515216b4be4f19591e2e254294b",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://m4s-ai.github.io/snoredex-data/",
     "scope": {
@@ -29729,8 +29729,8 @@
       "releaseDatePrecision": "day",
       "releaseApproximate": false,
       "releaseSortKey": "2013-02-06|LOCALIZATION:WEST:en|pls|000000000101|claim:CLAIM:finish:PRINTING:df68b965b7c1ed12bb7ac3b9",
-      "imageAssetId": "asset-838be531-b58b-5eca-92e9-348982c2b09c",
-      "imageScope": "legacy-product",
+      "imageAssetId": "asset-9bde782d-cc63-5f13-becc-6d4021bba3f6",
+      "imageScope": "exact-printing",
       "sourceLinks": [
         "https://api.tcgdex.net/v2/en/cards/bw8-101",
         "https://assets.pokemon.com/assets/cms2/pdf/trading-card-game/checklist/bw8_web_cardlist_en.pdf",
@@ -95206,6 +95206,20 @@
       }
     },
     {
+      "assetId": "asset-9bde782d-cc63-5f13-becc-6d4021bba3f6",
+      "path": "verification/specimens/SPEC-1194.jpg",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1194.jpg",
+      "sha256": "sha256:b9ee9f16e95b56670fd0abfe7a82505055c9975162f4e8528513e32b5d3cb10c",
+      "mimeType": "image/jpeg",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Snorlax — Plasma Storm; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-9c0a18d3-41ae-5b78-8ceb-1333bacef633",
       "path": "verification/specimens/SPEC-1138.jpg",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1138.jpg",
@@ -100531,7 +100545,7 @@
       "researchPlaceholders": 0,
       "currentKnown": 933,
       "research": 1,
-      "assets": 924
+      "assets": 925
     },
     "predecessor": {
       "schema": "snoredex-checklist",
