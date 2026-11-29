@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-11-29",
-    "catalogueFingerprint": "sha256:c254f64801db0e483cf7105ce38f98b71894d3e42bb976bf5013eb4b4b085047",
+    "catalogueFingerprint": "sha256:9b023f6cb22963b74e0c62782b7ca4abe6607aff39ffa7a9895c599ea6e289d1",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://m4s-ai.github.io/snoredex-data/",
     "scope": {
@@ -54837,7 +54837,8 @@
       "finishUnitId": null,
       "sourceClaimRefs": [
         "CLAIM:reviewed-positive-evidence:SET-SRC-BP-scD F-FINISH-TW-20261001",
-        "CLAIM:source-first:TW:scD F:111/159:base"
+        "CLAIM:source-first:TW:scD F:111/159:base",
+        "CLAIM:specimen:SPEC-1229"
       ],
       "localizationId": "LOCALIZATION:TW:zh-Hant",
       "cardName": "Snorlax",
@@ -54871,8 +54872,8 @@
       "releaseDatePrecision": "day",
       "releaseApproximate": false,
       "releaseSortKey": "2021-10-01|LOCALIZATION:TW:zh-Hant|scd f|000000000111|claim:CLAIM:reviewed-positive-evidence:SET-SRC-BP-scD F-FINISH-TW-20261001",
-      "imageAssetId": "asset-e26bd86d-293e-5bf4-8a6f-f80f0e7d81c6",
-      "imageScope": "card-release",
+      "imageAssetId": "asset-839c6a0d-48b3-57fc-a38b-617e0a7d1ecc",
+      "imageScope": "exact-printing",
       "sourceLinks": [
         "https://asia.pokemon-card.com/tw/card-img/tw00002220.png",
         "https://asia.pokemon-card.com/tw/card-search/detail/2220/",
@@ -93988,6 +93989,20 @@
       }
     },
     {
+      "assetId": "asset-839c6a0d-48b3-57fc-a38b-617e0a7d1ecc",
+      "path": "verification/specimens/SPEC-1229.jpg",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1229.jpg",
+      "sha256": "sha256:ea82125df3f4ceda731942fae74ecc7482071f437e14c35d176ed66a3f29e3f0",
+      "mimeType": "image/jpeg",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Snorlax — V起始牌組 「強大」; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-83d01adc-c5b9-5487-a0e1-d658c707cd31",
       "path": "verification/specimens/SPEC-1073.png",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1073.png",
@@ -100531,7 +100546,7 @@
       "researchPlaceholders": 0,
       "currentKnown": 933,
       "research": 1,
-      "assets": 924
+      "assets": 925
     },
     "predecessor": {
       "schema": "snoredex-checklist",
