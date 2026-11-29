@@ -745,7 +745,8 @@ const OPEN_POINTS = {"Owner review": "Abnahme durch dich",
 // an order with a target still to go: planned for later, or on its way
 const pendingOrder = (post) => Boolean(post.order) && Object.values(post.order.targets)
   .some((target) => !["published", "failed"].includes(target.status));
-const POST_VIEWS = {ready: (post) => ["ready", "partial"].includes(post.stage), planned: pendingOrder,
+// open: still to plan; a planned post has left it, so it shows under "Eingeplant" only
+const POST_VIEWS = {ready: (post) => ["ready", "partial"].includes(post.stage) && !pendingOrder(post), planned: pendingOrder,
                     posted: (post) => post.stage === "posted", all: () => true};
 const byDue = (a, b) => Date.parse(a.order.dueAt) - Date.parse(b.order.dueAt);
 

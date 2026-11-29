@@ -1277,6 +1277,9 @@ def posts_page(page, root, uploader):
     boxes.nth(1).uncheck()
     page.once("dialog", lambda dialog: dialog.accept())
     send.click()
+    page.locator("#posts-planned li").first.wait_for()
+    assert page.locator("#posts li.post").count() == 0, "a planned post leaves the open view"
+    page.select_option("#post-view", "planned")
     post.locator(".targets li").first.wait_for()
     assert post.locator(".targets").text_content().count("wartet") == 2, "only the chosen accounts"
     assert post.locator(".sent").text_content().startswith("Eingeplant für")
@@ -1295,7 +1298,8 @@ def posts_page(page, root, uploader):
     page.select_option("#post-view", "posted")
     assert page.locator("#posts-planned li").count() == 1, "the planned posts stay in sight in every view"
     page.select_option("#post-view", "ready")
-    post.locator(".badge", has_text="eingeplant").wait_for()
+    post.first.wait_for(state="detached")
+    assert page.locator("#count-posts").is_hidden(), "a planned post is no longer open, nor counted as open"
     partial = json.loads(json.dumps(planned))
     partial["targets"]["ig:snoredex"].update(status="published", permalink="https://www.instagram.com/p/new/")
     partial["targets"]["threads:snoredex"].update(status="failed", error="Versand fehlgeschlagen")
@@ -1310,8 +1314,11 @@ def posts_page(page, root, uploader):
     held = uploader.held = threading.Event()  # the plan is taken back while the page still waits for the accounts
     page.reload()
     page.click("#tab-posts")
+    page.select_option("#post-view", "planned")
     page.once("dialog", lambda dialog: dialog.accept())
     post.locator(".cancel").click()
+    page.locator("#posts-planned-box").wait_for(state="hidden")
+    page.select_option("#post-view", "ready")  # taken back, the post is open again
     post.locator(".send").wait_for()
     assert not list((root / ".posts").glob("SPEC-*")), "a plan can be taken back before it goes"
     assert page.locator("#posts-planned-box").is_hidden(), "nothing planned, no list of planned posts"
