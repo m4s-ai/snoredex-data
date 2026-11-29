@@ -61,6 +61,14 @@ batch, Claude's readings from four-photo sheets were up to 6 % off at the bottom
 from it and says "Von <Agent> vorgeschlagen". The inbox's own suggestions stay a choice beside it.
 Approving stays the owner's.
 
+The printing is suggested the same way (#710). Following `.agents/skills/snoredex-inbox-items`, the agent
+fetches the photos without a printing with `agent_items.py pending`, reads the card, looks up the
+catalogue's candidates with `agent_items.py find` and sends one to five itemIds, the best first, with what
+it read, by `agent_items.py submit`. The suggestion is stored as `item-agent.json`. The photo then shows
+"Von <Agent> vorgeschlagen" with the reading and one button per candidate. The field is never prefilled,
+so saving a note cannot assign a suggestion unseen: a pick fills the field and only "Speichern" assigns it. The photos
+tab's view "Druck von KI vorgeschlagen" lists these photos and the tab's count includes them.
+
 **Number check (#658).** On approval the inbox reads the collector number from the bottom of the
 card face those corners frame, with Tesseract offline (`number_check.py`: two readings, grey and
 binarized, in the printing's language and English), and stores `numberCheck` (`result`, `expected`,
@@ -186,6 +194,7 @@ A JPEG is decoded completely. A DNG is checked at header level only (a TIFF whos
 | `GET /jobs/<id>/corners` | the photo's upright size, the suggested card quads and the approved corners |
 | `POST /jobs/<id>/corners` | JSON `{"corners"}`: approves them and reads the number; 400 without printing or for invalid corners, 409 when filed |
 | `POST /jobs/<id>/corners/agent` | JSON `{"corners", "by"}`: an agent's frame as fractions of width and height, snapped to the card's edges and offered first; never an approval; 400 for an invalid frame or no name |
+| `POST /jobs/<id>/item/agent` | JSON `{"candidates", "by", "reading"}`: one to five active itemIds, the best first, and what the agent read; shown beside the printing field, never an assignment; 400 for an invalid suggestion, 409 when the photo has a printing, 503 without catalogue |
 | `POST /jobs/<id>/number` | the owner confirms the printing although the number read differs; 400 without a mismatch |
 | `GET /jobs/<id>/cover?c=x1,y1,…` | the post's title image from these corners |
 | `DELETE /jobs/<id>` | moves an unfiled job to the trash; 409 when filed or without catalogue |

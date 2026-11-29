@@ -61,6 +61,7 @@
         <option value="all">Alle Fotos</option>
         <option value="open">Ohne Angabe</option>
         <option value="agent">Ecken von KI vorgeschlagen, freizugeben</option>
+        <option value="item-agent">Druck von KI vorgeschlagen, zu bestätigen</option>
         <option value="unclassified">Unklassifiziert: keinem Druck zugeordnet</option>
         <option value="filed">Übernommen als SPEC</option>
       </select></label>
@@ -160,6 +161,10 @@
           <label>Druck aus dem Katalog<input name="item" autocomplete="off" spellcheck="false"
                  placeholder="z. B. viv 131 spanisch stempel"></label>
           <ul class="picks" hidden></ul>
+        </div>
+        <div class="item-agent" hidden>
+          <p class="item-agent-status hint"></p>
+          <div class="item-agent-picks actions"></div>
         </div>
         <p class="locked hint" hidden></p>
         <label>Notiz zur Karte<textarea name="note" maxlength="240" rows="2"
