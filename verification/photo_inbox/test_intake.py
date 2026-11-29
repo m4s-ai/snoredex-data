@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from PIL import Image, ImageDraw
 
@@ -217,6 +218,17 @@ def race_checks(temp):
     assert files == ["README", f"{first}.jpg", f"{got}.jpg"] and (ours / intake.PHOTO_DIR / f"{first}.jpg").read_bytes() \
         == b"another intake", "the other intake's photo stays untouched"
 
+    assert intake.reserve(intake.ROOT, ours, b"our photo", intake.sha256(b"our photo").hexdigest(),
+                          data, expected=got) == got
+    try:
+        intake.reserve(intake.ROOT, ours, b"our photo", intake.sha256(b"our photo").hexdigest(),
+                       data, expected=first)
+    except Refused as error:
+        assert first in str(error)
+    else:
+        raise AssertionError("a different orphan was used in place of the frozen SPEC")
+    assert len(list((ours / intake.PHOTO_DIR).iterdir())) == 3
+
     (ours / "unrelated.txt").write_text("someone's work\n", encoding="utf-8", newline="\n")
     try:
         intake.reserve(intake.ROOT, ours, b"next photo", intake.sha256(b"next photo").hexdigest(), data)
@@ -235,6 +247,33 @@ def race_checks(temp):
     else:
         raise AssertionError("a refused push was taken as reserved")
     assert git(ours, "status", "--porcelain").stdout == "" and len(list((ours / intake.PHOTO_DIR).iterdir())) == 3
+
+
+def batch_mode(temp):
+    repo = temp / "data"
+    repo.mkdir(parents=True)
+    intake.git(repo, "init", "-q", "-b", "main")
+    intake.git(repo, "config", "user.name", "tester")
+    intake.git(repo, "config", "user.email", "t@t")
+    intake.git(repo, "commit", "-q", "--allow-empty", "-m", "base")
+    branch = "intake/night-" + "a" * 32
+    intake.git(repo, "switch", "-q", "-c", branch)
+    job = {"itemId": "item"}
+    facts = {"item": {"sourcePrintingId": None}, "language": "English", "setCode": "SSH", "number": "140"}
+    with (patch.object(intake, "ROOT", repo), patch.object(intake, "gate") as gate,
+          patch.object(intake, "plan", return_value=(job, [], {}, facts, b"image", {"sha256": "hash"})),
+          patch.object(intake, "reserve", side_effect=["SPEC-0001", "SPEC-0002"]) as reserve,
+          patch.object(intake, "changes", side_effect=[({"one.txt": "one"}, None), ({"two.txt": "two"}, None)])):
+        for n in (1, 2):
+            result = temp / f"result-{n}.json"
+            assert intake.main(["job", "--photos", "photos", "--batch", "--result", str(result),
+                                "--expected-specimen", f"SPEC-{n:04d}"]) == 0
+            outcome = json.loads(result.read_text())
+            assert outcome["branch"] == branch and outcome["specimen"] == f"SPEC-{n:04d}"
+        gate.assert_not_called()
+        assert [call.args[-1] for call in reserve.call_args_list] == ["SPEC-0001", "SPEC-0002"]
+    assert intake.git(repo, "branch", "--show-current").stdout.strip() == branch
+    assert len(intake.git(repo, "log", "--format=%s", "main..HEAD").stdout.splitlines()) == 2
 
 
 def gate_checks(temp):
@@ -331,6 +370,7 @@ def main():
         (temp / "race").mkdir()
         race_checks(temp / "race")
         gate_checks(temp / "gate")
+        batch_mode(temp / "batch")
     encoder_checks()
     if photos:
         reproduction_checks(photos)

@@ -634,6 +634,28 @@ def runs_checks(temp):
             server.close()
 
 
+def batch_retry_endpoint(temp):
+    import night_batch
+    import runner
+
+    root = Path(temp) / "batch-retry"
+    upload = create_app(root).test_client()
+    jobs = [post(upload, jpeg(colour)).json["id"] for colour in ((70, 0, 0), (0, 70, 0))]
+    run = runner.Runner(root, None)
+    batch = night_batch.create(run, jobs)
+    for job in jobs:
+        runner.write_state(root / job, {"status": "failed", "step": "merge", "done": ["intake"],
+                                        "batch": batch, "specimen": "SPEC-0001"})
+    client = create_app(root, runner=run, schedule=False).test_client()
+    run.waiting.add(jobs[1])
+    assert client.post(f"/jobs/{jobs[0]}/intake").status_code == 409
+    run.waiting.clear()
+    assert client.post(f"/jobs/{jobs[0]}/intake").status_code == 202
+    assert run.jobs.get_nowait() == "night:" + batch and run.jobs.empty()
+    assert client.post(f"/jobs/{jobs[1]}/intake").status_code == 409
+    assert all(runner.read_state(root / job)["done"] == ["intake"] for job in jobs)
+
+
 def queue_checks(temp):
     """#676: a finished target costs no call and no write; a broken order blocks no other one."""
     root = Path(temp) / "queue"
@@ -1506,6 +1528,7 @@ def main():
         browser_checks(root, files, repo, command, Path(temp))
         posting_checks(root, repo, temp, command)
         queue_checks(temp)
+        batch_retry_endpoint(temp)
         runs_checks(temp)
         permalink_checks(temp)
     print("photo inbox: all checks passed")

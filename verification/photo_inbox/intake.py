@@ -157,13 +157,15 @@ def orphan(data, photos, digest):
     return None
 
 
-def reserve(root, photos, archive, digest, data):
+def reserve(root, photos, archive, digest, data, expected=None):
     """Push the archive copy, which reserves its number; a lost race takes the next one."""
     # a retry resets this run's own commit: nothing else in the checkout may be at stake
     if git(photos, "status", "--porcelain").stdout.strip():
         raise Refused("Der Checkout des Fotoarchivs hat ungesicherte Änderungen.")
     git(photos, "pull", "-q", "--ff-only")
     found = orphan(data, photos, digest)
+    if expected and found != expected:
+        raise Refused(f"Das archivierte Foto stimmt nicht mit der reservierten {expected} überein.")
     if found:
         return found
     for _ in range(3):
@@ -324,8 +326,8 @@ def gate(root, photos, run=subprocess.run):
         raise Refused(f"{failed.removeprefix('regen.py: FAILED at ') or 'regen.py'} schlägt fehl: {reason}")
 
 
-def deliver(root, specimen, facts, kept, open_pr):
-    branch = f"intake/{specimen}"
+def deliver(root, specimen, facts, kept, open_pr, branch=None):
+    branch = branch or f"intake/{specimen}"
     git(root, "add", "-A")
     message = (f"File {specimen}: owner photograph of {facts['language']} {facts['setCode']} {facts['number']} "
                f"(#656)\n\nFiled by the inbox intake script from the owner's assignment to "
@@ -353,43 +355,68 @@ def plan(root, folder, photos, corners=None):
     data = model(root)
     facts = printing_facts(data, job["itemId"])
     archive, summary = derive(Path(folder))
+    if job.get("sha256") and job["sha256"] != summary["jobSha256"]:
+        raise Refused("Die Fotodatei stimmt nicht mit der Freigabe überein.")
     known = registered(data).get(f"sha256:{summary['sha256']}")
     if known:
         raise Refused(f"Das Foto ist schon als {known} übernommen.")
     return job, corners, data, facts, archive, summary
 
 
-def main(argv=None):
+def file_job(root, args, planned):
+    job, corners, data, facts, archive, summary = planned
+    if git(root, "status", "--porcelain").stdout.strip():
+        raise Refused("Der Checkout hat ungesicherte Änderungen.")
+    branch = current_batch_branch(root) if args.batch else None
+    specimen = reserve(root, args.photos, archive, summary["sha256"], data, args.expected_specimen)
+    if branch is None:
+        git(root, "switch", "-q", "-c", f"intake/{specimen}", "origin/main")
+        data = model(root)
+        facts = printing_facts(data, job["itemId"])
+    files, kept = changes(data, specimen, job, corners, facts, summary, archive)
+    write_files(root, files)
+    if branch is None:
+        gate(root, args.photos)
+    branch = deliver(root, specimen, facts, kept, args.pr, branch)
+    return outcome(branch, specimen, job["itemId"], kept)
+
+
+def current_batch_branch(root):
+    branch = git(root, "branch", "--show-current").stdout.strip()
+    if not re.fullmatch(r"intake/night-[0-9a-f]{32}", branch):
+        raise Refused("Sammelübernahme braucht einen eigenen Nachtlauf-Branch.")
+    return branch
+
+
+def parse_args(argv):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("job", type=Path, help="the job folder in the inbox's data folder or its share")
     parser.add_argument("--photos", type=Path, required=True, help="checkout of m4s-ai/snoredex-photos")
     parser.add_argument("--corners", type=int, nargs=8, metavar="PX", help="instead of the job's approved corners")
-    parser.add_argument("--pr", action="store_true", help="push the branch and open the pull request")
+    delivery = parser.add_mutually_exclusive_group()
+    delivery.add_argument("--pr", action="store_true", help="push the branch and open the pull request")
+    delivery.add_argument("--batch", action="store_true", help="append one SPEC commit to the current nightly branch")
+    parser.add_argument("--expected-specimen", help="reuse only this reserved SPEC, verified by the archive hash")
     parser.add_argument("--dry-run", action="store_true", help="write nothing, print what would be filed")
     parser.add_argument("--result", type=Path, help="also write what was filed to this JSON file")
-    args = parser.parse_args(argv)
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
     corners = [args.corners[i:i + 2] for i in range(0, 8, 2)] if args.corners else None
     try:
-        job, corners, data, facts, archive, summary = plan(ROOT, args.job, args.photos, corners)
+        planned = plan(ROOT, args.job, args.photos, corners)
         if args.dry_run:
+            job, corners, data, facts, archive, summary = planned
             files, kept = changes(data, "SPEC-DRYRUN", job, corners, facts, summary, archive)
             print(json.dumps({"item": job["itemId"], "archiveSha256": summary["sha256"], "keeps": kept,
                               "files": sorted(files)}, indent=1))
             return 0
-        if git(ROOT, "status", "--porcelain").stdout.strip():
-            raise Refused("Der Checkout hat ungesicherte Änderungen.")
-        specimen = reserve(ROOT, args.photos, archive, summary["sha256"], data)
-        git(ROOT, "switch", "-q", "-c", f"intake/{specimen}", "origin/main")
-        data = model(ROOT)
-        facts = printing_facts(data, job["itemId"])
-        files, kept = changes(data, specimen, job, corners, facts, summary, archive)
-        write_files(ROOT, files)
-        gate(ROOT, args.photos)
-        branch = deliver(ROOT, specimen, facts, kept, args.pr)
+        result = file_job(ROOT, args, planned)
         if args.result:
-            args.result.write_text(json.dumps(outcome(branch, specimen, job["itemId"], kept)) + "\n",
-                                   encoding="utf-8", newline="\n")
-        print(branch)
+            args.result.write_text(json.dumps(result) + "\n", encoding="utf-8", newline="\n")
+        print(result["branch"])
     except Refused as error:
         print(f"Übernahme zurückgestellt: {error}", file=sys.stderr)
         return 2
