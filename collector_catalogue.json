@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-11-29",
-    "catalogueFingerprint": "sha256:7fbeba7dfc200058f157054c0be805796a70415abd94eb980cd2cbd659adeef1",
+    "catalogueFingerprint": "sha256:e8aa03333d2c8b0aab3d41afb211cfb76f188ae09168d6b21da34ac326f157eb",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://m4s-ai.github.io/snoredex-data/",
     "scope": {
@@ -50019,7 +50019,7 @@
       "legacyChecklistIds": [
         "s4-84-t-chinese-none-non-holo"
       ],
-      "active": true,
+      "active": false,
       "itemKind": "verified-printing",
       "progressClass": "current-known",
       "workId": "WORK:Snorlax-Gormandize-Body-Slam",
@@ -50147,7 +50147,9 @@
       "completenessEvidence": {
         "adjudicationId": "OAF-20261103-S4-84-zh-hant",
         "evidenceRefs": [
-          "https://github.com/m4s-ai/snoredex-data/issues/438"
+          "https://github.com/m4s-ai/snoredex-data/issues/438",
+          "https://api.tcgdex.net/v2/zh-tw/cards/S4-084",
+          "https://github.com/m4s-ai/snoredex-data/issues/711#issuecomment-7253567799"
         ]
       },
       "releaseDate": "2020-10-09",
@@ -100746,12 +100748,12 @@
       "setEditions": 469,
       "works": 42,
       "items": 972,
-      "activeItems": 910,
-      "inactiveItems": 62,
-      "verifiedPrintings": 909,
+      "activeItems": 909,
+      "inactiveItems": 63,
+      "verifiedPrintings": 908,
       "finishCandidates": 1,
       "researchPlaceholders": 0,
-      "currentKnown": 909,
+      "currentKnown": 908,
       "research": 1,
       "assets": 926
     },
@@ -100762,7 +100764,7 @@
     },
     "graphAccounting": {
       "cardReleases": 632,
-      "physicalPrintings": 909
+      "physicalPrintings": 908
     },
     "candidateProgressPolicy": {
       "progressClass": "research",
