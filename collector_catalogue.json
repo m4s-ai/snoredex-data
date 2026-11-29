@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-11-29",
-    "catalogueFingerprint": "sha256:c254f64801db0e483cf7105ce38f98b71894d3e42bb976bf5013eb4b4b085047",
+    "catalogueFingerprint": "sha256:5d325b4f40464585bd7ef3c0139ed9710b5ab1290afdc8bf7eb1901695b718cb",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://m4s-ai.github.io/snoredex-data/",
     "scope": {
@@ -37886,8 +37886,8 @@
       "releaseDatePrecision": "day",
       "releaseApproximate": false,
       "releaseSortKey": "2019-02-01|LOCALIZATION:WEST:de|teu|000000000171|claim:CLAIM:finish:PRINTING:4decec1898883f0fa19dfbda",
-      "imageAssetId": "asset-6e9a9ed3-7092-57e2-9e68-6f86a02d4cba",
-      "imageScope": "legacy-product",
+      "imageAssetId": "asset-81ce9974-718d-5622-9b3a-77cecd193528",
+      "imageScope": "exact-printing",
       "sourceLinks": [
         "https://api.tcgdex.net/v2/de/cards/sm9-171",
         "https://assets.pokemon.com/assets/cms2-de-de/pdf/trading-card-game/checklist/sm9_web_cardlist_de.pdf"
@@ -93862,6 +93862,20 @@
       }
     },
     {
+      "assetId": "asset-81ce9974-718d-5622-9b3a-77cecd193528",
+      "path": "verification/specimens/SPEC-1222.jpg",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1222.jpg",
+      "sha256": "sha256:0bfd04edba9b235d448af1b8254f2f78d115144320d3baf1d42cd424f5f9f848",
+      "mimeType": "image/jpeg",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Eevee & Snorlax GX — Team Up; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-820aa7eb-9b83-58b1-9cfe-9c0423aff570",
       "path": "verification/specimens/SPEC-1091.png",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1091.png",
@@ -100531,7 +100545,7 @@
       "researchPlaceholders": 0,
       "currentKnown": 933,
       "research": 1,
-      "assets": 924
+      "assets": 925
     },
     "predecessor": {
       "schema": "snoredex-checklist",
