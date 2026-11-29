@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1153,
+  "count": 1154,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -24402,6 +24402,33 @@
         ],
         "ownerAttestedAt": "2026-11-28",
         "basis": "The owner assigned this photograph to item-6750ff37-9dd6-5a1d-8545-de2bbbd813d5 (printing F0268-P01) in the private photo inbox on 2026-11-28."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1261",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-11-24, job bb1f00ac0d963b2c75f22b258e913da4f30f8dd1c7331a0e508232254e7d2af8.",
+      "setCode": "cs3D C",
+      "number": "117/170",
+      "variant": "base",
+      "language": "Chinese (Simplified)",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1261.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:3a217895d96af71462351be37325f83589b456b5bb0b9a2f411266d9e85613d1",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0059-P01 (Chinese (Simplified) cs3D C 117/170); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-11-28",
+      "citedBy": [
+        "F0059-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-11-28",
+        "basis": "The owner assigned this photograph to item-df7017fe-862e-5534-986c-27a6b887a1c9 (printing F0059-P01) in the private photo inbox on 2026-11-28."
       },
       "listingUrl": null
     }
