@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1158,
+  "count": 1159,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -24521,6 +24521,33 @@
         ],
         "ownerAttestedAt": "2026-11-28",
         "basis": "The owner assigned this photograph to item-9cec74ef-9ca6-5aa3-9728-fcde4ed81f4e (printing F0101-P02) in the private photo inbox on 2026-11-28."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1147",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-11-28, job 9322cee59c3a90a55204a328268d12bdec9790ab8a6ec2c9501f2ba96cc44ba7.",
+      "setCode": "DP1",
+      "number": "DPBP#174",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a JPEG, whose image data was filed unchanged; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1147.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:7144d3ca805d59b79bcd4841f4480bf53c01e7d1a5633da9a3fabaf9eab2e91a",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0101-P01 (Japanese DP1 DPBP#174); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-11-28",
+      "citedBy": [
+        "F0101-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-11-28",
+        "basis": "The owner assigned this photograph to item-85ba7f08-6408-5a93-bef4-33f4f61cbb58 (printing F0101-P01) in the private photo inbox on 2026-11-28."
       },
       "listingUrl": null
     }
