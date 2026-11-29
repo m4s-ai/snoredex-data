@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1155,
+  "count": 1157,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -24458,6 +24458,52 @@
         "basis": "The owner assigned this photograph to item-84043b5e-7142-53ea-a87b-0352754d74d7 (printing F0251-P01) in the private photo inbox on 2026-11-28."
       },
       "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1268",
+      "setCode": "S10b F",
+      "number": "056/071",
+      "variant": "base",
+      "language": "T-Chinese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Image supplied by the collection owner as a link in chat on 2026-11-29; native 540x760 WebP from the eBay image server, original bytes retained under verification/evidence/s10b-056-listing-photos-20261129/ and decoded losslessly to the filed PNG (pixel-identical). No GPS metadata (the Exif holds only resolution and orientation). No listing page address is known.",
+      "photograph": "SPEC-1268.png",
+      "photographSource": "https://i.ebayimg.com/images/g/6BsAAeSwXuVrAxON/s-l1600.webp",
+      "photographSha256": "sha256:5a3a5a3a9bcd281dcf39ef12d8f656c2e2eb736478c6934636571fd0422593d3",
+      "observed": "Complete Traditional Chinese Snorlax 卡比獸 face with printed set code s10bF, regulation mark F and number 056/071 R, Pokémon GO logo in the artwork. A pearly foil sheen is visible across the frame and the text area. A COMC grading-slab watermark lies over the lower card; the photograph is third-party, evidence for the pictured card only.",
+      "recordedAt": "2026-11-29",
+      "citedBy": [
+        "F0336-P01"
+      ],
+      "listingUrl": null,
+      "physicalObservation": {
+        "finish": "holo",
+        "foilPattern": null,
+        "basis": "Silvery-pink foil sheen is visible across the card frame and the text area outside the artwork; the printed s10bF 056/071 R is legible under the watermark. The pattern is not distinct enough to name."
+      }
+    },
+    {
+      "specimenId": "SPEC-1269",
+      "setCode": "s10b",
+      "number": "056/071",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Image supplied by the collection owner as a link in chat on 2026-11-29; native 720x960 WebP from the eBay image server, original bytes retained under verification/evidence/s10b-056-listing-photos-20261129/ and decoded losslessly to the filed PNG (pixel-identical). No GPS metadata (the Exif holds only resolution and orientation). No listing page address is known.",
+      "photograph": "SPEC-1269.png",
+      "photographSource": "https://i.ebayimg.com/images/g/S4IAAeSwoipplo4K/s-l1600.webp",
+      "photographSha256": "sha256:b4b6d8ccf8c6617d101d894d64991cfb711b18c0435a6a71d58b921da812a9a9",
+      "observed": "Complete Japanese カビゴン face lying on dark fabric, printed set code s10b, regulation mark F and number 056/071 R, Pokémon GO logo in the artwork. Vertical rainbow foil bands run across the artwork window and the frame. The photograph is third-party, evidence for the pictured card only.",
+      "recordedAt": "2026-11-29",
+      "citedBy": [
+        "F0334-P02"
+      ],
+      "listingUrl": null,
+      "physicalObservation": {
+        "finish": "holo",
+        "foilPattern": "vertical-line",
+        "basis": "Vertical rainbow foil bands are visible across the artwork window and the card frame; the printed s10b 056/071 R is legible."
+      }
     }
   ]
 }
