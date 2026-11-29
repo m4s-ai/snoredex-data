@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1151,
+  "count": 1152,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -24348,6 +24348,33 @@
         ],
         "ownerAttestedAt": "2026-11-28",
         "basis": "The owner assigned this photograph to item-74a669ac-ac3f-5115-82d9-adda905cb5c5 (printing F0311-P02) in the private photo inbox on 2026-11-28."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1208",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-11-24, job cd086f64d44d7a9bd17dcf89c9b2367dd23cc3224e749c002ea26218af457839.",
+      "setCode": "ma6 T",
+      "number": "121/130",
+      "variant": "base",
+      "language": "Thai",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1208.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:e50a83b857d302abf069aabd49270d44a1d247c0599a1ca52c1f01560f0ae33f",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing TH:MA6 T:121/130:base (Thai ma6 T 121/130); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-11-28",
+      "citedBy": [
+        "TH:MA6 T:121/130:base"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-11-28",
+        "basis": "The owner assigned this photograph to item-d524bb45-af9a-5a9a-ba66-5e47d5d32c6e (printing TH:MA6 T:121/130:base) in the private photo inbox on 2026-11-28."
       },
       "listingUrl": null
     }

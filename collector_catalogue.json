@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-11-29",
-    "catalogueFingerprint": "sha256:c254f64801db0e483cf7105ce38f98b71894d3e42bb976bf5013eb4b4b085047",
+    "catalogueFingerprint": "sha256:d2563f53ac3b0d6fd5179a51d22a9d9bc34a0cc8113e34cfca4a78621d214f23",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://m4s-ai.github.io/snoredex-data/",
     "scope": {
@@ -87021,7 +87021,8 @@
       "finishUnitId": null,
       "sourceClaimRefs": [
         "CLAIM:source-first:TH:MA6 T:121/130:base",
-        "CLAIM:specimen:SPEC-0516"
+        "CLAIM:specimen:SPEC-0516",
+        "CLAIM:specimen:SPEC-1208"
       ],
       "localizationId": "LOCALIZATION:TH:th",
       "cardName": "Snorlax",
@@ -87062,7 +87063,7 @@
       "releaseDatePrecision": "day",
       "releaseApproximate": false,
       "releaseSortKey": "2026-09-16|LOCALIZATION:TH:th|ma000000000006 t|000000000121|claim:CLAIM:specimen:SPEC-0516",
-      "imageAssetId": "asset-b2fe143e-ed37-540e-8d92-99e917e802df",
+      "imageAssetId": "asset-0f0ab583-e9ae-5276-b91c-64e6f577b7e9",
       "imageScope": "exact-printing",
       "sourceLinks": [
         "https://asia.pokemon-card.com/th/archive/special/card/ma6/",
@@ -88185,6 +88186,20 @@
       "mimeType": "image/png",
       "imageScope": "card-release",
       "altTextBasis": "Snorlax — Jungle; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-0f0ab583-e9ae-5276-b91c-64e6f577b7e9",
+      "path": "verification/specimens/SPEC-1208.jpg",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1208.jpg",
+      "sha256": "sha256:e50a83b857d302abf069aabd49270d44a1d247c0599a1ca52c1f01560f0ae33f",
+      "mimeType": "image/jpeg",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Snorlax — 30th CELEBRATION; exact-printing",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -100531,7 +100546,7 @@
       "researchPlaceholders": 0,
       "currentKnown": 933,
       "research": 1,
-      "assets": 924
+      "assets": 925
     },
     "predecessor": {
       "schema": "snoredex-checklist",
