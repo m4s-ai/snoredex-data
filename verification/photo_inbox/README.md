@@ -421,7 +421,9 @@ waiting or running, failed, done. Each run shows a thumbnail that jumps to its p
 printing, where it came from (the button or the nightly round), its start and end, the step it is at or
 stopped at and the steps done, and links to its intake PR, its alias PR and its short link. A failed one
 shows the error the run stored and "Erneut versuchen", the same `POST /jobs/<id>/intake` as on the
-photo. Above them stands the last nightly round with the number of jobs it started; without a runner
+photo. A retry of a filing whose intake PR never merged files it again on the current main, with the
+frozen approval and the same SPEC, and replaces only the run's own commit on that PR: a red check or a
+conflict on the old head is never retried in place. Above them stands the last nightly round with the number of jobs it started; without a runner
 the tab says so. It reads only; the run records `origin`, `queuedAt`, `startedAt` and `finishedAt` for
 it, the night `.work/nightly.json`. The Pages link identifies the latest known dispatch, including
 failed attempts. The completed steps show whether publication succeeded. Approvals, pushed commits
