@@ -49,8 +49,8 @@ suggestion never assigns, files, posts or approves anything.
    ```
 
    Name several only when the photo cannot tell them apart, and say in the reading what would decide
-   it, such as "finish not visible: holo or reverse holo". A single candidate fills the owner's
-   printing field; several wait for the owner's pick. Submitting again replaces your suggestion.
+   it, such as "finish not visible: holo or reverse holo". The owner picks a candidate and saves;
+   nothing is prefilled. Submitting again replaces your suggestion.
 5. Skip a photo you cannot identify: several cards, no legible number, or no catalogue row that fits.
    List those for the owner with the reason instead of guessing. A card missing from the catalogue is
    a catalogue question, not a suggestion.

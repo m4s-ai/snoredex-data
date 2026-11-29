@@ -1121,7 +1121,7 @@ def item_agent_view(page):
     assert page.locator("#jobs li.job").count() == 1
     assert "Von Claude vorgeschlagen" in card.locator(".item-agent-status").text_content()
     picks = card.locator(".item-agent-picks button")
-    assert picks.count() == 2 and card.locator("input[name=item]").input_value() == "", "two candidates: the owner picks"
+    assert picks.count() == 2 and card.locator("input[name=item]").input_value() == "", "never prefilled: a saved note assigns nothing"
     picks.nth(1).click()
     label = picks.nth(1).text_content()
     assert card.locator("input[name=item]").input_value() == label

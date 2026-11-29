@@ -164,7 +164,8 @@ function jobItem(job) {
   return item;
 }
 
-// an agent's candidate printings (#710): a pick only fills the field, the owner's "Speichern" assigns
+// an agent's candidate printings (#710): never prefilled, so saving a note cannot assign one unseen;
+// a pick only fills the field and the owner's "Speichern" assigns
 function showItemSuggestion(item, job) {
   const box = item.querySelector(".item-agent");
   const suggestion = !job.itemId && !job.filedAs ? job.itemSuggestion : null;
@@ -184,7 +185,6 @@ function showItemSuggestion(item, job) {
     };
     return button;
   }));
-  if (!several && !form.item.value) form.item.value = itemLabel(suggestion.candidates[0]);
 }
 
 // --- printing picker: every typed word must match, German language names and "Stempel" included ---
