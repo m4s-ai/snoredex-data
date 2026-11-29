@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-11-29",
-    "catalogueFingerprint": "sha256:c254f64801db0e483cf7105ce38f98b71894d3e42bb976bf5013eb4b4b085047",
+    "catalogueFingerprint": "sha256:8fff96306ec8061ed094f96a7c0e6019abea7b2898ac913479abd1388d4c2044",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://m4s-ai.github.io/snoredex-data/",
     "scope": {
@@ -87338,7 +87338,8 @@
       "finishUnitId": null,
       "sourceClaimRefs": [
         "CLAIM:source-first:WEST:30C FR:119/128:base",
-        "CLAIM:specimen:SPEC-0509"
+        "CLAIM:specimen:SPEC-0509",
+        "CLAIM:specimen:SPEC-1213"
       ],
       "localizationId": "LOCALIZATION:WEST:fr",
       "cardName": "Snorlax",
@@ -87372,7 +87373,7 @@
       "releaseDatePrecision": "day",
       "releaseApproximate": false,
       "releaseSortKey": "2026-09-16|LOCALIZATION:WEST:fr|000000000030c fr|000000000119|claim:CLAIM:specimen:SPEC-0509",
-      "imageAssetId": "asset-6b915612-79eb-5405-9415-196bc505f1fa",
+      "imageAssetId": "asset-0ac34e00-5725-5761-926b-27c1bde45e06",
       "imageScope": "exact-printing",
       "sourceLinks": [
         "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/fr-fr/2M6P_FR_119-2x.png",
@@ -88017,6 +88018,20 @@
       "mimeType": "image/jpeg",
       "imageScope": "exact-printing",
       "altTextBasis": "Hop's Snorlax — Escarlata y Púrpura-Cartas promo; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-0ac34e00-5725-5761-926b-27c1bde45e06",
+      "path": "verification/specimens/SPEC-1213.jpg",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1213.jpg",
+      "sha256": "sha256:66cf3ae6b2ea9c88020509fcfe9e63a13e38a84dc91adab1b2bcf8750e6e3f1d",
+      "mimeType": "image/jpeg",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Snorlax — 30ᵉ Anniversaire; exact-printing",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -100531,7 +100546,7 @@
       "researchPlaceholders": 0,
       "currentKnown": 933,
       "research": 1,
-      "assets": 924
+      "assets": 925
     },
     "predecessor": {
       "schema": "snoredex-checklist",
