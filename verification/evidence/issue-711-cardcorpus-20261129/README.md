@@ -16,24 +16,29 @@ that hold a card linked to species 143. Those files are not committed (121 MB).
 
 ## Method
 
-- **Card.** An item matches a CardCorpus card with the same language (CardCorpus `es` is `es-ES`),
-  the same collector number without leading zeros, and a set whose `code` or `printedCode` equals
-  the item's `localSetCode` or printed set code, compared with punctuation and spaces removed. If
-  that finds nothing, a second pass tries the same language, number and printed set size (`match`
-  is then `number+total`).
+- **Card.** An item matches a CardCorpus card with the same language (CardCorpus `es` is `es-ES`)
+  and the same collector number without leading zeros, in this order. First comes a set whose `code`
+  or `printedCode` equals the item's `localSetCode` (`match: code`), then a set whose English or
+  local name equals the item's `localSetName` (`set-name`). Codes and names are compared without
+  accents, punctuation or spaces. Next is the edition's printed set code, but only where it is the
+  same code with a locality marker (`printed-code`), and last the printed set size (`number+total`).
+  A reprint edition whose printed code is another set's, such as Battle Academy 2020 printing
+  `HIF 50/68`, has only the first two steps: its number and size are those of the card it reprints,
+  so a later step would pick the original release.
 - **Variant.** A matched item has a CardCorpus variant of the same finish family when the families
   agree. CardCorpus `holo`, `cosmos_holo`, `vertical_line_holo` and `crosshatch_holo` count as holo.
   `reverse_holo`, `poke_ball`, `master_ball`, `energy_symbol` and `mirror_holo` count as reverse.
-  `non_holo` and `glossy` count as non-holo. The edition must not conflict, and a CardCorpus
-  `stamp` must match an item with a `distribution-promo` marking. A variant with no finish matches
-  any finish.
+  `non_holo` and `glossy` count as non-holo. The edition must not conflict. The stamp must agree:
+  none, a stamp, or a Staff stamp (CardCorpus `stamp` containing `staff`; for an item, a
+  `distribution-promo` marking, Staff when its text or the distribution kind names Staff). A variant
+  with no finish matches any finish.
 
 ## Fields
 
 | Field | Meaning |
 |---|---|
 | `items[].result` | `variant-match`, `card-match-variant-differs` or `unmatched` |
-| `items[].match` | `code` or `number+total`, or `none` |
+| `items[].match` | `code`, `set-name`, `printed-code`, `number+total`, or `none` |
 | `items[].cardcorpusCard` | the matched card: set id, card id, printed number, release date (`releasedInferred` when CardCorpus marks it `inferred`) and its variants; `pictureOwn` says whether the variant has its own image rather than another variant's |
 | `cardcorpusWithoutItem` | CardCorpus cards linked to species 143 that no item matched |
 
