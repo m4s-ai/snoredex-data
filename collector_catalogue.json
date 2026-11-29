@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-11-29",
-    "catalogueFingerprint": "sha256:c254f64801db0e483cf7105ce38f98b71894d3e42bb976bf5013eb4b4b085047",
+    "catalogueFingerprint": "sha256:8b456732fbe8ca15871f4be27024fd1b609872af2a12a06d35f11c4ed0d12150",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://m4s-ai.github.io/snoredex-data/",
     "scope": {
@@ -86014,7 +86014,8 @@
       "sourcePrintingId": null,
       "finishUnitId": null,
       "sourceClaimRefs": [
-        "CLAIM:source-first:ID:MA4 I:091/123:base"
+        "CLAIM:source-first:ID:MA4 I:091/123:base",
+        "CLAIM:specimen:SPEC-1189"
       ],
       "localizationId": "LOCALIZATION:ID:id",
       "cardName": "Snorlax",
@@ -86048,8 +86049,8 @@
       "releaseDatePrecision": "day",
       "releaseApproximate": false,
       "releaseSortKey": "2026-04-03|LOCALIZATION:ID:id|ma000000000004 i|000000000091|claim:CLAIM:source-first:ID:MA4 I:091/123:base",
-      "imageAssetId": null,
-      "imageScope": "unknown",
+      "imageAssetId": "asset-161899ff-b7f6-536f-874a-cbaf200fc53c",
+      "imageScope": "exact-printing",
       "sourceLinks": [
         "https://asia.pokemon-card.com/id/card-search/detail/18362/",
         "https://asia.pokemon-card.com/id/card-img/id00018362.png",
@@ -88521,6 +88522,20 @@
       "mimeType": "image/png",
       "imageScope": "card-release",
       "altTextBasis": "Italian Snorlax Doll — PAR 175/182; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-161899ff-b7f6-536f-874a-cbaf200fc53c",
+      "path": "verification/specimens/SPEC-1189.jpg",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1189.jpg",
+      "sha256": "sha256:ea0dcb0d2aba99ab1c60a8d0d6314086c94738b6b84a490d2a8415588dfac856",
+      "mimeType": "image/jpeg",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Snorlax — Ledakan Peniada; exact-printing",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -100531,7 +100546,7 @@
       "researchPlaceholders": 0,
       "currentKnown": 933,
       "research": 1,
-      "assets": 924
+      "assets": 925
     },
     "predecessor": {
       "schema": "snoredex-checklist",
