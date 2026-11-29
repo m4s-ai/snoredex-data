@@ -720,7 +720,10 @@ def main() -> int:
           .filter(row => ['30C EN','30C LA','30thC','M6a'].includes(row.setCode))""")
         check("source-first anniversary releases reach the main table with distinct localities",
               {row['setCode'] for row in localized} == {'30C EN','30C LA','30thC','M6a'}
-              and all(row['image'] and row['dateSort'] == '2026-09-16' for row in localized)
+              and all(row['dateSort'] == '2026-09-16' for row in localized)
+              # a specimen-backed row shows its photo; a source-first row may have no retained image (#756)
+              and all(row['image'] for row in localized if row['printingIds'][0].startswith('PHYSICAL:specimen:'))
+              and any(row['image'] for row in localized if row['setCode'] == 'M6a')
               and next(row for row in localized if row['setCode'] == '30C LA')['langCodes'] == ['ES-LA'],
               f"Localized anniversary rows: {localized}")
 
