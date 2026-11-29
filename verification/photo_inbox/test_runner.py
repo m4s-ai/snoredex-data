@@ -415,8 +415,8 @@ def keeps_the_branch():
         moved = commit_on(data, temp, "intake/SPEC-0001")
         github.result = "success"
         go(root, github, data, photos)
-        state = runner.read_state(root / JOB)
-        assert state["status"] == "failed" and state["step"] == "merge" and "anderen Stand" in state["error"], state
+        state = runner.read_state(root / JOB)  # the re-filing refuses to push over it
+        assert state["status"] == "failed" and state["step"] == "intake" and "fremden Stand" in state["error"], state
         assert github.merged == [] and git("--git-dir", data, "rev-parse", "intake/SPEC-0001") == moved
     with TemporaryDirectory() as temp:  # merged by hand meanwhile: no new action
         root, data, photos = setup(temp)
@@ -434,7 +434,7 @@ def keeps_the_branch():
         go(root, github, data, photos)
         state = runner.read_state(root / JOB)
         runner.write_state(root / JOB, dict(state, pushed=["e" * 40, *state["pushed"]]))
-        github.result, github.stale_heads = "success", ["e" * 40]
+        github.result, github.stale_heads = "success", ["e" * 40, "e" * 40]  # the re-filing's look, then the merge's
         go(root, github, data, photos)
         assert runner.read_state(root / JOB)["status"] == "done" and github.merged[0] == state["pr"], "waited for it"
     with TemporaryDirectory() as temp:  # a main that requires no check proves nothing about the gate
@@ -444,6 +444,26 @@ def keeps_the_branch():
         go(root, github, data, photos)
         state = runner.read_state(root / JOB)
         assert state["status"] == "failed" and "keine Pflichtchecks" in state["error"] and github.merged == [], state
+
+
+def red_ci_then_main_moves():
+    """A filing whose CI was red, while main moved on: the retry files again on the current main, under the
+    same SPEC, on the same pull request, and merges once the new head is green."""
+    with TemporaryDirectory() as temp:
+        root, data, photos = setup(temp)
+        github = StandIn(data, checks="failure")
+        go(root, github, data, photos)
+        first = runner.read_state(root / JOB)
+        assert first["status"] == "failed" and first["step"] == "merge", first
+        commit_on(data, temp, "main")
+        github.result = "success"
+        go(root, github, data, photos)
+        state = runner.read_state(root / JOB)
+        assert state["status"] == "done", state
+        assert Path(os.environ["FAKE_COUNT"]).read_text() == "2", "filed again on the current main"
+        assert state["prHead"] != first["prHead"] and state["pr"] == first["pr"] == github.merged[0], state
+        assert git("--git-dir", photos, "rev-list", "--count", "main") == "2", "one archive copy, reused"
+        assert git("--git-dir", data, "show", "main:foreign.txt") == "main", "main's newer commit is kept"
 
 
 def commit_on(data_remote, temp, branch):
@@ -853,6 +873,7 @@ def main():
     keeps_the_branch()
     worker_survives_a_trashed_job()
     red_ci_and_refusal()
+    red_ci_then_main_moves()
     alias_already_recorded()
     further_evidence()
     approval_holds()
