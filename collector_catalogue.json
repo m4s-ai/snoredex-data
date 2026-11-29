@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-11-29",
-    "catalogueFingerprint": "sha256:04e7a6c97078c75fd7e05fc70d0643be30b49005d6b46e202e64bbacd40a7022",
+    "catalogueFingerprint": "sha256:028d0fdf1aba5c9048cf3645bd413b46e35bb2721e8eae4ff44e66245a12bac2",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://m4s-ai.github.io/snoredex-data/",
     "scope": {
@@ -46180,8 +46180,8 @@
       "releaseDatePrecision": "day",
       "releaseApproximate": false,
       "releaseSortKey": "2020-02-07|LOCALIZATION:WEST:pt|ssh|000000000142|claim:CLAIM:finish:PRINTING:33cc37e0a3f0fcbd3313e4cb",
-      "imageAssetId": "asset-e1a8d91e-773f-5cc2-97bb-f1902ba9872e",
-      "imageScope": "legacy-product",
+      "imageAssetId": "asset-41c48dc8-3a7c-5d2e-ab13-7ac4dc7de57b",
+      "imageScope": "exact-printing",
       "sourceLinks": [
         "https://api.tcgdex.net/v2/pt/cards/swsh1-142"
       ],
@@ -90502,6 +90502,20 @@
       }
     },
     {
+      "assetId": "asset-41c48dc8-3a7c-5d2e-ab13-7ac4dc7de57b",
+      "path": "verification/specimens/SPEC-1262.jpg",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1262.jpg",
+      "sha256": "sha256:4686fdff2c01445377a6c38cbbeccfea8c7a491fedf3259d12ff841300e544c5",
+      "mimeType": "image/jpeg",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Snorlax VMAX — Sword & Shield; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-41f69643-09dc-59b6-9b27-70683e563ca1",
       "path": "verification/specimens/SPEC-0216.jpg",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-0216.jpg",
@@ -100545,7 +100559,7 @@
       "researchPlaceholders": 0,
       "currentKnown": 933,
       "research": 1,
-      "assets": 925
+      "assets": 926
     },
     "predecessor": {
       "schema": "snoredex-checklist",
