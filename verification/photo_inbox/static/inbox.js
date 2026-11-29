@@ -149,6 +149,7 @@ function jobItem(job) {
   form.specimen.value = job.specimenHint || "";
   form.item.value = itemLabel(job.itemId);
   wirePicker(form.item, item.querySelector(".picks"));
+  showItemSuggestion(item, job);
   form.note.value = job.note || "";
   form.addEventListener("submit", (event) => describe(event, item));
   const remove = item.querySelector(".delete");
@@ -161,6 +162,29 @@ function jobItem(job) {
   item.querySelector(".intake-start").onclick = () => startIntake(item);
   showJob(item, job);
   return item;
+}
+
+// an agent's candidate printings (#710): a pick only fills the field, the owner's "Speichern" assigns
+function showItemSuggestion(item, job) {
+  const box = item.querySelector(".item-agent");
+  const suggestion = !job.itemId && !job.filedAs ? job.itemSuggestion : null;
+  box.hidden = !suggestion;
+  if (!suggestion) return;
+  const form = item.querySelector("form");
+  const several = suggestion.candidates.length > 1;
+  box.querySelector(".item-agent-status").textContent = `Von ${suggestion.by} vorgeschlagen` +
+    (several ? ", der beste zuerst" : "") + `. Gelesen: ${suggestion.reading}. Prüfe den Druck und speichere ihn.`;
+  box.querySelector(".item-agent-picks").replaceChildren(...suggestion.candidates.map((itemId) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = itemLabel(itemId);
+    button.onclick = () => {
+      form.item.value = itemLabel(itemId);
+      form.item.focus();
+    };
+    return button;
+  }));
+  if (!several && !form.item.value) form.item.value = itemLabel(suggestion.candidates[0]);
 }
 
 // --- printing picker: every typed word must match, German language names and "Stempel" included ---
@@ -544,6 +568,7 @@ async function describe(event, item) {
     // a filed job keeps the catalogue's SPEC and printing, so show what was stored
     form.specimen.value = reply.specimenHint || "";
     form.item.value = itemLabel(reply.itemId);
+    showItemSuggestion(item, reply);
     resetCorners(item, reply);
     showJob(item, reply);
     saved.className = "saved ok";
@@ -573,8 +598,9 @@ const JOB_VIEWS = {
   unclassified: (job) => !job.itemId && !job.filedAs,
   filed: (job) => Boolean(job.filedAs),
   agent: (job) => Boolean(job.cornersBy && !job.corners && !job.filedAs),
+  "item-agent": (job) => Boolean(job.itemSuggestion && !job.itemId && !job.filedAs),
 };
-const forOwner = (job) => JOB_VIEWS.open(job) || JOB_VIEWS.agent(job);
+const forOwner = (job) => JOB_VIEWS.open(job) || JOB_VIEWS.agent(job) || JOB_VIEWS["item-agent"](job);
 
 async function showJobs() {
   try {

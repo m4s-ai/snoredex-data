@@ -51,7 +51,7 @@ to the card's edge. Approval stays the owner's: a suggestion never files, posts 
 
 ## Boundaries
 
-- Corners only. The printing assignment, the number check, intake, posting and permalinks have their
+- Corners only. The printing suggestion ([snoredex-inbox-items](../snoredex-inbox-items/SKILL.md)), the printing assignment, the number check, intake, posting and permalinks have their
   own flows and are untouched.
 - Never call `POST /jobs/<id>/corners`. That is the owner's approval.
 - The photos are the owner's private originals. Keep the scratch folder out of every repository and

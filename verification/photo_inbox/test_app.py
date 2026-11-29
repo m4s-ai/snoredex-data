@@ -24,6 +24,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 from waitress.server import create_server
 
+import agent_items
 import app as app_module
 import corners as card_corners
 from app import create_app
@@ -738,6 +739,7 @@ def corner_checks(root, repo):
     error = max(abs(a - b) for quad in found["candidates"][:1] for p, q in zip(quad, CARD) for a, b in zip(p, q))
     assert error <= 0.02 * 1080, found["candidates"]
     agent_checks(client, job)
+    item_agent_checks(client, root)
     approve = lambda corners: client.post(f"/jobs/{job}/corners", json={"corners": corners})
     assert approve(CARD).status_code == 400, "no printing, no corners"
     client.post(f"/jobs/{job}", json={"itemId": ITEMS["none"]})
@@ -797,6 +799,28 @@ def agent_checks(client, job):
         assert card_corners.refine(Image.new("RGB", (1700, 2300)), [[x + 0.4, y] for x, y in CARD]) == CARD
     finally:
         sys.modules["cv2"] = opencv
+
+
+def item_agent_checks(client, root):
+    """An agent's candidate printings are offered for a photo without one, never assigned (#710)."""
+    job = post(client, card_photo(number="7/64")).json["id"]
+    suggest = lambda body: client.post(f"/jobs/{job}/item/agent", json=body)
+    good = {"candidates": [ITEMS["none"], ITEMS["assigned"]], "by": "Claude", "reading": "JU 1/64, Snorlax, English"}
+    for broken, why in ((dict(good, candidates=[]), "at least one"), (dict(good, candidates=[ITEMS["none"]] * 2), "distinct"),
+                        (dict(good, candidates=[ITEMS["none"]] * 6), "at most five"),
+                        (dict(good, candidates=["item-retired"]), "an active printing"),
+                        (dict(good, candidates=[{"itemId": ITEMS["none"]}]), "itemIds, not objects"),
+                        (dict(good, by=" "), "the agent names itself"), (dict(good, reading=""), "what it read"),
+                        (dict(good, reading="x" * 241), "a short reading")):
+        assert suggest(broken).status_code == 400, why
+    listed = suggest(good).json
+    assert listed["itemSuggestion"]["candidates"] == good["candidates"] and listed["itemSuggestion"]["by"] == "Claude"
+    assert listed.get("itemId") is None and not listed["described"], "a suggestion, never an assignment"
+    assert json.loads((root / job / "item-agent.json").read_text(encoding="utf-8"))["reading"] == good["reading"]
+    client.post(f"/jobs/{job}", json={"itemId": ITEMS["assigned"]})  # the owner picks the second
+    assert suggest(good).status_code == 409, "a photo with a printing needs no suggestion"
+    rows = [{"label": "JU 1/64 · English · Holo", "language": "English"}, {"label": "JU 2/64 · Deutsch", "language": "German"}]
+    assert agent_items.matches(rows, ["ju", "ENGLISH"]) == rows[:1] and agent_items.matches(rows, ["déutsch"]) == rows[1:]
 
 
 def number_checks(client, root):
@@ -989,6 +1013,7 @@ def browser_checks(root, files, repo, command, photos):
             trash_page(page, new)
             corner_page(page, root)
             agent_view(page)
+            item_agent_view(page)
             posts_page(page, root, uploader)
             assert page.evaluate("document.documentElement.scrollWidth") <= 375, "no sideways scroll on a phone"
             tab_checks(page, url)
@@ -1078,6 +1103,34 @@ def agent_view(page):
     page.locator(f'li.job[data-job="{job}"]').wait_for()
     shown = page.locator("#jobs li.job").count()
     assert shown == 1 and page.locator("#count-fotos").text_content() != "0", ("described, yet the owner's", shown)
+    page.select_option("#job-view", "all")
+
+
+def item_agent_view(page):
+    """An agent's printing waits in its own view; a pick only fills the field, saving assigns it (#710)."""
+    base = page.url.split("#")[0]
+    job = page.request.post(base + "uploads", data=card_photo(number="9/64"),
+                            headers={"Content-Type": "application/octet-stream"}).json()["id"]
+    body = {"candidates": [ITEMS["none"], ITEMS["assigned"]], "by": "Claude", "reading": "JU 1/64, Snorlax"}
+    page.request.post(base + f"jobs/{job}/item/agent", data=json.dumps(body), headers={"Content-Type": "application/json"})
+    page.goto(base + "#fotos")
+    page.reload()
+    page.select_option("#job-view", "item-agent")
+    card = page.locator(f'li.job[data-job="{job}"]')
+    card.wait_for()
+    assert page.locator("#jobs li.job").count() == 1
+    assert "Von Claude vorgeschlagen" in card.locator(".item-agent-status").text_content()
+    picks = card.locator(".item-agent-picks button")
+    assert picks.count() == 2 and card.locator("input[name=item]").input_value() == "", "two candidates: the owner picks"
+    picks.nth(1).click()
+    label = picks.nth(1).text_content()
+    assert card.locator("input[name=item]").input_value() == label
+    listed = page.request.get(base + "jobs").json()["jobs"]
+    assert next(row for row in listed if row["id"] == job).get("itemId") is None, "a pick alone assigns nothing"
+    card.locator("button[type=submit]").click()
+    card.locator(".item-agent").wait_for(state="hidden")
+    listed = page.request.get(base + "jobs").json()["jobs"]
+    assert next(row for row in listed if row["id"] == job)["itemId"] == ITEMS["assigned"]
     page.select_option("#job-view", "all")
 
 

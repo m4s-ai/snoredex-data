@@ -76,6 +76,22 @@ def description(form, items=None):
     return {"specimenHint": specimen or None, "note": note, "itemId": item or None}
 
 
+def item_suggestion(form, items):
+    """An agent's candidate printings, best first, and what it read off the card (#710)."""
+    candidates = form.get("candidates")
+    by = str(form.get("by") or "").strip()[:40]
+    reading = str(form.get("reading") or "").strip()
+    if not isinstance(candidates, list) or not 1 <= len(candidates) <= 5 \
+            or not all(isinstance(candidate, str) and candidate in items for candidate in candidates) \
+            or len(set(candidates)) < len(candidates):
+        raise ValueError("Nenne ein bis fünf verschiedene Drucke aus dem Katalog, den besten zuerst.")
+    if not by:
+        raise ValueError("Gib an, welcher Agent den Druck vorschlägt.")
+    if not reading or len(reading) > 240:
+        raise ValueError("Gib an, was auf der Karte zu lesen ist (bis 240 Zeichen).")
+    return {"candidates": candidates, "by": by, "reading": reading}
+
+
 def check_jpeg(path):
     try:
         with Image.open(path, formats=("JPEG",)) as image:
@@ -164,7 +180,9 @@ def job_summary(folder, catalogue=None):
     described = bool(job.get("specimenHint") or job.get("note") or job.get("itemId"))
     agent = folder / "corners-agent.json"
     by = json.loads(agent.read_text(encoding="utf-8"))["by"] if agent.is_file() else None
-    return dict(job, receivedAt=received, described=described, filedAs=filed, cornersBy=by)
+    printing = folder / "item-agent.json"
+    suggestion = json.loads(printing.read_text(encoding="utf-8")) if printing.is_file() else None
+    return dict(job, receivedAt=received, described=described, filedAs=filed, cornersBy=by, itemSuggestion=suggestion)
 
 
 def adopt_filing(folder, job, received, specimen, item_id):
@@ -668,6 +686,23 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
             quad = approved_corners(rough, size)
         write_json(folder / "corners-agent.json", {"corners": quad, "by": by, "at": now()})
         return jsonify(suggested_corners(folder))
+
+    @app.post("/jobs/<job_id>/item/agent")
+    def agent_item(job_id):
+        """An agent's candidate printings for a photo without one, best first, with what it read off the card;
+        never an assignment, which stays the owner's "Speichern" (#710)."""
+        folder = job_folder(root, job_id)
+        if catalogue is None:
+            return jsonify(error="Vorschläge brauchen einen Katalog (--repo)."), 503
+        job = json.loads((folder / "job.json").read_text(encoding="utf-8"))
+        if job.get("itemId") or catalogue.filed_as(folder):
+            return jsonify(error="Das Foto hat schon einen Druck."), 409
+        try:
+            suggestion = item_suggestion(request.get_json(silent=True) or {}, catalogue.active_items())
+        except ValueError as error:
+            return jsonify(error=str(error)), 400
+        write_json(folder / "item-agent.json", dict(suggestion, at=now()))
+        return jsonify(with_intake(job_summary(folder, catalogue), folder, runner))
 
     @app.post("/jobs/<job_id>/number")
     def confirm_number(job_id):
