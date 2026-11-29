@@ -881,6 +881,61 @@ def month_dates(model: dict) -> tuple[int, list]:
                    lambda t: f"{t[0]}: {t[1]['releaseDate']}")
 
 
+# a distribution rarity carries the number of the run card it reprints and is no run member (AGENTS.md)
+DISTRIBUTION_RARITIES = {"Promo", "Prize Pack Series", "Oversized", "World Championship Deck", "Online Code Card"}
+
+
+def early_run_card(printing: dict, editions: dict) -> bool:
+    edition = editions.get(printing["setEditionId"]) or {}
+    run_card = not printing.get("distribution") and (printing.get("rarity") or {}).get("display") not in DISTRIBUTION_RARITIES
+    return run_card and bool(printing.get("releaseDate") and edition.get("releaseDate"))         and printing["releaseDate"] < edition["releaseDate"]
+
+
+def early_run_cards(model: dict) -> tuple[int, list]:
+    """D2: a run card is not dated before its own set edition: it reached the shops with that edition.
+    An earlier date is another locality's start carried over, never this edition's evidence."""
+    editions = {e["setEditionId"]: e for e in rows(model, ED)}
+    return failing(rows(model, P), lambda r: early_run_card(r, editions),
+                   lambda r: f"{r['itemId']}: {r['releaseDate']} before {editions[r['setEditionId']]['releaseDate']}")
+
+
+def early_card(m: dict) -> None:
+    editions = {e["setEditionId"]: e for e in rows(m, ED)}
+    item = edit(m, P, lambda r: not r.get("releaseDate") and not r.get("distribution")
+                and (r.get("rarity") or {}).get("display") not in DISTRIBUTION_RARITIES
+                and (editions.get(r["setEditionId"]) or {}).get("releaseDate", "0") > "1997")
+    item.update(releaseDate="1996-01-09", releaseDatePrecision="day", releaseApproximate=False)
+
+
+def inherited_date_sources(model: dict) -> list:
+    """(item, its dateSource, the edition event's source URL) for every item dated by its set edition."""
+    printings = {r["itemId"]: r for r in rows(model, P)}
+    editions = {e["setEditionId"]: e for e in rows(model, ED)}
+    events = {e["releaseEventId"]: e for e in rows(model, EV)}
+    found = []
+    for row in rows(model, "evidence.printings"):
+        printing = printings.get(row["itemId"])
+        if printing is None or printing.get("releaseDate"):
+            continue  # an unknown item is the reference rule's; an own date brings its own source
+        event = events.get((editions.get(printing["setEditionId"]) or {}).get("releaseEventId")) or {}
+        found.append((row["itemId"], row.get("dateSource"), event.get("sourceUrl")))
+    return found
+
+
+def inherited_date_source(model: dict) -> tuple[int, list]:
+    """D3: an item dated by its set edition cites that edition's source: the page links the date to it,
+    so an item's own older source must not outlive a corrected edition date. An event without URL is RE1's."""
+    return failing(inherited_date_sources(model), lambda t: t[2] is not None and (t[1] or {}).get("url") != t[2],
+                   lambda t: f"{t[0]}: {(t[1] or {}).get('url')} instead of {t[2]}")
+
+
+def stale_date_source(m: dict) -> None:
+    item_id = next(t[0] for t in inherited_date_sources(m) if t[2])
+    edit(m, "evidence.printings", lambda r: r["itemId"] == item_id)["dateSource"] = {
+        "provider": "Bulbapedia", "url": "https://bulbapedia.bulbagarden.net/wiki/Base_Set_(TCG)",
+        "page": "Base Set (TCG)", "field": "enrelease"}
+
+
 def mid_month(m: dict) -> None:
     item = edit(m, P, lambda r: r.get("releaseDatePrecision") == "month")
     item["releaseDate"] = item["releaseDate"][:8] + "15"
@@ -1071,6 +1126,8 @@ DOMAIN = {
     "RE2: a set edition's release date is its event's": (edition_dates, change(
         ED, lambda e: e["releaseEventId"], releaseDate="1999-01-01")),
     "D1: a date known only to its month falls on the 1st": (month_dates, mid_month),
+    "D2: a run card is not dated before its own set edition": (early_run_cards, early_card),
+    "D3: an item dated by its set edition cites that edition's source": (inherited_date_source, stale_date_source),
     "RE3: every release event dates a set edition": (unused_events, add_row(
         EV, lambda m: [dict(rows(m, EV)[0], releaseEventId="EVENT:~")])),
     "PC1: a printed set code rests on a card image, a tier 1-2 URL or the owner": (code_sources, weak_code),
