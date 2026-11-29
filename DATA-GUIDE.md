@@ -219,7 +219,8 @@ printing they vary).
 **`data/evidence.json`** — `providers` (every source with display name, category, `authorityTier`,
 coverage, usage, attribution, notes and hosts) and `printings` (per item: its `sourceLinks`, and for
 a verified printing the `languageEvidence` provider, `corroborated` and `checkable`, plus the
-`dateSource` of its release date).
+`dateSource` of its release date). An item dated by its set edition cites that edition's release
+event URL there (rule D3), so correcting an edition date means correcting its items' `dateSource`.
 
 **`data/claims.json`** — the evidence layer behind the legacy universe. `legacyProducts` (one
 Cardmarket product: set, number, variant token and name, rarity, artist and its source, image,
