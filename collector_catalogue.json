@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-11-29",
-    "catalogueFingerprint": "sha256:3e771739aba90a0172604615711f7bb01df2ddf08557257d0faa0a0e7b4d7d6f",
+    "catalogueFingerprint": "sha256:ed3c14cca48e34bdb8abbee0f721c985390cec6822ecc381c50c20f17cdca12c",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://m4s-ai.github.io/snoredex-data/",
     "scope": {
@@ -8449,28 +8449,6 @@
       "sortKey": "2015-11-04|WEST|bkt|EDITION:WEST:Italian:BKT"
     },
     {
-      "setEditionId": "EDITION:WEST:Portuguese:BKT",
-      "localSetId": "LOCALSET:WEST:BKT",
-      "localizationId": "LOCALIZATION:WEST:pt",
-      "localSetCode": "BKT",
-      "localSetName": "BREAKthrough",
-      "identityState": "identified",
-      "releaseDate": "2015-11-04",
-      "releaseDatePrecision": "day",
-      "releaseApproximate": true,
-      "releaseEventId": "EVENT:WEST:BKT:Portuguese:launch-2015-11-04",
-      "printedSetCode": "BKT",
-      "localityMarker": null,
-      "availability": "established",
-      "releaseSource": {
-        "providerId": "ligapokemon",
-        "sourceUrl": "https://www.ligapokemon.com.br/?view=cards/search&card=edid%3D92%20ed%3DBKT",
-        "sourceRef": null,
-        "checkedAt": "2026-11-16"
-      },
-      "sortKey": "2015-11-04|WEST|bkt|EDITION:WEST:Portuguese:BKT"
-    },
-    {
       "setEditionId": "EDITION:WEST:Russian:BKT",
       "localSetId": "LOCALSET:WEST:BKT",
       "localizationId": "LOCALIZATION:WEST:ru",
@@ -8557,6 +8535,28 @@
         "checkedAt": "2026-11-16"
       },
       "sortKey": "2015-11-11|WEST|bkt|EDITION:WEST:German:BKT"
+    },
+    {
+      "setEditionId": "EDITION:WEST:Portuguese:BKT",
+      "localSetId": "LOCALSET:WEST:BKT",
+      "localizationId": "LOCALIZATION:WEST:pt",
+      "localSetCode": "BKT",
+      "localSetName": "BREAKthrough",
+      "identityState": "identified",
+      "releaseDate": "2016-01-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": true,
+      "releaseEventId": "EVENT:WEST:BKT:Portuguese:launch-2015-11-04",
+      "printedSetCode": "BKT",
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "copag",
+        "sourceUrl": "https://web.archive.org/web/2024/https://copag.com.br/pokemon/blog/detalhes/chegou-a-nova-colecao-xy-turbo-revolucao",
+        "sourceRef": "verification/evidence/issue-612-copag-20261129/pages/chegou-a-nova-colecao-xy-turbo-revolucao.txt",
+        "checkedAt": "2026-11-29"
+      },
+      "sortKey": "2016-01-01|WEST|bkt|EDITION:WEST:Portuguese:BKT"
     },
     {
       "setEditionId": "EDITION:WEST:English:GEN",
@@ -32839,84 +32839,6 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+BKT+%E2%80%94+BREAKthrough+118+%28verified-printing%29&row-id=item-bb53d977-d00b-558f-8bc4-2665c10fadbf&card-name=Snorlax&set-code=BKT+%E2%80%94+BREAKthrough&card-number=118&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+type-symbol-background+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
-      "itemId": "item-7cf7e347-1bbd-5139-bb5e-44d6b01981f4",
-      "legacyChecklistIds": [
-        "bkt-118-portuguese-none-non-holo"
-      ],
-      "active": true,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Snorlax-Plump-Body-Knock-Away",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:Portuguese:BKT",
-      "localSetId": "LOCALSET:WEST:BKT",
-      "cardReleaseId": "RELEASE:WEST:Portuguese:BKT:118:Snorlax-Plump-Body-Knock-Away",
-      "physicalPrintingId": "PHYSICAL:F0023-P01",
-      "sourcePrintingId": "F0023-P01",
-      "finishUnitId": "F0023",
-      "sourceClaimRefs": [
-        "CLAIM:finish:F0023-P01",
-        "CLAIM:legacy:U0211"
-      ],
-      "localizationId": "LOCALIZATION:WEST:pt",
-      "cardName": "Snorlax",
-      "localCardName": "Snorlax",
-      "localSetCode": "BKT",
-      "localSetName": "BREAKthrough",
-      "collectorNumber": "118",
-      "collectorNumberDenominator": "162",
-      "collectorNumberSortKey": "000000000118",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "non-holo",
-      "finishFamily": "non-holo",
-      "finishGroupId": "finish-group-f1f29f4f-e0f8-51f8-94f8-42ba7391e287",
-      "foilPattern": null,
-      "markings": [],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Uncommon",
-        "normalizedId": "uncommon",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:da9bf7b8691b79df"
-        ]
-      },
-      "completenessStatus": "owner-adjudicated",
-      "completenessEvidence": {
-        "adjudicationId": "OAF-20261101-BKT-118-pt",
-        "evidenceRefs": [
-          "https://bulbapedia.bulbagarden.net/w/index.php?oldid=4387404",
-          "https://github.com/m4s-ai/snoredex-data/issues/438",
-          "https://www.elitefourum.com/t/sets-and-languages-compilation-overview-list/16565"
-        ]
-      },
-      "releaseDate": "2015-11-04",
-      "releaseDatePrecision": "day",
-      "releaseApproximate": false,
-      "releaseSortKey": "2015-11-04|LOCALIZATION:WEST:pt|bkt|000000000118|claim:CLAIM:finish:F0023-P01",
-      "imageAssetId": "asset-7be116ac-854a-5586-ac1b-9d380b6e9cd1",
-      "imageScope": "legacy-product",
-      "sourceLinks": [
-        "https://api.tcgdex.net/v2/pt/cards/xy8-118",
-        "https://bulbapedia.bulbagarden.net/w/index.php?oldid=4387404",
-        "https://github.com/m4s-ai/snoredex-data/issues/438",
-        "https://www.cardmarket.com/en/Pokemon/Products/Singles/BREAKthrough/Snorlax-BKT118",
-        "https://www.elitefourum.com/t/sets-and-languages-compilation-overview-list/16565"
-      ],
-      "evidenceLinks": [
-        "https://api.tcgdex.net/v2/pt/cards/xy8-118",
-        "https://bulbapedia.bulbagarden.net/w/index.php?oldid=4387404",
-        "https://github.com/m4s-ai/snoredex-data/issues/438",
-        "https://www.cardmarket.com/en/Pokemon/Products/Singles/BREAKthrough/Snorlax-BKT118",
-        "https://www.elitefourum.com/t/sets-and-languages-compilation-overview-list/16565"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+BKT+%E2%80%94+BREAKthrough+118+%28verified-printing%29&row-id=item-7cf7e347-1bbd-5139-bb5e-44d6b01981f4&card-name=Snorlax&set-code=BKT+%E2%80%94+BREAKthrough&card-number=118&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
-    },
-    {
       "itemId": "item-5c414c98-0a06-51cc-b9ba-7645aa7a4235",
       "legacyChecklistIds": [
         "bkt-118-russian-none-reverse-holo-type-symbol-background"
@@ -33323,6 +33245,84 @@
         "https://www.cardmarket.com/en/Pokemon/Products/Singles/BREAKthrough/Snorlax-BKT118"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+BKT+%E2%80%94+BREAKthrough+118+%28verified-printing%29&row-id=item-29535ff6-daad-5f5b-bd33-86fe80241c51&card-name=Snorlax&set-code=BKT+%E2%80%94+BREAKthrough&card-number=118&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+type-symbol-background+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-7cf7e347-1bbd-5139-bb5e-44d6b01981f4",
+      "legacyChecklistIds": [
+        "bkt-118-portuguese-none-non-holo"
+      ],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Snorlax-Plump-Body-Knock-Away",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Portuguese:BKT",
+      "localSetId": "LOCALSET:WEST:BKT",
+      "cardReleaseId": "RELEASE:WEST:Portuguese:BKT:118:Snorlax-Plump-Body-Knock-Away",
+      "physicalPrintingId": "PHYSICAL:F0023-P01",
+      "sourcePrintingId": "F0023-P01",
+      "finishUnitId": "F0023",
+      "sourceClaimRefs": [
+        "CLAIM:finish:F0023-P01",
+        "CLAIM:legacy:U0211"
+      ],
+      "localizationId": "LOCALIZATION:WEST:pt",
+      "cardName": "Snorlax",
+      "localCardName": "Snorlax",
+      "localSetCode": "BKT",
+      "localSetName": "BREAKthrough",
+      "collectorNumber": "118",
+      "collectorNumberDenominator": "162",
+      "collectorNumberSortKey": "000000000118",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-f1f29f4f-e0f8-51f8-94f8-42ba7391e287",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:da9bf7b8691b79df"
+        ]
+      },
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261101-BKT-118-pt",
+        "evidenceRefs": [
+          "https://bulbapedia.bulbagarden.net/w/index.php?oldid=4387404",
+          "https://github.com/m4s-ai/snoredex-data/issues/438",
+          "https://www.elitefourum.com/t/sets-and-languages-compilation-overview-list/16565"
+        ]
+      },
+      "releaseDate": "2016-01-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": true,
+      "releaseSortKey": "2016-01-01|LOCALIZATION:WEST:pt|bkt|000000000118|claim:CLAIM:finish:F0023-P01",
+      "imageAssetId": "asset-7be116ac-854a-5586-ac1b-9d380b6e9cd1",
+      "imageScope": "legacy-product",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/pt/cards/xy8-118",
+        "https://bulbapedia.bulbagarden.net/w/index.php?oldid=4387404",
+        "https://github.com/m4s-ai/snoredex-data/issues/438",
+        "https://www.cardmarket.com/en/Pokemon/Products/Singles/BREAKthrough/Snorlax-BKT118",
+        "https://www.elitefourum.com/t/sets-and-languages-compilation-overview-list/16565"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/pt/cards/xy8-118",
+        "https://bulbapedia.bulbagarden.net/w/index.php?oldid=4387404",
+        "https://github.com/m4s-ai/snoredex-data/issues/438",
+        "https://www.cardmarket.com/en/Pokemon/Products/Singles/BREAKthrough/Snorlax-BKT118",
+        "https://www.elitefourum.com/t/sets-and-languages-compilation-overview-list/16565"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+BKT+%E2%80%94+BREAKthrough+118+%28verified-printing%29&row-id=item-7cf7e347-1bbd-5139-bb5e-44d6b01981f4&card-name=Snorlax&set-code=BKT+%E2%80%94+BREAKthrough&card-number=118&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-f5a54726-9f6d-5839-94be-87744896b386",
