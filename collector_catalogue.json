@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-11-29",
-    "catalogueFingerprint": "sha256:c254f64801db0e483cf7105ce38f98b71894d3e42bb976bf5013eb4b4b085047",
+    "catalogueFingerprint": "sha256:471adb78d0d8983ff3ab37cbf5def4d4183244b08100cbb8162c197b9a44890d",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://m4s-ai.github.io/snoredex-data/",
     "scope": {
@@ -87214,7 +87214,8 @@
       "finishUnitId": null,
       "sourceClaimRefs": [
         "CLAIM:source-first:WEST:30C EN:119/128:base",
-        "CLAIM:specimen:SPEC-0507"
+        "CLAIM:specimen:SPEC-0507",
+        "CLAIM:specimen:SPEC-1215"
       ],
       "localizationId": "LOCALIZATION:WEST:en",
       "cardName": "Snorlax",
@@ -87248,7 +87249,7 @@
       "releaseDatePrecision": "day",
       "releaseApproximate": false,
       "releaseSortKey": "2026-09-16|LOCALIZATION:WEST:en|000000000030c en|000000000119|claim:CLAIM:specimen:SPEC-0507",
-      "imageAssetId": "asset-56533c2b-c46e-5b18-8484-c4139d1685ab",
+      "imageAssetId": "asset-e772cb95-f84b-538a-a426-2d3ada90a592",
       "imageScope": "exact-printing",
       "sourceLinks": [
         "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/en-us/2M6P_EN_119-2x.png",
@@ -99280,6 +99281,20 @@
       }
     },
     {
+      "assetId": "asset-e772cb95-f84b-538a-a426-2d3ada90a592",
+      "path": "verification/specimens/SPEC-1215.jpg",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1215.jpg",
+      "sha256": "sha256:27dd2e13c72f99d4458cb2c67af2be5a99006779445153822edbe58e2b29dc11",
+      "mimeType": "image/jpeg",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Snorlax — 30th Celebration; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-e7bd3974-a580-5087-ae3b-17cb94a8f5c1",
       "path": "verification/specimens/SPEC-0229.jpg",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-0229.jpg",
@@ -100531,7 +100546,7 @@
       "researchPlaceholders": 0,
       "currentKnown": 933,
       "research": 1,
-      "assets": 924
+      "assets": 925
     },
     "predecessor": {
       "schema": "snoredex-checklist",
