@@ -58,9 +58,8 @@ function showFacts(facts) {
 function showLinks(section, links) {
   for (const [label, url, platform] of links) {
     const item = document.createElement("li");
-    const link = platform ? socialLink(label, url, platform) : document.createElement("a");
-    link.href = url;
-    if (!platform) link.textContent = label;
+    const link = platform ? socialLink(label, url, platform) : Object.assign(
+      document.createElement("a"), {href: url, textContent: label});
     item.append(link);
     select(`${section} ul`).append(item);
   }

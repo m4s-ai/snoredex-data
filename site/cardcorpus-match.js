@@ -27,7 +27,7 @@ export function numberMatches(item, card, edition) {
   if (item.collectorNumber == null) return !printed || /^No\.?\s*143$/i.test(printed);
   const ownNumber = String(item.collectorNumber);
   const numbers = [ownNumber, `${item.localSetCode}${ownNumber}`,
-    `${edition.printedSetCode ?? ""}${item.collectorNumber}`];
+    `${edition.printedSetCode ?? ""}${ownNumber}`];
   if (ownNumber.includes("/")) numbers.push(ownNumber.split("/")[0]);
   if (["prize-pack", "world-championship-deck"].includes(item.distribution?.kind)) numbers.push(ownNumber.split(" ").at(-1));
   const sameNumber = numbers.some(n => numberKey(n) === numberKey(card.number?.short ?? printed?.split("/")[0]));
