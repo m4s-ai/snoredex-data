@@ -110,8 +110,9 @@ and report the run. Publishing cannot be undone.
 4. **Only a collection-owner adjudication settles an absence.** No external source can. Converging
    evidence from dependable sources is *Indizien*: the material the owner weighs. Adjudications live
    in `verification/owner_adjudications.json` and are never attributed to a single provider. No
-   provider record may declare `supportsAbsence` or `absenceScopes` (check.py rule "E9"), and
-   `not-printed` exists only where a claim cites an owner adjudication (rule "rule 4").
+   provider record may set `supportsAbsence` to anything but false or list `absenceScopes` (check.py
+   rule "E9"), and `not-printed` exists only where a claim cites an owner adjudication (rule
+   "rule 4").
 
    **The finish layer has the same mechanism.** An owner `finishDecisions` entry **closes a list
    and never asserts a finish**: it names exactly the finishes the evidence already found and never

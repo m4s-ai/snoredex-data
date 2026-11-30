@@ -41,8 +41,9 @@ Repeat until a round finds nothing.
    practice since 2026-11-26): its findings on this head are this round's findings, fixed, answered
    and resolved like your own.
 2. **Nothing found.** Leave the loop only when both your review and Codex's review of this exact
-   head found nothing. Codex's clean receipt reads "Didn't find any major issues". Its
-   `codex-review-state` check reports `has_unresolved_findings` true while any earlier Codex thread
+   head found nothing. Codex's clean receipt reads "Didn't find any major issues". The
+   `codex-review-state` marker in its PR summary comment (not a check run) reports
+   `has_unresolved_findings` true while any earlier Codex thread
    is unresolved, so resolve the settled threads (step 6) before reading it.
 3. **Fix each finding at its root cause, never at its symptom.**
    - Name the violated invariant.
