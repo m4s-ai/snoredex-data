@@ -1,10 +1,33 @@
 """Browser and matching regressions for the CardCorpus side-by-side comparison."""
 from __future__ import annotations
 
+import contextlib
+import io
 import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+
+def check_snapshot_help():
+    """`--help` explains the refresh and exits before any network fetch rewrites the snapshot."""
+    import cardcorpus_snapshot
+
+    def no_fetch(path):
+        raise AssertionError(f"--help fetched {path}")
+
+    real, cardcorpus_snapshot.fetch = cardcorpus_snapshot.fetch, no_fetch
+    try:
+        with contextlib.redirect_stdout(io.StringIO()) as shown, contextlib.suppress(SystemExit):
+            cardcorpus_snapshot.main(["--help"])
+    finally:
+        cardcorpus_snapshot.fetch = real
+    assert "network operation" in shown.getvalue(), shown.getvalue()
 
 
 def check_comparison(browser, origin):
+    check_snapshot_help()
     page = browser.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
