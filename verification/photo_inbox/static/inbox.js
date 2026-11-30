@@ -8,7 +8,7 @@ const POST_OFFSET = new Intl.DateTimeFormat("en", {timeZone: BERLIN, timeZoneNam
 const DAY = new Intl.DateTimeFormat("de-DE", {dateStyle: "medium"});
 const STAGE_NAMES = {none: "kein eigenes Foto", assigned: "hochgeladen, zugeordnet", filed: "verarbeitet",
                      online: "online", ready: "bereit für Instagram", partial: "Teilweise veröffentlicht", posted: "gepostet"};
-const state = {overview: null, labels: new Map(), catalogue: false, canPost: false, accounts: [], refused: {}};
+const state = {overview: null, labels: new Map(), catalogue: false, canPost: false, runner: false, accounts: [], refused: {}};
 
 function message(text, kind) {
   const line = document.createElement("li");
@@ -23,6 +23,21 @@ function link(href, text) {
   anchor.textContent = text;
   if (!href.startsWith("#")) { anchor.target = "_blank"; anchor.rel = "noopener noreferrer"; }
   return anchor;
+}
+
+// a printing's links: its card page, its short link and its posts
+function printingLinks(row) {
+  const links = [link(row.card, "Kartenseite")];
+  if (row.shortUrl) links.push(link(row.shortUrl, "Kurzlink"));
+  row.posts.forEach((post, index) => links.push(link(post, `Instagram ${index + 1}`)));
+  return links;
+}
+
+// a photo's preview, replaced by a line of text when there is none
+function showPreview(image, src, alt, missing) {
+  image.alt = alt;
+  image.onerror = () => image.replaceWith(missing);
+  image.src = src;
 }
 
 async function call(url, options) {
@@ -139,10 +154,8 @@ function jobItem(job) {
   item.dataset.job = job.id;
   item.id = `job-${job.id}`;
   item.querySelector(".photo").href = `/jobs/${job.id}/preview?size=1600`;
-  const image = item.querySelector("img");
-  image.alt = `Foto ${job.file}, Auftrag ${job.id.slice(0, 8)}`;
-  image.onerror = () => image.replaceWith("Keine Vorschau für dieses Foto.");
-  image.src = `/jobs/${job.id}/preview?size=400`;
+  showPreview(item.querySelector("img"), `/jobs/${job.id}/preview?size=400`, `Foto ${job.file}, Auftrag ${job.id.slice(0, 8)}`,
+              "Keine Vorschau für dieses Foto.");
   item.querySelector(".when").textContent = `${job.file.endsWith(".dng") ? "DNG" : "JPEG"} · ${DATE.format(new Date(job.receivedAt))}`;
   setState(item, job);
   const form = item.querySelector("form");
@@ -268,17 +281,18 @@ function wirePicker(input, list) {
 
 const STEP_NAMES = {intake: "Übernahme", merge: "Merge", publish: "Veröffentlichen", alias: "Kurzlink",
                     "alias-pr": "Kurzlink eintragen"};
+const stepName = (step) => STEP_NAMES[step] || step;
 
 function intakeText(intake) {
   const run = intake.run || {};
   if (run.status === "queued") return "Übernahme wartet auf ihren Lauf.";
-  if (run.status === "running") return `Übernahme läuft: ${STEP_NAMES[run.step] || run.step}.`;
+  if (run.status === "running") return `Übernahme läuft: ${stepName(run.step)}.`;
   if (run.status === "done" && run.keeps) {  // a further piece of evidence (#675): no short link, no draft
     return `Übernommen als ${run.specimen}, als weiterer Beleg; das Hauptfoto bleibt ${run.keeps}` +
       (run.publish === false ? "." : ", veröffentlicht.");
   }
   if (run.status === "done") return `Übernommen als ${run.specimen}, veröffentlicht, Kurzlink ${run.alias}.`;
-  if (run.status === "failed") return `Übernahme angehalten bei ${STEP_NAMES[run.step] || run.step}: ${run.error}`;
+  if (run.status === "failed") return `Übernahme angehalten bei ${stepName(run.step)}: ${run.error}`;
   return intake.blocked ? `Noch nicht bereit: ${intake.blocked}` : "Bereit zur Übernahme, sonst nachts automatisch.";
 }
 
@@ -287,10 +301,12 @@ function showIntake(item, job) {
   box.hidden = !job.intake || (Boolean(job.filedAs) && !job.intake.run);
   if (box.hidden) return;
   const status = (job.intake.run || {}).status;
-  box.querySelector(".intake-status").textContent = intakeText(job.intake);
-  box.querySelector(".intake-status").className = `intake-status ${status === "failed" ? "error" : status === "done" ? "ok" : ""}`;
-  box.querySelector(".intake-start").hidden = Boolean(job.intake.blocked) || ["queued", "running", "done"].includes(status);
-  box.querySelector(".intake-start").textContent = status === "failed" ? "Erneut versuchen" : "Übernehmen";
+  const line = box.querySelector(".intake-status");
+  line.textContent = intakeText(job.intake);
+  line.className = `intake-status ${status === "failed" ? "error" : status === "done" ? "ok" : ""}`;
+  const start = box.querySelector(".intake-start");
+  start.hidden = Boolean(job.intake.blocked) || ["queued", "running", "done"].includes(status);
+  start.textContent = status === "failed" ? "Erneut versuchen" : "Übernehmen";
 }
 
 // what the server answers about a job after any change: the number line and the intake box follow it
@@ -530,10 +546,10 @@ async function approveCorners(item, editor) {
   try {
     const job = await call(`/jobs/${editor.job}/corners`, {method: "POST", headers: {"Content-Type": "application/json"},
                                                               body: JSON.stringify({corners: editor.quad})});
-    editor.panel.querySelector(".corners-status").textContent =
-      `Ecken freigegeben am ${DATE.format(new Date(job.cornersApprovedAt))}.`;
+    const approved = `Ecken freigegeben am ${DATE.format(new Date(job.cornersApprovedAt))}`;
+    editor.panel.querySelector(".corners-status").textContent = `${approved}.`;
     const open = item.querySelector(".corners-open");
-    open.textContent = `Ecken freigegeben am ${DATE.format(new Date(job.cornersApprovedAt))} · prüfen`;
+    open.textContent = `${approved} · prüfen`;
     editor.panel.hidden = true;
     open.setAttribute("aria-expanded", "false");
     showJob(item, job);
@@ -628,9 +644,7 @@ function rowItem(row) {
   item.querySelector(".badge").textContent = STAGE_NAMES[row.stage];
   item.querySelector(".badge").className = `badge stage-${row.stage}`;
   item.querySelector(".label").textContent = row.specimen ? `${row.label} · ${row.specimen}` : row.label;
-  const links = [link(row.card, "Kartenseite")];
-  if (row.shortUrl) links.push(link(row.shortUrl, "Kurzlink"));
-  row.posts.forEach((post, index) => links.push(link(post, `Instagram ${index + 1}`)));
+  const links = printingLinks(row);
   row.jobs.forEach((job) => links.push(link(`#job-${job}`, `Foto ${job.slice(0, 8)}`)));
   item.querySelector(".links").replaceChildren(...links);
   return item;
@@ -700,10 +714,8 @@ async function showOverview() {
 function trashItem(job, keepDays) {
   const item = field("trash-template").content.firstElementChild.cloneNode(true);
   item.dataset.job = job.id;
-  const image = item.querySelector("img");
-  image.alt = `Gelöschtes Foto ${job.file}, Auftrag ${job.id.slice(0, 8)}`;
-  image.onerror = () => image.replaceWith("Keine Vorschau für dieses Foto.");
-  image.src = `/trash/${job.id}/preview?size=400`;
+  showPreview(item.querySelector("img"), `/trash/${job.id}/preview?size=400`,
+              `Gelöschtes Foto ${job.file}, Auftrag ${job.id.slice(0, 8)}`, "Keine Vorschau für dieses Foto.");
   const end = new Date(new Date(job.deletedAt).getTime() + keepDays * 86400000);
   // intake may file a job after it was trashed: then it only goes back, never away
   item.querySelector(".when").textContent = job.filedAs
@@ -749,14 +761,14 @@ const pendingOrder = (post) => Boolean(post.order) && Object.values(post.order.t
 const POST_VIEWS = {ready: (post) => ["ready", "partial"].includes(post.stage) && !pendingOrder(post), planned: pendingOrder,
                     posted: (post) => post.stage === "posted", all: () => true};
 const byDue = (a, b) => Date.parse(a.order.dueAt) - Date.parse(b.order.dueAt);
+const dueLater = (post) => Date.parse(post.order.dueAt) > Date.now();
 
 // the planned posts at a glance, soonest first, above whatever view is chosen
 function showPlanned(planned) {
   field("posts-planned").replaceChildren(...planned.map((post) => {
-    const due = new Date(post.order.dueAt);
-    const when = due > new Date() ? `${POST_DATE.format(due)} Uhr` : "wird gesendet";
+    const due = dueLater(post) ? `${POST_DATE.format(new Date(post.order.dueAt))} Uhr` : "wird gesendet";
     const accounts = Object.keys(post.order.targets).map(accountName).join(", ");
-    return message(`${when} · ${post.label} · ${accounts}`);
+    return message(`${due} · ${post.label} · ${accounts}`);
   }));
   field("posts-planned-box").hidden = !planned.length;
 }
@@ -765,23 +777,21 @@ function postItem(post) {
   const item = field("post-template").content.firstElementChild.cloneNode(true);
   item.dataset.item = post.itemId;
   const planned = pendingOrder(post);
-  const badge = planned ? (new Date(post.order.dueAt) > new Date() ? "eingeplant" : "wird gesendet") : STAGE_NAMES[post.stage];
+  const badge = planned ? (dueLater(post) ? "eingeplant" : "wird gesendet") : STAGE_NAMES[post.stage];
   item.querySelector(".badge").textContent = badge;
   item.querySelector(".badge").className = `badge stage-${planned ? "planned" : post.stage}`;
   item.querySelector(".label").textContent = `${post.label} · ${post.draftSpecimen}`;
-  const links = [link(post.card, "Kartenseite")];
-  if (post.shortUrl) links.push(link(post.shortUrl, "Kurzlink"));
-  post.posts.forEach((url, index) => links.push(link(url, `Instagram ${index + 1}`)));
+  const links = printingLinks(post);
   showOrder(item, post);
-  if (post.opened === false) {  // not built yet (#678): the list starts no exporter, opening builds it
+  if (post.opened === false || post.error) {  // no draft to show: its photo and texts go
     item.querySelector(".photo").remove();
     item.querySelectorAll("label").forEach((label) => label.remove());
+  }
+  if (post.opened === false) {  // not built yet (#678): the list starts no exporter, opening builds it
     const open = item.querySelector(".open-draft");
     open.hidden = false;
     open.querySelector("button").onclick = () => openDraft(item, post, open.querySelector("button"));
   } else if (post.error) {
-    item.querySelector(".photo").remove();
-    item.querySelectorAll("label").forEach((label) => label.remove());
     item.querySelector(".todo").className = "todo error";
     item.querySelector(".todo").textContent = post.error;
   } else {
@@ -839,9 +849,8 @@ function showOrder(item, post) {
     const targets = Object.entries(post.order.targets);
     item.querySelector(".targets").replaceChildren(...targets.map(([id, target]) => targetLine(post, id, target, sent)));
     const waiting = targets.every(([, target]) => target.status === "pending" && !target.tried);
-    const due = new Date(post.order.dueAt);
-    if (waiting && due > new Date()) {
-      sent.textContent = `Eingeplant für ${POST_DATE.format(due)} Uhr (Deutschland).`;
+    if (waiting && dueLater(post)) {
+      sent.textContent = `Eingeplant für ${POST_DATE.format(new Date(post.order.dueAt))} Uhr (Deutschland).`;
       const cancel = item.querySelector(".cancel");
       cancel.hidden = false;
       cancel.addEventListener("click", () => cancelOrder(post, sent));
@@ -907,9 +916,9 @@ async function sendOrder(event, post, sent) {
       return;
     }
   }
-  const when = at ? `am ${POST_DATE.format(new Date(at))} Uhr (Deutschland)` : "sofort";
+  const timing = at ? `am ${POST_DATE.format(new Date(at))} Uhr (Deutschland)` : "sofort";
   if (!accounts.length) { sent.textContent = "Wähle mindestens ein Konto."; return; }
-  if (!confirm(`${post.label} ${when} auf ${accounts.map(accountName).join(", ")} posten? Ein Post lässt sich nicht zurücknehmen.`)) return;
+  if (!confirm(`${post.label} ${timing} auf ${accounts.map(accountName).join(", ")} posten? Ein Post lässt sich nicht zurücknehmen.`)) return;
   const buttons = form.querySelectorAll("button");
   buttons.forEach((button) => { button.disabled = true; });
   await act(`/posts/${post.draftSpecimen}/order`, {draft: post.draft, accounts, at}, sent);
@@ -950,10 +959,9 @@ async function showPosts() {
       if (state.accounts.length) return showPosts();
     }
     // a post on its way is followed until every target is published or failed
-    const moving = posts.some((post) => post.order && Object.values(post.order.targets).some((target) =>
-      !["published", "failed"].includes(target.status) && new Date(post.order.dueAt) <= new Date()));
-    clearTimeout(state.follow);
-    if (moving) state.follow = setTimeout(showPosts, 15000);
+    const moving = posts.some((post) => pendingOrder(post) && !dueLater(post));
+    clearTimeout(state.followPosts);
+    if (moving) state.followPosts = setTimeout(showPosts, 15000);
   } catch (error) {
     field("posts-status").textContent = error.message || "Die Entwürfe konnten nicht geladen werden.";
   }
@@ -965,6 +973,8 @@ const RUN_GROUPS = {"runs-active": ["queued", "running"], "runs-failed": ["faile
 const RUN_STATES = {queued: "wartet", running: "läuft", failed: "angehalten", done: "fertig"};
 const ORIGINS = {button: "per „Übernehmen“", night: "aus der nächtlichen Runde"};
 const when = (value) => value ? DATE.format(new Date(value)) : null;
+// a refused retry keeps its reason at its run, across every refresh, until a retry goes through
+const refusedText = (jobId) => state.refused[jobId] ? `Nicht neu gestartet: ${state.refused[jobId]}` : "";
 
 function runTimes(run) {
   const parts = ORIGINS[run.origin] ? [ORIGINS[run.origin]] : [];
@@ -976,8 +986,8 @@ function runTimes(run) {
 }
 
 function runSteps(run) {
-  const done = (run.done || []).map((step) => STEP_NAMES[step] || step);
-  const now = run.step && run.status !== "done" ? `${RUN_STATES[run.status]} bei ${STEP_NAMES[run.step] || run.step}` : RUN_STATES[run.status];
+  const done = (run.done || []).map(stepName);
+  const now = run.step && run.status !== "done" ? `${RUN_STATES[run.status]} bei ${stepName(run.step)}` : RUN_STATES[run.status];
   return done.length ? `${now} · erledigt: ${done.join(", ")}` : now;
 }
 
@@ -985,17 +995,13 @@ function runItem(run) {
   const item = field("run-template").content.firstElementChild.cloneNode(true);
   item.dataset.job = run.jobId;
   item.querySelector(".photo").href = `#job-${run.jobId}`;
-  const image = item.querySelector("img");
-  image.alt = `Foto ${run.file}, zum Auftrag ${run.jobId.slice(0, 8)}`;
-  image.onerror = () => image.replaceWith("Keine Vorschau.");
-  image.src = `/jobs/${run.jobId}/preview?size=400`;
+  showPreview(item.querySelector("img"), `/jobs/${run.jobId}/preview?size=400`,
+              `Foto ${run.file}, zum Auftrag ${run.jobId.slice(0, 8)}`, "Keine Vorschau.");
   item.querySelector(".label").textContent = [run.specimen, itemLabel(run.itemId)].filter(Boolean).join(" · ") || run.file;
   item.querySelector(".when").textContent = runTimes(run);
   item.querySelector(".steps").textContent = runSteps(run);
-  // a refused retry keeps its reason at its run, across every refresh, until a retry goes through
-  const refused = state.refused[run.jobId] ? `Nicht neu gestartet: ${state.refused[run.jobId]}` : "";
   const error = item.querySelector(".error");
-  error.textContent = [run.status === "failed" && run.error, refused].filter(Boolean).join("\n");
+  error.textContent = [run.status === "failed" && run.error, refusedText(run.jobId)].filter(Boolean).join("\n");
   error.hidden = !error.textContent;
   const links = [[run.prUrl, `Übernahme-PR #${run.pr}`], [run.publishUrl, "Veröffentlichung"],
                  [run.aliasRunUrl, "Kurzlink-Prüfung"], [run.aliasPrUrl, `Kurzlink-PR #${run.aliasPr}`],
@@ -1014,10 +1020,9 @@ function batchItem(runs) {
   item.className = "run batch";
   item.dataset.batch = first.batch;
   const verified = runs.filter((run) => (run.done || []).includes("alias")).length;
-  const facts = [`Nachtlauf mit ${runs.length} Aufträgen`, `angehalten bei ${STEP_NAMES[first.step] || first.step}`];
+  const facts = [`Nachtlauf mit ${runs.length} Aufträgen`, `angehalten bei ${stepName(first.step)}`];
   if (verified) facts.push(`${verified === 1 ? "1 Kurzlink" : `${verified} Kurzlinks`} schon bestätigt`);
   const paragraph = (className, text) => Object.assign(document.createElement("p"), {className, textContent: text});
-  const refused = state.refused[first.jobId] ? `Nicht neu gestartet: ${state.refused[first.jobId]}` : "";
   const retry = Object.assign(document.createElement("button"), {type: "button", className: "retry primary",
                                                                   textContent: "Erneut versuchen", hidden: !state.runner});
   retry.onclick = () => retryRun(first.jobId, retry);
@@ -1033,7 +1038,7 @@ function batchItem(runs) {
   details.append(Object.assign(document.createElement("summary"), {textContent: "Aufträge anzeigen"}), members);
   const body = document.createElement("div");
   body.className = "body";
-  body.append(paragraph("label", facts.join(" · ")), paragraph("error", [first.error, refused].filter(Boolean).join("\n")),
+  body.append(paragraph("label", facts.join(" · ")), paragraph("error", [first.error, refusedText(first.jobId)].filter(Boolean).join("\n")),
               paragraph("hint", "„Erneut versuchen“ setzt den ganzen Nachtlauf fort; Bestätigtes bleibt erhalten."),
               Object.assign(document.createElement("div"), {className: "actions"}), details);
   body.querySelector(".actions").append(retry);
