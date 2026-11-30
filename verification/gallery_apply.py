@@ -1,15 +1,16 @@
-
 """Apply reviewed gallery manifests after checking the immutable photo archive."""
 from __future__ import annotations
 
+import io
 import math
 import uuid
 from pathlib import Path
 
 from gallery_workflow import (
-    IMAGES, PHOTO, REGISTER, digest, dump, index, local_path, photo_states,
+    IMAGES, PHOTO, REGISTER, digest, index, local_path, photo_states,
     read, require, round_inputs, save, verify_bytes, write,
 )
+from check import dump  # importable once gallery_workflow has put scripts/ on the path
 
 STAGING = "verification/cache/"
 RELEASE_FIELDS = ("setEditionId", "collectorNumber", "cardReleaseId", "edition", "markings", "distribution", "cardSize")
@@ -68,8 +69,6 @@ def prepared_bytes(root, output, prefix, dimensions):
     staged = local_path(root, output["stagingPath"], STAGING)
     data = (staged if staged.exists() else dest).read_bytes()
     require(digest(data) == output["sha256"], f"Prepared image hash mismatch: {staged.name}")
-    import io
-
     with Image.open(io.BytesIO(data)) as image:
         require(tuple(dimensions) == image.size, f"Prepared image dimensions mismatch: {dest.name}")
         require(image.format == ("WEBP" if prefix == "images/gallery/" else "PNG"),
@@ -92,8 +91,8 @@ def prepare_outputs(root, stage, specimen_id):
     require(preview["canonicalPath"] == f"images/previews/{specimen_id}.png", "Non-canonical preview path.")
     require(preview["dimensions"][0] == 360, "Unexpected preview width.")
     files.append(prepared_bytes(root, preview, "images/previews/", preview["dimensions"]))
-    return files, [{k: row[k] for k in ("width", "height", "path", "sha256")}
-                   for row in [dict(output, path=output["canonicalPath"]) for output in renders]]
+    return files, [{"width": output["width"], "height": output["height"], "path": output["canonicalPath"],
+                    "sha256": output["sha256"]} for output in renders]
 
 
 def specimen_matches(specimen, row):
