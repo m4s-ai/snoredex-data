@@ -797,6 +797,18 @@ def waits_out_unseen():
         assert [name for name, _ in github.dispatched] == ["pages.yml", "yourls-pilot.yml"], "not dispatched anew"
 
 
+def git_outage():
+    """#679: a remote git cannot reach is an outage the nightly batch retries; a refusal is not."""
+    with TemporaryDirectory() as temp:
+        run = runner.Runner(temp, None)
+        for remote, kind in (("https://snoredex.invalid/data.git", runner.Unseen), (str(Path(temp) / "none"), runner.RunError)):
+            try:
+                run.git(temp, "ls-remote", remote)
+                raise AssertionError("no such remote")
+            except runner.RunError as error:
+                assert type(error) is kind, (remote, error)
+
+
 def github_client():
     """The real client: the dispatch asks for the run's id and reads it from GitHub's answer; a run is
     found by its title only in a list GitHub gave in full."""
@@ -982,6 +994,7 @@ def main():
     own_run_only()
     one_dispatch()
     waits_out_unseen()
+    git_outage()
     github_client()
     required_checks()
     recovers_and_queues_once()

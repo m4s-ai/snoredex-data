@@ -39,6 +39,7 @@ import json
 import os
 from pathlib import Path
 import queue
+import re
 import subprocess
 import sys
 import threading
@@ -269,6 +270,11 @@ class GitHub:
             return response.read()
 
 
+# git's words for a remote it could not reach: an outage, retried like GitHub's 5xx (#679)
+UNREACHABLE = re.compile(r"could not resolve host|unable to access|connection (timed out|reset|refused)|early eof|"
+                         r"remote end hung up|operation timed out|ssh: connect to host", re.IGNORECASE)
+
+
 def later(seconds, action):
     """Run `action` once after `seconds`, on a thread that never holds the inbox open."""
     timer = threading.Timer(seconds, action)
@@ -408,7 +414,8 @@ class Runner:
         done = subprocess.run(["git", "-C", str(cwd), *args], env=self.env, capture_output=True, text=True,
                               timeout=600)
         if done.returncode:
-            raise RunError(f"git {args[0]}: {(done.stderr or done.stdout).strip()[-300:]}")
+            output = (done.stderr or done.stdout).strip()
+            raise (Unseen if UNREACHABLE.search(output) else RunError)(f"git {args[0]}: {output[-300:]}")
         return done.stdout.strip()
 
     def record_posts(self):
