@@ -20,6 +20,74 @@ import collector_deployment  # noqa: E402
 # commercial exception would be sought from, so a near-miss spelling is a real defect, not a
 # stylistic one. Changing the licensor is an owner decision — edit here and in LICENSE.md together.
 LICENSOR = "M4S.Collection"
+REQUIRED_TRUE = ("licenseGrantsApproved", "ownerAttestationsApproved", "sitePublicationApproved",
+                 "thirdPartyImagesApproved")
+VISIBILITIES = {"private", "public"}
+
+
+def approval_problems(decision: dict) -> list[str]:
+    """The recorded approvals: every flag true, the exact licensor, who approved and when."""
+    problems = [f"{key} must be true" for key in REQUIRED_TRUE if decision.get(key) is not True]
+    if decision.get("licensor") != LICENSOR:
+        problems.append(f"licensor must be exactly {LICENSOR!r}")
+    if not decision.get("approvedBy"):
+        problems.append("approvedBy must identify the approving repository owner")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(decision.get("approvedAt") or "")):
+        problems.append("approvedAt must be an ISO date")
+    return problems
+
+
+def visibility_problems(decision: dict) -> list[str]:
+    """The recorded visibility, and the tracker the site's correction links lead to."""
+    visibility, published = decision.get("repositoryVisibility"), decision.get("repositoryPublicationApproved")
+    problems = []
+    if visibility not in VISIBILITIES:
+        problems.append("repositoryVisibility must be private or public")
+    if visibility == "public" and published is not True:
+        problems.append("repositoryPublicationApproved must be true before public visibility")
+    # The site's only correction affordance is a link into this repository's issue tracker. A
+    # public site in front of a private tracker asks strangers for help and then 404s them, so
+    # the two decisions are not independent. Check P8 in publication_audit.py mirrors this.
+    site = ROOT / "index.html"
+    if (site.exists() and "github.com/m4s-ai/snoredex-data" in site.read_text(encoding="utf-8")
+            and (visibility != "public" or published is not True)):
+        problems.append(
+            "the site links corrections to this repository, so repositoryVisibility must be "
+            "public and repositoryPublicationApproved true — otherwise every correction link "
+            "on the published site is a 404 for visitors"
+        )
+    return problems
+
+
+def actual_visibility_problems(visibility: str | None, actual: str | None) -> list[str]:
+    """The recorded visibility against the one GitHub reports.
+
+    Everything else trusts the decision file's claim, which is easy to record without performing:
+    set it to "public", forget the actual toggle, and every correction link 404s. The deploy
+    workflow reads the real value from the API and passes it here, so the record has to match.
+    """
+    if not actual:
+        return []
+    if actual not in VISIBILITIES:
+        return [f"unrecognized actual visibility {actual!r}"]
+    return [] if actual == visibility else [f"the decision file records repositoryVisibility={visibility!r}, but the "
+            f"repository is actually {actual!r}. Fix whichever is wrong "
+            f"before publishing — a public site in front of a private tracker is broken"]
+
+
+def deployment_problems(args: argparse.Namespace) -> list[str]:
+    """The collector deployment manifest, validated against the catalogue and commit it names."""
+    if not args.deployment_manifest:
+        return ["--catalogue/--expected-commit require --deployment-manifest"] if (
+            args.catalogue or args.expected_commit) else []
+    if not args.catalogue or not args.expected_commit:
+        return ["--deployment-manifest requires --catalogue and --expected-commit"]
+    try:
+        manifest = json.loads(args.deployment_manifest.read_text(encoding="utf-8"))
+        return ["collector deployment: " + problem for problem in
+                collector_deployment.validate_manifest(manifest, args.catalogue, args.expected_commit)]
+    except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+        return [f"collector deployment manifest unavailable: {error}"]
 
 
 def main() -> int:
@@ -40,79 +108,16 @@ def main() -> int:
         print(f"publication approval unavailable: {error}", file=sys.stderr)
         return 1
 
-    required_true = {
-        "sitePublicationApproved",
-        "licenseGrantsApproved",
-        "ownerAttestationsApproved",
-        "thirdPartyImagesApproved",
-    }
-    problems = [f"{key} must be true" for key in sorted(required_true) if decision.get(key) is not True]
-
-    if decision.get("licensor") != LICENSOR:
-        problems.append(f"licensor must be exactly {LICENSOR!r}")
-    if not decision.get("approvedBy"):
-        problems.append("approvedBy must identify the approving repository owner")
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(decision.get("approvedAt") or "")):
-        problems.append("approvedAt must be an ISO date")
-
-    visibility = decision.get("repositoryVisibility")
-    if visibility not in {"private", "public"}:
-        problems.append("repositoryVisibility must be private or public")
-    if visibility == "public" and decision.get("repositoryPublicationApproved") is not True:
-        problems.append("repositoryPublicationApproved must be true before public visibility")
-
-    # The site's only correction affordance is a link into this repository's issue tracker. A
-    # public site in front of a private tracker asks strangers for help and then 404s them, so
-    # the two decisions are not independent. Check P8 in publication_audit.py mirrors this.
-    site = ROOT / "index.html"
-    if site.exists() and "github.com/m4s-ai/snoredex-data" in site.read_text(encoding="utf-8"):
-        if visibility != "public" or decision.get("repositoryPublicationApproved") is not True:
-            problems.append(
-                "the site links corrections to this repository, so repositoryVisibility must be "
-                "public and repositoryPublicationApproved true — otherwise every correction link "
-                "on the published site is a 404 for visitors"
-            )
-
-    # Everything above trusts the decision file's claim about visibility. That claim is the one
-    # the correction loop depends on, and it is easy to record without performing: set it to
-    # "public", forget the actual toggle, and the site publishes with every correction link 404ing
-    # for the visitors it is asking for help. The deploy workflow reads the real value from the
-    # API and passes it here, so the record has to match the world.
-    if args.actual_visibility:
-        if args.actual_visibility not in {"private", "public"}:
-            problems.append(f"unrecognized actual visibility {args.actual_visibility!r}")
-        elif args.actual_visibility != visibility:
-            problems.append(
-                f"the decision file records repositoryVisibility={visibility!r}, but the "
-                f"repository is actually {args.actual_visibility!r}. Fix whichever is wrong "
-                f"before publishing — a public site in front of a private tracker is broken"
-            )
-
-    if args.deployment_manifest:
-        if not args.catalogue or not args.expected_commit:
-            problems.append(
-                "--deployment-manifest requires --catalogue and --expected-commit"
-            )
-        else:
-            try:
-                manifest = json.loads(args.deployment_manifest.read_text(encoding="utf-8"))
-                problems.extend(
-                    "collector deployment: " + problem
-                    for problem in collector_deployment.validate_manifest(
-                        manifest, args.catalogue, args.expected_commit
-                    )
-                )
-            except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
-                problems.append(f"collector deployment manifest unavailable: {error}")
-    elif args.catalogue or args.expected_commit:
-        problems.append("--catalogue/--expected-commit require --deployment-manifest")
-
+    problems = [*approval_problems(decision), *visibility_problems(decision),
+                *actual_visibility_problems(decision.get("repositoryVisibility"), args.actual_visibility),
+                *deployment_problems(args)]
     if problems:
         print("publication remains blocked:", file=sys.stderr)
         for problem in problems:
             print(f"  - {problem}", file=sys.stderr)
         return 1
 
+    visibility = decision["repositoryVisibility"]
     print(f"publication approved by {decision['approvedBy']} on {decision['approvedAt']}")
     if args.actual_visibility:
         print(f"repository visibility: {visibility} (verified against the GitHub API)")
