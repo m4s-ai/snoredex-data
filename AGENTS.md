@@ -273,8 +273,10 @@ Serve the site locally with `python -m http.server 8000`, then open <http://loca
   request** — never push to this repository's `main`.
 - **Sync `main` before starting any task**: `git fetch origin` and base the work on the current
   `origin/main`. A stale base is how parallel work silently collides.
-- **One isolated branch per issue**, cut fresh from `origin/main` and never shared with another
-  in-flight task. A branch the runtime assigns takes precedence; link the issue from the PR. When an
+- **Keep large or complex issues on isolated branches**, cut fresh from `origin/main` and never
+  shared with another in-flight task. Small, related catalogue corrections in an owner-directed
+  collaborative round may share one branch and PR (owner clarification, 2026-11-30); link every
+  included issue and keep unrelated complex work separate. A branch the runtime assigns takes precedence. When an
   authorized PR branch falls behind, merge `origin/main` into it, resolve conflicts in generated
   outputs only by rerunning `python scripts/build.py`, and fast-forward push. A rebase needs the
   force push the authority table gates.
