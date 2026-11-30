@@ -1277,6 +1277,8 @@ def posts_page(page, root, uploader):
     assert post.locator(".accounts").text_content().startswith("Instagram SnoreDex")
     send = post.get_by_role("button", name="Einplanen", exact=True)
     assert post.locator("input[name=postTime]").input_value() == "20:00"
+    assert post.locator("input[name=postDay]").input_value() == page.evaluate("postDay(new Date())")
+    post_planner_checks(page)
     assert page.evaluate("""() => [
         berlinPostTime("2099-01-01", "20:00"),
         berlinPostTime("2099-07-01", "20:00"),
@@ -1304,6 +1306,11 @@ def posts_page(page, root, uploader):
     page.locator("#posts-planned li").first.wait_for()
     line = page.locator("#posts-planned li").all_text_contents()
     assert len(line) == 1 and line[0].startswith("01.07.2099, 20:00 Uhr · ") and "Threads SnoreDex" in line[0], line
+    # Clicking the agenda opens the exact frozen post, even from a different draft filter.
+    page.select_option("#post-view", "ready")
+    page.locator("#posts-planned button").click()
+    assert page.locator("#post-view").input_value() == "planned"
+    post.locator(".sent").wait_for()
     assert post.locator(".badge").text_content() == "eingeplant"
     page.select_option("#post-view", "planned")
     post.locator(".badge", has_text="eingeplant").wait_for()
@@ -1330,11 +1337,11 @@ def posts_page(page, root, uploader):
     page.select_option("#post-view", "planned")
     page.once("dialog", lambda dialog: dialog.accept())
     post.locator(".cancel").click()
-    page.locator("#posts-planned-box").wait_for(state="hidden")
+    page.locator("#agenda-empty").wait_for()
     page.select_option("#post-view", "ready")  # taken back, the post is open again
     post.locator(".send").wait_for()
     assert not list((root / ".posts").glob("SPEC-*")), "a plan can be taken back before it goes"
-    assert page.locator("#posts-planned-box").is_hidden(), "nothing planned, no list of planned posts"
+    assert page.locator("#posts-planned li").count() == 0, "nothing planned, the calendar stays available"
     held.set()
     page.wait_for_timeout(1000)
     assert post.locator(".send").is_visible() and not post.locator(".sent").text_content(), \
@@ -1342,6 +1349,90 @@ def posts_page(page, root, uploader):
     page.select_option("#post-view", "posted")
     post.locator(".open-draft button").click()  # a draft that cannot be built says why once opened (#678)
     assert "kein Foto" in page.locator("#posts li.post .todo.error").text_content()
+    assert post.locator(".photo").text_content() == "Keine Bildvorschau verfügbar."
+    assert post.locator(".open-draft").is_hidden(), "a build error offers no unavailable open action"
+
+
+def post_planner_checks(page):
+    """Berlin calendar days, daily defaults, one visible post, retained edits, swiping and keyboard controls."""
+    defaults = page.evaluate("""() => {
+      const waiting = (dueAt, status = 'pending') => ({order: {dueAt, targets: {ig: {status}}}});
+      return [
+        nextPostDay([], new Date('2026-11-30T23:30:00Z')),
+        nextPostDay([waiting('2026-11-29T19:00:00Z')], new Date('2026-11-30T10:00:00Z')),
+        nextPostDay([waiting('2026-12-31T19:00:00Z')], new Date('2026-11-30T10:00:00Z')),
+        nextPostDay([waiting('2028-02-28T19:00:00Z')], new Date('2028-02-01T10:00:00Z')),
+        nextPostDay([waiting('2026-03-29T18:00:00Z')], new Date('2026-03-28T10:00:00Z')),
+        nextPostDay([waiting('2026-12-31T19:00:00Z', 'failed')], new Date('2026-11-30T10:00:00Z')),
+        nextPostDay([waiting('2026-12-07T19:00:00Z'), waiting('2026-12-01T19:00:00Z')], new Date('2026-11-30T10:00:00Z')),
+      ];
+    }""")
+    assert defaults == ["2026-12-01", "2026-11-30", "2027-01-01", "2028-02-29", "2026-03-30", "2026-11-30", "2026-12-08"], defaults
+    original = page.evaluate("postPlanner.posts")
+    page.evaluate("""() => {
+      const first = postPlanner.posts.find(post => post.stage === 'ready');
+      const clone = {...first, itemId: 'planner-second', draftSpecimen: 'SPEC-9998'};
+      const planned = {...first, itemId: 'planner-planned', draftSpecimen: 'SPEC-9999',
+        order: {dueAt: '2099-12-31T23:30:00Z', targets: {'ig:snoredex': {status: 'pending'}}}};
+      postPlanner.month = '2100-01';
+      listPosts([first, clone, planned]);
+    }""")
+    assert page.locator("#posts .post").count() == 1 and page.locator("#post-position").text_content() == "1 von 2"
+    assert page.locator("#posts input[name=postDay]").input_value() == "2100-01-02"
+    day = page.locator('[data-day="2100-01-01"]')
+    assert day.get_attribute("class") == "has-post", "the calendar uses the Berlin date at midnight"
+    day.click()
+    assert day.get_attribute("aria-pressed") == "true" and page.locator("#posts-planned li").count() == 1
+    assert day.evaluate("button => button === document.activeElement"), "redrawing keeps calendar focus"
+    page.locator('[data-day="2100-01-02"]').click()
+    assert page.locator("#agenda-empty").is_visible() and page.locator("#posts-planned li").count() == 0
+    page.locator("#agenda-all").click()
+    page.locator("#month-prev").click()
+    assert page.locator("#calendar-month").text_content() == "Dezember 2099"
+    page.locator("#month-next").click()
+    assert page.locator("#calendar-month").text_content() == "Januar 2100"
+    post = page.locator("#posts .post")
+    # Changing time/accounts must not freeze an untouched computed day when another draft is planned.
+    post.locator("input[name=postTime]").fill("18:15")
+    post.locator("input[name=account]").first.uncheck()
+    page.evaluate("""() => {
+      const planned = postPlanner.posts.find(post => post.order);
+      const added = {...planned, itemId: 'planner-added', order: {...planned.order, dueAt: '2100-01-02T19:00:00Z'}};
+      listPosts([...postPlanner.posts, added]);
+    }""")
+    assert post.locator("input[name=postDay]").input_value() == "2100-01-03", "an untouched date follows the updated plan"
+    assert post.locator("input[name=postTime]").input_value() == "18:15"
+    assert not post.locator("input[name=account]").first.is_checked()
+    post.locator("input[name=postDay]").fill("2100-01-05")
+    post.locator("input[name=postTime]").fill("18:15")
+    post.locator("input[name=account]").first.uncheck()
+    page.locator("#post-next").focus()
+    page.keyboard.press("Enter")
+    assert page.locator("#post-position").text_content() == "2 von 2" and page.locator("#post-next").is_disabled()
+    assert post.locator("input[name=postDay]").input_value() == "2100-01-03"
+    post.locator(".photo").evaluate("""photo => {
+      const touch = (clientX, clientY) => new Touch({identifier: 1, target: photo, clientX, clientY});
+      photo.dispatchEvent(new TouchEvent('touchstart', {touches: [touch(30, 50)]}));
+      photo.dispatchEvent(new TouchEvent('touchend', {changedTouches: [touch(180, 55)], cancelable: true}));
+    }""")
+    assert page.locator("#post-position").text_content() == "1 von 2"
+    assert post.locator("input[name=postDay]").input_value() == "2100-01-05"
+    assert post.locator("input[name=postTime]").input_value() == "18:15"
+    assert not post.locator("input[name=account]").first.is_checked(), "blättern preserves the account choice"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "phone layout fits"
+    page.set_viewport_size({"width": 1440, "height": 1100})
+    image, body = post.locator(".photo").bounding_box(), post.locator(".body").bounding_box()
+    assert image["width"] > 400 and body["x"] > image["x"] + image["width"], "large image left, details right"
+    footer = page.locator(".version").bounding_box()
+    assert abs(footer["y"] + footer["height"] - 1100) < 1, "desktop version line stays at the window bottom"
+    page.set_viewport_size({"width": 375, "height": 812})
+    post.scroll_into_view_if_needed()
+    tabs = page.locator(".tabs").bounding_box()
+    assert abs(tabs["y"] + tabs["height"] - 812) < 1, "mobile navigation stays at the window bottom after scrolling"
+    page.evaluate("""posts => {
+      postPlanner.inputs.clear(); postPlanner.day = null; postPlanner.month = null;
+      listPosts(posts);
+    }""", original)
 
 
 def overview_page(page):
