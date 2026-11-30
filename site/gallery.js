@@ -19,17 +19,14 @@ let spread = 0;
 let opener;
 const social = fetch("data/social.json").then((response) => response.ok ? response.json() : []).catch(() => []);
 
-function socialLinks(card, sources) {
+// A printing's detail-page link, and its published posts once data/social.json has loaded.
+function printingLinks(card, sources) {
   const section = document.querySelector("#card-posts");
   const list = element("ul");  // one list per opening: a callback of an earlier opening finds its list detached
   section.querySelector("ul").replaceWith(list);
   section.hidden = true;
-  if (!card.id.startsWith("item-")) return;
-  const links = element("li");
-  const detail = element("a", "Card detail page");
-  detail.href = `card.html?item=${encodeURIComponent(card.id)}`;
-  links.append(detail);
-  sources.append(links);
+  if (!card.id.startsWith("item-")) return;  // an open research hypothesis has no detail page
+  sources.append(linkItem("Card detail page", `card.html?item=${encodeURIComponent(card.id)}`));
   social.then((cards) => {
     if (!list.isConnected) return;
     const posts = socialPosts(cards.find((row) => row.itemId === card.id));
@@ -47,6 +44,14 @@ function element(tag, text, className) {
   if (text) node.textContent = text;
   if (className) node.className = className;
   return node;
+}
+
+function linkItem(label, href) {
+  const link = element("a", label);
+  link.href = href;
+  const item = element("li");
+  item.append(link);
+  return item;
 }
 
 function picture(card, detail = false) {
@@ -82,7 +87,7 @@ function openCard(card, button) {
   const facts = document.querySelector("#card-facts");
   facts.replaceChildren();
   const release = card.date
-    ? [card.date,card.datePrecision, card.approximate ? "approximate" : ""].filter(Boolean).join(" · ")
+    ? [card.date, card.datePrecision, card.approximate ? "approximate" : ""].filter(Boolean).join(" · ")
     : "Undated";
   for (const [label, value] of Object.entries({
     Set: card.set, "Set code / number": [card.printedSetCode || card.setCode, card.number].filter(Boolean).join(" "),
@@ -99,21 +104,13 @@ function openCard(card, button) {
   const sources = document.querySelector("#card-sources");
   sources.replaceChildren();
   for (const [label, url] of siteLinks(card.sources.filter((url) => /^https?:\/\//i.test(url)))) {
-    const link = element("a", label);
-    link.href = url;
-    const item = element("li");
-    item.append(link);
-    sources.append(item);
+    sources.append(linkItem(label, url));
   }
   if (card.imageSource) {
-    const imageSource = element("a", card.imageScope === "representative"
-      ? "Retained representative image" : "Retained exact-printing image");
-    imageSource.href = card.imageSource;
-    const item = element("li");
-    item.append(imageSource);
-    sources.append(item);
+    sources.append(linkItem(card.imageScope === "representative"
+      ? "Retained representative image" : "Retained exact-printing image", card.imageSource));
   }
-  socialLinks(card, sources);
+  printingLinks(card, sources);
   dialog.showModal();
 }
 

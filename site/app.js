@@ -70,20 +70,20 @@
 
   const SORTERS = {
     release: (r) => r.dateSort,
-    name: (r) => (r.name || "").toLowerCase(),
-    setCode: (r) => (r.setCode || "").toLowerCase(),
-    setName: (r) => (r.setName || "").toLowerCase(),
-    number: null, // natural
+    name: (r) => r.name.toLowerCase(),
+    setCode: (r) => r.setCode.toLowerCase(),
+    setName: (r) => r.setName.toLowerCase(),
+    number: null, // compared naturally in sortRows
     rarity: (r) => (r.rarity || "").toLowerCase(),
     artist: (r) => (r.artist || "").toLowerCase(),
-    edition: (r) => (r.edition || "").toLowerCase(),
-    finish: (r) => (r.finishes || []).join(","),
-    pattern: (r) => (r.patterns || []).join(","),
-    marking: (r) => (r.markings || []).join(","),
-    markingRole: (r) => (r.markingRoles || []).join(","),
-    size: (r) => (r.sizes || []).join(","),
-    distribution: (r) => (r.distributions || []).join(","),
-    evidence: (r) => (r.evidence || []).join(","),
+    edition: (r) => r.edition.toLowerCase(),
+    finish: (r) => r.finishes.join(","),
+    pattern: (r) => r.patterns.join(","),
+    marking: (r) => r.markings.join(","),
+    markingRole: (r) => r.markingRoles.join(","),
+    size: (r) => r.sizes.join(","),
+    distribution: (r) => r.distributions.join(","),
+    evidence: (r) => r.evidence.join(","),
     language: (r) => r.languageOrder,
   };
 
@@ -109,31 +109,11 @@
   }
 
 
-  const state = {
-    q: "",
-    dateStatus: [],
-    name: [],
-    setCode: [],
-    setName: [],
-    number: [],
-    edition: [],
-    rarity: [],
-    artist: [],
-    finish: [],
-    pattern: [],
-    marking: [],
-    markingRole: [],
-    size: [],
-    distribution: [],
-    evidence: [],
-    yearFrom: "",
-    yearTo: "",
-    language: [],
-  };
-
+  // The multi-select filters, each a <select id="f-…"> in templates/index.html.
   const MULTI = ["dateStatus", "name", "setCode", "setName", "number", "edition",
     "language", "rarity", "artist", "finish", "pattern", "marking",
     "markingRole", "size", "distribution", "evidence"];
+  const state = { q: "", yearFrom: "", yearTo: "", ...Object.fromEntries(MULTI.map((field) => [field, []])) };
 
   const valuesOrNone = (values) => values && values.length ? values : ["—"];
 
@@ -229,7 +209,6 @@
     const languageOrder = new Map(ROWS.map((r) => [r.languageLabel, r.languageOrder]));
     MULTI.forEach((field) => {
       const select = document.getElementById("f-" + field);
-      if (!select) return;
       const values = distinct(ROW_FIELD[field]);
       if (field === "language") values.sort((a, b) => languageOrder.get(a) - languageOrder.get(b));
       values.forEach((value) => {
@@ -246,7 +225,6 @@
     });
 
     $("#mobile-sort-key").addEventListener("change", (event) => {
-      if (!Object.prototype.hasOwnProperty.call(SORTERS, event.target.value)) return;
       sortKey = event.target.value;
       sortDir = 1;
       render();
@@ -287,7 +265,6 @@
     $("#f-q").value = state.q;
     MULTI.forEach((field) => {
       const select = document.getElementById("f-" + field);
-      if (!select) return;
       Array.from(select.options).forEach((o) => { o.selected = state[field].includes(o.value); });
     });
     ["yearFrom", "yearTo"].forEach((f) => { $("#f-" + f).value = state[f]; });
@@ -295,7 +272,7 @@
   }
 
   function activateSort(key) {
-    if (!Object.prototype.hasOwnProperty.call(SORTERS, key)) return;
+    if (!Object.hasOwn(SORTERS, key)) return;
     if (sortKey === key) sortDir = -sortDir;
     else { sortKey = key; sortDir = 1; }
     render();
@@ -324,7 +301,6 @@
     });
     if (state.yearFrom) add("from " + state.yearFrom, () => { state.yearFrom = ""; });
     if (state.yearTo) add("to " + state.yearTo, () => { state.yearTo = ""; });
-
   }
 
 
@@ -382,7 +358,6 @@
       ["Evidence", escapeHTML(row.evidence.join(", ") || "—")],
       ["Sources", siteLinks(row.sourceLinks || []).map(([label, url]) => '<a href="' + escapeHTML(url) +
         '" target="_blank" rel="noopener">' + escapeHTML(label) + '</a>').join('<br>') || "—"],
-
     ];
     return '<dl class="rowdetail-list">' + entries
       .map(([term, value]) => "<dt>" + term + "</dt><dd>" + value + "</dd>").join("") + "</dl>";
@@ -760,7 +735,6 @@
 
   function initSectionNav() {
     const details = $("#section-nav-disclosure");
-    if (!details) return;
     const narrow = window.matchMedia("(max-width: 720px)");
     const sync = () => { details.open = !narrow.matches; };
     sync();
@@ -778,7 +752,6 @@
    * would otherwise belong to whichever row happened to land in that position. */
   function initRowDetails() {
     const body = $("#rows");
-    if (!body) return;
     const byRowId = new Map(ROWS.map((row) => [row.rowId, row]));
 
     body.addEventListener("click", (event) => {
@@ -822,7 +795,6 @@
    * view they asked for. Each exported row carries its own language. */
   function initExport() {
     const button = $("#export-tsv");
-    if (!button) return;
     const clean = (value) => String(value == null ? "" : value).replace(/[\t\r\n]+/g, " ").trim();
 
     button.addEventListener("click", () => {
@@ -838,11 +810,11 @@
       const body = rows.map((row) => [
         row.dateDisplay, row.name, row.printedSetCode || row.setCode, row.number || "", row.languageLabel, row.setName || "",
         row.rarity || "", row.artist || "",
-        row.edition || "", (row.finishes || []).map(finishLabel).join("; "),
-        (row.patterns || []).map(patternLabel).join("; "), (row.markings || []).join("; "),
-        (row.markingRoles || []).join("; "), (row.sizes || []).join("; "),
-        (row.distributions || []).join("; "), (row.evidence || []).join("; "),
-       ]
+        row.edition, row.finishes.map(finishLabel).join("; "),
+        row.patterns.map(patternLabel).join("; "), row.markings.join("; "),
+        row.markingRoles.join("; "), row.sizes.join("; "),
+        row.distributions.join("; "), row.evidence.join("; "),
+      ]
         .map(clean).join("\t"));
 
       // A BOM so a spreadsheet opening this by double-click reads it as UTF-8 rather than as the

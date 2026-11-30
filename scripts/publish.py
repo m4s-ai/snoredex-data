@@ -70,13 +70,13 @@ FILES = [
 RUNTIME_FILES = {"collector_deployment.json"}
 
 # Whole directories, restricted by extension so a stray file cannot ride along.
+# The specimen originals are not in this repository and never on Pages: they live in the photo
+# repository m4s-ai/snoredex-photos under the same path. build.py embeds their previews and
+# links each original there.
 TREES = [
     ("site", {".css", ".js"}),
     # images/ includes the preview and thumbnail derivatives of every specimen photograph.
     ("images", {".jpg", ".jpeg", ".png", ".webp"}),
-    # The specimen originals are not in this repository and never on Pages: they live in the photo
-    # repository m4s-ai/snoredex-photos under the same path. build.py embeds their previews and
-    # links each original there.
     ("LICENSES", {".md", ".txt"}),
 ]
 
@@ -109,8 +109,6 @@ def collect() -> list[str]:
     for name in FILES:
         if (ROOT / name).exists():
             wanted.append(name)
-        elif name.startswith("LICENSES/"):
-            continue
         else:
             print(f"warning: allowlisted file missing, skipping: {name}", file=sys.stderr)
     for directory, extensions in TREES:
@@ -166,7 +164,7 @@ def relink_markdown(text: str, source: str, published: set[str]) -> str:
     return MARKDOWN_LINK.sub(replace, text)
 
 
-def build(out: Path) -> list[str]:
+def build(out: Path) -> None:
     out = validate_output(out)
     pages = render_pages(ROOT)
     if out.exists():
@@ -189,7 +187,6 @@ def build(out: Path) -> list[str]:
         target.write_text(text, encoding="utf-8", newline="\n")
     # Pages serves Jekyll by default, which would skip files beginning with an underscore.
     (out / ".nojekyll").write_text("", encoding="utf-8", newline="\n")
-    return wanted + list(pages)
 
 
 def size_problems(size: int) -> list[str]:
@@ -208,6 +205,48 @@ def verify_card_outputs(out: Path, pages: dict) -> list[str]:
     return errors
 
 
+def allowlist_problems(out: Path, allowed: set[str]) -> tuple[list[str], list[str]]:
+    """The artifact's files, and a problem for each one forbidden or off the allowlist, or allowlisted but absent."""
+    present = sorted(path.relative_to(out).as_posix() for path in out.rglob("*") if path.is_file())
+    problems = []
+    for relative in present:
+        reason = forbidden(relative)
+        if reason:
+            problems.append(f"forbidden pattern {reason}: {relative}")
+        elif relative not in allowed:
+            problems.append(f"not on the allowlist: {relative}")
+    problems += [f"allowlisted but absent from the artifact: {name}"
+                 for name in sorted(allowed - set(present)) if name != ".nojekyll"]
+    return present, problems
+
+
+def local_targets(page: Path) -> list[str]:
+    """The local link and source targets of one published page, without fragment or query."""
+    text = page.read_text(encoding="utf-8", errors="replace")
+    targets = re.findall(r'(?:href|src)="([^"]+)"', text)
+    if page.suffix == ".md":
+        targets += [match.group(2) for match in MARKDOWN_LINK.finditer(text)]
+    # "${" marks a client-side template placeholder, resolved only in the browser.
+    local = {target.split("#", 1)[0].split("?", 1)[0] for target in targets
+             if not target.startswith(("http://", "https://", "//", "mailto:", "data:", "#")) and "${" not in target}
+    return sorted(local - {""})
+
+
+def link_problems(out: Path) -> list[str]:
+    """Every local reference in every published page must resolve inside the artifact.
+
+    Checking only index.html let the published Markdown accumulate links to files the allowlist
+    deliberately excludes, which read as broken pages to the very reviewers the site invites."""
+    problems = []
+    for page in sorted(path for path in out.rglob("*") if path.is_file() and path.suffix in (".html", ".md")):
+        for target in local_targets(page):
+            path = page.parent / target
+            runtime = path.is_relative_to(out) and path.relative_to(out).as_posix() in RUNTIME_FILES
+            if not path.exists() and not runtime:
+                problems.append(f"{page.relative_to(out).as_posix()} references a missing local target: {target}")
+    return problems
+
+
 def verify(out: Path) -> int:
     out = validate_output(out)
     if not out.is_dir():
@@ -216,51 +255,8 @@ def verify(out: Path) -> int:
     pages = render_pages(ROOT)
     allowed = set(collect()) | pages.keys() | {".nojekyll"}
     allowed.update(name for name in RUNTIME_FILES if (out / name).is_file())
-    problems: list[str] = []
-    present = []
-    for path in sorted(out.rglob("*")):
-        if not path.is_file():
-            continue
-        relative = str(path.relative_to(out)).replace("\\", "/")
-        present.append(relative)
-        reason = forbidden(relative)
-        if reason:
-            problems.append(f"forbidden pattern {reason}: {relative}")
-        elif relative not in allowed:
-            problems.append(f"not on the allowlist: {relative}")
-
-    missing = sorted(allowed - set(present))
-    for name in missing:
-        if name != ".nojekyll":
-            problems.append(f"allowlisted but absent from the artifact: {name}")
-
-    # Every local reference in every published page must resolve inside the artifact. Checking
-    # only index.html let the published Markdown accumulate links to files the allowlist
-    # deliberately excludes, which read as broken pages to the very reviewers the site invites.
-    for page in sorted(out.rglob("*")):
-        markdown = page.suffix == ".md"
-        if not page.is_file() or (page.suffix != ".html" and not markdown):
-            continue
-        text = page.read_text(encoding="utf-8", errors="replace")
-        targets = re.findall(r'(?:href|src)="([^"]+)"', text)
-        if markdown:
-            targets += [match.group(2) for match in MARKDOWN_LINK.finditer(text)]
-        name = page.relative_to(out).as_posix()
-        for target in sorted(set(targets)):
-            if target.startswith(("http://", "https://", "//", "mailto:", "data:", "#")):
-                continue
-            if "${" in target:
-                continue  # A client-side template placeholder, resolved only in the browser.
-            target = target.split("#", 1)[0].split("?", 1)[0]
-            target_path = page.parent / target
-            relative_target = (
-                target_path.relative_to(out).as_posix()
-                if target and target_path.is_relative_to(out) else ""
-            )
-            if target and not target_path.exists() and relative_target not in RUNTIME_FILES:
-                problems.append(f"{name} references a missing local target: {target}")
-
-    problems += verify_card_outputs(out, pages)
+    present, problems = allowlist_problems(out, allowed)
+    problems += link_problems(out) + verify_card_outputs(out, pages)
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     problems += size_problems(size)
 
@@ -279,9 +275,8 @@ def main() -> int:
     parser.add_argument("--out", default="_site", help="output directory")
     parser.add_argument("--verify", action="store_true", help="verify instead of rebuilding")
     args = parser.parse_args()
-    candidate = ROOT / args.out if not Path(args.out).is_absolute() else Path(args.out)
     try:
-        out = validate_output(candidate)
+        out = validate_output(ROOT / args.out)  # an absolute --out replaces ROOT
     except ValueError as error:
         print(f"refusing unsafe output path: {error}", file=sys.stderr)
         return 2

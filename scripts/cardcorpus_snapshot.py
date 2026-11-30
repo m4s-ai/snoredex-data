@@ -3,9 +3,12 @@
 
 Explicit network operation; normal builds and page visits use the retained JSON only.
 Data: CardCorpus, CC BY 4.0. No images are downloaded.
+
+    python scripts/cardcorpus_snapshot.py    # fetch the pinned release, rewrite site/cardcorpus-snorlax.json
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
@@ -47,7 +50,8 @@ def selected_cards(lists: list) -> tuple[set, dict]:
     return wanted, {path: sha for path, _, sha in lists}
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args(argv)
     _, species, species_sha = fetch("pokemon.json")
     catalogs = next(p for p in species["species"] if p["dex"] == 143)["catalogs"]
     hashes = {"pokemon.json": species_sha}
@@ -61,7 +65,7 @@ def main() -> None:
             hashes[path] = sha
             cards.extend(retained_card(c, card_set) for c in card_set["cards"]
                          if (c["set"], c["id"]) in wanted)
-    actual = set(map(lambda c: (c["set"], c["id"]), cards))
+    actual = {(c["set"], c["id"]) for c in cards}
     if actual != wanted:
         raise ValueError(f"Incomplete snapshot: {len(wanted - actual)} cards missing")
     result = {"source": {"name": "CardCorpus", "license": "CC BY 4.0", "release": "2026-11-27",

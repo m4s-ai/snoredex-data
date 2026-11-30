@@ -20,6 +20,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CATALOGUE = ROOT / "collector_catalogue.json"
 DEFAULT_URL = "https://m4s-ai.github.io/snoredex-data/collector_catalogue.json"
+SCHEMA, SCHEMA_VERSION = "snoredex-collector-deployment", "1.0.0"
 MANIFEST_FIELDS = {
     "schema", "schemaVersion", "catalogueSchemaVersion", "catalogueFingerprint",
     "artifactCommit", "publishedAt", "publishedUrl", "byteDigest", "byteLength",
@@ -47,8 +48,8 @@ def build_manifest(
 ) -> dict[str, Any]:
     catalogue = read_json(catalogue_path)
     return {
-        "schema": "snoredex-collector-deployment",
-        "schemaVersion": "1.0.0",
+        "schema": SCHEMA,
+        "schemaVersion": SCHEMA_VERSION,
         "catalogueSchemaVersion": catalogue["meta"]["schemaVersion"],
         "catalogueFingerprint": catalogue["meta"]["catalogueFingerprint"],
         "artifactCommit": artifact_commit,
@@ -62,31 +63,24 @@ def build_manifest(
 def validate_manifest(
     manifest: dict[str, Any], catalogue_path: Path, expected_commit: str | None = None
 ) -> list[str]:
-    errors: list[str] = []
-    catalogue = read_json(catalogue_path)
-    if set(manifest) != MANIFEST_FIELDS:
-        errors.append("deployment manifest fields differ from the contract")
-    if manifest.get("schema") != "snoredex-collector-deployment" \
-            or manifest.get("schemaVersion") != "1.0.0":
-        errors.append("unexpected deployment manifest schema")
+    meta = read_json(catalogue_path).get("meta", {})
     commit = manifest.get("artifactCommit")
-    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
-        errors.append("artifactCommit is not a full lowercase Git SHA")
-    if expected_commit and commit != expected_commit:
-        errors.append("artifactCommit differs from the checked-out publication commit")
-    if not valid_timestamp(str(manifest.get("publishedAt") or "")):
-        errors.append("publishedAt is not an RFC 3339 UTC timestamp")
-    if not str(manifest.get("publishedUrl") or "").startswith("https://"):
-        errors.append("publishedUrl is not HTTPS")
-    if manifest.get("catalogueSchemaVersion") != catalogue.get("meta", {}).get("schemaVersion"):
-        errors.append("catalogue schema version differs")
-    if manifest.get("catalogueFingerprint") != catalogue.get("meta", {}).get("catalogueFingerprint"):
-        errors.append("catalogue fingerprint differs")
-    if manifest.get("byteDigest") != digest(catalogue_path):
-        errors.append("catalogue byte digest differs")
-    if manifest.get("byteLength") != catalogue_path.stat().st_size:
-        errors.append("catalogue byte length differs")
-    return errors
+    holds = (
+        (set(manifest) == MANIFEST_FIELDS, "deployment manifest fields differ from the contract"),
+        ((manifest.get("schema"), manifest.get("schemaVersion")) == (SCHEMA, SCHEMA_VERSION),
+         "unexpected deployment manifest schema"),
+        (isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit) is not None,
+         "artifactCommit is not a full lowercase Git SHA"),
+        (not expected_commit or commit == expected_commit,
+         "artifactCommit differs from the checked-out publication commit"),
+        (valid_timestamp(str(manifest.get("publishedAt") or "")), "publishedAt is not an RFC 3339 UTC timestamp"),
+        (str(manifest.get("publishedUrl") or "").startswith("https://"), "publishedUrl is not HTTPS"),
+        (manifest.get("catalogueSchemaVersion") == meta.get("schemaVersion"), "catalogue schema version differs"),
+        (manifest.get("catalogueFingerprint") == meta.get("catalogueFingerprint"), "catalogue fingerprint differs"),
+        (manifest.get("byteDigest") == digest(catalogue_path), "catalogue byte digest differs"),
+        (manifest.get("byteLength") == catalogue_path.stat().st_size, "catalogue byte length differs"),
+    )
+    return [message for ok, message in holds if not ok]
 
 
 def commit_contains_catalogue(commit: str, catalogue_path: Path) -> bool:
