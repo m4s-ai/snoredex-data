@@ -200,17 +200,15 @@ and report the run. Publishing cannot be undone.
   or release event: its cards belong to the base set (rule V2). Sorting stays on `localSetCode`; a set
   relation is never inferred from similar codes (DATA-GUIDE.md).
 - **Code cards are excluded**: `legacyProducts.isCodeCard`; their claims are `out-of-scope`.
-- **Physical specimens are cited, not described.** A card the owner holds has a stable id in
-  `verification/specimens.json`; a claim references it as `sourceRef: "specimen:SPEC-nnnn"`. The
-  issue URL a photograph came from is provenance, not a place the image will still be: commit the
-  bytes to the photo repository `m4s-ai/snoredex-photos` under the path the record names
-  (`verification/specimens/SPEC-nnnn.<ext>`) and record their SHA-256 in `photographSha256`. A
-  photograph is pushed to the photo repository as part of intake, before the record that names it
-  lands here, and it is never changed or renamed afterwards. The photo repository is public: intake
-  removes GPS metadata losslessly before the push. check.py proves every specimen path in `data/` is
-  a registered photograph; `python scripts/check.py --photos DIR` proves each registered photograph
-  exists in a checkout with its SHA-256 and carries no GPS.
-  WebP originals are retained and losslessly converted, never rejected.
+- **Physical specimens are cited, not described.** A photographed card has a stable id in
+  `verification/specimens.json`, cited as `sourceRef: "specimen:SPEC-nnnn"`. Its bytes go to the
+  public photo repository `m4s-ai/snoredex-photos` under the path the record names
+  (`verification/specimens/SPEC-nnnn.<ext>`, hash in `photographSha256`), with GPS removed
+  losslessly, before the record lands here, and are never changed or renamed; the issue URL a
+  photograph came from is provenance, not storage. check.py proves every specimen path in `data/`
+  is a registered photograph; `python scripts/check.py --photos DIR` proves the bytes exist with
+  their SHA-256 and carry no GPS. WebP originals are retained and losslessly converted, never
+  rejected.
 - **Item identity is frozen.** `itemId`, `physicalPrintingId`, `finishGroupId`, `legacyChecklistIds`
   and the other contract ids in `data/printings.json` are stored verbatim and never recomputed; an
   external app keys user state by `itemId`. No migration routes are kept: removing or re-keying an
