@@ -797,6 +797,21 @@ def waits_out_unseen():
         assert [name for name, _ in github.dispatched] == ["pages.yml", "yourls-pilot.yml"], "not dispatched anew"
 
 
+def unseen_to_the_end():
+    """#679: GitHub answering 404 or 5xx for the whole patience ends in Unseen, which a batch retries."""
+    with TemporaryDirectory() as temp:
+        github = StandIn("unused")
+        github.unseen.update(run=10 ** 9, pull=10 ** 9)
+        run = runner.Runner(temp, github, sleep=lambda _: None, patience=timedelta(milliseconds=20))
+        (Path(temp) / "job").mkdir()
+        for wait in (lambda: run.land(100, "abc"), lambda: run.workflow(Path(temp) / "job", {}, "pages.yml", {})):
+            try:
+                wait()
+                raise AssertionError("GitHub never answered")
+            except runner.RunError as error:
+                assert type(error) is runner.Unseen, error
+
+
 def git_outage():
     """#679: a remote git cannot reach is an outage the nightly batch retries; a refusal is not."""
     with TemporaryDirectory() as temp:
@@ -1000,6 +1015,7 @@ def main():
     one_dispatch()
     waits_out_unseen()
     git_outage()
+    unseen_to_the_end()
     github_client()
     required_checks()
     recovers_and_queues_once()
