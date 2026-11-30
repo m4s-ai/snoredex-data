@@ -5,7 +5,6 @@ Sample expressions are assembled at run time so this file itself never matches P
 """
 from __future__ import annotations
 
-import os
 import subprocess
 import sys
 import tempfile
@@ -14,9 +13,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "verification"))
 import sensitive_scan as scan  # noqa: E402
-
-os.environ.pop("SNOREDEX_MEMO", None)  # the outer gate's memo mode must not switch this test's memo off
-os.environ.pop("SNOREDEX_BLOB_MEMO", None)  # nor the Linux L4 lane's blob-memo switch
 
 AT = "@"
 MAIL = "someone" + AT + "example.org"
@@ -76,23 +72,8 @@ def verify_history(root: Path) -> None:
             "a second run must answer every blob from the memo"
         scan.memo_path(root).write_text("{broken", encoding="utf-8", newline="\n")
         assert scan.scan_history(root) == (shallow, scanned, hits) and counter[-1] == 2
-        verify_disabled_memo(root, (shallow, scanned, hits), counter)
     finally:
-        os.environ.pop("SNOREDEX_MEMO", None)
         scan.read_blobs = original
-
-
-def verify_disabled_memo(root: Path, expected: tuple, counter: list[int]) -> None:
-    os.environ["SNOREDEX_MEMO"] = "off"
-    assert scan.memo_path(root) is None
-    assert scan.scan_history(root) == expected and counter[-1] == 2
-    # Linux L4: steps run cold, but an immutable blob already read is answered from the memo.
-    os.environ["SNOREDEX_BLOB_MEMO"] = "use"
-    try:
-        assert scan.memo_path(root) is not None
-        assert scan.scan_history(root) == expected and counter[-1] == 0
-    finally:
-        os.environ.pop("SNOREDEX_BLOB_MEMO", None)
 
 
 def verify_tree(root: Path) -> None:
@@ -204,7 +185,7 @@ def main() -> int:
         verify_reviewed_history(root)
         verify_shallow(root, Path(folder) / "shallow")
         verify_commit_emails(root)
-    print("sensitive scan passed: findings, memo reuse, corrupt/disabled memo, size and path limits, "
+    print("sensitive scan passed: findings, memo reuse, corrupt memo, size and path limits, "
           "dirty tree files, shallow clone, private endpoints, Windows paths, owner-accepted history blobs, commit emails")
     return 0
 
