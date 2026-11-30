@@ -865,7 +865,7 @@ function postItem(post) {
     if (!post.error && post.preview) {
       photo.href = post.card;
       showPreview(photo.querySelector("img"), post.preview, `Katalogvorschau: ${post.label}`, "Vorschau beim Öffnen des Entwurfs.");
-    } else photo.textContent = "Öffne den Entwurf für die Bildvorschau.";
+    } else photo.textContent = post.error ? "Keine Bildvorschau verfügbar." : "Öffne den Entwurf für die Bildvorschau.";
     item.querySelectorAll("label").forEach((label) => label.remove());
   }
   if (post.opened === false) {  // not built yet (#678): the list starts no exporter, opening builds it
@@ -972,14 +972,17 @@ function showOrder(item, post) {
     const label = document.createElement("label");
     label.className = "check";
     label.append(Object.assign(document.createElement("input"), {type: "checkbox", name: "account", value: account.id,
-                 checked: saved ? saved.accounts.includes(account.id) : true}),
+                 checked: saved?.accounts ? saved.accounts.includes(account.id) : true}),
                  accountName(account.id));
     return label;
   }));
-  form.addEventListener("input", () => postPlanner.inputs.set(post.draftSpecimen, {
-    day: form.elements.postDay.value, time: form.elements.postTime.value,
-    accounts: [...form.querySelectorAll("input[name=account]:checked")].map((box) => box.value),
-  }));
+  form.addEventListener("input", (event) => {
+    const inputs = postPlanner.inputs.get(post.draftSpecimen) || {};
+    if (event.target.name === "postDay") inputs.day = form.elements.postDay.value;
+    if (event.target.name === "postTime") inputs.time = form.elements.postTime.value;
+    if (event.target.name === "account") inputs.accounts = [...form.querySelectorAll("input[name=account]:checked")].map((box) => box.value);
+    postPlanner.inputs.set(post.draftSpecimen, inputs);
+  });
   form.addEventListener("submit", (event) => sendOrder(event, post, sent));
 }
 

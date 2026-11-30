@@ -1349,6 +1349,8 @@ def posts_page(page, root, uploader):
     page.select_option("#post-view", "posted")
     post.locator(".open-draft button").click()  # a draft that cannot be built says why once opened (#678)
     assert "kein Foto" in page.locator("#posts li.post .todo.error").text_content()
+    assert post.locator(".photo").text_content() == "Keine Bildvorschau verfügbar."
+    assert post.locator(".open-draft").is_hidden(), "a build error offers no unavailable open action"
 
 
 def post_planner_checks(page):
@@ -1390,13 +1392,24 @@ def post_planner_checks(page):
     page.locator("#month-next").click()
     assert page.locator("#calendar-month").text_content() == "Januar 2100"
     post = page.locator("#posts .post")
+    # Changing time/accounts must not freeze an untouched computed day when another draft is planned.
+    post.locator("input[name=postTime]").fill("18:15")
+    post.locator("input[name=account]").first.uncheck()
+    page.evaluate("""() => {
+      const planned = postPlanner.posts.find(post => post.order);
+      const added = {...planned, itemId: 'planner-added', order: {...planned.order, dueAt: '2100-01-02T19:00:00Z'}};
+      listPosts([...postPlanner.posts, added]);
+    }""")
+    assert post.locator("input[name=postDay]").input_value() == "2100-01-03", "an untouched date follows the updated plan"
+    assert post.locator("input[name=postTime]").input_value() == "18:15"
+    assert not post.locator("input[name=account]").first.is_checked()
     post.locator("input[name=postDay]").fill("2100-01-05")
     post.locator("input[name=postTime]").fill("18:15")
     post.locator("input[name=account]").first.uncheck()
     page.locator("#post-next").focus()
     page.keyboard.press("Enter")
     assert page.locator("#post-position").text_content() == "2 von 2" and page.locator("#post-next").is_disabled()
-    assert post.locator("input[name=postDay]").input_value() == "2100-01-02"
+    assert post.locator("input[name=postDay]").input_value() == "2100-01-03"
     post.locator(".photo").evaluate("""photo => {
       const touch = (clientX, clientY) => new Touch({identifier: 1, target: photo, clientX, clientY});
       photo.dispatchEvent(new TouchEvent('touchstart', {touches: [touch(30, 50)]}));
