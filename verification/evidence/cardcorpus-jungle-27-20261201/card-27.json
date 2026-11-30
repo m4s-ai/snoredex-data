@@ -1,0 +1,168 @@
+{
+  "source": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/jungle.json",
+  "retrievedAt": "2026-12-01",
+  "fileSha256": "3addd4d44efb0dbf19d32cd2da9108d67354a727a332209d0d04be3f723be5ef",
+  "fileBytes": 220151,
+  "license": "CardCorpus Pokémon Card Dataset, CC BY 4.0",
+  "note": "Verbatim card object id '27' from the retained file; only the variants named below are used.",
+  "card": {
+    "$kind": "card",
+    "set": "english/jungle",
+    "id": "27",
+    "name": "Snorlax",
+    "englishName": "Snorlax",
+    "number": {
+      "printed": "27/64",
+      "short": "27"
+    },
+    "rarity": "Rare",
+    "cardType": "pokemon",
+    "language": "en",
+    "credit": "Ken Sugimori",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "ken-sugimori",
+        "name": "Ken Sugimori"
+      }
+    ],
+    "released": {
+      "date": "1999-06-16",
+      "sort": "1999-06-16.00 english/jungle 00026"
+    },
+    "species": [
+      {
+        "$kind": "species",
+        "id": 143,
+        "name": "Snorlax"
+      }
+    ],
+    "differsInSet": {
+      "finish": "non_holo"
+    },
+    "picture": {
+      "front": {
+        "image": "5e9c57617451b4aceb36c96215250446",
+        "of": {
+          "$kind": "variant",
+          "set": "english/jungle",
+          "card": "27",
+          "id": "unlimited-non-holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "unlimited-non-holo",
+        "name": "Unlimited",
+        "role": "standard",
+        "finish": "non_holo",
+        "edition": "unlimited",
+        "printRun": "unlimited",
+        "tell": {
+          "text": "No 1st Edition symbol"
+        },
+        "picture": {
+          "front": {
+            "image": "5e9c57617451b4aceb36c96215250446"
+          }
+        }
+      },
+      {
+        "id": "first-edition-non-holo",
+        "name": "1st Edition",
+        "role": "print_run",
+        "finish": "non_holo",
+        "edition": "first_edition",
+        "editionMark": "first_edition",
+        "printRun": "first_edition",
+        "differsFromStandard": {
+          "edition": "first_edition"
+        },
+        "tell": {
+          "text": "A 1st Edition symbol below the picture, on the left"
+        },
+        "picture": {
+          "front": {
+            "image": "1f6d953b303cab66ee9aae0b499d196a"
+          }
+        }
+      },
+      {
+        "id": "unlimited-non-holo-highlighter-error",
+        "name": "Highlighter error",
+        "role": "error",
+        "finish": "non_holo",
+        "edition": "unlimited",
+        "errorState": "highlighter_error",
+        "printRun": "unlimited",
+        "differsFromStandard": {
+          "errorState": "highlighter_error"
+        },
+        "tell": {
+          "text": "A streak where the magenta ink did not print, as if the picture had been marked with a yellow highlighter."
+        },
+        "picture": {
+          "front": {
+            "image": "cb22e5fd61cbe1653b2e34ccc7d3ffa5"
+          }
+        },
+        "description": {
+          "text": "An unlimited print with a large streak of missing magenta ink across the bottom left of the artwork, which looks as if it had been marked with a yellow highlighter."
+        }
+      },
+      {
+        "id": "white-border-test-print-non-holo",
+        "name": "White-border test print",
+        "role": "test",
+        "finish": "non_holo",
+        "edition": "white_border_test_print",
+        "differsFromStandard": {
+          "edition": "white_border_test_print"
+        },
+        "tell": {
+          "text": "A white border where the released card's is yellow."
+        },
+        "picture": {
+          "front": {
+            "image": "d63468f441ff7c2d3a0dd6cd8df3100d"
+          }
+        },
+        "distributions": [
+          {
+            "$kind": "distribution",
+            "id": "jungle-white-border-test-print",
+            "name": "Jungle white border test print",
+            "category": "test"
+          }
+        ],
+        "description": {
+          "text": "The Jungle non-holo rare with a white border instead of a yellow one. The border is printed as a separate solid yellow layer, and on these it was left off; the rest is the finished unlimited Jungle card. The cards come from uncut sheets of Jungle's non-holo rares, one of which is marked in the margin \"Yaquinto Job #1773, 8-9-99, Wizards – Jungle 4, Form 4, Rare\": August 1999, about two months after Jungle came out. Whether the run was a deliberate test or a sheet missing an ink layer isn't known.\n\nThe man who cut them up said he had bought two such sheets years earlier, one already torn in half. After low offers for the intact one he cut it up himself, which is why the borders are uneven, and 50 of the cards were auctioned through Probstein123 in May 2024, graded by CGC as test prints. PSA authenticates them too, with \"hand cut\" on the label."
+        }
+      }
+    ],
+    "defaultVariant": "unlimited-non-holo",
+    "printRuns": [
+      {
+        "$kind": "variant",
+        "set": "english/jungle",
+        "card": "27",
+        "id": "first-edition-non-holo"
+      },
+      {
+        "$kind": "variant",
+        "set": "english/jungle",
+        "card": "27",
+        "id": "unlimited-non-holo"
+      }
+    ],
+    "painting": {
+      "$kind": "painting",
+      "id": "snorlax-n4bj"
+    },
+    "play": {
+      "$kind": "play",
+      "id": "snorlax-7da9"
+    }
+  }
+}
