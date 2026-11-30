@@ -8,149 +8,111 @@ description: Search online for evidence of specific Snoredex cards supplied in t
 # Card search
 
 Find checkable evidence for the requested cards and missing fields. Derive targets from the
-current request; there is no standing card list, issue number or backlog in this skill.
-Commands run from the repository root.
+current request; there is no standing card list, issue number or backlog in this skill. Commands
+run from the repository root.
 
 ## Card-search scope
 
-Read [AGENTS.md](../../../AGENTS.md). Before accepting evidence, read the evidence ladder and the
-source techniques in [METHODOLOGY.md](../../../METHODOLOGY.md); for finishes or markings also read
-its finish section.
+Read [AGENTS.md](../../../AGENTS.md), and before accepting evidence the evidence ladder and source
+techniques in [METHODOLOGY.md](../../../METHODOLOGY.md) (its finish section too for finishes or
+markings).
 
-- For an issue request, read its current body, comments and relevant linked PRs. Reconcile open
-  rows with `data/` and retained evidence; historical remaining-work lists may be stale.
-- For a set-and-number request, resolve language/locality, local set code, full collector number
-  including denominator, and requested fields. Preserve leading zeroes and source-native suffixes.
-  Ask only for unresolved distinctions that affect identification; continue independent targets.
-- Map existing item, release, claim and SPEC IDs. Separate identity gaps from missing finish,
-  date, rarity, image or provenance. An unadmitted target is searchable without inventing an ID.
-- Check retained photographs, hashes, source captures and previous queries first. For “continue”,
-  resume unanswered fields instead of requesting already retained images again.
+- For an issue, read its current body, comments and linked PRs, and reconcile open rows with
+  `data/` and retained evidence; historical remaining-work lists may be stale.
+- For a set-and-number request, resolve language and locality, local set code, the full collector
+  number with its denominator, and the requested fields. Preserve leading zeroes and source-native
+  suffixes. Ask only about distinctions that affect identification; continue independent targets.
+- Map existing item, release, claim and SPEC ids. Separate identity gaps from missing finish, date,
+  rarity, image or provenance. An unadmitted target is searchable without inventing an id.
+- Check retained photographs, hashes, captures and earlier queries first; "continue" resumes the
+  unanswered fields instead of fetching retained images again.
 
-**Boundary:** discovering sets, processing entire PDFs/checklists, mapping market launches,
-general rarity/finish rules and provider-wide refreshes are outside this skill and need their own
-explicit task. Reading an exact setlist row to support a
-target does not authorize harvesting the rest of that set. Applying an
-already supplied source belongs to [claim evidence](../snoredex-claim-evidence/SKILL.md); supplied
-photos go to [specimen intake](../snoredex-specimen-intake/SKILL.md).
+**Boundary:** discovering sets, processing whole PDFs or checklists, mapping market launches,
+general rarity or finish rules and provider-wide refreshes need their own explicit task. Reading
+one setlist row to support a target does not authorize harvesting the set. Applying an already
+supplied source belongs to [claim evidence](../snoredex-claim-evidence/SKILL.md); supplied photos go
+to [specimen intake](../snoredex-specimen-intake/SKILL.md).
 
 ## Card-search retrieval
 
-Work in bounded rounds over the requested targets. Keep a compact per-target record of queries,
-inspected URLs, findings and blockers, prioritizing fields a source can actually establish.
+Work in bounded rounds and keep one row per target and missing field: queries, inspected URLs,
+findings, access blockers and the next useful lead. An unsearched route and a searched route with
+no usable evidence are different, and neither proves absence; reviewing supplied seller links is
+not coverage of every open card.
 
-1. Search exact local set code and full number, then native card name, local-language spelling
-   and English name. Try padded/unpadded numbers and slash/space spellings separately. Templates:
-   `"{setCode}" "{number}/{denominator}"`, `"{nativeName}" "{number}"`,
-   `site:{marketplaceDomain} "{setCode}" "{number}"`. Search aliases are not identity mappings.
-2. Check exact-card publisher pages and reviewed providers for printed identity fields. For
-   physical treatment, seek actual card photographs. Web/image results and snippets are leads:
-   open and inspect the original source before accepting a claim.
-3. Use seller sources where relevant: Cardmarket offer photographs (see METHODOLOGY.md's
-   Cardmarket section), eBay including sold/completed listings, regional Shopee,
-   Korean Bunjang, Thai local shops/classifieds such as LnwShop/OjamaCard, and comparable local
-   marketplaces. These are options, not guaranteed endpoints. Search quoted titles or item IDs
-   for alternate pages and expired listings; a seller's location does not establish card language.
-4. Inspect carousel views and click zoom/media viewers for readable originals. Retain listing
-   and actual image URLs. Shopee CDN, Bunjang media, eBay image and shop-hosted image links may
-   remain accessible when a listing fails. Follow exposed or user-supplied URLs; guessed variants
-   are unverified until fetched and inspected. A resized preview is not the original resolution.
-5. For blocked pages, follow the access notes in METHODOLOGY.md's source techniques (fetch
-   services, else the available browser), then an independent source. Record login/403/expired-image
-   limits; do not retry indefinitely or bypass a login or paywall. If images remain inaccessible,
-   give the user both listing and direct-image links, target identity and missing field so they
-   can supply the image. Never claim inspection of unavailable bytes.
+- **Queries.** Exact local set code and full number, then native name, local spelling and English
+  name; padded and unpadded numbers and slash and space spellings separately
+  (`"{setCode}" "{number}/{denominator}"`, `"{nativeName}" "{number}"`,
+  `site:{marketplaceDomain} "{setCode}" "{number}"`). Search native product and distribution
+  aliases and broad multi-variant offers when titles omit numbers. Search aliases are not identity
+  mappings.
+- **Sources.** Exact-card publisher pages and reviewed providers for printed identity fields; actual
+  card photographs for physical treatment. Seller sources where relevant: Cardmarket offer
+  photographs (METHODOLOGY.md, Cardmarket), eBay including sold listings, regional Shopee, Korean
+  Bunjang, Thai shops and classifieds such as LnwShop or OjamaCard, and comparable marketplaces,
+  including other regions' (an Indonesian card can be sold elsewhere). Search quoted titles or
+  item ids for alternate and expired pages. A seller's location does not establish card language.
+- **Finish gaps.** Read the matching localized product article's explanatory text as well as its
+  card row. An explicit deck finish statement may support a target whose language, product, set
+  symbol and full number match; never transfer another language's finish or close an inventory
+  from silence, and keep the source wording and its scope.
+- **Images.** Results and snippets are leads: open the original source. Inspect carousel views and
+  zoom viewers for readable originals and retain listing and image URLs; CDN image links often
+  outlive a listing. A guessed URL is unverified until fetched, and a resized preview is not the
+  original. Compare retrieved image hashes with retained renders before reporting a new photograph.
+- **Blocked pages.** Follow METHODOLOGY.md's access notes (fetch services, else a browser session,
+  then an independent source). Record login, 403 and expired-image limits; never bypass a login or
+  paywall or retry without a new route. If images stay out of reach, give the user the listing and
+  image links, the target and the missing field. Never claim inspection of bytes you did not get.
 
-Stop a round when requested fields are supported, promising independent routes are exhausted,
-or a specific image/clarification is needed. Record the next useful lead. Zero results and missing
-photos are search limitations, never evidence that a printing does not exist.
-
-## Search coverage before reporting remaining gaps
-
-Keep one row per current target and missing field, with attempted routes, inspected evidence,
-access blockers and the next useful lead. Reviewing supplied seller links is a link-intake batch,
-not coverage of every open card. Distinguish an unsearched route from a searched route with no
-usable evidence; neither proves absence.
-
-For a finish gap, inspect the matching localized product article's explanatory text as well as
-its exact card row. An explicit deck finish statement may support a named target when language,
-product, set symbol and full number match; do not transfer another language's finish or close an
-inventory from source silence. Preserve the source wording and its scope separately.
-
-Search native product/distribution aliases and broad multi-variant offers when titles omit card
-numbers. Search relevant regional marketplace domains too: an Indonesian card can be sold
-elsewhere. Verify the printed language, not the seller's country. Inspect relevant selectors and
-carousel images; record when access prevents that inspection. Compare retrieved image hashes
-with retained renders before reporting a new photograph or independent corroboration.
-
-When investigating a missed offer, separate demonstrated search-coverage gaps from unknown
-historical availability. A listing found today does not prove it was indexed during an earlier run.
+Stop a round when the fields are supported, the promising routes are exhausted, or a specific image
+or clarification is needed. A listing found today does not show it was indexed during an earlier
+run.
 
 ## Card-search evidence decisions
 
-Match the visible card face: language/locality markers, set code, numerator **and denominator**,
-name/artwork and other identity cues. Titles and categories may be wrong; imported cards and
-catch-up/reprint releases must not be assigned to the wrong target. Record unexpected identities
-as separate leads. Do not expand the requested scope automatically.
+Match the visible card face: locality markers, set code, numerator **and denominator**, name,
+artwork and other identity cues. Titles and categories may be wrong, and imported, catch-up and
+reprint cards must not land on the wrong target; record an unexpected identity as a separate lead
+without widening the scope.
 
-Follow specimen intake's local OCR and visual-inspection guidance; record tool/readability limits.
-OCR supports printed text, not foil. Assess identity, rarity, artist, finish and markings separately.
-A digital render or legible scan may establish identity without physical finish. Lack of glare
-does not prove non-holo. Preserve explicit owner determinations with field-specific attribution.
-Never transfer finish from rarity, another language or a neighbouring card; a sale date is not a
-release date.
+Follow specimen intake's OCR and visual-inspection guidance. OCR supports printed text, not foil;
+assess identity, rarity, artist, finish and markings separately. A render or legible scan may
+establish identity without a physical finish, and missing glare does not prove non-holo. Never
+transfer a finish from rarity, another language or a neighbouring card; a sale date is not a release
+date. Keep an explicit owner determination with its field-specific attribution.
 
-Resolve the provider in `data/evidence.json` before accepting a claim. A source not listed there
-stays a lead until a provider record is added with its tier, which needs authorization; never
-grant it absence authority. Do not borrow another provider's authority. Reposted photos
-and multiple URLs for one listing are not independent corroboration.
+Resolve the provider in `data/evidence.json` before accepting a claim; a source not listed there
+stays a lead until claim evidence adds its provider record. Never grant absence authority or borrow
+another provider's authority. Reposts and several URLs for one listing are not independent
+corroboration, and one seller photo never counts twice as listing and specimen.
 
 ## Card-search retention and integration
 
-For research-only requests, deliver evidence and unresolved links without changing verdicts.
-When integration is authorized, use the manual procedures (there is no importer; entry is by hand):
+A research-only request delivers evidence and unresolved links without changing verdicts. When
+integration is authorized, entry is by hand (there is no importer):
 
 | Finding | Retention and writer |
 |---|---|
-| Exact-card page/assertion | Retain a scoped capture under `verification/evidence/`: source URL, actual retrieval date, capture method, relevant content, SHA-256 and field limits. Distinguish excerpt hashes from full-response hashes. Apply through [claim evidence](../snoredex-claim-evidence/SKILL.md). |
-| Photograph or identity-legible image | Follow [specimen intake](../snoredex-specimen-intake/SKILL.md). Preserve original bytes, SPEC ID, hash, listing/image provenance and only supported observations. |
-| Target not yet in the catalogue | Retain the evidence and report it as a candidate; admitting a new printing adds a record to `data/printings.json` with a fresh `itemId` and needs explicit authorization. Keep unmapped candidates explicit. |
+| Exact-card page or assertion | A scoped capture under `verification/evidence/<task>-<date>/`: source URL, actual retrieval date, capture method, relevant content, SHA-256 (excerpt and full-response hashes kept apart) and field limits. Applied through [claim evidence](../snoredex-claim-evidence/SKILL.md). |
+| Photograph or identity-legible image | [Specimen intake](../snoredex-specimen-intake/SKILL.md), with its [collision check](../snoredex-specimen-intake/SKILL.md#specimen-intake-collision-check): original bytes, SPEC id, hash, listing and image provenance, only supported observations; several views of one card use `sameCardAs`. |
+| Target not yet in the catalogue | The evidence, reported as a candidate. Admitting a printing adds a record to `data/printings.json` with a fresh `itemId` and needs explicit authorization. |
 
-Derive evidence-directory and manifest names from this task and actual date. Accepted evidence
-belongs outside ignored caches. Keep original bytes separate from OCR, crops or format conversions;
-label derivatives and preserve their relation to originals. Exclude credentials, cookies and private
-retrieval-backend configuration from commits.
-
-Follow the [specimen collision check](../snoredex-specimen-intake/SKILL.md#specimen-intake-collision-check)
-before allocation and integration. Reuse identical bytes. Multiple positively
-matched views of one physical card use specimen intake's `sameCardAs` contract; do not overwrite
-an original to add an angle or infer same-card identity solely from matching artwork.
-
-A saved file or bare URL is not completed integration: the claim must cite the specimen or source,
-`python scripts/check.py` must resolve every reference, and the rebuilt outputs must show it. Do not count one seller photo twice as
-independent listing and specimen authority.
+Accepted evidence belongs outside ignored caches. Keep original bytes apart from OCR, crops and
+conversions, labelled as derivatives. Never commit credentials, cookies or private retrieval
+configuration. A saved file or bare URL is not integration: the claim cites the specimen or source,
+`python scripts/check.py` resolves every reference, and the rebuilt outputs show it.
 
 ## Card-search validation and commits
 
-Follow [issue delivery](../snoredex-issue-delivery/SKILL.md) for branch isolation, the complete
-target/evidence record and handoff. Reconcile every accepted target before calling the batch done.
-Respect session authorization, including “always put accepted findings in the PR” or draft-only
-instructions when applicable; do not copy publication decisions from an unrelated research round.
+Follow [issue delivery](../snoredex-issue-delivery/SKILL.md) for the isolated branch, the
+`regen.py --check` baseline, the gate at delivery, commits, the publication audit after a commit and
+the handoff. Stage reviewed captures, images, data and rebuilt outputs together, never unrelated
+research. Respect the session's authorization (for example "always put accepted findings in the
+PR" or draft-only) and never copy publication decisions from another round.
 
-1. Work on an isolated branch from current `origin/main`, with one `python scripts/regen.py --check`
-   baseline.
-2. Run `python scripts/check.py` after the accumulated edits. Review stable ids, photo hashes,
-   supported fields and the references to them. Never hand-edit build outputs or touch the archive.
-   Do not close a batch just because one card was found.
-3. Run `python scripts/regen.py` once at delivery. Stage reviewed captures, images, data changes
-   and the rebuilt outputs together. Inspect staged paths and diff;
-   avoid blanket staging of unrelated research.
-4. Commit with the repository's required trailer; push and update the scoped PR when authorized.
-   After commit and push, run `python verification/publication_audit.py` for history-sensitive checks.
-5. Report each target's supported fields, source/image links, SPEC/reference IDs, remaining gaps,
-   validation and actual commit/PR status. Once the task is finished, document it in its connected
-   issues without asking (AGENTS.md authority table); one resolved field does not complete a
-   card's entire research task.
-
-Merge and publication require their own authorization. Search success, retained evidence,
-integrated claims and merged changes are separate outcomes; report only those actually reached.
+Report each target's supported fields, source and image links, SPEC and reference ids, remaining
+gaps, validation and actual commit or PR state. Search success, retained evidence, integrated
+claims and merged changes are separate outcomes; report only those reached, and one resolved field
+does not finish a card's research. Once the task is finished, document it in its connected issues
+(AGENTS.md authority table); merge and publication need their own authorization.
