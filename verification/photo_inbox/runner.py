@@ -271,8 +271,8 @@ class GitHub:
 
 
 # git's words for a remote it could not reach: an outage, retried like GitHub's 5xx (#679)
-UNREACHABLE = re.compile(r"could not resolve host|unable to access|connection (timed out|reset|refused)|early eof|"
-                         r"remote end hung up|operation timed out|ssh: connect to host", re.IGNORECASE)
+UNREACHABLE = re.compile(r"could not resolve host|connection (timed out|reset|refused)|early eof|remote end hung up|"
+                         r"operation timed out|ssh: connect to host|returned error: 5\d\d", re.IGNORECASE)
 
 
 def later(seconds, action):

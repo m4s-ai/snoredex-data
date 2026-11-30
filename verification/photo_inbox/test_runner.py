@@ -807,6 +807,11 @@ def git_outage():
                 raise AssertionError("no such remote")
             except runner.RunError as error:
                 assert type(error) is kind, (remote, error)
+    words = {"fatal: unable to access 'https://github.com/x/': The requested URL returned error: 403": False,
+             "fatal: unable to access 'https://github.com/x/': The requested URL returned error: 502": True,
+             "ssh: connect to host github.com port 22: Connection timed out": True,
+             "! [rejected] main -> main (fetch first)": False}
+    assert {line: bool(runner.UNREACHABLE.search(line)) for line in words} == words, "a refusal is no outage"
 
 
 def github_client():
