@@ -1032,9 +1032,8 @@ async function sendOrder(event, post, sent) {
       return;
     }
   }
-  const timing = at ? `am ${POST_DATE.format(new Date(at))} Uhr (Deutschland)` : "sofort";
   if (!accounts.length) { sent.textContent = "Wähle mindestens ein Konto."; return; }
-  if (!confirm(`${post.label} ${timing} auf ${accounts.map(accountName).join(", ")} posten? Ein Post lässt sich nicht zurücknehmen.`)) return;
+  if (!at && !confirm(`${post.label} sofort auf ${accounts.map(accountName).join(", ")} posten? Ein Post lässt sich nicht zurücknehmen.`)) return;
   const buttons = form.querySelectorAll("button");
   buttons.forEach((button) => { button.disabled = true; });
   await act(`/posts/${post.draftSpecimen}/order`, {draft: post.draft, accounts, at}, sent);
@@ -1082,6 +1081,17 @@ function movePost(delta) {
   if (!next) return;
   postPlanner.selected = next.itemId;
   showSelectedPost();
+}
+
+function onPostKey(event) {
+  if (field("panel-posts").hidden || event.defaultPrevented) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.target.closest('input, textarea, select, [contenteditable], [role="tablist"], .post-calendar')) return;
+  const delta = {ArrowLeft: -1, ArrowRight: 1}[event.key];
+  if (!delta) return;
+  event.preventDefault();
+  movePost(delta);
+  field("posts").querySelector(".post")?.focus({preventScroll: true});
 }
 
 async function showPosts() {
@@ -1251,6 +1261,7 @@ field("job-view").addEventListener("change", showJobs);
 field("post-view").addEventListener("change", showPosts);
 field("post-prev").onclick = () => movePost(-1);
 field("post-next").onclick = () => movePost(1);
+document.addEventListener("keydown", onPostKey);
 field("month-prev").onclick = () => movePostMonth(-1);
 field("month-next").onclick = () => movePostMonth(1);
 field("month-today").onclick = () => {

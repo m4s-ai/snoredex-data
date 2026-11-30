@@ -139,8 +139,10 @@ order, each with its own alt text.
 sorted by due time, with previews. Clicking a day filters that agenda; clicking an agenda entry
 opens its frozen post. Month arrows and “Heute” navigate the calendar. The draft view shows one
 post at a time: a large image on the left and its fields on the right on desktop, stacked on a
-phone. Previous/next buttons and a horizontal swipe on the image browse the selected view; opening
-an unbuilt draft still requires “Entwurf öffnen”. A catalogue preview starts no exporter. Edits to
+phone. Previous/next buttons, the left/right arrow keys and a horizontal swipe on the image browse
+the selected view. Arrow keys keep their normal behaviour in input fields, the calendar and the tab
+bar; modified shortcuts are left to the browser. Opening an unbuilt draft still requires
+“Entwurf öffnen”. A catalogue preview starts no exporter. Edits to
 the day, time and selected accounts survive browsing within the page. A new scheduling form defaults
 to today in Germany, or the calendar day after the last pending post if that is later, with 20:00
 as before. Calendar arithmetic follows Europe/Berlin, including month/year and daylight-saving
@@ -152,9 +154,9 @@ service and its key in the environment variable `UPLOADER_KEY` (never in a file,
 log), each draft offers the SnoreDex accounts on Instagram, Facebook and Threads, all preselected,
 and a time; the uploader's other accounts never appear and cannot be posted to (owner decision
 2026-11-25). The list shows at once; an opened draft's send form follows when the uploader names the
-accounts. Only the owner's click, after a confirmation, posts: "Jetzt posten" at once, "Einplanen"
-at the chosen time. The order freezes the draft the owner saw in `.posts/<SPEC>/` inside the data
-folder, so a later catalogue change never alters it; a draft that changed since the page loaded is
+accounts. Only the owner's click posts: "Jetzt posten" at once after a confirmation, "Einplanen"
+at the chosen time without an extra confirmation. The order freezes the draft the owner saw in
+`.posts/<SPEC>/` inside the data folder, so a later catalogue change never alters it; a draft that changed since the page loaded is
 refused. A queue thread sends every due order: it uploads the images to the uploader, which serves
 them to Meta under an unguessable URL, and starts one job per account. Orders live on disk, so a
 scheduled post survives a restart. Every job carries a `clientRef` the uploader deduplicates on, so

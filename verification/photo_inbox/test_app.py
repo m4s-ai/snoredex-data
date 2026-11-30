@@ -1290,9 +1290,15 @@ def posts_page(page, root, uploader):
     assert not list((root / ".posts").glob("SPEC-*")), "a dismissed confirmation posts nothing"
     post.locator("input[name=postDay]").fill("2099-07-01")
     boxes.nth(1).uncheck()
-    page.once("dialog", lambda dialog: dialog.accept())
+    dialogs = []
+    def reject_dialog(dialog):
+        dialogs.append(dialog.message)
+        dialog.dismiss()
+    page.on("dialog", reject_dialog)
     send.click()
     page.locator("#posts-planned li").first.wait_for()
+    page.remove_listener("dialog", reject_dialog)
+    assert not dialogs, "scheduling needs no confirmation dialog"
     assert page.locator("#posts li.post").count() == 0, "a planned post leaves the open view"
     page.select_option("#post-view", "planned")
     post.locator(".targets li").first.wait_for()
@@ -1419,6 +1425,28 @@ def post_planner_checks(page):
     assert post.locator("input[name=postDay]").input_value() == "2100-01-05"
     assert post.locator("input[name=postTime]").input_value() == "18:15"
     assert not post.locator("input[name=account]").first.is_checked(), "blättern preserves the account choice"
+    page.locator("#panel-posts").focus()
+    page.keyboard.press("ArrowLeft")
+    assert page.locator("#post-position").text_content() == "1 von 2", "no wrap at the first post"
+    page.keyboard.press("ArrowRight")
+    assert page.locator("#post-position").text_content() == "2 von 2"
+    assert post.evaluate("item => item === document.activeElement"), "keyboard browsing keeps focus on the post"
+    page.keyboard.press("ArrowRight")
+    assert page.locator("#post-position").text_content() == "2 von 2", "no wrap at the last post"
+    for selector in (".caption", ".alt", "input[name=postDay]", "input[name=postTime]", "input[name=account]"):
+        post.locator(selector).first.focus()
+        page.keyboard.press("ArrowLeft")
+        assert page.locator("#post-position").text_content() == "2 von 2", "editing never changes the post"
+    for selector in ("#post-view", "#month-prev"):
+        page.locator(selector).focus()
+        page.keyboard.press("ArrowLeft")
+        assert page.locator("#post-position").text_content() == "2 von 2", "native controls keep arrow keys"
+    page.locator("#panel-posts").focus()
+    page.keyboard.press("Shift+ArrowLeft")
+    assert page.locator("#post-position").text_content() == "2 von 2"
+    page.keyboard.press("ArrowLeft")
+    assert page.locator("#post-position").text_content() == "1 von 2"
+    assert post.locator("input[name=postDay]").input_value() == "2100-01-05"
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "phone layout fits"
     page.set_viewport_size({"width": 1440, "height": 1100})
     image, body = post.locator(".photo").bounding_box(), post.locator(".body").bounding_box()
