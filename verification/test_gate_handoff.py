@@ -45,13 +45,11 @@ def main() -> int:
         assert "gateResult is not passed" in validate_manifest(
             tampered, catalogue=committed_catalogue, expected_commit=commit
         )
-        tampered = dict(linux)
-        tampered["manifestFingerprint"] = manifest_fingerprint({**tampered, "gateResult": "passed"})
-        tampered["catalogueFingerprint"] = "sha256:stale"
-        assert "catalogueFingerprint differs from the checked-out catalogue" in validate_manifest(
-            tampered, catalogue=committed_catalogue,
-            expected_commit=commit, expected_gate="L4"
-        )
+        # re-signed after the change, so the catalogue check alone must catch it
+        tampered = dict(linux, catalogueFingerprint="sha256:stale")
+        tampered["manifestFingerprint"] = manifest_fingerprint(tampered)
+        assert validate_manifest(tampered, catalogue=committed_catalogue, expected_commit=commit,
+                                 expected_gate="L4") == ["catalogueFingerprint differs from the checked-out catalogue"]
 
     release = (ROOT / ".github" / "workflows" / "release-gate.yml").read_text(encoding="utf-8")
     pages = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
