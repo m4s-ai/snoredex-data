@@ -36,6 +36,12 @@ def check_comparison(browser, origin):
       assert(variantState({...prerelease,distribution:{kind:'prerelease-staff'}},{finish:'holo',stamp:'staff_prerelease'}) === 'match', 'Recorded Staff distribution identifies its stamp');
       assert(variantState(prerelease,{finish:'holo',stamp:'staff_prerelease'}) === 'different', 'Regular prerelease cannot match Staff');
       assert(variantState(prerelease,{finish:'holo'}) !== 'match', 'Known prerelease identity cannot become a generic unstamped match');
+      const anniversary = {...item,edition:null,markings:[{kind:'observed-marking',role:'print-identity',text:'yellow Pikachu 30th anniversary logo'}]};
+      assert(variantState(anniversary,{finish:'holo',stamp:'30th_anniversary_stamp'}) === 'match', 'Identity logos can correspond to the source stamp vocabulary');
+      const rarity = {...item,edition:null,markings:[{kind:'rarity-symbol',role:'print-identity',text:'Rare'}]};
+      assert(variantState(rarity,{finish:'holo'}) === 'match', 'A rarity identity mark does not become a distribution stamp');
+      const treatment = {...anniversary,finish:'reverse-holo',markings:[{kind:'set-logo',role:'reverse-holo-treatment',text:'yellow Pikachu 30th anniversary logo'}]};
+      assert(variantState(treatment,{finish:'reverse_holo',stamp:'30th_anniversary_stamp'}) === 'different', 'Reverse treatments do not become identity or distribution stamps');
       assert(variantState({...item,finish:'mirror-holo',foilPattern:'poke-ball'}, {finish:'master_ball'}) !== 'match', 'Ball patterns stay distinct');
       assert(variantState({...item,edition:null,foilPattern:'cosmos'}, {finish:'holo'}) === 'uncertain', 'A generic holo cannot identify a Cosmos printing');
       assert(variantState({...item,edition:null,foilPattern:null}, {finish:'cosmos_holo'}) === 'uncertain', 'Pattern uncertainty is symmetric');

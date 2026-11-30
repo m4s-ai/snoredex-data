@@ -65,7 +65,8 @@ function stampMatches(item, variant) {
   if (stamp === "playpokemon") return /playpokemon|prizepack/.test(text + normalize(item.distribution?.kind));
   if (stamp === "staffprerelease") return text.includes("staff") || kind === "prerelease-staff";
   if (stamp === "prerelease") return !text.includes("staff") && (kind === "prerelease" || text.includes("prerelease"));
-  return text.includes(stamp);
+  return text.includes(stamp) || item.markings.some(m => m.role === "print-identity" &&
+    m.kind !== "rarity-symbol" && normalize(m.text).includes(stamp));
 }
 
 export function variantState(item, variant) {
