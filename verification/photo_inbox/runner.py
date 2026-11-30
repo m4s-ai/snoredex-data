@@ -87,13 +87,15 @@ class Unseen(RunError):
     404 and stopped all 96 jobs."""
 
 
-
 class IntakeRefused(RunError):
     """One photo cannot be filed; other members of its batch can continue."""
 
 
 class CheckFailed(RunError):
     """GitHub reported a completed red check at the expected head."""
+
+
+STEP_ERRORS = (RunError, OSError, subprocess.SubprocessError, KeyError, ValueError)  # a step that stops its run
 
 
 def now():
@@ -392,7 +394,7 @@ class Runner:
                     write_state(folder, dict(state, status="running"))
             if finish:
                 write_state(folder, dict(state, status="done", step=None, error=None, finishedAt=now()))
-        except (RunError, OSError, subprocess.SubprocessError, KeyError, ValueError) as error:
+        except STEP_ERRORS as error:
             write_state(folder, dict(state, status="failed", error=str(error) or type(error).__name__,
                                      finishedAt=now()))
 
@@ -434,7 +436,7 @@ class Runner:
         try:
             self.import_posts(folder, state)
             write_state(folder, dict(state, status="done", error=None, finishedAt=now()))
-        except (RunError, OSError, subprocess.SubprocessError, KeyError, ValueError) as error:
+        except STEP_ERRORS as error:
             write_state(folder, dict(state, status="failed", error=str(error), finishedAt=now()))
             print(f"Post-Permalinks: {error}", flush=True)
 

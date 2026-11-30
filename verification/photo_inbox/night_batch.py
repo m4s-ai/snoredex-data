@@ -8,7 +8,7 @@ from uuid import uuid4
 import zipfile
 
 import runner
-from card_pages import PLATFORM_URLS, read_social
+from card_pages import read_social
 from yourls_cards import ASSET_BASE_URL, BATCH_LIMIT, SHORT_BASE, card_plan, request, select_keyword, verify_public_page, verify_redirect
 from yourls_cards import outage as yourls_outage
 
@@ -219,7 +219,7 @@ class Batch:
                                    done=list(runner.STEPS), error=None, finishedAt=runner.now()))
             self.state.update(status="done", step=None, error=None, finishedAt=runner.now())
             self.save()
-        except (runner.RunError, OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as error:
+        except (*runner.STEP_ERRORS, TypeError, zipfile.BadZipFile) as error:
             self.fail(str(error), retry=outage(error))
         finally:
             with self.runner.queue_lock:
@@ -617,7 +617,7 @@ class Batch:
                 continue
             state["aliasRun"] = run_id
             if row.get("status") == "verified":
-                state.update(alias=row["shortAlias"], aliasItem=row["itemId"], aliasRun=run_id)
+                state.update(alias=row["shortAlias"], aliasItem=row["itemId"])
                 if "alias" not in state.setdefault("done", []):
                     state["done"].append("alias")
             elif not state.get("alias"):
@@ -671,5 +671,5 @@ class Batch:
                 continue
             if self.state.get("publishRun"):
                 state["publishRun"] = self.state["publishRun"]
-            runner.write_state(self.runner.root / job, dict(state, status="failed", step=self.state.get("step"), error=message,
-                                                           finishedAt=runner.now()))
+            runner.write_state(path, dict(state, status="failed", step=self.state.get("step"), error=message,
+                                          finishedAt=runner.now()))
