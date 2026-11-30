@@ -10,10 +10,10 @@ Pokémon names, characters, artwork, logos, trademarks, and trading card designs
 respective rights holders. This project is unofficial and makes no ownership claim over that
 material.
 
-Files under `images/` include retained Cardmarket product images and generated previews and
-thumbnails of catalogue or specimen images. Derivatives retain the original source's rights and
-provenance; a Cardmarket source does not establish ownership of the photograph or depicted work.
-No repository licence grant applies to this material.
+Files under `images/` include retained Cardmarket product images and generated previews,
+thumbnails and gallery renditions of catalogue or specimen images. Derivatives retain the original
+source's rights and provenance; a Cardmarket source does not establish ownership of the photograph
+or depicted work. No repository licence grant applies to this material.
 
 ## Platform icons
 
@@ -43,7 +43,7 @@ Publication approval is recorded in `publication-decisions.json`. That approval 
 project to publish the retained evidence. It does not transfer ownership and does not include the
 material in the repository licences.
 
-## Provider inventory
+## CardCorpus comparison snapshot
 
 The reduced CardCorpus snapshot in `site/cardcorpus-snorlax.json` is adapted from the
 [CardCorpus Pokémon Card Dataset](https://github.com/cardcorpus/pokemon-card-dataset),
@@ -52,9 +52,10 @@ release 2026-11-27, © CardCorpus, under
 card and variant fields; its source commit and file hashes are recorded in the file. No CardCorpus
 images are redistributed. This material retains its own licence.
 
-`METHODOLOGY.md` describes the provider inventory readably.
-`providers` in `data/evidence.json` is the machine-readable inventory. They record stable provider
-IDs, attribution wording, terms links, coverage limits, and evidence use.
+## Provider inventory
+
+`providers` in `data/evidence.json` is the provider inventory: stable provider IDs, attribution
+wording, coverage limits and evidence use. `METHODOLOGY.md` explains how each source is used.
 
 External evidence is positive only; marketplace metadata and internal derivations are separately
 labelled and do not become independent verification. An official Pokémon page or checklist confirms only
