@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from yourls_cards import ROOT, SHORT_BASE, batch_plans, card_plan, main, provision, run_batch, verify_public_page, verify_redirect
+from yourls_cards import ROOT, SHORT_BASE, UnexpectedStatus, batch_plans, card_plan, main, provision, provision_result, run_batch, verify_public_page, verify_redirect
 
 POKE = "item-b26a638d-ed89-538b-ab49-a5c879572f60"
 MASTER = "item-a2f8335e-94ff-54d2-8b10-5bdf55349451"
@@ -93,6 +93,15 @@ class YourlsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "403"):
             provision(api, self.plan, self.preview, True)
         api.assert_called_once_with("expand", shorturl=self.plan["shortAlias"])
+
+    def test_failed_item_says_whether_an_outage_caused_it(self):
+        """#679: the nightly batch retries a short link lost to an outage, not one that was refused."""
+        for error, expected in ((UnexpectedStatus(503, "u"), True), (UnexpectedStatus(404, "u"), True),
+                                (TimeoutError("timed out"), True), (UnexpectedStatus(403, "u"), False),
+                                (ValueError("YOURLS did not confirm"), False)):
+            with patch("yourls_cards.provision", side_effect=error):
+                result = provision_result("signature", {"itemId": "x"}, "preview.png", True)
+            self.assertEqual((result["status"], result["outage"]), ("failed", expected), error)
 
     def test_batch_preserves_variant_identity_and_order(self):
         normal = batch_plans([POKE, MASTER], None)

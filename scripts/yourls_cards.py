@@ -48,6 +48,13 @@ class UnexpectedStatus(ValueError):
         self.code = code
 
 
+def outage(error: Exception) -> bool:
+    """No answer, or a 404 or 5xx: a later attempt may succeed, unlike a refusal (#679)."""
+    if isinstance(error, UnexpectedStatus):
+        return error.code == 404 or error.code >= 500
+    return isinstance(error, OSError)
+
+
 def request(url: str, limit: int, form=None, expected_errors=()) -> bytes:
     body = urlencode(form).encode("ascii") if form else None
     try:
@@ -196,7 +203,7 @@ def provision_result(signature: str, plan: dict, preview: str, create: bool) -> 
             result["redirectStatus"] = verify_redirect(plan)
         return result
     except (OSError, ValueError) as error:
-        return dict(plan, status="failed", error=str(error))
+        return dict(plan, status="failed", error=str(error), outage=outage(error))
 
 
 def main() -> int:

@@ -54,12 +54,13 @@ class GitHub(StandIn):
     def __init__(self, data):
         super().__init__(data)
         self.bad, self.published, self.artifact_reads = set(), [], []
+        self.unreachable = set()  # items whose provisioning met a YOURLS or site outage (#679)
 
     def dispatch(self, workflow, inputs):
         if workflow == "pages.yml":
             self.published = social_on(self.remote, "main")
         run_id = super().dispatch(workflow, inputs)
-        if workflow == "yourls-pilot.yml" and self.bad.intersection(inputs["item_ids"].split()):
+        if workflow == "yourls-pilot.yml" and (self.bad | self.unreachable).intersection(inputs["item_ids"].split()):
             self.runs[-1]["conclusion"] = "failure"
         return run_id
 
@@ -72,9 +73,10 @@ class GitHub(StandIn):
         assert name == "yourls-verified"
         self.artifact_reads.append(run_id)
         run = next(run for run in self.runs if run["id"] == run_id)
-        rows = [{"itemId": item, "shortAlias": alias(item), "status": "failed" if item in self.bad else "verified",
+        rows = [{"itemId": item, "shortAlias": alias(item), "status": "failed" if item in self.bad | self.unreachable else "verified",
                  "shortUrl": "https://go.m4s.eu/" + alias(item), "redirectStatus": 302,
-                 "targetUrl": "https://m4s-ai.github.io/snoredex-data/cards/" + item + "/"}
+                 "targetUrl": "https://m4s-ai.github.io/snoredex-data/cards/" + item + "/",
+                 **({"outage": True} if item in self.unreachable else {})}
                 for item in run["inputs"]["item_ids"].split()]
         if self.wrong_artifact:
             rows[0]["itemId"] = "item-ffffffff-ffff-5fff-8fff-ffffffffffff"
@@ -379,6 +381,33 @@ def automatic_retry():
         run.process_next(timeout=0)
         state = runner.read_state(root / jobs[0])
         assert state["status"] == "failed" and not run.timers and "automatisch" not in state["error"], state
+    with TemporaryDirectory() as temp:  # the owner restarts before the timer, and that attempt meets a decision
+        root, data, photos, jobs, _items = setup(temp, count=1)
+        github = GitHub(data)
+        run = make(root, github, data, photos)
+        run.public_head = lambda: (_ for _ in ()).throw(TimeoutError("timed out"))
+        run.night_round(lambda: jobs)
+        run.process_next(timeout=0)
+        assert len(run.timers) == 1
+        run.verify_publication = lambda _items: (_ for _ in ()).throw(runner.RunError("Backlink fehlt"))
+        run.public_head = lambda: github.runs[0]["head_sha"]
+        assert run.submit(jobs[0])
+        run.process_next(timeout=0)
+        assert "Backlink fehlt" in runner.read_state(root / jobs[0])["error"]
+        run.timers.pop(0)[1]()  # the outage's timer fires after the owner's attempt
+        assert runner.read_state(root / jobs[0])["status"] == "failed" and run.jobs.empty(), "a stale timer starts nothing"
+    with TemporaryDirectory() as temp:  # YOURLS answered 503 inside the short-link run: its result says outage
+        root, data, photos, jobs, items = setup(temp, count=2)
+        github = GitHub(data)
+        github.unreachable = {items[1]}
+        run = make(root, github, data, photos)
+        run.night_round(lambda: jobs)
+        run.process_next(timeout=0)
+        assert [seconds for seconds, _action in run.timers] == [900], "a short link lost to an outage retries"
+        github.unreachable, github.bad = set(), {items[1]}
+        run.timers.pop()[1]()
+        run.process_next(timeout=0)
+        assert not run.timers and runner.read_state(root / jobs[1])["status"] == "failed", "a refused one does not"
 
 
 def public_reconciliation():

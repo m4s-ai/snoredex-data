@@ -9,7 +9,8 @@ import zipfile
 
 import runner
 from card_pages import PLATFORM_URLS, read_social
-from yourls_cards import ASSET_BASE_URL, BATCH_LIMIT, SHORT_BASE, UnexpectedStatus, card_plan, request, select_keyword, verify_public_page, verify_redirect
+from yourls_cards import ASSET_BASE_URL, BATCH_LIMIT, SHORT_BASE, card_plan, request, select_keyword, verify_public_page, verify_redirect
+from yourls_cards import outage as yourls_outage
 
 
 RETRY_DELAY, RETRIES = 15 * 60, 2  # owner decision 2026-11-30 (#679): an outage retries itself twice
@@ -18,16 +19,17 @@ RETRY_DELAY, RETRIES = 15 * 60, 2  # owner decision 2026-11-30 (#679): an outage
 def outage(error):
     """GitHub, the network or the site did not answer, or answered 404 or 5xx. Red CI, a refused photo or
     a catalogue conflict are decisions and wait for the owner's „Erneut versuchen“."""
-    if isinstance(error, UnexpectedStatus):
-        return error.code == 404 or error.code >= 500
-    return isinstance(error, (runner.Unseen, OSError, subprocess.TimeoutExpired))
+    return yourls_outage(error) or isinstance(error, (runner.Unseen, subprocess.TimeoutExpired))
 
 
-def retry_later(run, batch):
-    """The automatic retry; a batch the owner restarted or finished meanwhile is left as it is. A restart
-    of the inbox drops a pending one, and the next nightly round takes the batch up again."""
+def retry_later(run, batch, token):
+    """The automatic retry, only for the failure that scheduled it: any later start, by the owner or the
+    night, takes the token, so the batch is then left as that attempt left it. A restart of the inbox
+    drops a pending one, and the next nightly round takes the batch up again."""
     with run.queue_lock:
-        enqueue(run, batch, automatic=True)
+        state = runner.read_state(folder(run, batch))
+        if state.get("retryToken") == token and state.get("status") == "failed":
+            enqueue(run, batch, automatic=True)
 
 
 def folder(run, batch):
@@ -101,7 +103,7 @@ def enqueue(run, batch, automatic=False):
         runner.write_state(run.root / job, current)
         run.waiting.add(job)
     # a start by the owner or the nightly round grants the automatic retries again
-    runner.write_state(path, dict(state, status="queued", **({} if automatic else {"autoRetries": 0})))
+    runner.write_state(path, dict(state, status="queued", retryToken=None, **({} if automatic else {"autoRetries": 0})))
     run.waiting.add(marker)
     run.jobs.put(marker)
     return True
@@ -569,8 +571,18 @@ class Batch:
         for index, items in enumerate(self.state["groups"]):
             if not runner.read_state(self.folder / f"alias-{index}").get("handled"):
                 self.group(index, items, rows)
-        if any(not state.get("alias") and not state.get("keeps") for _job, state in self.states()):
-            raise runner.RunError("Ein Kurzlink fehlt noch. Bestätigte Teilerfolge bleiben gespeichert; erneut versuchen.")
+        missing = {self.printing(state) for _job, state in self.states() if not state.get("alias") and not state.get("keeps")}
+        if missing:
+            # every missing short link failed because YOURLS or the site did not answer: an outage (#679)
+            error = runner.Unseen if all(self.last_outcome(item).get("outage") for item in missing) else runner.RunError
+            raise error("Ein Kurzlink fehlt noch. Bestätigte Teilerfolge bleiben gespeichert; erneut versuchen.")
+
+    def last_outcome(self, item):
+        found = {}
+        for index in range(len(self.state["groups"])):
+            for row in runner.read_state(self.folder / f"alias-{index}").get("outcomes", []):
+                found = row if row["itemId"] == item else found
+        return found
 
     def replay(self):
         rows = read_social(self.runner.data)
@@ -646,9 +658,10 @@ class Batch:
     def fail(self, message, retry=False):
         count = self.state.get("autoRetries", 0)
         if retry and count < RETRIES:
+            token = self.state["retryToken"] = uuid4().hex
             self.state["autoRetries"] = count + 1
             message += f" Neuer Versuch automatisch in 15 Minuten ({count + 1} von {RETRIES})."
-            self.runner.later(RETRY_DELAY, lambda: retry_later(self.runner, self.batch))
+            self.runner.later(RETRY_DELAY, lambda: retry_later(self.runner, self.batch, token))
         self.state.update(status="failed", error=message, finishedAt=runner.now())
         self.save()
         for job in members(self.state):
