@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       item_ids:
-        description: One to three published item IDs, separated by spaces
+        description: One to ten published item IDs, separated by spaces
         required: true
         type: string
       request:

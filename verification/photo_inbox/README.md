@@ -408,7 +408,7 @@ request, and the printing's image and share row stay as they are.
   Its run ID stays on the batch and each job. The public social rows, card metadata and exact own
   preview bytes are checked against the prepared checkout before alias work starts.
 - Already recorded verified aliases are reused and marked `aliasReused`; they consume no YOURLS
-  dispatch. Missing aliases are checked in groups of at most three distinct item IDs. Both the
+  dispatch. Missing aliases are checked in groups of at most ten distinct item IDs (three until #679). Both the
   single-object and list artifact formats are checked against the frozen group, expected keyword,
   exact card target and verified public redirect. An item-local failure does not discard its
   neighbours' results, even when the workflow failed.
@@ -425,6 +425,11 @@ request, and the printing's image and share row stay as they are.
   page, preview bytes and, for recorded aliases, exact public redirect. It records the checked IDs,
   checkout head, run ID and time. A failed read resumes that deployment and does not dispatch it
   again. Empty rounds with nothing pending publish nothing.
+- A batch stopped by an outage starts again by itself, twice, 15 minutes apart (owner decision,
+  2026-11-30). An outage is GitHub, the network or the site not answering, or answering 404 or 5xx.
+  Red CI, a refused photo, a catalogue conflict or a failed public check wait for „Erneut versuchen“.
+  A start by the owner or the nightly round grants the two retries again. A restart of the inbox
+  drops a pending retry; the next nightly round takes the batch up.
 
 The shared round's record and its per-group `alias-<n>/intake-run.json` distinguish completed work
 from reused aliases. The Läufe tab links each job to its deployment and alias verification run and

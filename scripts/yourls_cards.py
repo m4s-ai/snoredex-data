@@ -40,6 +40,21 @@ class ShareMetadata(HTMLParser):
             self.properties.setdefault(prop, attrs.get("content"))
 
 
+class UnexpectedStatus(ValueError):
+    """An HTTP answer the caller did not expect; its code tells an outage (404, 5xx) from a refusal."""
+
+    def __init__(self, code: int, url: str):
+        super().__init__(f"Unexpected HTTP {code} from {url}")
+        self.code = code
+
+
+def outage(error: Exception) -> bool:
+    """No answer, or a 404 or 5xx: a later attempt may succeed, unlike a refusal (#679)."""
+    if isinstance(error, UnexpectedStatus):
+        return error.code == 404 or error.code >= 500
+    return isinstance(error, OSError)
+
+
 def request(url: str, limit: int, form=None, expected_errors=()) -> bytes:
     body = urlencode(form).encode("ascii") if form else None
     try:
@@ -47,7 +62,7 @@ def request(url: str, limit: int, form=None, expected_errors=()) -> bytes:
     except HTTPError as error:
         if error.code not in expected_errors:
             error.close()
-            raise ValueError(f"Unexpected HTTP {error.code} from {url}") from None
+            raise UnexpectedStatus(error.code, url) from None
         response = error
     with response:
         data = response.read(limit + 1)
@@ -154,9 +169,12 @@ def create_keyword(api, plan: dict) -> None:
         raise ValueError("YOURLS did not confirm the exact assignment. No creation was retried.")
 
 
+BATCH_LIMIT = 10  # item IDs one provisioning run takes: the pilot's three (#628), raised by the owner (#679)
+
+
 def batch_plans(item_ids: list[str], keyword: str | None) -> list[tuple[dict, str]]:
-    if not 1 <= len(item_ids) <= 3 or len(set(item_ids)) != len(item_ids):
-        raise ValueError("Supply one to three distinct item IDs")
+    if not 1 <= len(item_ids) <= BATCH_LIMIT or len(set(item_ids)) != len(item_ids):
+        raise ValueError(f"Supply one to {BATCH_LIMIT} distinct item IDs")
     if keyword and len(item_ids) != 1:
         raise ValueError("A custom keyword applies to a single printing")
     plans = [card_plan(item_id, keyword) for item_id in item_ids]
@@ -185,7 +203,7 @@ def provision_result(signature: str, plan: dict, preview: str, create: bool) -> 
             result["redirectStatus"] = verify_redirect(plan)
         return result
     except (OSError, ValueError) as error:
-        return dict(plan, status="failed", error=str(error))
+        return dict(plan, status="failed", error=str(error), outage=outage(error))
 
 
 def main() -> int:

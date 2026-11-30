@@ -39,6 +39,7 @@ import json
 import os
 from pathlib import Path
 import queue
+import re
 import subprocess
 import sys
 import threading
@@ -269,13 +270,25 @@ class GitHub:
             return response.read()
 
 
+# git's words for a remote it could not reach: an outage, retried like GitHub's 5xx (#679)
+UNREACHABLE = re.compile(r"could not resolve host|connection (timed out|reset|refused)|early eof|remote end hung up|"
+                         r"operation timed out|ssh: connect to host|returned error: 5\d\d", re.IGNORECASE)
+
+
+def later(seconds, action):
+    """Run `action` once after `seconds`, on a thread that never holds the inbox open."""
+    timer = threading.Timer(seconds, action)
+    timer.daemon = True
+    timer.start()
+
+
 class Runner:
     """One run at a time, in order; the page and the nightly round only queue job ids."""
 
     def __init__(self, root, github, key=None, urls=(DATA_URL, PHOTOS_URL), sleep=time.sleep, poll=30,
                  patience=timedelta(minutes=45), grace=GRACE, public_wait=timedelta(minutes=15)):
         self.root, self.github, self.sleep, self.poll, self.patience = Path(root), github, sleep, poll, patience
-        self.grace, self.public_wait = grace, public_wait
+        self.grace, self.public_wait, self.later = grace, public_wait, later
         self.urls = urls
         self.data, self.photos = self.root / WORK / "snoredex-data", self.root / WORK / "snoredex-photos"
         self.env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_ASKPASS=str(self.root / WORK / "askpass.sh"),
@@ -401,7 +414,8 @@ class Runner:
         done = subprocess.run(["git", "-C", str(cwd), *args], env=self.env, capture_output=True, text=True,
                               timeout=600)
         if done.returncode:
-            raise RunError(f"git {args[0]}: {(done.stderr or done.stdout).strip()[-300:]}")
+            output = (done.stderr or done.stdout).strip()
+            raise (Unseen if UNREACHABLE.search(output) else RunError)(f"git {args[0]}: {output[-300:]}")
         return done.stdout.strip()
 
     def record_posts(self):
@@ -590,17 +604,20 @@ class Runner:
         """Merge a pull request at the head the run pushed, once every check main requires passed there
         (#674). A red check, or a head someone else moved, stops the run with its link; so does a main
         that requires no check, since then nothing proves the gate ran. A run from before #674 recorded
-        no head and merges at the one it finds. GitHub's 404 or 5xx while CI runs is waited out."""
+        no head and merges at the one it finds. GitHub's 404 or 5xx while CI runs is waited out; if it
+        lasts the whole patience, the outage is what stops the run (#679)."""
         deadline = datetime.now(timezone.utc) + self.patience
-        pull = None
+        pull = unseen = None
         while datetime.now(timezone.utc) < deadline:
             try:
-                pull = self.github.pull(number)
+                pull, unseen = self.github.pull(number), None
                 if self.land_once(number, head, ours, pull):
                     return
-            except Unseen:
-                pass  # a merge GitHub took despite a 5xx shows as merged on the next look
+            except Unseen as error:
+                unseen = error  # a merge GitHub took despite a 5xx shows as merged on the next look
             self.sleep(self.poll)
+        if unseen:
+            raise unseen
         raise RunError(f"PR #{number} wurde nicht rechtzeitig grün: " + (pull["html_url"] if pull else f"#{number}"))
 
     def land_once(self, number, head, ours, pull):
@@ -634,15 +651,17 @@ class Runner:
         deadline = datetime.now(timezone.utc) + self.patience
         while True:
             try:
-                run = self.own_run(folder, state, name, record)
-            except Unseen:
-                run = None  # looked at again until the patience runs out; the run's id stays beside the job
+                run, unseen = self.own_run(folder, state, name, record), None
+            except Unseen as error:
+                run, unseen = None, error  # looked at again until the patience runs out; the run's id stays
             if run and run["status"] == "completed":
                 if run["conclusion"] != "success" and not allow_failure:
                     del state["runs"][name]
                     raise RunError(f"{name} endete mit {run['conclusion']}: {run['html_url']}")
                 return run
             if datetime.now(timezone.utc) >= deadline:
+                if unseen:
+                    raise unseen  # GitHub did not answer to the end: an outage, which a nightly batch retries
                 raise RunError(f"{name} wurde nicht rechtzeitig fertig: {run['html_url']}" if run else
                                f"{name}: Ob GitHub den Lauf gestartet hat, ist ungeklärt. „Erneut versuchen“ "
                                "sucht ihn wieder; neu gestartet wird erst, wenn sicher keiner läuft.")
