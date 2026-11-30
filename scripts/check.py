@@ -2,7 +2,7 @@
 """Validate the canonical model in data/: format, schema, references and domain rules.
 
 Observational: reads data/ and, in place, the owner adjudications and the specimen register;
-writes nothing. It never compares against the old pipeline's outputs.
+writes nothing.
 
     python scripts/check.py              # exit 0 when every rule holds, 1 otherwise
     python scripts/check.py --selftest   # each rule fires on exactly its own mutation
@@ -12,9 +12,8 @@ The specimen originals live in the photo repository m4s-ai/snoredex-photos under
 (verification/specimens/...). The offline rules prove that every specimen path in data/ is a
 photograph the register names, with the register's SHA-256 on its asset; --photos proves that each
 registered photograph exists in the checkout with those bytes and carries no GPS metadata (the photo
-repository is public). --photos is run at intake and after
-changing photographs, not in regen.py or CI. A photograph no record names yet is only noted: an
-intake pushes it first.
+repository is public). --photos is run at intake and after changing photographs, not in regen.py or
+CI. A photograph no record names yet is only noted: an intake pushes it first.
 """
 from __future__ import annotations
 
@@ -48,7 +47,7 @@ COMPLETENESS = frozenset(("owner-adjudicated", "positive-evidence-only", "pendin
 IDENTITY = frozenset(("identified", "needs-local-identifier"))
 MARKING_ROLES = frozenset(("print-identity", "reverse-holo-treatment", "distribution-promo"))
 MAPPED, UNMAPPED = ("mapped", "mapped-by-explicit-equivalence"), ("needs-explicit-equivalence", "unmapped")
-SPECIMEN_PROVIDERS = ("inspected-specimen", "cardmarket-listing-photo", "seller-listing-photo")  # was S14
+SPECIMEN_PROVIDERS = ("inspected-specimen", "cardmarket-listing-photo", "seller-listing-photo")  # cite a SPEC (S14)
 
 
 def enum(*values) -> frozenset:
@@ -500,6 +499,19 @@ def add_decision(m: dict) -> None:
     m["owner"]["decisions"].append(dict(m["owner"]["decisions"][0], adjudicationId="OA-uncited", unitId="U9999"))
 
 
+def specimen_photographers(model: dict) -> tuple[int, list]:
+    """A photographer attribution names its basis and an archived photograph with its SHA-256 (owner_photo.py)."""
+    specimens = model["specimens"]
+    return len(specimens), [f"{key}: {problem}" for key, specimen in specimens.items()
+                            if (problem := photographer_problem(specimen))]
+
+
+def unbased_attribution(m: dict) -> None:
+    """Attribute to the owner a photograph whose record gives no basis for any attribution."""
+    key = next(k for k, s in m["specimens"].items() if not s.get("photographedByBasis"))
+    m["specimens"] = dict(m["specimens"], **{key: dict(m["specimens"][key], photographedBy="collection owner")})
+
+
 def specimen_refs(model: dict) -> tuple[int, list]:
     text = "".join(model["raw"][name].decode("utf-8") for name in FILES)
     found = re.findall(r'(?:specimen:|"specimenId": ")(SPEC-\d+)', text)
@@ -589,7 +601,7 @@ def unverifiable(model: dict) -> tuple[int, list]:
 
 
 def absence_authority(provider: dict) -> bool:
-    # was E9; the model drops supportsAbsence (always false), so only a present non-false value fails
+    """E9: supportsAbsence, where present, is false, absenceScopes is empty, and the tier is 1, 2, 3 or 5."""
     return (provider.get("supportsAbsence", False) is not False or bool(provider.get("absenceScopes"))
             or provider["authorityTier"] not in (1, 2, 3, 5))
 
@@ -888,7 +900,8 @@ DISTRIBUTION_RARITIES = {"Promo", "Prize Pack Series", "Oversized", "World Champ
 def early_run_card(printing: dict, editions: dict) -> bool:
     edition = editions.get(printing["setEditionId"]) or {}
     run_card = not printing.get("distribution") and (printing.get("rarity") or {}).get("display") not in DISTRIBUTION_RARITIES
-    return run_card and bool(printing.get("releaseDate") and edition.get("releaseDate"))         and printing["releaseDate"] < edition["releaseDate"]
+    return (run_card and bool(printing.get("releaseDate") and edition.get("releaseDate"))
+            and printing["releaseDate"] < edition["releaseDate"])
 
 
 def early_run_cards(model: dict) -> tuple[int, list]:
@@ -1141,23 +1154,11 @@ DOMAIN = {
     "PC6: a base code is carried by a printed set code of the set": (carried_bases, lambda m: edit(
         m, LS, lambda s: s["localSetId"] in plain_sets(m) and "baseSetCode" not in s).update(baseSetCode="ZZ")),
 }
-def specimen_photographers(model: dict) -> tuple[int, list]:
-    specimens = model["specimens"]
-    failures = [f"{key}: {problem}" for key, specimen in specimens.items()
-                if (problem := photographer_problem(specimen))]
-    return len(specimens), failures
-
-
-def misattribute_seller_photo(model: dict) -> None:
-    specimens = model["specimens"]
-    model["specimens"] = dict(specimens, **{
-        "SPEC-0641": dict(specimens["SPEC-0641"], photographedBy="collection owner")
-    })
 
 
 RULES = {
     "specimen photographer: attributed photos require evidence and archive hash": (
-        specimen_photographers, misattribute_seller_photo),
+        specimen_photographers, unbased_attribution),
     "format: canonical serialization": (file_format, lambda m: m.update(
         raw=dict(m["raw"], sets=m["raw"]["sets"] + b" "))),
     "format: unique ids in sorted order": (id_order, replace("sets", works=lambda works: works[::-1])),
