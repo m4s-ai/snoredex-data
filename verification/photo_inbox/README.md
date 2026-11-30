@@ -255,8 +255,9 @@ Homelab) makes it reachable in the home network on port 8765 (`--port`). Uploads
   - The inbox notices a changed catalogue by itself.
   - A change to the inbox's own code or requirements needs a rebuild.
 - `env.example` lists the settings. Copy it to `.env` beside `compose.yaml`; Git ignores that file.
-  It holds the three host paths, `PUID`/`PGID`, the port and, for posting, `UPLOADER_URL` and
-  `UPLOADER_KEY`. The key reaches the inbox only through the environment.
+  It holds the three host paths, `PUID`/`PGID`, the port, the sync interval, for posting
+  `UPLOADER_URL` and `UPLOADER_KEY`, and for the intake run `INTAKE_GITHUB_TOKEN` and
+  `PHOTOS_DEPLOY_KEY_FILE` (below). Keys reach the inbox only through the environment.
 
 ```console
 git clone https://github.com/m4s-ai/snoredex-data /srv/snoredex/snoredex-data
@@ -498,8 +499,8 @@ Access stays in the Homelab's environment only (owner decision, 2026-11-24, #654
 
 - `INTAKE_GITHUB_TOKEN`: a fine-grained token for snoredex-data only (contents, pull requests and
   actions read/write, checks read).
-- `PHOTOS_DEPLOY_KEY_FILE`: a deploy key with write access to snoredex-photos only, mounted
-  read-only.
+- `PHOTOS_DEPLOY_KEY_FILE`: the host path of a deploy key with write access to snoredex-photos
+  only, mounted read-only; the inbox reads its container path from `PHOTOS_DEPLOY_KEY`.
 
 Without both, the page shows no button and nothing runs at night. The token reaches git through an
 askpass script that reads it from the environment, never from a file or a command line. The run
