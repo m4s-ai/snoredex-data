@@ -19,18 +19,22 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import threading
+from unittest.mock import patch
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 from waitress.server import create_server
 
 import agent_items
-import app as app_module
 import corners as card_corners
-from app import create_app
-from overview import STAGES, unique_labels
-import posting
+from app import create_app, read_job
 from derive import carries_location, derive
+import night_batch
+from overview import STAGES, unique_labels
+from permalinks import add_links, record as import_links
+import posting
+import runner
+import toolchain
 
 
 def jpeg(colour=(200, 40, 40), size=(64, 48), gps=False):
@@ -43,6 +47,11 @@ def jpeg(colour=(200, 40, 40), size=(64, 48), gps=False):
 
 
 CARD = [[300, 400], [1380, 410], [1370, 1910], [310, 1900]]  # a card's corners in card_photo(), upright
+
+
+def off_card(quad):
+    """The largest distance, in pixels along x or y, of a corner of `quad` from the card's own."""
+    return max(abs(a - b) for p, q in zip(quad, CARD) for a, b in zip(p, q))
 
 
 def card_photo(number=None, woven=False):
@@ -89,7 +98,7 @@ def upload_checks(root, app, client):
     assert (stored / "photo.jpg").read_bytes() == photo, "raw bytes kept unchanged"
     with Image.open(stored / "photo.jpg") as kept:
         assert kept.getexif().get_ifd(0x8825), "GPS stays in the private original"
-    receipt = json.loads((stored / "job.json").read_text(encoding="utf-8"))
+    receipt = read_job(stored)
     assert receipt["ownPhoto"] is True and receipt["sha256"] == digest and receipt["receivedAt"]
     assert receipt["specimenHint"] is None and receipt["note"] == ""
     assert b"\r\n" not in (stored / "job.json").read_bytes()
@@ -145,7 +154,7 @@ def dashboard_checks(root, client, digest):
     assert client.post(f"/jobs/{'0' * 64}", json={"note": "x"}).status_code == 404
     saved = client.post(f"/jobs/{digest}", json={"specimen": "spec-0774", "note": " Relaxo "})
     assert saved.status_code == 200 and saved.json["described"] is True
-    record = json.loads((root / digest / "job.json").read_text(encoding="utf-8"))
+    record = read_job(root / digest)
     assert record["specimenHint"] == "SPEC-0774" and record["note"] == "Relaxo" and record["describedAt"]
     fixed = client.post(f"/jobs/{digest}", json={"note": "Relaxo, korrigiert"}).json
     assert fixed["specimenHint"] is None and fixed["note"] == "Relaxo, korrigiert", "a description can be corrected"
@@ -223,19 +232,23 @@ def unreachable(_url):
     raise OSError("offline")
 
 
+def rewrite(path, change):
+    """Change a JSON file in place, as a pulled commit, the passing days or a crash leave it."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    change(data)
+    path.write_text(json.dumps(data), encoding="utf-8", newline="\n")
+
+
 def mark_filed(repo, folder, specimen_id):
     """Intake files this job: the checkout now names its archive copy as a specimen's photograph."""
-    path = repo / "verification/specimens.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
     photo = "sha256:" + sha256(derive(folder)[0]).hexdigest()
-    data["specimens"].append({"specimenId": specimen_id, "photographedBy": "collection owner", "photographSha256": photo})
-    path.write_text(json.dumps(data), encoding="utf-8", newline="\n")
+    rewrite(repo / "verification/specimens.json", lambda data: data["specimens"].append(
+        {"specimenId": specimen_id, "photographedBy": "collection owner", "photographSha256": photo}))
 
 
 def age(record):
     old = (datetime.now(timezone.utc) - timedelta(days=31)).isoformat(timespec="seconds")
-    aged = dict(json.loads(record.read_text(encoding="utf-8")), deletedAt=old)
-    record.write_text(json.dumps(aged), encoding="utf-8", newline="\n")
+    rewrite(record, lambda job: job.update(deletedAt=old))
 
 
 def guard_checks(root, repo):
@@ -261,10 +274,8 @@ def guard_checks(root, repo):
     create_app(root, repo, published).test_client().get("/trash")
     assert not (root / ".trash" / blind).exists()
 
-    path = repo / "collector_catalogue.json"
-    doc = json.loads(path.read_text(encoding="utf-8"))
-    doc["items"].append(dict(item("none"), itemId="item-99999999-0000-0000-0000-000000000000"))
-    path.write_text(json.dumps(doc), encoding="utf-8", newline="\n")
+    rewrite(repo / "collector_catalogue.json",
+            lambda doc: doc["items"].append(dict(item("none"), itemId="item-99999999-0000-0000-0000-000000000000")))
     added = client.post(f"/jobs/{late}", json={"itemId": "item-99999999-0000-0000-0000-000000000000"})
     assert added.status_code == 200, "a printing added to the checkout is offered at once"
     adoption_checks(client, repo, root / late)
@@ -275,17 +286,16 @@ def guard_checks(root, repo):
 
 
 def cite(repo, specimen_id, printings):
-    path = repo / "verification/specimens.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
-    for row in data["specimens"]:
-        if row["specimenId"] == specimen_id:
-            row["citedBy"] = printings
-    path.write_text(json.dumps(data), encoding="utf-8", newline="\n")
+    def recited(data):
+        for row in data["specimens"]:
+            if row["specimenId"] == specimen_id:
+                row["citedBy"] = printings
+    rewrite(repo / "verification/specimens.json", recited)
 
 
 def adoption_checks(client, repo, folder):
     """A filed job shows its SPEC and printing, and follows the catalogue when it reassigns them."""
-    record = lambda: json.loads((folder / "job.json").read_text(encoding="utf-8"))
+    record = lambda: read_job(folder)
     picked = "item-99999999-0000-0000-0000-000000000000"
     client.get("/jobs")
     assert (record()["specimenHint"], record()["itemId"]) == ("SPEC-0950", picked), "uncited: the pick stays"
@@ -329,6 +339,16 @@ def fake_exporter(temp):
     return [sys.executable, str(script)], script.with_suffix(".log")
 
 
+def pull_change(repo, temp, spec=None):
+    """A pulled catalogue change; with `spec`, one that changes that SPEC's own inputs (#678)."""
+    if spec:
+        path = Path(temp) / f"inputs-{spec}.txt"
+        path.write_text((path.read_text() if path.exists() else "") + "changed\n", encoding="utf-8", newline="\n")
+    social = repo / "data/social.json"
+    later = social.stat().st_mtime_ns + 10**9
+    os.utime(social, ns=(later, later))
+
+
 def posts_checks(root, repo, temp):
     """Drafts of every shared printing, built when opened and once per input (#678); nothing is posted."""
     refused = create_app(root, repo, published).test_client().get("/posts")
@@ -353,17 +373,7 @@ def posts_checks(root, repo, temp):
     assert client.get("/posts/SPEC-0905/image").status_code == 404
     assert client.get("/posts/SPEC-0001/image").status_code == 404, "only shared printings"
     assert client.get("/posts/SPEC-0001").status_code == 404
-    social = repo / "data/social.json"
-
-    def change(spec=None):
-        """A pulled catalogue change; with `spec`, one that changes that SPEC's own inputs."""
-        if spec:
-            path = Path(temp) / f"inputs-{spec}.txt"
-            path.write_text((path.read_text() if path.exists() else "") + "changed\n", encoding="utf-8",
-                            newline="\n")
-        later = social.stat().st_mtime_ns + 10**9
-        os.utime(social, ns=(later, later))
-
+    change = lambda spec=None: pull_change(repo, temp, spec)
     change("SPEC-0905")  # another printing's data
     assert client.get("/posts/SPEC-0904").json["draft"] == ready["draft"] and builds() == 1, \
         "a change to another printing builds nothing for this one"
@@ -450,12 +460,7 @@ def posting_checks(root, repo, temp, command):
     accounts = FakeUploader.SNOREDEX
     order = lambda **body: client.post("/posts/SPEC-0904/order", json=dict(draft=ready["draft"], accounts=accounts) | body)
     assert order(draft="SPEC-0904-stale").status_code == 409, "only the draft the owner saw"
-    own = Path(temp) / "inputs-SPEC-0904.txt"  # #678: its own inputs change after the owner looked
-    own.write_text((own.read_text() if own.exists() else "") + "corners moved\n", encoding="utf-8",
-                   newline="\n")
-    social = repo / "data/social.json"
-    stamp = social.stat().st_mtime_ns + 10**9
-    os.utime(social, ns=(stamp, stamp))
+    pull_change(repo, temp, "SPEC-0904")  # #678: its own inputs change after the owner looked
     refused = order()
     assert refused.status_code == 409 and "geändert" in refused.json["error"], "a stale draft is never approved unseen"
     ready = client.get("/posts/SPEC-0904").json  # the owner opens the new version
@@ -487,9 +492,7 @@ def posting_checks(root, repo, temp, command):
     assert order().status_code == 201 and order().status_code == 409, "one order per draft"
     frozen = root / ".posts" / "SPEC-0904" / "post.jpg"
     frozen.write_bytes(b"frozen")  # stands for the approved image, against a later draft
-    social = repo / "data/social.json"
-    later_stamp = social.stat().st_mtime_ns + 10**10
-    os.utime(social, ns=(later_stamp, later_stamp))
+    pull_change(repo, temp)
     shown = mine()
     assert (shown["draft"], shown["open"]) == (ready["draft"], []), "an ordered post shows what it froze"
     assert client.get(shown["image"]).data == b"frozen", "and its image is the frozen one"
@@ -508,9 +511,8 @@ def posting_checks(root, repo, temp, command):
     assert client.delete("/posts/SPEC-0904/order").status_code == 409, "a sent post cannot be taken back"
 
     record = root / ".posts" / "SPEC-0904" / "order.json"
-    crashed = json.loads(record.read_text(encoding="utf-8"))
-    crashed["targets"]["ig:snoredex"] = {"attempt": 1, "status": "pending"}  # sent, but not recorded
-    record.write_text(json.dumps(crashed), encoding="utf-8", newline="\n")
+    rewrite(record, lambda crashed: crashed["targets"].update(  # sent, but not recorded
+        {"ig:snoredex": {"attempt": 1, "status": "pending"}}))
     posting.tick(root, uploader)
     assert len(uploader.uploads) == 3, "a resend after a crash finds the same job: no double post"
     uploader.jobs["job-1"].update(status="published", permalink="https://www.instagram.com/p/new/")
@@ -527,8 +529,6 @@ def posting_checks(root, repo, temp, command):
     assert uploader.uploads[-1]["clientRef"].endswith("fb_page:1:2"), "a resend is a new attempt"
     assert all(job["id"] != ".posts" for job in client.get("/jobs").json["jobs"])
     assert posting.published_links(root) == {ITEMS["ready"]: {"instagramPosts": ["https://www.instagram.com/p/new/"]}}
-    from permalinks import record as import_links
-
     assert import_links(root, repo) == 1 and import_links(root, repo) == 0
     overview = lambda: next(row for row in client.get("/overview").json["rows"] if row["itemId"] == ITEMS["ready"])
     assert mine()["stage"] == overview()["stage"] == "partial", "the first imported link does not complete the order"
@@ -549,8 +549,6 @@ def posting_checks(root, repo, temp, command):
 def runs_checks(temp):
     """#685: the Läufe tab shows every run in its group with its links, retries a failed one exactly once,
     names the last nightly round, and says so when no runner is set up; no sideways scroll on a phone."""
-    import runner as intake_runner
-
     root, repo = Path(temp) / "runs-inbox", catalogue_repo(Path(temp) / "runs-repo", "sha256:none")
     client = create_app(root, repo, published).test_client()
     ids = [post(client, jpeg(colour)).json["id"]
@@ -562,7 +560,7 @@ def runs_checks(temp):
               {"status": "failed", "step": "publish", "done": ["intake", "merge"], "specimen": "SPEC-0102", "pr": 102,
                "error": "pages.yml endete mit failure", "startedAt": at, "publishRun": 9000,
                "finishedAt": at, "approval": {"itemId": "x"}, "runs": {"pages.yml": {"request": "inbox-secret"}}},
-              {"status": "done", "done": list(intake_runner.STEPS), "specimen": "SPEC-0103", "pr": 103, "aliasPr": 104,
+              {"status": "done", "done": list(runner.STEPS), "specimen": "SPEC-0103", "pr": 103, "aliasPr": 104,
                "alias": "sdabc", "startedAt": at, "finishedAt": at, "publishRun": 9001, "aliasRun": 9002},
               # failed before filing, and its job has no printing now: a retry is refused (409)
               {"status": "failed", "step": "intake", "done": [], "origin": "night", "finishedAt": at,
@@ -572,11 +570,11 @@ def runs_checks(temp):
                  "finishedAt": at, "error": "GitHub GET /actions/runs/9: 404 Not Found"}
                 for done in (["intake", "merge", "publish", "alias"], ["intake", "merge", "publish"]))]
     for job_id, state in zip(ids, states):
-        intake_runner.write_state(root / job_id, state)
-    (root / intake_runner.WORK).mkdir(exist_ok=True)
-    (root / intake_runner.WORK / intake_runner.NIGHT).write_text(json.dumps({"at": at, "jobs": [ids[0]]}),
+        runner.write_state(root / job_id, state)
+    (root / runner.WORK).mkdir(exist_ok=True)
+    (root / runner.WORK / runner.NIGHT).write_text(json.dumps({"at": at, "jobs": [ids[0]]}),
                                                                  encoding="utf-8", newline="\n")
-    run = intake_runner.Runner(root, None)  # queues for real; schedule=False never starts it, nothing leaves
+    run = runner.Runner(root, None)  # queues for real; schedule=False never starts it, nothing leaves
     listed = create_app(root, repo, published, runner=run, schedule=False).test_client().get("/runs").json
     assert "inbox-secret" not in json.dumps(listed) and "approval" not in json.dumps(listed), "no internals"
     servers = [create_server(create_app(root, repo, published, runner=chosen, schedule=False), host="127.0.0.1",
@@ -597,7 +595,8 @@ def runs_checks(temp):
                               "done": [ids[3]]}, groups
             batch = page.locator("#runs-failed > li.batch")
             own = lambda part: batch.locator(f":scope > .body > {part}").text_content()
-            assert own(".label") == "Nachtlauf mit 2 Aufträgen · angehalten bei Kurzlink · 1 Kurzlink schon bestätigt",                 own(".label")
+            assert own(".label") == "Nachtlauf mit 2 Aufträgen · angehalten bei Kurzlink · 1 Kurzlink schon bestätigt", \
+                own(".label")
             assert own(".error") == "GitHub GET /actions/runs/9: 404 Not Found"
             assert batch.locator(".retry:visible").count() == 1, "one retry for the whole batch"
             assert batch.locator("details li.run").count() == 2 and batch.locator("details .error:visible").count() == 0
@@ -629,9 +628,9 @@ def runs_checks(temp):
             failed.wait_for(state="detached")
             assert sorted(group("active")) == sorted(ids[:3]) and run.jobs.qsize() == 1, "queued exactly once"
             assert "Nicht neu gestartet" in refused.locator(".error").text_content(), "and survives a refresh"
-            assert intake_runner.read_state(root / ids[2])["status"] == "queued"
+            assert runner.read_state(root / ids[2])["status"] == "queued"
             # a nightly round while the page is open shows once the tab is opened again, without a reload
-            (root / intake_runner.WORK / intake_runner.NIGHT).write_text(
+            (root / runner.WORK / runner.NIGHT).write_text(
                 json.dumps({"at": at, "jobs": ids[:2]}), encoding="utf-8", newline="\n")
             page.click("#tab-posts")
             page.click("#tab-laeufe")
@@ -647,9 +646,6 @@ def runs_checks(temp):
 
 
 def batch_retry_endpoint(temp):
-    import night_batch
-    import runner
-
     root = Path(temp) / "batch-retry"
     upload = create_app(root).test_client()
     jobs = [post(upload, jpeg(colour)).json["id"] for colour in ((70, 0, 0), (0, 70, 0))]
@@ -723,8 +719,6 @@ def queue_checks(temp):
 
 def permalink_checks(temp):
     """The data PR's input: each published permalink once, in its platform's field, nothing else."""
-    from permalinks import record
-
     repo, inbox = Path(temp) / "links-repo", Path(temp) / "links-inbox"
     (repo / "data").mkdir(parents=True)
     social = [{"itemId": ITEMS["ready"], "specimenId": "SPEC-0904", "instagramPosts": []}]
@@ -735,7 +729,7 @@ def permalink_checks(temp):
                "threads:snoredex": {"status": "failed", "permalink": None}}
     (inbox / ".posts/SPEC-0904/order.json").write_text(json.dumps({"itemId": ITEMS["ready"], "targets": targets}),
                                                           encoding="utf-8", newline="\n")
-    assert record(inbox, repo) == 2 and record(inbox, repo) == 0, "each link once"
+    assert import_links(inbox, repo) == 2 and import_links(inbox, repo) == 0, "each link once"
     row = json.loads((repo / "data/social.json").read_text(encoding="utf-8"))[0]
     assert row == dict(social[0], instagramPosts=["https://www.instagram.com/p/abc/"],
                        facebookPosts=["https://www.facebook.com/1/posts/2"]), row
@@ -743,10 +737,9 @@ def permalink_checks(temp):
     broken = inbox / ".posts/SPEC-0000/order.json"
     broken.parent.mkdir()
     broken.write_text("{", encoding="utf-8", newline="\n")
-    assert record(inbox, repo) == 0
+    assert import_links(inbox, repo) == 0
     path = repo / "data/social.json"
     before = path.read_bytes()
-    from permalinks import add_links
     bad = [
         {ITEMS["ready"]: {"instagramPosts": ["https://example.invalid/p/secret/"]}},
         {ITEMS["none"]: {"instagramPosts": ["https://www.instagram.com/p/other/"]}},
@@ -770,8 +763,7 @@ def corner_checks(root, repo):
     job = post(client, card_photo()).json["id"]
     found = client.get(f"/jobs/{job}/corners").json
     assert found["size"] == [1700, 2300] and found["approved"] is None, "the upright photo's pixels"
-    error = max(abs(a - b) for quad in found["candidates"][:1] for p, q in zip(quad, CARD) for a, b in zip(p, q))
-    assert error <= 0.02 * 1080, found["candidates"]
+    assert found["candidates"] and off_card(found["candidates"][0]) <= 0.02 * 1080, found["candidates"]
     agent_checks(client, job)
     item_agent_checks(client, root)
     approve = lambda corners: client.post(f"/jobs/{job}/corners", json={"corners": corners})
@@ -788,7 +780,7 @@ def corner_checks(root, repo):
     with Image.open(BytesIO(cover.data)) as image:
         assert cover.status_code == 200 and image.size == (1080, 1350), "the post's title image"
     assert client.get(f"/jobs/{job}/cover?c=1,2,3").status_code == 400
-    record = lambda: json.loads((root / job / "job.json").read_text(encoding="utf-8"))
+    record = lambda: read_job(root / job)
     client.post(f"/jobs/{job}", json={"itemId": ITEMS["none"], "note": "same printing"})
     assert record()["corners"] == CARD, "a new note keeps the approval"
     client.post(f"/jobs/{job}", json={"itemId": ITEMS["assigned"]})
@@ -807,8 +799,7 @@ def agent_checks(client, job):
     assert suggest(rough[:3]).status_code == 400 and suggest("frame").status_code == 400, "four pairs"
     assert suggest(rough[::-1]).status_code == 400, "the approval's frame rules"
     found = suggest(rough).json
-    error = max(abs(a - b) for p, q in zip(found["candidates"][0], CARD) for a, b in zip(p, q))
-    assert error <= 0.01 * 1080, found["candidates"][0]
+    assert off_card(found["candidates"][0]) <= 0.01 * 1080, found["candidates"][0]
     assert found["agent"]["by"] == "Claude" and found["agent"]["corners"] == found["candidates"][0]
     assert len(found["candidates"]) == 2, "the inbox's own suggestion stays a choice"
     found = client.get(f"/jobs/{job}/corners").json
@@ -818,21 +809,13 @@ def agent_checks(client, job):
     woven = post(client, card_photo(woven=True)).json["id"]
     low = [[x / 1700, (y - (60 if index > 1 else 0)) / 2300] for index, (x, y) in enumerate(CARD)]
     found = client.post(f"/jobs/{woven}/corners/agent", json={"corners": low, "by": "Claude"}).json
-    error = max(abs(a - b) for p, q in zip(found["candidates"][0], CARD) for a, b in zip(p, q))
-    assert error <= 0.01 * 1080, ("a bottom read 5.5 % high snaps past the fabric's texture", found["candidates"][0])
+    assert off_card(found["candidates"][0]) <= 0.01 * 1080, \
+        ("a bottom read 5.5 % high snaps past the fabric's texture", found["candidates"][0])
     frame = [[int(x * 1700), int(y * 2300)] for x, y in rough]
-    snapped = app_module.card_corners.refine
-    app_module.card_corners.refine = lambda image, quad: [[-5, 0], [1800, 0], [1800, 2000], [-5, 2000]]
-    try:
+    with patch.object(card_corners, "refine", lambda image, quad: [[-5, 0], [1800, 0], [1800, 2000], [-5, 2000]]):
         assert suggest(rough).json["candidates"][0] == frame, "only a frame the owner can approve unchanged"
-    finally:
-        app_module.card_corners.refine = snapped
-    opencv = sys.modules.get("cv2")
-    sys.modules["cv2"] = None  # an inbox without OpenCV keeps the agent's frame, as it then suggests nothing
-    try:
+    with patch.dict(sys.modules, cv2=None):  # an inbox without OpenCV keeps the agent's frame, as it then suggests nothing
         assert card_corners.refine(Image.new("RGB", (1700, 2300)), [[x + 0.4, y] for x, y in CARD]) == CARD
-    finally:
-        sys.modules["cv2"] = opencv
 
 
 def item_agent_checks(client, root):
@@ -860,7 +843,7 @@ def item_agent_checks(client, root):
 def number_checks(client, root):
     """The number read at approval guards the assignment; without Tesseract it is only marked (#658)."""
     job = post(client, card_photo("1/64")).json["id"]  # ITEMS["none"] is 1/64
-    record = lambda: json.loads((root / job / "job.json").read_text(encoding="utf-8"))
+    record = lambda: read_job(root / job)
     client.post(f"/jobs/{job}", json={"itemId": ITEMS["none"]})
     check = client.post(f"/jobs/{job}/corners", json={"corners": CARD}).json["numberCheck"]
     assert check["itemId"] == ITEMS["none"] and check["expected"] == "1/64"
@@ -935,7 +918,7 @@ def trash_checks(root, client, digest, filed):
     assert trashed["jobs"][0]["deletedAt"]
     assert client.get(f"/trash/{digest}/preview?size=400").status_code == 200
     assert client.post(f"/trash/{digest}/restore").status_code == 200 and (root / digest / "photo.jpg").is_file()
-    assert "deletedAt" not in json.loads((root / digest / "job.json").read_text(encoding="utf-8"))
+    assert "deletedAt" not in read_job(root / digest)
     client.delete(f"/jobs/{digest}")
     assert post(client, jpeg(gps=True)).status_code == 201, "a deleted photo uploaded again is a new job"
     assert not (root / ".trash" / digest).exists() and client.get("/trash").json["jobs"] == []
@@ -947,6 +930,22 @@ def trash_checks(root, client, digest, filed):
     age(root / ".trash" / digest / "job.json")
     assert client.get("/trash").json["jobs"] == [] and not (root / ".trash" / digest).exists(), "emptied after 30 days"
     post(client, jpeg(gps=True))
+
+
+def wait_until(locator, script, what, tries=50):
+    """Poll `script` on the element until it holds, every 100 ms; an image's load fires no event to wait for."""
+    for _ in range(tries):
+        if locator.evaluate(script):
+            return
+        locator.page.wait_for_timeout(100)
+    raise AssertionError(what)
+
+
+def api(page, path, body):
+    """A request to the page's own inbox as its script makes it: a photo as bytes, anything else as JSON."""
+    photo = isinstance(body, bytes)
+    return page.request.post(page.url.split("#")[0] + path, data=body if photo else json.dumps(body),
+                             headers={"Content-Type": "application/octet-stream" if photo else "application/json"})
 
 
 def refuses_checkout():
@@ -1000,7 +999,7 @@ def browser_checks(root, files, repo, command, photos):
             page.set_input_files("#photos", [str(path) for path in files])
             assert page.locator("#chosen").text_content() == "4 Fotos gewählt."
             page.click("#upload button")
-            # the page's CSP forbids eval, so wait with locators rather than wait_for_function
+            # every file has its line once the last one has answered
             page.locator("#transfers li.ok, #transfers li.error").nth(len(files) - 1).wait_for()
             lines = page.locator("#transfers li").all_text_contents()
             assert sum("neu im Eingang" in line for line in lines) == 2, lines
@@ -1011,12 +1010,8 @@ def browser_checks(root, files, repo, command, photos):
             page.click("#tab-fotos")
             item = page.locator(f'li.job[data-job="{new}"]')
             item.wait_for()
-            for _ in range(50):
-                if item.locator(".photo img").evaluate("image => image.complete && image.naturalWidth > 0"):
-                    break
-                page.wait_for_timeout(100)
-            else:
-                raise AssertionError("the preview of the new DNG did not load")
+            wait_until(item.locator(".photo img"), "image => image.complete && image.naturalWidth > 0",
+                       "the preview of the new DNG did not load")
             assert item.locator(".state").text_content() == "ohne Angabe"
             item.locator("textarea").fill("Relaxo, Sammel-Upload")
             pick_printing(item)
@@ -1134,13 +1129,9 @@ def choose_view(page, view, job):
 def agent_view(page):
     """An agent's frame waiting for the owner has its own view and counts on the photos tab (#710)."""
     base = page.url.split("#")[0]
-    job = page.request.post(base + "uploads", data=card_photo(),
-                            headers={"Content-Type": "application/octet-stream"}).json()["id"]
-    page.request.post(base + f"jobs/{job}", data=json.dumps({"itemId": ITEMS["none"]}),
-                      headers={"Content-Type": "application/json"})
-    frame = [[x / 1700, y / 2300] for x, y in CARD]
-    page.request.post(base + f"jobs/{job}/corners/agent", data=json.dumps({"corners": frame, "by": "Claude"}),
-                      headers={"Content-Type": "application/json"})
+    job = api(page, "uploads", card_photo()).json()["id"]
+    api(page, f"jobs/{job}", {"itemId": ITEMS["none"]})
+    api(page, f"jobs/{job}/corners/agent", {"corners": [[x / 1700, y / 2300] for x, y in CARD], "by": "Claude"})
     page.goto(base + "#fotos")
     page.reload()
     shown = choose_view(page, "agent", job)
@@ -1151,10 +1142,9 @@ def agent_view(page):
 def item_agent_view(page):
     """An agent's printing waits in its own view; a pick only fills the field, saving assigns it (#710)."""
     base = page.url.split("#")[0]
-    job = page.request.post(base + "uploads", data=card_photo(number="9/64"),
-                            headers={"Content-Type": "application/octet-stream"}).json()["id"]
-    body = {"candidates": [ITEMS["none"], ITEMS["assigned"]], "by": "Claude", "reading": "JU 1/64, Snorlax"}
-    page.request.post(base + f"jobs/{job}/item/agent", data=json.dumps(body), headers={"Content-Type": "application/json"})
+    job = api(page, "uploads", card_photo(number="9/64")).json()["id"]
+    api(page, f"jobs/{job}/item/agent",
+        {"candidates": [ITEMS["none"], ITEMS["assigned"]], "by": "Claude", "reading": "JU 1/64, Snorlax"})
     page.goto(base + "#fotos")
     page.reload()
     assert choose_view(page, "item-agent", job) == 1
@@ -1177,10 +1167,8 @@ def item_agent_view(page):
 def corner_page(page, root):
     """On the phone: the suggested frame, handles a thumb can hit, keyboard and drag, then approval."""
     base = page.url.split("#")[0]
-    job = page.request.post(base + "uploads", data=card_photo(),
-                            headers={"Content-Type": "application/octet-stream"}).json()["id"]
-    page.request.post(base + f"jobs/{job}", data=json.dumps({"itemId": ITEMS["none"]}),
-                      headers={"Content-Type": "application/json"})
+    job = api(page, "uploads", card_photo()).json()["id"]
+    api(page, f"jobs/{job}", {"itemId": ITEMS["none"]})
     page.goto(base + "#fotos")
     page.reload()
     item = page.locator(f'li.job[data-job="{job}"]')
@@ -1209,17 +1197,13 @@ def corner_page(page, root):
     page.mouse.move(box["x"] + box["width"] / 2 + 10, box["y"] + box["height"] / 2 + 10, steps=4)
     page.mouse.up()
     approved(item)
-    stored = json.loads((root / job / "job.json").read_text(encoding="utf-8"))["corners"]
+    stored = read_job(root / job)["corners"]
     assert stored[0][0] == before + 40 and stored[2][0] > CARD[2][0] - 40, stored
     number = item.locator(".number-status")
     assert number.is_visible() and "hält nichts auf" in number.text_content(), "a card without a number stops nothing"
     assert item.locator(".number-confirm").is_hidden()
-    for _ in range(100):
-        if item.locator(".cover").evaluate("image => image.complete && image.naturalWidth === 1080"):
-            break
-        page.wait_for_timeout(100)
-    else:
-        raise AssertionError("the title image from the corners did not load")
+    wait_until(item.locator(".cover"), "image => image.complete && image.naturalWidth === 1080",
+               "the title image from the corners did not load", tries=100)
     assert page.evaluate("document.documentElement.scrollWidth") <= 375, "no sideways scroll"
     item.locator(".corners-open").click()
     assert item.locator(".corners-status").text_content().startswith("Ecken freigegeben am"), "reopened, it says so"
@@ -1244,7 +1228,7 @@ def reopened_editor(page, root, item, job):
     item.locator('button[type="submit"]').click()
     item.locator(".saved.ok").wait_for()
     assert item.locator(".corners").is_hidden() and item.locator(".corners-open").text_content() == "Ecken festlegen"
-    assert "corners" not in json.loads((root / job / "job.json").read_text(encoding="utf-8"))
+    assert "corners" not in read_job(root / job)
     item.locator(".corners-open").click()
     item.locator(".handle").nth(3).wait_for()
     assert item.locator(".handle").count() == 4, "the handles are built once"
@@ -1282,12 +1266,7 @@ def posts_page(page, root, uploader):
     post.locator(".send").wait_for()  # the accounts are asked for again once the uploader answers
     assert page.locator("#count-posts").text_content() == "1"
     assert post.count() == 1 and post.locator(".badge").text_content() == "bereit für Instagram"
-    for _ in range(50):
-        if post.locator("img").evaluate("image => image.complete && image.naturalWidth > 0"):
-            break
-        page.wait_for_timeout(100)
-    else:
-        raise AssertionError("the post image did not load")
+    wait_until(post.locator("img"), "image => image.complete && image.naturalWidth > 0", "the post image did not load")
     assert post.locator(".caption").input_value() == "Caption SPEC-0904\n"
     assert post.locator(".alt").input_value() == "Alt SPEC-0904"
     assert post.locator(".todo").text_content() == "Vor dem Posten: Abnahme durch dich"
@@ -1394,11 +1373,6 @@ def trash_page(page, job):
     """Delete after confirming, restore, delete again and purge for good; a filed job has no delete."""
     accept = lambda dialog: dialog.accept()
     page.on("dialog", accept)
-    trash_flow(page, job)
-    page.remove_listener("dialog", accept)
-
-
-def trash_flow(page, job):
     page.click("#tab-fotos")
     open_jobs = page.locator("#count-fotos").text_content()
     card = page.locator(f'#jobs li[data-job="{job}"]')
@@ -1427,6 +1401,7 @@ def trash_flow(page, job):
     filed.locator('button[type="submit"]').click()
     filed.locator(".saved.ok").wait_for()
     assert specimen.input_value() == "SPEC-0902", "after saving the form shows what was stored"
+    page.remove_listener("dialog", accept)
 
 
 def camera_jpeg():
@@ -1497,7 +1472,7 @@ def version_checks(temp):
         assert found["data"]["commit"] == built and found["photos"] is None and found["codeChanged"] is False
         page = client.get("/").get_data(as_text=True)
         assert built[:7] in page and "Code aktuell" in page and "Fotos: unbekannt" in page, page
-        import toolchain  # #681: the running tools against the accepted ones, in /version and the line
+        # #681: the running tools against the accepted ones, in /version and the line
         assert found["tools"] == toolchain.report(), found["tools"]
         assert ("Werkzeuge wie abgenommen" if found["tools"]["matches"] else "Werkzeuge weichen ab") in page
         data = commit_file(repo, "data/printings.json", "{}\n")
