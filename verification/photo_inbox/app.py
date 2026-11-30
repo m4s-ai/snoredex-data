@@ -62,28 +62,46 @@ def private_directory(directory):
     return root
 
 
-def description(form, items=None):
-    """The card details for one job, checked like the single upload always was, plus its printing."""
-    specimen = str(form.get("specimen") or "").strip().upper()
-    note = str(form.get("note") or "").strip()
-    item = str(form.get("itemId") or "").strip()
+def field(form, key):
+    """One text field of a JSON form, trimmed; absent, null and blank all read as ""."""
+    return str(form.get(key) or "").strip()
+
+
+def known_item(item, items):
+    """Whether an itemId names a printing of the loaded catalogue (none is known without one)."""
+    return bool(ITEM_ID.fullmatch(item)) and items is not None and item in items
+
+
+def specimen_hint(form):
+    """The SPEC number the owner typed, or "" for none."""
+    specimen = field(form, "specimen").upper()
     if specimen and not re.fullmatch(r"SPEC-[0-9]{4,8}", specimen):
         raise ValueError("Gib die SPEC-Nummer im Format SPEC-0774 ein.")
-    if item and (not ITEM_ID.fullmatch(item) or items is None or item not in items):
+    return specimen
+
+
+def description(form, items=None):
+    """The card details for one job, checked like the single upload always was, plus its printing."""
+    specimen, note, item = specimen_hint(form), field(form, "note"), field(form, "itemId")
+    if item and not known_item(item, items):
         raise ValueError("Wähle den Druck aus der Liste des Katalogs.")
     if not (specimen or note or item) or len(note) > 240:
         raise ValueError("Gib die SPEC-Nummer, den Druck oder eine kurze Notiz zur Karte an (bis 240 Zeichen).")
     return {"specimenHint": specimen or None, "note": note, "itemId": item or None}
 
 
+def distinct_printings(candidates, items):
+    """One to five different printings of the catalogue, as a list of itemIds."""
+    return (isinstance(candidates, list) and 1 <= len(candidates) <= 5
+            and all(isinstance(candidate, str) and candidate in items for candidate in candidates)
+            and len(set(candidates)) == len(candidates))
+
+
 def item_suggestion(form, items):
     """An agent's candidate printings, best first, and what it read off the card (#710)."""
     candidates = form.get("candidates")
-    by = str(form.get("by") or "").strip()[:40]
-    reading = str(form.get("reading") or "").strip()
-    if not isinstance(candidates, list) or not 1 <= len(candidates) <= 5 \
-            or not all(isinstance(candidate, str) and candidate in items for candidate in candidates) \
-            or len(set(candidates)) < len(candidates):
+    by, reading = field(form, "by")[:40], field(form, "reading")
+    if not distinct_printings(candidates, items):
         raise ValueError("Nenne ein bis fünf verschiedene Drucke aus dem Katalog, den besten zuerst.")
     if not by:
         raise ValueError("Gib an, welcher Agent den Druck vorschlägt.")
@@ -282,14 +300,20 @@ def suggested_corners(folder):
     return found
 
 
-def approved_corners(value, size):
-    """Four [x, y] pairs clockwise from top left inside the photo, framing a card wide enough for the gallery."""
+def corners_in_photo(value, size):
+    """Four [x, y] pixel pairs, all inside the photo."""
     try:
         quad = [[int(x), int(y)] for x, y in value]
     except (TypeError, ValueError):
         quad = []
     if len(quad) != 4 or any(not (0 <= x < size[0] and 0 <= y < size[1]) for x, y in quad):
         raise ValueError("Die Ecken müssen alle vier im Foto liegen.")
+    return quad
+
+
+def approved_corners(value, size):
+    """Four [x, y] pairs clockwise from top left inside the photo, framing a card wide enough for the gallery."""
+    quad = corners_in_photo(value, size)
     turn = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(quad, quad[1:] + quad[:1]))
     if turn <= 0:
         raise ValueError("Die Ecken stehen nicht im Uhrzeigersinn ab oben links.")
@@ -620,7 +644,7 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
         folder = job_folder(root, job_id)
         form = request.get_json(silent=True) or {}
         job = read_job(folder)
-        if (str(form.get("itemId") or "").strip() or None) != job.get("itemId"):
+        if (field(form, "itemId") or None) != job.get("itemId"):
             refuse_if_locked(folder)  # the note and the SPEC hint stay open
         try:
             details = description(form, catalogue.active_items() if catalogue else None)
@@ -674,7 +698,7 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
             rough = [[float(x) * size[0], float(y) * size[1]] for x, y in form.get("corners")]
         except (TypeError, ValueError):
             return jsonify(error="Die Ecken sind vier [x, y]-Paare als Anteil von Breite und Höhe."), 400
-        by = str(form.get("by") or "").strip()[:40]
+        by = field(form, "by")[:40]
         if not by:
             return jsonify(error="Gib an, welcher Agent die Ecken vorschlägt."), 400
         try:

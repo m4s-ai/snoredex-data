@@ -36,15 +36,28 @@ def card_photo():
     return photo
 
 
-def main(base):
+def wait_for(base):
     for _ in range(60):
         try:
             if call(base, "/")[0] == 200:
-                break
+                return
         except OSError:
             time.sleep(1)
-    else:
-        raise SystemExit("the inbox did not answer")
+    raise SystemExit("the inbox did not answer")
+
+
+def check_version(base):
+    """#666: the image names the commit it was built from, and the mounted checkout is that commit."""
+    status, body = call(base, "/version")
+    version = json.loads(body)
+    built = os.environ.get("INBOX_COMMIT")
+    assert built and version["code"]["commit"] == built and version["code"]["source"] == "image", version
+    assert version["data"]["commit"] == built and version["codeChanged"] is False, version
+    assert version["tools"] == {"matches": True, "drift": []}, version["tools"]  # #681: the accepted tools
+
+
+def main(base):
+    wait_for(base)
     status, body = call(base, "/overview")
     assert status == 200 and json.loads(body)["rows"], "the overview reads the mounted catalogue"
     out = BytesIO()
@@ -56,13 +69,7 @@ def main(base):
     face = card_photo().crop((300, 400, 1380, 1910))
     found = number_check.check(face, "1", "64", "Japanese")
     assert found["result"] == "match", found
-    # #666: the image names the commit it was built from, and the mounted checkout is that commit
-    status, body = call(base, "/version")
-    version = json.loads(body)
-    built = os.environ.get("INBOX_COMMIT")
-    assert built and version["code"]["commit"] == built and version["code"]["source"] == "image", version
-    assert version["data"]["commit"] == built and version["codeChanged"] is False, version
-    assert version["tools"] == {"matches": True, "drift": []}, version["tools"]  # #681: the accepted tools
+    check_version(base)
     print("inbox container: page, catalogue, corners, Tesseract, tools and version line work")
 
 

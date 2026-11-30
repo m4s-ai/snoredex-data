@@ -165,6 +165,17 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def required_result(runs, required):
+    """pending while a required check has no completed run, failure when one did not pass, else success."""
+    for name, app in required:
+        run = next((run for run in runs if run["name"] == name and app in (None, run["app"]["id"])), None)
+        if run is None or run["status"] != "completed":
+            return "pending"
+        if run["conclusion"] not in PASSED:
+            return "failure"
+    return "success"
+
+
 class GitHub:
     """The few REST calls the run needs, with the token from the environment."""
 
@@ -216,13 +227,7 @@ class GitHub:
             return "failure"
         if found["total_count"] > len(runs) or any(run["status"] != "completed" for run in runs):
             return "pending"  # a cut list cannot show that every required check passed
-        for name, app in required:
-            run = next((run for run in runs if run["name"] == name and app in (None, run["app"]["id"])), None)
-            if run is None or run["status"] != "completed":
-                return "pending"
-            if run["conclusion"] not in PASSED:
-                return "failure"
-        return "success"
+        return required_result(runs, required)
 
     def failed_checks(self, sha, required):
         runs = self.call("GET", f"/commits/{sha}/check-runs?per_page=100")["check_runs"]
@@ -635,10 +640,14 @@ class Runner:
             return False
         if not required:
             raise RunError(f"main verlangt keine Pflichtchecks; ohne sie wird PR #{number} nicht gemergt.")
+        return self.merge_when_green(number, sha, required, pull["html_url"])
+
+    def merge_when_green(self, number, sha, required, url):
+        """Merge once every required check passed; False while they run, CheckFailed once one is red."""
         result = self.github.checks(sha, required)
         if result == "failure":
             checks = self.github.failed_checks(sha, required)
-            raise CheckFailed(f"Die CI von PR #{number} ist rot ({checks}): {pull['html_url']}")
+            raise CheckFailed(f"Die CI von PR #{number} ist rot ({checks}): {url}")
         if result == "success":
             self.github.merge(number, sha)
             return True

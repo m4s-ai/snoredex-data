@@ -83,6 +83,21 @@ def members(state):
     return [job for job in state.get("active", state["jobs"]) if job not in state.get("excluded", [])]
 
 
+def queue_member(run, batch, state, job):
+    """Queue one member of a batch again with its frozen approval, unless it is gone or left out."""
+    if not re.fullmatch(r"[0-9a-f]{64}", job):
+        raise ValueError("Invalid nightly job id")
+    current = runner.read_state(run.root / job)
+    if not (run.root / job / "job.json").is_file() or excluded(current, batch):
+        return
+    if "intake" not in current.get("done", []):
+        current["approval"] = state["approvals"][job]
+    current.update(status="queued", batch=batch, batchExcluded=False, origin="night", error=None,
+                   queuedAt=runner.now(), startedAt=None, finishedAt=None)
+    runner.write_state(run.root / job, current)
+    run.waiting.add(job)
+
+
 def enqueue(run, batch, automatic=False):
     path = folder(run, batch)
     state = runner.read_state(path)
@@ -91,17 +106,7 @@ def enqueue(run, batch, automatic=False):
     if state.get("status") == "done" or marker in run.waiting or any(job in run.waiting for job in jobs):
         return False
     for job in jobs:
-        if not re.fullmatch(r"[0-9a-f]{64}", job):
-            raise ValueError("Invalid nightly job id")
-        current = runner.read_state(run.root / job)
-        if not (run.root / job / "job.json").is_file() or excluded(current, batch):
-            continue
-        if "intake" not in current.get("done", []):
-            current["approval"] = state["approvals"][job]
-        current.update(status="queued", batch=batch, batchExcluded=False, origin="night", error=None,
-                       queuedAt=runner.now(), startedAt=None, finishedAt=None)
-        runner.write_state(run.root / job, current)
-        run.waiting.add(job)
+        queue_member(run, batch, state, job)
     # a start by the owner or the nightly round grants the automatic retries again
     runner.write_state(path, dict(state, status="queued", retryToken=None, **({} if automatic else {"autoRetries": 0})))
     run.waiting.add(marker)
