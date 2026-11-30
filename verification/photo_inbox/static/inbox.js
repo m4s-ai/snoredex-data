@@ -1007,6 +1007,53 @@ function runItem(run) {
   return item;
 }
 
+// a stopped nightly batch shows once: one cause, one retry for all, its jobs folded in below (#679)
+function batchItem(runs) {
+  const [first] = runs;
+  const item = document.createElement("li");
+  item.className = "run batch";
+  item.dataset.batch = first.batch;
+  const verified = runs.filter((run) => (run.done || []).includes("alias")).length;
+  const facts = [`Nachtlauf mit ${runs.length} Aufträgen`, `angehalten bei ${STEP_NAMES[first.step] || first.step}`];
+  if (verified) facts.push(`${verified === 1 ? "1 Kurzlink" : `${verified} Kurzlinks`} schon bestätigt`);
+  const paragraph = (className, text) => Object.assign(document.createElement("p"), {className, textContent: text});
+  const refused = state.refused[first.jobId] ? `Nicht neu gestartet: ${state.refused[first.jobId]}` : "";
+  const retry = Object.assign(document.createElement("button"), {type: "button", className: "retry primary",
+                                                                  textContent: "Erneut versuchen", hidden: !state.runner});
+  retry.onclick = () => retryRun(first.jobId, retry);
+  const members = document.createElement("ul");
+  members.className = "jobs runs";
+  members.append(...runs.map((run) => {
+    const member = runItem(run);
+    member.querySelector(".retry").hidden = true;
+    member.querySelector(".error").hidden = run.error === first.error;
+    return member;
+  }));
+  const details = document.createElement("details");
+  details.append(Object.assign(document.createElement("summary"), {textContent: "Aufträge anzeigen"}), members);
+  const body = document.createElement("div");
+  body.className = "body";
+  body.append(paragraph("label", facts.join(" · ")), paragraph("error", [first.error, refused].filter(Boolean).join("\n")),
+              paragraph("hint", "„Erneut versuchen“ setzt den ganzen Nachtlauf fort; Bestätigtes bleibt erhalten."),
+              Object.assign(document.createElement("div"), {className: "actions"}), details);
+  body.querySelector(".actions").append(retry);
+  item.append(body);
+  return item;
+}
+
+// failed runs, a batch's members gathered where its first one stands; a batch's excluded photo is its own
+function failedItems(runs) {
+  const batches = new Map();
+  const order = [];
+  for (const run of runs) {
+    const key = run.batch && !run.batchExcluded ? run.batch : null;
+    if (key && batches.has(key)) { batches.get(key).push(run); continue; }
+    if (key) batches.set(key, [run]);
+    order.push(key ? batches.get(key) : [run]);
+  }
+  return order.map((group) => group.length > 1 ? batchItem(group) : runItem(group[0]));
+}
+
 async function retryRun(jobId, button) {
   button.disabled = true;  // one click queues the run once; the server refuses a second start anyway
   try {
@@ -1028,10 +1075,12 @@ async function showRuns() {
   try {
     const reply = await call("/runs");
     state.runner = reply.runner;
-    for (const [id, states] of Object.entries(RUN_GROUPS)) {
-      field(id).replaceChildren(...reply.runs.filter((run) => states.includes(run.status)).map(runItem));
-    }
-    showCount("count-laeufe", reply.runs.filter((run) => run.status !== "done").length);
+    const shown = Object.fromEntries(Object.entries(RUN_GROUPS).map(([id, states]) => {
+      const runs = reply.runs.filter((run) => states.includes(run.status));
+      return [id, id === "runs-failed" ? failedItems(runs) : runs.map(runItem)];
+    }));
+    for (const [id, items] of Object.entries(shown)) field(id).replaceChildren(...items);
+    showCount("count-laeufe", shown["runs-active"].length + shown["runs-failed"].length);  // a batch counts once
     field("runs-night").textContent = reply.runner ? nightText(reply.night) : "";
     field("runs-status").textContent = reply.runner ? "" :
       "Die Übernahme ist hier nicht eingerichtet: Ohne ihren Zugang startet kein Lauf, auch nachts nicht.";

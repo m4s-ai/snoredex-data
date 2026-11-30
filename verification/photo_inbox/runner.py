@@ -273,9 +273,9 @@ class Runner:
     """One run at a time, in order; the page and the nightly round only queue job ids."""
 
     def __init__(self, root, github, key=None, urls=(DATA_URL, PHOTOS_URL), sleep=time.sleep, poll=30,
-                 patience=timedelta(minutes=45), grace=GRACE):
+                 patience=timedelta(minutes=45), grace=GRACE, public_wait=timedelta(minutes=15)):
         self.root, self.github, self.sleep, self.poll, self.patience = Path(root), github, sleep, poll, patience
-        self.grace = grace
+        self.grace, self.public_wait = grace, public_wait
         self.urls = urls
         self.data, self.photos = self.root / WORK / "snoredex-data", self.root / WORK / "snoredex-photos"
         self.env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_ASKPASS=str(self.root / WORK / "askpass.sh"),
@@ -452,7 +452,8 @@ class Runner:
 
     def public_head(self):
         from night_batch import ASSET_BASE_URL, request
-        return json.loads(request(ASSET_BASE_URL + "collector_deployment.json", 65536))["artifactCommit"]
+        fresh = "?v=" + uuid4().hex[:12]  # past a cached copy: Pages serves with max-age=600
+        return json.loads(request(ASSET_BASE_URL + "collector_deployment.json" + fresh, 65536))["artifactCommit"]
 
     def check_script(self, script, *args):
         done = subprocess.run([sys.executable, script, *args], cwd=self.data, env=self.env,

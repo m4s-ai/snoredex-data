@@ -480,7 +480,7 @@ def with_intake(job, folder, runner):
 
 
 RUN_FIELDS = ("status", "step", "done", "error", "specimen", "pr", "aliasPr", "alias", "origin", "queuedAt",
-              "startedAt", "finishedAt", "updatedAt", "batch", "publishRun", "aliasRun", "aliasReused")
+              "startedAt", "finishedAt", "updatedAt", "batch", "batchExcluded", "publishRun", "aliasRun", "aliasReused")
 PULL_URL = "https://github.com/m4s-ai/snoredex-data/pull/"
 
 

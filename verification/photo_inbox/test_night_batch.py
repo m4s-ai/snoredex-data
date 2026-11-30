@@ -1,5 +1,6 @@
 """A10: shared nightly deployment and durable alias groups, with local Git and a simulated GitHub."""
 from io import BytesIO
+from datetime import timedelta
 import json
 import os
 import subprocess
@@ -119,7 +120,7 @@ def setup(temp, count=10, existing=()):
 
 
 def make(root, github, data, photos):
-    run = runner.Runner(root, github, urls=(data, photos), poll=0, sleep=lambda _: None)
+    run = runner.Runner(root, github, urls=(data, photos), poll=0, sleep=lambda _: None, public_wait=timedelta(0))
 
     def verify(items):
         remote = {row["itemId"]: row for row in github.published}
@@ -142,9 +143,12 @@ def ten_photos():
         root, data, photos, jobs, items = setup(temp)
         github = GitHub(data)
         run = make(root, github, data, photos)
+        loads, filed = [], run.filed_printing
+        run.filed_printing = lambda state: loads.append(state["specimen"]) or filed(state)
         run.night_round(lambda: jobs)
         assert run.jobs.qsize() == 1, "one durable nightly batch, not ten full individual runs"
         run.process_next(timeout=0)
+        assert len(loads) <= 5 * len(jobs), ("each step reads a job's printing once, not once per alias row", len(loads))
         states = [runner.read_state(root / job) for job in jobs]
         assert all(state["status"] == "done" for state in states), states
         assert len(dispatched(github, "pages.yml")) == 1
@@ -315,6 +319,22 @@ def refused_and_public_check():
         run.process_next(timeout=0)
         assert runner.read_state(root / jobs[0])["status"] == "done"
         assert len(dispatched(github, "pages.yml")) == 1, "a public-check retry follows the completed deployment"
+
+
+def stale_public_copy():
+    """Right after the deployment Pages can still serve the previous collector_deployment.json; the batch
+    looks again instead of failing (#679)."""
+    with TemporaryDirectory() as temp:
+        root, data, photos, jobs, _items = setup(temp, count=2)
+        github = GitHub(data)
+        run = make(root, github, data, photos)
+        run.public_wait = timedelta(minutes=5)
+        fresh, served = run.public_head, iter(["not-a-commit", "0" * 40])  # unreadable, then unknown
+        run.public_head = lambda: next(served, None) or fresh()
+        run.night_round(lambda: jobs)
+        run.process_next(timeout=0)
+        assert all(runner.read_state(root / job)["status"] == "done" for job in jobs)
+        assert len(dispatched(github, "pages.yml")) == 1, "one deployment, looked at until it is served"
 
 
 def public_reconciliation():
@@ -570,6 +590,7 @@ def main():
     wrong_artifact_and_foreign_branch()
     refused_and_public_check()
     public_reconciliation()
+    stale_public_copy()
     empty_publication_retry()
     empty_publication_retry(superseded=True)
     excluded_job_keeps_new_batch()
