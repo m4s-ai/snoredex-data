@@ -11,11 +11,14 @@ def check_comparison(browser, origin):
     page.goto(origin + "/comparison.html")
     page.wait_for_selector("#rows tr")
     result = page.evaluate("""async () => {
-      const {compare, variantState, numberMatches, cardCandidates, variantKey} = await import('./site/cardcorpus-match.js');
+      const {compare, variantState, numberMatches, cardCandidates, variantKey, normalize} = await import('./site/cardcorpus-match.js');
       const [cat, corpus] = await Promise.all(['collector_catalogue.json', 'site/cardcorpus-snorlax.json'].map(p => fetch(p).then(r=>r.json())));
       const rows = compare(cat, corpus);
       const assert = (ok, message) => { if (!ok) throw Error(message); };
       assert(corpus.cards.some(c=>c.englishName==='Snorlax Doll'), 'Named Trainer cards are retained beyond species 143');
+      for (const [a,b] of [['기본','확장'], ['ชุดเริ่มต้น','โบราณ']]) {
+        assert(normalize(a) && normalize(a)!==normalize(b), 'Native set names cannot collapse to the same empty key');
+      }
       const active = cat.items.filter(i => i.active);
       assert(rows.filter(r=>r.item).length === active.length, 'Every active item appears exactly once');
       assert(new Set(rows.filter(r=>r.item).map(r=>r.item.itemId)).size === active.length, 'Unique item rows');
@@ -29,12 +32,20 @@ def check_comparison(browser, origin):
       assert(variantState(item,{finish:'holo',errorState:'no_set_symbol'}) === 'different', 'Errors stay distinct');
       assert(variantState(item,{finish:'holo',stamp:'staff_prerelease'}) === 'different', 'Staff stays distinct');
       assert(variantState({...item,finish:'mirror-holo',foilPattern:'poke-ball'}, {finish:'master_ball'}) !== 'match', 'Ball patterns stay distinct');
+      assert(variantState({...item,edition:null,foilPattern:'cosmos'}, {finish:'holo'}) === 'uncertain', 'A generic holo cannot identify a Cosmos printing');
+      assert(variantState({...item,edition:null,foilPattern:null}, {finish:'cosmos_holo'}) === 'uncertain', 'Pattern uncertainty is symmetric');
       const prize = {...item,localSetCode:'PPS8 JTG',localSetName:'Play! Pokémon Prize Pack Series Eight',collectorNumber:'JTG 117',collectorNumberDenominator:'159', distribution:{kind:'prize-pack'}};
       const card = {set:'english/prize-pack',id:'117', language:'en',number:{printed:'117/159',short:'117'},setInfo:{englishName:prize.localSetName},variants:[{id:'holo',finish:'holo',edition:'unlimited'}]};
       assert(numberMatches(prize, card, {}), 'Prize Pack prefixes normalize');
       assert(numberMatches({...prize,collectorNumber:'017/SM-P',collectorNumberDenominator:null}, {...card,number:{printed:'017/SM-P',short:'017'}}, {}), 'Promo slash notation normalizes');
       assert(!cardCandidates(prize,[card],{}, {languageTag:'es-419'}).length, 'Language and locality stay distinct');
       assert(!numberMatches({...prize,collectorNumberDenominator:'100'}, card,{}), 'Printed totals must agree');
+      for (const [lang,a,b] of [['ko','기본','확장'], ['th','ชุดเริ่มต้น','โบราณ']]) {
+        const native = {...prize,localSetCode:'own',localSetName:a,collectorNumber:'117',distribution:null};
+        const other = {...card,language:lang,setInfo:{name:b,code:'other'}};
+        assert(!cardCandidates(native,[other],{}, {languageTag:lang}).length, 'Different native sets cannot cross-match');
+        assert(cardCandidates(native,[{...other,setInfo:{name:a}}],{}, {languageTag:lang}).length===1, 'Matching native set names remain usable');
+      }
       const fixture = {items:[{...prize,collectorNumber:'117',itemId:'test',active:true,localizationId:'en',setEditionId:'e',distribution:null}],localizations:[{localizationId:'en',languageTag:'en'}],setEditions:[{setEditionId:'e'}]};
       const extra = {...card,variants:[...card.variants,{id:'first',finish:'holo',edition:'first_edition'}]};
       const comparison = compare(fixture,{cards:[extra]});
@@ -44,6 +55,13 @@ def check_comparison(browser, origin):
       const japanese = corpus.cards.filter(c=>c.language==='ja');
       const deckCards = cardCandidates(deck,japanese,{}, {languageTag:'ja'});
       assert(deckCards.length===1 && deckCards[0].set==='japanese/quick-starter-gift-set', 'A shared legacy set code cannot merge Vending and Quick Starter');
+      const wcd = cat.items.find(i=>i.localSetCode==='WCD23 LOR' && i.distribution?.name==='2023 Colorless Lugia' && cat.localizations.some(l=>l.localizationId===i.localizationId && l.languageTag==='en'));
+      const wcdEdition = cat.setEditions.find(e=>e.setEditionId===wcd.setEditionId);
+      const wcdLanguage = cat.localizations.find(l=>l.localizationId===wcd.localizationId);
+      const wcdCards = cardCandidates(wcd,corpus.cards,wcdEdition,wcdLanguage);
+      assert(wcdCards.length===1 && wcdCards[0].set==='english/2023-world-championships-deck-colorless-lugia', 'WCD year and deck name match the longer source title');
+      assert(!cardCandidates({...wcd,distribution:{...wcd.distribution,name:'2022 Colorless Lugia'}},wcdCards,wcdEdition,wcdLanguage).length, 'WCD years cannot cross-match');
+      assert(!cardCandidates({...wcd,distribution:{...wcd.distribution,name:'2023 Other Deck'}},wcdCards,wcdEdition,wcdLanguage).length, 'WCD deck names cannot cross-match');
       return {items:active.length, cards:corpus.cards.length, variants:corpus.cards.reduce((n,c)=>n+c.variants.length,0), rows:rows.length};
     }""")
     page.select_option("#status", "cardcorpus-only")

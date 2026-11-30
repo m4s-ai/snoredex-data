@@ -1,9 +1,10 @@
 // CardCorpus is accepted for this comparison only; catalogue evidence is unchanged.
 export const normalize = value => String(value ?? "").normalize("NFKD")
-  .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9\u3040-\u9fff]/g, "");
+  .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const numberKey = value => normalize(value).replace(/\d+/g, n => String(Number(n)));
 const language = value => value === "es-ES" ? "es" : value;
 const setName = value => normalize(value).replace(/^pokemon/, "");
+const championshipName = value => normalize(value).replace(/worldchampionships?decks?/g, "");
 // Explicit aliases for the same named products; never infer a relation from a similar code.
 const setAliases = {
   UNP: "japanese/miscellaneous-promos",
@@ -42,10 +43,10 @@ export function cardCandidates(item, cards, edition, localization) {
   const alias = possible.filter(c => c.set === aliasId && normalize(c.englishName) === normalize(item.cardName));
   if (alias.length) return alias;
   const byName = possible.filter(c => [c.setInfo.name, c.setInfo.englishName].some(n =>
-    n && [item.localSetName, item.distribution?.name].some(s => s && setName(n) === setName(s))));
+    n && setName(n) && [item.localSetName, item.distribution?.name].some(s => s && setName(n) === setName(s))));
   if (byName.length) return byName;
   if (item.distribution?.kind === "world-championship-deck") {
-    return possible.filter(c => normalize(c.setInfo.englishName).includes(normalize(item.distribution.name)));
+    return possible.filter(c => championshipName(c.setInfo.englishName) === championshipName(item.distribution.name));
   }
   // A deck may reprint another set's code. It must match its own set name above.
   if (["prize-pack", "world-championship-deck", "fixed-deck"].includes(item.distribution?.kind)) return [];
@@ -77,9 +78,9 @@ export function variantState(item, variant) {
   // These two technical values share a collector family; a specific pattern still has to agree.
   const family = finish => finish === "mirror-holo" ? "reverse-holo" : finish;
   if (family(item.finish) !== family(finishMap[variant.finish])) return "different";
-  if (patterns[variant.finish] && item.foilPattern !== patterns[variant.finish]) return "uncertain";
-  if (["poke-ball", "master-ball", "colorless-energy-star"].includes(item.foilPattern) &&
-      patterns[variant.finish] !== item.foilPattern) return "different";
+  const corpusPattern = patterns[variant.finish] ?? null, ownPattern = item.foilPattern ?? null;
+  if (corpusPattern && ownPattern && corpusPattern !== ownPattern) return "different";
+  if (corpusPattern !== ownPattern) return "uncertain";
   return Boolean(variant.edition) !== Boolean(edition) ? "uncertain" : "match";
 }
 
