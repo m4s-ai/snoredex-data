@@ -578,7 +578,9 @@ class Runner:
         self.git(self.data, "fetch", "-q", "origin", sha)
         authors = self.git(self.data, "log", "--format=%ae %ce", f"origin/main..{sha}").splitlines()
         identity = f"{IDENTITY['GIT_AUTHOR_EMAIL']} {IDENTITY['GIT_COMMITTER_EMAIL']}"
-        if authors and set(authors) == {identity}:
+        # no commit beyond main: the batch filed the same commit (same content, same second), and the
+        # branch holds nothing main lacks; a foreign author anywhere keeps it
+        if set(authors) <= {identity}:
             self.git(self.data, "push", "-q", f"--force-with-lease={ref}:{sha}", "origin", ":" + ref)
 
     def step_merge(self, _folder, state):

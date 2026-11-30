@@ -583,6 +583,9 @@ def main():
     foreign_intake_head()
     consolidate_single()
     consolidate_single(foreign=True)
+    # the single filing and the batch's refiling in one second are one commit, already on main (CI, #679)
+    with patch.dict(os.environ, {"GIT_AUTHOR_DATE": "2026-11-30T03:00:00Z", "GIT_COMMITTER_DATE": "2026-11-30T03:00:00Z"}):
+        consolidate_single()
     gate_refuses_one()
     partial_and_restart()
     reused_and_button()
