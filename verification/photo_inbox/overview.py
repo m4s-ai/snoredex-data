@@ -67,6 +67,17 @@ def unique_labels(items, languages):
     return {item_id: text if counts[text] == 1 else f"{text} · {item_id}" for item_id, text in labels.items()}
 
 
+def source_index(items):
+    """Legacy printing id or source-first key -> the itemIds citing it."""
+    by_source = {}
+    for item_id, item in items.items():
+        keys = [ref.removeprefix("CLAIM:source-first:") for ref in item.get("sourceClaimRefs") or []
+                if ref.startswith("CLAIM:source-first:")]
+        for key in [item.get("sourcePrintingId"), *keys]:
+            by_source.setdefault(key, set()).add(item_id)
+    return by_source
+
+
 class Catalogue:
     """The data of one `main` checkout, re-read whenever a file changes, and the published site."""
 
@@ -91,25 +102,23 @@ class Catalogue:
         self.languages = {row["localizationId"]: row["displayName"] for row in doc["localizations"]}
         self.labels = unique_labels(self.items, self.languages)
         self.asset_paths = {asset["assetId"]: asset["path"] for asset in doc["assets"]}
-        self.owner = {row["specimenId"]: row for row in specimens["specimens"]
-                      if row.get("photographedBy") == "collection owner"}
-        self.by_photo = {row["photographSha256"]: row["specimenId"] for row in specimens["specimens"]
-                         if row.get("photographSha256")}
         self.social = {row["itemId"]: row for row in social}
         self.thumbs = {row["itemId"]: min(row["images"], key=lambda image: image["width"])["path"]
                        for row in images["galleryImages"] if row.get("images")}
-        self.specimen_items = self.printings_of(specimens["specimens"])
+        self.index_specimens(specimens["specimens"])
+
+    def index_specimens(self, specimens):
+        self.owner = {row["specimenId"]: row for row in specimens
+                      if row.get("photographedBy") == "collection owner"}
+        self.by_photo = {row["photographSha256"]: row["specimenId"] for row in specimens
+                         if row.get("photographSha256")}
+        self.specimen_items = self.printings_of(specimens)
 
     def printings_of(self, specimens):
         """SPEC -> the one printing it shows: the printing whose image it is, else the one its claims
         cite, by its legacy printing or its source-first key, as intake cites them. A specimen cited by
         several printings and the image of none stays unassigned."""
-        by_source = {}
-        for item_id, item in self.items.items():
-            keys = [ref.removeprefix("CLAIM:source-first:") for ref in item.get("sourceClaimRefs") or []
-                    if ref.startswith("CLAIM:source-first:")]
-            for key in [item.get("sourcePrintingId"), *keys]:
-                by_source.setdefault(key, set()).add(item_id)
+        by_source = source_index(self.items)
         mapping = {}
         for row in specimens:
             cited = set().union(*(by_source.get(printing, set()) for printing in row.get("citedBy") or []))

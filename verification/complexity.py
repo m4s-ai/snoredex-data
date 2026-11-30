@@ -106,10 +106,11 @@ class _FunctionCollector(ast.NodeVisitor):
 
 
 def active_paths(root: Path) -> list[Path]:
-    """Every non-test module under scripts/ and directly in verification/ (not its subfolders)."""
-    scripts = sorted((root / "scripts").rglob("*.py"))
-    verification = sorted((root / "verification").glob("*.py"))
-    return [path for path in (*scripts, *verification) if not path.name.startswith("test_")]
+    """Every non-test module under scripts/, directly in verification/ and in the photo inbox. The other
+    verification/ subfolders hold the immutable archive and retained evidence, records rather than code."""
+    paths = (*(root / "scripts").rglob("*.py"), *(root / "verification").glob("*.py"),
+             *(root / "verification" / "photo_inbox").rglob("*.py"))
+    return sorted(path for path in paths if not path.name.startswith("test_"))
 
 
 def collect_metrics(path: Path, root: Path) -> list[FunctionMetric]:

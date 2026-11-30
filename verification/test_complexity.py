@@ -70,6 +70,17 @@ def outer(value, rows):
         (root / "verification").mkdir()
         (root / "verification" / "archive").mkdir()
         (root / "verification" / "passes").mkdir()
+        (root / "verification" / "evidence").mkdir()
+        (root / "verification" / "photo_inbox" / "docker").mkdir(parents=True)
+        (root / "verification" / "photo_inbox" / "docker" / "smoke.py").write_text(
+            nested_ifs("inbox", 10), encoding="utf-8", newline="\n"
+        )
+        (root / "verification" / "photo_inbox" / "test_inbox.py").write_text(
+            nested_ifs("test_inbox", 20), encoding="utf-8", newline="\n"
+        )
+        (root / "verification" / "evidence" / "tool.py").write_text(
+            nested_ifs("retained", 20), encoding="utf-8", newline="\n"
+        )
         (root / "scripts" / "active.py").write_text(
             nested_ifs("eleven", 10), encoding="utf-8", newline="\n"
         )
@@ -86,8 +97,10 @@ def outer(value, rows):
             '{"exceptions": {}}', encoding="utf-8", newline="\n"
         )
         _, failures, _, _ = scan(root)
-        check("new CC 11 fails; test, archive and pass files are excluded",
-              failures == ["scripts/active.py::eleven CC 11 exceeds 10"])
+        check("new CC 11 fails, in the photo inbox too; test, archive, pass and evidence files are excluded",
+              failures == ["scripts/active.py::eleven CC 11 exceeds 10",
+                           "verification/photo_inbox/docker/smoke.py::inbox CC 11 exceeds 10"])
+        (root / "verification" / "photo_inbox" / "docker" / "smoke.py").unlink()
 
         (root / "verification" / "complexity_baseline.json").write_text(
             '{"exceptions": {"scripts/active.py::eleven": 11}}', encoding="utf-8", newline="\n"

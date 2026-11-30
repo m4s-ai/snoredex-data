@@ -100,17 +100,21 @@ def printing_facts(data, item_id):
     item = next((p for p in data["printings"]["printings"] if p["itemId"] == item_id and p["active"]), None)
     if item is None or item["itemKind"] != "verified-printing":
         raise Refused("Der zugeordnete Druck ist kein aktiver, geprüfter Druck des Katalogs.")
-    sets = data["sets"]
-    edition = next(e for e in sets["setEditions"] if e["setEditionId"] == item["setEditionId"])
+    number = "/".join(filter(None, (item["collectorNumber"], item.get("collectorNumberDenominator"))))
+    return {"item": item, **set_labels(data["sets"], item["setEditionId"]), "number": number,
+            "variant": variant(data, item), "cites": cited_as(data, item)}
+
+
+def set_labels(sets, edition_id):
+    """The set code a card prints (the legacy local code where none is recorded), its set name and language."""
+    edition = next(e for e in sets["setEditions"] if e["setEditionId"] == edition_id)
     local_set = next(s for s in sets["localSets"] if s["localSetId"] == edition["localSetId"])
     language = next(loc["displayName"] for loc in sets["localizations"]
                     if loc["localizationId"] == edition["localizationId"])
     printed = next((c["printedSetCode"] for c in sets["setEditionCodes"]
-                    if c["setEditionId"] == item["setEditionId"] and c.get("printedSetCode")), None)
-    number = "/".join(filter(None, (item["collectorNumber"], item.get("collectorNumberDenominator"))))
-    return {"item": item, "setCode": printed or local_set["localSetCode"], "number": number,
-            "language": language, "setName": local_set["localSetName"], "variant": variant(data, item),
-            "cites": cited_as(data, item)}
+                    if c["setEditionId"] == edition_id and c.get("printedSetCode")), None)
+    return {"setCode": printed or local_set["localSetCode"], "language": language,
+            "setName": local_set["localSetName"]}
 
 
 def cited_as(data, item):
