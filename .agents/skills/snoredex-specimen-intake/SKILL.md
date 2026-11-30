@@ -26,8 +26,8 @@ corners, is filed by `verification/photo_inbox/intake.py`, not by hand (owner de
 that and nothing read from the face. It reserves the SPEC in the photo archive, writes the record, its
 citation, preview, gallery images and share row, runs the checks and commits; `--pr` opens the pull
 request, which is merged on green CI (AGENTS.md). Use the workflow below for everything else: issue
-attachments, seller photos, and inbox jobs whose observations (finish, edition, marking) should be read
-and recorded as a separate inspection.
+attachments, seller photos, and inbox jobs whose observations (finish, edition, marking) should be
+read and recorded as a separate inspection.
 
 ## Specimen-intake delegation
 
@@ -55,8 +55,8 @@ session and say so in the report.
 4. Scrub location. The photo repository is public, so a photograph never carries location metadata.
    Before the file is saved, remove the GPS block from its Exif (and any XMP GPS coordinates) without
    recompressing the image data: rewrite only the metadata segment, keep the orientation tag, and
-   prove the scrubbed file decodes pixel-identical to the download. Record the scrubbed file's SHA-256;
-   state "Exif GPS removed before filing; image data unchanged" in `inspectedFrom`, without
+   prove the scrubbed file decodes pixel-identical to the download. Record the scrubbed file's
+   SHA-256; state "Exif GPS removed before filing; image data unchanged" in `inspectedFrom`, without
    coordinates, device or person names; and delete the unscrubbed download. `check.py --photos` fails
    any registered photograph that still carries GPS. A job from the private photo inbox (#626)
    instead goes through `verification/photo_inbox/derive.py`, which writes the photograph with only
@@ -72,8 +72,9 @@ session and say so in the report.
    records use: `specimenId`, `setCode`, `number`, `variant`, `language`, `heldBy`,
    `inspectedFrom`, `observed`, `recordedAt` (the real inspection date), `photograph` (the file
    name), `photographSha256` (the hash just computed), `photographSource` (the issue or image URL)
-   and `listingUrl` for a seller photo (never invent one), and `citedBy` (the exact `unitId` or
-   printing id the image supports). Update the register's `count`. File a seller photograph as a
+   and `listingUrl` for a seller photo (never invent one), `photographedBy` and
+   `photographedByBasis` where the photographer is established (DATA-GUIDE.md), and `citedBy` (the
+   exact `unitId` or printing id the image supports). Update the register's `count`. File a seller photograph as a
    third-party-held specimen, never as a bare marketplace link.
 7. Record visible physical properties under `physicalObservation` (`finish`, `foilPattern`,
    `markings`, `markingRole`, `cardSize`, `edition`) with a `basis` that quotes what the image
@@ -136,6 +137,9 @@ standard site build does not need it. SPEC-0742 is the worked example.
 - **Outputs:** `images/previews/SPEC-nnnn.png`, the crop at 360 px width (narrower when the crop is
   narrower) as a palette PNG; and `images/gallery/<sha256>.webp` at 240 px, 480 px and the full
   size, WebP quality 90 with a Lanczos downscale, each named by the SHA-256 of its own bytes.
+  `verification/gallery_prepare.py` (`webp_renditions`, `png_preview`) is the encoder the gallery
+  workflow and the inbox intake share (#680); use it for a gallery face so the same face gives the
+  same bytes on every path.
 - **Data:** one `images.assets` row (`assetId` = `asset-` + the UUIDv5 in the URL namespace of
   `https://github.com/m4s-ai/snoredex-data/asset/v1/` + its `path`; `sha256` = the register's
   `photographSha256`; `imageScope`; `altTextBasis` as existing rows write it; `preview`), one
