@@ -5,15 +5,16 @@ import re
 
 
 def photographer_problem(specimen: dict) -> str | None:
+    """What is wrong with a specimen's photographer attribution; an attributed photo must be archived."""
     author = specimen.get("photographedBy", "unknown")
     basis = specimen.get("photographedByBasis")
     if author not in ("collection owner", "third party", "unknown"):
         return "invalid photographer"
-    if author != "unknown" and (not isinstance(basis, str) or not basis.strip()):
+    if author == "unknown":
+        return None
+    if not isinstance(basis, str) or not basis.strip():
         return "photographer attribution requires evidence"
-    if author != "unknown":
-        return archive_problem(specimen)
-    return None
+    return archive_problem(specimen)
 
 
 def archive_problem(specimen: dict) -> str | None:

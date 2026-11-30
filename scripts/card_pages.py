@@ -1,20 +1,19 @@
-"""Public share metadata and link validation for the Instagram pilot."""
+"""Share pages for every printing, and validation of the post links and aliases in data/social.json."""
 from html import escape
 from pathlib import Path
 from string import Template
 import json
 import re
 
-from build import ASSET_BASE_URL, gallery_cards
+from build import ASSET_BASE_URL, SPECIMEN_DIR, gallery_cards
 from check import load
 from owner_photo import owner_specimen
 
 ROOT = Path(__file__).resolve().parents[1]
 SOCIAL_FILE = "data/social.json"
 ITEM_ID = re.compile(r"item-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
-POST_URL = re.compile(r"https://www\.instagram\.com/(?:p|reel)/[\w-]+/", re.ASCII)
-# the permalinks the uploader reports for the other two platforms (#646)
-PLATFORM_URLS = {"instagramPosts": POST_URL,
+# the permalinks the uploader reports per platform (#646)
+PLATFORM_URLS = {"instagramPosts": re.compile(r"https://www\.instagram\.com/(?:p|reel)/[\w-]+/", re.ASCII),
                  "facebookPosts": re.compile(r"https://www\.facebook\.com/[\w./?=&%-]+", re.ASCII),
                  "threadsPosts": re.compile(r"https://www\.threads\.(?:net|com)/@[\w.]+/post/[\w-]+/?", re.ASCII)}
 SHORT_ALIAS = re.compile(r"[a-zA-Z0-9-]+")
@@ -22,7 +21,7 @@ SPECIMEN_ID = re.compile(r"SPEC-[0-9]{4,8}")
 SOCIAL_FIELDS = {"itemId", "specimenId", "shortAlias", "postCorners", "carousel", *PLATFORM_URLS}
 
 
-def checked_posts(links, used: set, pattern=POST_URL) -> None:
+def checked_posts(links, used: set, pattern: re.Pattern) -> None:
     if not isinstance(links, list) or any(not isinstance(url, str) or not pattern.fullmatch(url) for url in links):
         raise ValueError("Invalid post permalink")
     if used.intersection(links) or len(set(links)) != len(links):
@@ -102,7 +101,7 @@ def share_page(template: Template, item_id: str, card: dict | None, preview: str
 
 def approved_preview(root: Path, model: dict, row: dict, photos: dict) -> str:
     specimen, printing = owner_specimen(model, row["specimenId"])
-    asset = photos.get("verification/specimens/" + specimen["photograph"])
+    asset = photos.get(SPECIMEN_DIR + specimen["photograph"])
     if printing["itemId"] != row["itemId"] or not asset or asset["imageScope"] != "exact-printing":
         raise ValueError(f"{row['itemId']}: requires a matching exact owner photo")
     preview = asset["preview"]
@@ -114,7 +113,7 @@ def approved_preview(root: Path, model: dict, row: dict, photos: dict) -> str:
 def own_preview(root: Path, model: dict, item: dict, photos: dict) -> str:
     """The preview of the item's own exact owner photo, or "" when its image is anything else."""
     asset = next((row for row in photos.values() if row["assetId"] == item.get("imageAssetId")), None)
-    match = asset and re.fullmatch(r"verification/specimens/(SPEC-\d+)\.\w+", asset["path"])
+    match = asset and re.fullmatch(re.escape(SPECIMEN_DIR) + r"(SPEC-\d+)\.\w+", asset["path"])
     if not match:
         return ""
     try:
