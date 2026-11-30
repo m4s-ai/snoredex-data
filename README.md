@@ -45,7 +45,7 @@ a fact.
 | [`snoredex.sqlite`](snoredex.sqlite) | The same facts as an application database; start from the `app_*` views ([DATABASE.md](DATABASE.md)) |
 | [`snoredex-tracker-template.sqlite`](snoredex-tracker-template.sqlite) | A blank personal have/need tracker; manage your copy with `scripts/collection.py` |
 | [`index.html`](index.html), [`gallery.html`](gallery.html) | The table and the artwork gallery |
-| [`comparison.html`](comparison.html) | Every active catalogue item beside the retained [CardCorpus](https://github.com/cardcorpus/pokemon-card-dataset) Snorlax slice (CC BY 4.0), with the variants that match in neither direction; CardCorpus is accepted for that comparison only and changes no catalogue evidence |
+| [`comparison.html`](comparison.html) | Every active catalogue item beside the retained [CardCorpus](https://github.com/cardcorpus/pokemon-card-dataset) Snorlax slice (CC BY 4.0), with the variants that match in neither direction; CardCorpus is accepted for that comparison and, by owner decision of 2026-12-01, as the basis of the English Jungle 27/64 highlighter-error and white-border test-print printings |
 | [`verification/owner_adjudications.json`](verification/owner_adjudications.json), [`verification/specimens.json`](verification/specimens.json) | Owner decisions and the register of inspected physical specimens; the photographs it names live in [`m4s-ai/snoredex-photos`](https://github.com/m4s-ai/snoredex-photos) under `verification/specimens/` |
 
 The catalogue, both pages, the database and the tracker template are built from `data/` by

@@ -1,4 +1,4 @@
-// CardCorpus is accepted for this comparison only; catalogue evidence is unchanged.
+// CardCorpus is accepted for this comparison; by owner decision (2026-12-01) it also grounds the English Jungle 27/64 highlighter-error and white-border test-print items (provider cardcorpus, tier 3).
 export const normalize = value => String(value ?? "").normalize("NFKD")
   .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const numberKey = value => normalize(value).replace(/\d+/g, n => String(Number(n)));
@@ -80,11 +80,13 @@ function stampMatches(item, variant) {
 
 export function variantState(item, variant) {
   if ((item.cardSize === "jumbo") !== (variant.material === "jumbo")) return "different";
-  const error = item.errorClass === "missing-expansion-symbol" ? "no_set_symbol" : item.errorClass;
-  if ((error ?? null) !== (variant.errorState ?? null)) return "different";
+  const error = {"missing-expansion-symbol": "no_set_symbol", "highlighter-error": "highlighter_error"}[item.errorClass] ?? item.errorClass;
+  // A white-border test print is a corpus edition value, not an error state.
+  const testPrint = variant.edition === "white_border_test_print";
+  if ((error ?? null) !== (testPrint ? "white-border-test-print" : variant.errorState ?? null)) return "different";
   const noRarity = item.markings.some(m => m.kind === "rarity-symbol" && m.text === "No rarity symbol");
   const edition = noRarity ? "no_rarity" : {"1st Edition": "first_edition", Unlimited: "unlimited"}[item.edition];
-  if (edition && variant.edition && edition !== variant.edition) return "different";
+  if (!testPrint && edition && variant.edition && edition !== variant.edition) return "different";
   const stampMatch = stampMatches(item, variant);
   if (stampMatch === false) return "different";
   if (!variant.finish) return "uncertain";
