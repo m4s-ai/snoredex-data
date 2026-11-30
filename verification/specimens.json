@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1207,
+  "count": 1208,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -25833,6 +25833,33 @@
       "photograph": "SPEC-1200.jpg",
       "photographSource": null,
       "photographSha256": "sha256:8741696cc6f58416a6ec07ca9d7bed97a1ee2d1824e6471525bd31d97e51093c",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0302-P01 (English RCL 141/192); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-11-28",
+      "citedBy": [
+        "F0302-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-11-28",
+        "basis": "The owner assigned this photograph to item-5da585e6-1f95-545d-a113-e6f80c08819d (printing F0302-P01) in the private photo inbox on 2026-11-28."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1201",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-11-24, job 9e2fbe71ce22722ed5af8d3e9824a1594878c7c7d880761f052889f402334db7.",
+      "setCode": "RCL",
+      "number": "141/192",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1201.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:cb45a9f487184d832ef28551cfaebe4e9de5d9c3cc723af5c50ab3c7f217d9ae",
       "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0302-P01 (English RCL 141/192); no finish, edition or marking is recorded from it.",
       "recordedAt": "2026-11-28",
       "citedBy": [
