@@ -19,7 +19,8 @@ const finishMap = {non_holo: "non-holo", glossy: "non-holo", holo: "holo",
   reverse_holo: "reverse-holo", mirror_holo: "mirror-holo", poke_ball: "mirror-holo",
   master_ball: "mirror-holo", energy_symbol: "mirror-holo"};
 const patterns = {cosmos_holo: "cosmos", crosshatch_holo: "crosshatch",
-  poke_ball: "poke-ball", master_ball: "master-ball", energy_symbol: "colorless-energy-star"};
+  poke_ball: "poke-ball", master_ball: "master-ball"};
+// energy_symbol covers distinct treatments across sets, so it does not identify a specific pattern.
 
 export function numberMatches(item, card, edition) {
   const printed = card.number?.printed;
@@ -96,9 +97,10 @@ export function compare(catalogue, snapshot) {
     const variants = cards.flatMap(card => card.variants.map(variant =>
       ({card, variant, state: variantState(item, variant)})));
     const exact = variants.filter(v => v.state === "match");
-    const status = cards.length === 1 && exact.length === 1 ? "match" : cards.length ? "uncertain" : "snoredex-only";
+    const compatible = variants.filter(v => v.state !== "different");
+    const status = cards.length === 1 && exact.length === 1 ? "match" : compatible.length ? "uncertain" : "snoredex-only";
     if (status === "match") matched.add(variantKey(exact[0].card, exact[0].variant));
-    for (const v of variants.filter(v => v.state !== "different")) possible.add(variantKey(v.card, v.variant));
+    for (const v of compatible) possible.add(variantKey(v.card, v.variant));
     return {item, localization, cards, variants: status === "match" ? exact : variants,
       status, language: localization.languageTag};
   });

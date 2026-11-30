@@ -34,6 +34,9 @@ def check_comparison(browser, origin):
       assert(variantState({...item,finish:'mirror-holo',foilPattern:'poke-ball'}, {finish:'master_ball'}) !== 'match', 'Ball patterns stay distinct');
       assert(variantState({...item,edition:null,foilPattern:'cosmos'}, {finish:'holo'}) === 'uncertain', 'A generic holo cannot identify a Cosmos printing');
       assert(variantState({...item,edition:null,foilPattern:null}, {finish:'cosmos_holo'}) === 'uncertain', 'Pattern uncertainty is symmetric');
+      for (const foilPattern of ['energy-symbol-artwork-poke-ball','colorless-energy-star']) {
+        assert(variantState({...item,edition:null,finish:'reverse-holo',foilPattern}, {finish:'energy_symbol'}) === 'uncertain', 'Generic energy symbols do not identify a set-specific treatment');
+      }
       const prize = {...item,localSetCode:'PPS8 JTG',localSetName:'Play! Pokémon Prize Pack Series Eight',collectorNumber:'JTG 117',collectorNumberDenominator:'159', distribution:{kind:'prize-pack'}};
       const card = {set:'english/prize-pack',id:'117', language:'en',number:{printed:'117/159',short:'117'},setInfo:{englishName:prize.localSetName},variants:[{id:'holo',finish:'holo',edition:'unlimited'}]};
       assert(numberMatches(prize, card, {}), 'Prize Pack prefixes normalize');
@@ -51,6 +54,12 @@ def check_comparison(browser, origin):
       const comparison = compare(fixture,{cards:[extra]});
       assert(comparison[0].status === 'match', 'Unique variant matched');
       assert(comparison.some(r=>r.status==='cardcorpus-only' && r.variants[0].variant.id==='first'), 'Reverse comparison includes extra variants of a matched card');
+      const rejected = compare(fixture,{cards:[{...card,variants:[{id:'non-holo',finish:'non_holo',edition:'unlimited'}]}]});
+      assert(rejected[0].status==='snoredex-only', 'A card with only incompatible variants has no printing match');
+      assert(rejected[0].cards.length===1 && rejected[0].variants[0].state==='different', 'Rejected candidate details remain inspectable');
+      assert(rejected.some(r=>r.status==='cardcorpus-only'), 'Rejected variants are unmatched in both directions');
+      const unknown = compare(fixture,{cards:[{...card,variants:[{id:'plain',edition:'unlimited'}]}]});
+      assert(unknown[0].status==='uncertain', 'An underspecified compatible variant remains uncertain');
       const deck = {...prize,cardName:'Snorlax',localSetCode:'EXS',collectorNumber:null,distribution:{kind:'fixed-deck',name:'Quick Starter Gift Set Red Deck'}};
       const japanese = corpus.cards.filter(c=>c.language==='ja');
       const deckCards = cardCandidates(deck,japanese,{}, {languageTag:'ja'});
