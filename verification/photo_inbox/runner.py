@@ -269,13 +269,20 @@ class GitHub:
             return response.read()
 
 
+def later(seconds, action):
+    """Run `action` once after `seconds`, on a thread that never holds the inbox open."""
+    timer = threading.Timer(seconds, action)
+    timer.daemon = True
+    timer.start()
+
+
 class Runner:
     """One run at a time, in order; the page and the nightly round only queue job ids."""
 
     def __init__(self, root, github, key=None, urls=(DATA_URL, PHOTOS_URL), sleep=time.sleep, poll=30,
                  patience=timedelta(minutes=45), grace=GRACE, public_wait=timedelta(minutes=15)):
         self.root, self.github, self.sleep, self.poll, self.patience = Path(root), github, sleep, poll, patience
-        self.grace, self.public_wait = grace, public_wait
+        self.grace, self.public_wait, self.later = grace, public_wait, later
         self.urls = urls
         self.data, self.photos = self.root / WORK / "snoredex-data", self.root / WORK / "snoredex-photos"
         self.env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_ASKPASS=str(self.root / WORK / "askpass.sh"),

@@ -99,7 +99,8 @@ class YourlsTests(unittest.TestCase):
         reversed_order = batch_plans([MASTER, POKE], None)
         self.assertEqual(reversed_order, normal[::-1])
         self.assertEqual(batch_plans([POKE, MASTER], None), normal)
-        for item_ids, keyword in (([POKE, POKE], None), ([POKE, "unknown"], None), ([POKE], "existing")):
+        eleven = [f"item-{n}" for n in range(11)]  # one run takes at most ten (#679)
+        for item_ids, keyword in (([POKE, POKE], None), ([POKE, "unknown"], None), ([POKE], "existing"), (eleven, None)):
             with self.assertRaises(ValueError):
                 batch_plans(item_ids, keyword)
 

@@ -121,6 +121,8 @@ def setup(temp, count=10, existing=()):
 
 def make(root, github, data, photos):
     run = runner.Runner(root, github, urls=(data, photos), poll=0, sleep=lambda _: None, public_wait=timedelta(0))
+    run.timers = []  # automatic retries, started by the test instead of after 15 minutes
+    run.later = lambda seconds, action: run.timers.append((seconds, action))
 
     def verify(items):
         remote = {row["itemId"]: row for row in github.published}
@@ -153,7 +155,7 @@ def ten_photos():
         assert all(state["status"] == "done" for state in states), states
         assert len(dispatched(github, "pages.yml")) == 1
         groups = dispatched(github, "yourls-pilot.yml")
-        assert [len(group["item_ids"].split()) for group in groups] == [3, 3, 3, 1]
+        assert [len(group["item_ids"].split()) for group in groups] == [10], "ten photos, one short-link run (#679)"
         assert [item for group in groups for item in group["item_ids"].split()] == items
         assert len({state["aliasPr"] for state in states}) == 1 and github.opened == 2
         assert len({state["pr"] for state in states}) == 1
@@ -168,7 +170,7 @@ def ten_photos():
         # D06: the data PR is not followed by an immediate second deploy. The next round flushes it.
         run.night_round(lambda: [])
         run.process_next(timeout=0)
-        assert len(dispatched(github, "pages.yml")) == 2 and len(dispatched(github, "yourls-pilot.yml")) == 4
+        assert len(dispatched(github, "pages.yml")) == 2 and len(dispatched(github, "yourls-pilot.yml")) == 1
         assert github.opened == 2
         run.night_round(lambda: [])
         assert run.jobs.empty(), "nothing pending: no further deploy"
@@ -335,6 +337,48 @@ def stale_public_copy():
         run.process_next(timeout=0)
         assert all(runner.read_state(root / job)["status"] == "done" for job in jobs)
         assert len(dispatched(github, "pages.yml")) == 1, "one deployment, looked at until it is served"
+
+
+def automatic_retry():
+    """Owner decision 2026-11-30 (#679): a batch stopped by an outage starts again by itself, twice, 15
+    minutes apart; a decision such as a refused public check waits for the owner, whose start grants the
+    retries again."""
+    import night_batch
+    from yourls_cards import UnexpectedStatus
+    assert night_batch.outage(UnexpectedStatus(502, "u")) and night_batch.outage(UnexpectedStatus(404, "u"))
+    assert not night_batch.outage(UnexpectedStatus(403, "u")) and not night_batch.outage(runner.CheckFailed("red"))
+    assert night_batch.outage(runner.Unseen("GitHub: 502")) and night_batch.outage(TimeoutError())
+    with TemporaryDirectory() as temp:
+        root, data, photos, jobs, _items = setup(temp, count=1)
+        github = GitHub(data)
+        run = make(root, github, data, photos)
+        fresh = run.public_head
+        run.public_head = lambda: (_ for _ in ()).throw(UnexpectedStatus(503, "collector_deployment.json"))
+        run.night_round(lambda: jobs)
+        run.process_next(timeout=0)
+        for attempt in (1, 2):
+            state = runner.read_state(root / jobs[0])
+            assert state["status"] == "failed" and f"({attempt} von 2)" in state["error"], state
+            assert [seconds for seconds, _action in run.timers] == [900], run.timers
+            run.timers.pop()[1]()  # fifteen minutes later
+            assert runner.read_state(root / jobs[0])["status"] == "queued"
+            run.process_next(timeout=0)
+        state = runner.read_state(root / jobs[0])
+        assert state["status"] == "failed" and "automatisch" not in state["error"] and not run.timers, state
+        run.public_head = fresh
+        assert run.submit(jobs[0])  # the owner's start
+        run.process_next(timeout=0)
+        assert runner.read_state(root / jobs[0])["status"] == "done"
+        assert len(dispatched(github, "pages.yml")) == 1, "the retries follow the one deployment"
+    with TemporaryDirectory() as temp:
+        root, data, photos, jobs, _items = setup(temp, count=1)
+        github = GitHub(data)
+        run = make(root, github, data, photos)
+        run.verify_publication = lambda _items: (_ for _ in ()).throw(runner.RunError("Backlink fehlt"))
+        run.night_round(lambda: jobs)
+        run.process_next(timeout=0)
+        state = runner.read_state(root / jobs[0])
+        assert state["status"] == "failed" and not run.timers and "automatisch" not in state["error"], state
 
 
 def public_reconciliation():
@@ -594,6 +638,7 @@ def main():
     refused_and_public_check()
     public_reconciliation()
     stale_public_copy()
+    automatic_retry()
     empty_publication_retry()
     empty_publication_retry(superseded=True)
     excluded_job_keeps_new_batch()

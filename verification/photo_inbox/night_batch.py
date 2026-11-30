@@ -9,7 +9,25 @@ import zipfile
 
 import runner
 from card_pages import PLATFORM_URLS, read_social
-from yourls_cards import ASSET_BASE_URL, SHORT_BASE, card_plan, request, select_keyword, verify_public_page, verify_redirect
+from yourls_cards import ASSET_BASE_URL, BATCH_LIMIT, SHORT_BASE, UnexpectedStatus, card_plan, request, select_keyword, verify_public_page, verify_redirect
+
+
+RETRY_DELAY, RETRIES = 15 * 60, 2  # owner decision 2026-11-30 (#679): an outage retries itself twice
+
+
+def outage(error):
+    """GitHub, the network or the site did not answer, or answered 404 or 5xx. Red CI, a refused photo or
+    a catalogue conflict are decisions and wait for the owner's „Erneut versuchen“."""
+    if isinstance(error, UnexpectedStatus):
+        return error.code == 404 or error.code >= 500
+    return isinstance(error, (runner.Unseen, OSError, subprocess.TimeoutExpired))
+
+
+def retry_later(run, batch):
+    """The automatic retry; a batch the owner restarted or finished meanwhile is left as it is. A restart
+    of the inbox drops a pending one, and the next nightly round takes the batch up again."""
+    with run.queue_lock:
+        enqueue(run, batch, automatic=True)
 
 
 def folder(run, batch):
@@ -63,7 +81,7 @@ def members(state):
     return [job for job in state.get("active", state["jobs"]) if job not in state.get("excluded", [])]
 
 
-def enqueue(run, batch):
+def enqueue(run, batch, automatic=False):
     path = folder(run, batch)
     state = runner.read_state(path)
     jobs = members(state)
@@ -82,7 +100,8 @@ def enqueue(run, batch):
                        queuedAt=runner.now(), startedAt=None, finishedAt=None)
         runner.write_state(run.root / job, current)
         run.waiting.add(job)
-    runner.write_state(path, dict(state, status="queued"))
+    # a start by the owner or the nightly round grants the automatic retries again
+    runner.write_state(path, dict(state, status="queued", **({} if automatic else {"autoRetries": 0})))
     run.waiting.add(marker)
     run.jobs.put(marker)
     return True
@@ -199,7 +218,7 @@ class Batch:
             self.state.update(status="done", step=None, error=None, finishedAt=runner.now())
             self.save()
         except (runner.RunError, OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as error:
-            self.fail(str(error))
+            self.fail(str(error), retry=outage(error))
         finally:
             with self.runner.queue_lock:
                 self.release()
@@ -538,7 +557,7 @@ class Batch:
         outstanding = {item for index, group in enumerate(self.state["groups"])
                        if not runner.read_state(self.folder / f"alias-{index}").get("handled") for item in group}
         todo = list(dict.fromkeys(item for item in todo if item not in outstanding))
-        self.state["groups"].extend(todo[index:index + 3] for index in range(0, len(todo), 3))
+        self.state["groups"].extend(todo[index:index + BATCH_LIMIT] for index in range(0, len(todo), BATCH_LIMIT))
         self.save()
 
     def aliases(self):
@@ -624,7 +643,12 @@ class Batch:
             state["aliasPr"] = self.state.get("aliasPr")
             runner.write_state(self.runner.root / job, state)
 
-    def fail(self, message):
+    def fail(self, message, retry=False):
+        count = self.state.get("autoRetries", 0)
+        if retry and count < RETRIES:
+            self.state["autoRetries"] = count + 1
+            message += f" Neuer Versuch automatisch in 15 Minuten ({count + 1} von {RETRIES})."
+            self.runner.later(RETRY_DELAY, lambda: retry_later(self.runner, self.batch))
         self.state.update(status="failed", error=message, finishedAt=runner.now())
         self.save()
         for job in members(self.state):
