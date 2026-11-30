@@ -186,9 +186,11 @@ A JPEG is decoded completely. A DNG is checked at header level only (a TIFF whos
 
 | Request | Does |
 |---|---|
+| `GET /version` | the running code, the mounted checkouts and the tools (#666, #681) |
 | `POST /uploads` | one photo as `application/octet-stream`; 201 new, 200 already there |
 | `GET /jobs` | every job, newest first |
 | `GET /runs` | every intake run the jobs record, newest first, and the last nightly round (#685) |
+| `POST /jobs/<id>/intake` | "Übernehmen": queues the job for the intake run, 202; 409 when it is not ready or already running, 503 without a runner |
 | `GET /jobs/<id>/preview?size=400\|1600` | the cached preview JPEG |
 | `POST /jobs/<id>` | JSON `{"specimen", "note", "itemId"}`: saves the description; another printing drops approved corners |
 | `GET /jobs/<id>/corners` | the photo's upright size, the suggested card quads and the approved corners |
@@ -397,9 +399,8 @@ request, and the printing's image and share row stay as they are.
   keeps its number. Two red CI heads for the same tree stop further attempts at that tree, with the
   failing check named on each job. Once the intake PR has merged, a retry resumes the remaining
   delivery steps.
-- The next nightly round also collects failed individual filings with an unmerged PR, including
-  the open intake PRs from the night of 29 November. It uses their existing frozen approvals and
-  archived SPECs. Once those records are on `main` through the batch, it closes the superseded PRs
+- The nightly round also collects failed individual filings with an unmerged PR. It uses their
+  existing frozen approvals and archived SPECs. Once those records are on `main` through the batch, it closes the superseded PRs
   with a link to the batch PR. It deletes an old branch only at its recorded runner head and after
   checking that its unmerged history belongs to the runner. A pre-#672 filing without a frozen
   approval continues on its original path. Tapping “Übernehmen” on a fresh job still starts an
@@ -408,7 +409,7 @@ request, and the printing's image and share row stay as they are.
   Its run ID stays on the batch and each job. The public social rows, card metadata and exact own
   preview bytes are checked against the prepared checkout before alias work starts.
 - Already recorded verified aliases are reused and marked `aliasReused`; they consume no YOURLS
-  dispatch. Missing aliases are checked in groups of at most ten distinct item IDs (three until #679). Both the
+  dispatch. Missing aliases are checked in groups of at most ten distinct item IDs. Both the
   single-object and list artifact formats are checked against the frozen group, expected keyword,
   exact card target and verified public redirect. An item-local failure does not discard its
   neighbours' results, even when the workflow failed.
@@ -507,8 +508,9 @@ python verification/test_instagram_package.py
 ```
 
 CI runs them on every pull request that changes the inbox, `scripts/`, a Python file in
-`verification/` or the requirements (`inbox-image.yml`, #677): the image job runs the number guard,
-the intake run and the smoke test in the built image, and the `inbox suites` job runs `test_app.py`,
+`verification/` or the requirements (`inbox-image.yml`, #677): the image job checks the accepted
+tools and runs the number guard, the intake run, the nightly batch and the smoke test in the built
+image, and the `inbox suites` job runs `test_app.py`,
 `test_intake.py` on synthetic photos and `test_instagram_package.py`. A pull request that changes only
 Markdown starts neither; `verification/test_inbox_ci.py` checks that filter. The byte comparison with
 the photo archive stays a local run: `test_intake.py --photos <photo checkout>`.
@@ -520,8 +522,8 @@ What each suite covers:
   the frozen approval (#672); the workflow runs followed by their id (#673); a foreign commit on the
   branch, the required checks at the pushed head and a PR merged by hand (#674); a further piece of
   evidence (#675); the run records and the nightly round (#685); the page's button and lock.
-- `test_night_batch.py`: ten synthetic jobs sharing one initial deploy, at most four alias
-  dispatches and one alias PR; failed group members, restarts at persistence boundaries, foreign
+- `test_night_batch.py`: ten synthetic jobs sharing one initial deploy, one alias dispatch and one
+  alias PR; failed group members, restarts at persistence boundaries, foreign
   artifacts/branches, reused aliases, refused intakes, pending-only publication retries and public
   reconciliation. The same button path still runs individually.
 - `test_intake.py`: a synthetic phone photo (sideways, with GPS) filed for a printing with and one
@@ -530,6 +532,7 @@ What each suite covers:
   for intake and gallery (#680); with the photo archive, SPEC-1125's gallery and preview files byte
   for byte.
 - `test_number_check.py`: the misreadings seen in #655 as verdicts, and when the guard stops intake.
+- `test_posting.py`: the uploader client's error messages (#741); it runs in `regen.py`.
 - `test_app.py`: uploads (JPEG with GPS kept privately, DNGs in both byte orders, refused files,
   limits, repeats), the dashboard, the trash, the overview for every stage, restart, the card corners
   and the number read (with Tesseract installed, else it says so), the Posts tab with a stand-in
@@ -538,10 +541,5 @@ What each suite covers:
   isolated; #676), the Läufe tab (#685), the version line with its tools (#681), the archive copy,
   and in a phone-sized Chromium the tabs, labels in a wide font and no sideways scroll. It is not
   part of `regen.py`, whose gate stays standard-library only.
-
-## Still open
-
-- The Instagram package from an owner SPEC and its acceptance with the pilot cards: #625.
-- HEIC input, an edited JPEG and its DNG in one job, and questions on the job: #660.
 
 [Upload and import issue](https://github.com/m4s-ai/snoredex-data/issues/626) · [Bulk upload and dashboard](https://github.com/m4s-ai/snoredex-data/issues/639)
