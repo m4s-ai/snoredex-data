@@ -14,6 +14,7 @@ lost merge answer, guarded by the local gate, the required CI and the ownership 
 
 from datetime import timedelta
 from io import BytesIO
+from urllib.error import HTTPError
 import json
 import os
 from pathlib import Path
@@ -99,6 +100,7 @@ class StandIn:
         # runs GitHub keeps, the (looks until done, conclusion) of the next dispatches, and the faults
         self.runs, self.script, self.lose_answer, self.no_answer, self.lag, self.fail_poll = [], {}, 0, False, 0, 0
         self.wrong_artifact = False
+        self.unseen = {"run": 0, "artifact": 0}  # looks GitHub answers with 404 (night of 2026-11-30)
         self.required = [("gate (ubuntu-latest)", 15368), ("gate (windows-latest)", 15368)]  # main's ruleset
         self.stale_heads = []  # heads GitHub still reports for a PR just after a push
 
@@ -165,7 +167,13 @@ class StandIn:
             raise Crash  # accepted, and the inbox died before the answer arrived
         return None if self.no_answer else run["id"]
 
+    def look(self, kind):
+        if self.unseen[kind]:
+            self.unseen[kind] -= 1
+            raise runner.Unseen(f"GitHub GET /actions/runs/9000 ({kind}): 404 Not Found")
+
     def run(self, run_id):
+        self.look("run")
         if self.fail_poll:
             self.fail_poll -= 1
             raise Crash  # the inbox restarts while it waits for the run
@@ -183,6 +191,7 @@ class StandIn:
 
     def artifact(self, run_id, name):
         assert name == "yourls-verified"
+        self.look("artifact")
         run = next(run for run in self.runs if run["id"] == run_id)
         item = OTHER if self.wrong_artifact else run["inputs"]["item_ids"]  # the run's own printing
         out = BytesIO()
@@ -762,6 +771,30 @@ def one_dispatch():
         assert state["runs"]["pages.yml"]["runId"] == github.runs[0]["id"], state
 
 
+def waits_out_unseen():
+    """Night of 2026-11-30: GitHub named the run, then a look at it said 404. A 404 or 5xx is waited out
+    while the patience lasts; past it the job fails with the run's id kept, and a retry dispatches nothing."""
+    with TemporaryDirectory() as temp:  # 404 on the run, then on its artifact
+        root, data, photos = setup(temp)
+        github = StandIn(data)
+        github.script["pages.yml"], github.unseen = [(1, "success")], {"run": 2, "artifact": 1}
+        go(root, github, data, photos)
+        assert runner.read_state(root / JOB)["status"] == "done"
+        assert [name for name, _ in github.dispatched] == ["pages.yml", "yourls-pilot.yml"], "each ran once"
+    with TemporaryDirectory() as temp:  # still 404 when the patience is over
+        root, data, photos = setup(temp)
+        github = StandIn(data, fail_dispatch=1)
+        go(root, github, data, photos)  # merged; Publish site refused once, so the job waits at publish
+        github.unseen["run"] = 1
+        go(root, github, data, photos, patience=timedelta(0))
+        state = runner.read_state(root / JOB)
+        assert state["status"] == "failed" and state["step"] == "publish", state
+        assert state["runs"]["pages.yml"]["runId"] == github.runs[0]["id"], "the run's id stays beside the job"
+        go(root, github, data, photos)
+        assert runner.read_state(root / JOB)["status"] == "done"
+        assert [name for name, _ in github.dispatched] == ["pages.yml", "yourls-pilot.yml"], "not dispatched anew"
+
+
 def github_client():
     """The real client: the dispatch asks for the run's id and reads it from GitHub's answer; a run is
     found by its title only in a list GitHub gave in full."""
@@ -778,6 +811,15 @@ def github_client():
     assert client.runs_titled("pages.yml", "inbox-x", "2026-11-25T12:00:00+00:00") == [7]
     assert "created=%3E%3D2026-11-24T12%3A00%3A00Z" in calls[1][1], calls[1]
     assert client.runs_titled("pages.yml", "inbox-x", "2026-11-25T12:00:00+00:00") is None, "a cut list says nothing"
+    for code, kind in ((404, runner.Unseen), (502, runner.Unseen), (422, runner.RunError)):
+        client = runner.GitHub("token")
+        client.opener = type("Refusing", (), {"open": lambda self, request, timeout: (_ for _ in ()).throw(
+            HTTPError(request.full_url, code, "refused", {}, BytesIO(b"no")))})()
+        try:
+            client.run(42)
+            raise AssertionError("refused")
+        except runner.RunError as error:
+            assert type(error) is kind and f": {code} no" in str(error), (code, error)
 
 
 def required_checks():
@@ -937,6 +979,7 @@ def main():
     corners_frozen()
     own_run_only()
     one_dispatch()
+    waits_out_unseen()
     github_client()
     required_checks()
     recovers_and_queues_once()

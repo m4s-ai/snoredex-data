@@ -80,6 +80,11 @@ class RunError(Exception):
     """A step that cannot finish; the message is shown at the job, in the inbox's language."""
 
 
+class Unseen(RunError):
+    """GitHub answered 404 or 5xx. For a run GitHub itself just named, that is a moment of lag, not an
+    answer: on the night of 2026-11-30 a look at a running short-link run said 404 and stopped all 96 jobs."""
+
+
 
 class IntakeRefused(RunError):
     """One photo cannot be filed; other members of its batch can continue."""
@@ -173,7 +178,9 @@ class GitHub:
         except HTTPError as error:
             if error.code in (301, 302, 303, 307):
                 return {"location": error.headers["Location"]}
-            raise RunError(f"GitHub {method} {path}: {error.code} {error.read()[:200].decode(errors='replace')}")
+            unseen = error.code == 404 or error.code >= 500
+            raise (Unseen if unseen else RunError)(
+                f"GitHub {method} {path}: {error.code} {error.read()[:200].decode(errors='replace')}")
         return json.loads(raw) if raw else {}
 
     def pull_for(self, branch):
@@ -611,7 +618,10 @@ class Runner:
         record = self.dispatched(folder, state, name, inputs)
         deadline = datetime.now(timezone.utc) + self.patience
         while True:
-            run = self.own_run(folder, state, name, record)
+            try:
+                run = self.own_run(folder, state, name, record)
+            except Unseen:
+                run = None  # looked at again until the patience runs out; the run's id stays beside the job
             if run and run["status"] == "completed":
                 if run["conclusion"] != "success" and not allow_failure:
                     del state["runs"][name]
@@ -621,6 +631,17 @@ class Runner:
                 raise RunError(f"{name} wurde nicht rechtzeitig fertig: {run['html_url']}" if run else
                                f"{name}: Ob GitHub den Lauf gestartet hat, ist ungeklärt. „Erneut versuchen“ "
                                "sucht ihn wieder; neu gestartet wird erst, wenn sicher keiner läuft.")
+            self.sleep(self.poll)
+
+    def artifact(self, run_id, name):
+        """A finished run's artifact; GitHub's 404 or 5xx is waited out like a look at the run."""
+        deadline = datetime.now(timezone.utc) + self.patience
+        while True:
+            try:
+                return self.github.artifact(run_id, name)
+            except Unseen:
+                if datetime.now(timezone.utc) >= deadline:
+                    raise
             self.sleep(self.poll)
 
     def dispatched(self, folder, state, name, inputs):
@@ -691,7 +712,7 @@ class Runner:
             return  # a further piece of evidence has no social order: no short link, no share row (D03)
         item_id = self.printing(state)
         run = self.workflow(folder, state, "yourls-pilot.yml", {"item_ids": item_id})
-        found = self.github.artifact(run["id"], "yourls-verified")
+        found = self.artifact(run["id"], "yourls-verified")
         del state["runs"]["yourls-pilot.yml"]  # the run has answered; another verification is another run
         if found is None:
             raise RunError("Der Lauf hat kein Ergebnis yourls-verified hinterlassen.")

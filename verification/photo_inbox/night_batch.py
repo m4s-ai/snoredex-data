@@ -538,7 +538,7 @@ class Batch:
         state = runner.read_state(path)
         if not state.get("handled"):
             run = self.runner.workflow(path, state, "yourls-pilot.yml", {"item_ids": " ".join(items)}, allow_failure=True)
-            artifact = self.runner.github.artifact(run["id"], "yourls-verified")
+            artifact = self.runner.artifact(run["id"], "yourls-verified")
             try:
                 if artifact is None:
                     raise ValueError("No alias artifact")
