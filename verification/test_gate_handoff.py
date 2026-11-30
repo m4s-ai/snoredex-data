@@ -104,6 +104,12 @@ def main() -> int:
     assert "name: UI browser gate" in ui
     assert "ui-browser (chromium)" in ui
     assert "python verification/test_site.py" in ui
+    # the browser suite's own modules start it too (#1276 added test_comparison.py and comparison.html)
+    suite = (ROOT / "verification" / "test_site.py").read_text(encoding="utf-8")
+    for module in re.findall(r"^\s*from (\w+) import", suite, re.M):
+        if (ROOT / "verification" / f"{module}.py").exists():
+            assert f"      - verification/{module}.py\n" in ui, module
+    assert "      - comparison.html\n" in ui
     print("gate handoff contract passed: PR=L3, push=P6/P7, Pages=L4 artifact handoff")
     return 0
 
