@@ -21,7 +21,8 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-import time
+from types import SimpleNamespace
+from unittest.mock import patch
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -71,6 +72,19 @@ class Crash(BaseException):
 def alias(item):
     """The alias Provision Snoredex short links gives a printing: its id's first two groups."""
     return "sd" + item[5:13] + item[14:18]
+
+
+def raising(error):
+    """A stand-in for a call that fails with `error` whenever it is made."""
+    def fail(*_args, **_kwargs):
+        raise error
+    return fail
+
+
+def filings():
+    """How often the stand-in intake.py ran in the current test."""
+    count = Path(os.environ["FAKE_COUNT"])
+    return int(count.read_text()) if count.exists() else 0
 
 
 def git(*args):
@@ -239,6 +253,14 @@ def make(root, github, data, photos, **options):
                          **dict({"grace": timedelta(0)}, **options))
 
 
+def unfreeze(root):
+    """The run as it was written before #672 froze an approval beside it; returns that state."""
+    state = runner.read_state(root / JOB)
+    del state["approval"]
+    runner.write_state(root / JOB, state)
+    return state
+
+
 def go(root, github, data, photos, **options):
     """The owner's "Übernehmen": queue (which freezes the approval), then run."""
     run = make(root, github, data, photos, **options)
@@ -303,7 +325,7 @@ def permalink_feedback():
         assert row["facebookPosts"] == ["https://www.facebook.com/1/posts/2"]
         assert "threadsPosts" not in row and github.opened == 1 and len(github.merged) == 1
         assert github.dispatched == [], "the permalink PR alone authorizes no Pages run"
-        run.prepare = lambda: (_ for _ in ()).throw(AssertionError("finished orders cost no Git/API work"))
+        run.prepare = raising(AssertionError("finished orders cost no Git/API work"))
         before = (root / runner.WORK / "permalinks" / runner.STATE).read_bytes()
         run.process_next(timeout=0)  # the idle worker, rather than a button or an agent, runs the import
         assert (root / runner.WORK / "permalinks" / runner.STATE).read_bytes() == before
@@ -339,13 +361,7 @@ def permalink_failure():
         run = make(root, github, data, photos)
         run.record_posts()
         branch = runner.read_state(root / runner.WORK / "permalinks")["branch"]
-        work = Path(temp) / "foreign"
-        git("clone", "-q", "-b", branch, data, str(work))
-        (work / "foreign.txt").write_text("someone else's work\n", encoding="utf-8", newline="\n")
-        git("-C", str(work), "add", "-A")
-        git("-C", str(work), "commit", "-q", "-m", "foreign change")
-        git("-C", str(work), "push", "-q")
-        foreign = git("--git-dir", data, "rev-parse", branch)
+        foreign = commit_on(data, temp, branch)
         make(root, github, data, photos).record_posts()
         state = runner.read_state(root / runner.WORK / "permalinks")
         assert state["status"] == "failed" and "fremden Stand" in state["error"], state
@@ -357,11 +373,8 @@ def permalink_local_gate():
         root, data, photos = setup(temp)
         github = StandIn(data)
         posted(root)
-        os.environ["FAKE_GATE_FAIL"] = "1"
-        try:
+        with patch.dict(os.environ, FAKE_GATE_FAIL="1"):
             make(root, github, data, photos).record_posts()
-        finally:
-            del os.environ["FAKE_GATE_FAIL"]
         state = runner.read_state(root / runner.WORK / "permalinks")
         assert state["status"] == "failed" and "regen.py" in state["error"]
         assert not github.opened and not git("--git-dir", data, "branch", "--list", "posts/*")
@@ -393,7 +406,7 @@ def restart_after_failure():
         assert state["status"] == "failed" and state["step"] == "publish" and "500" in state["error"], state
         go(root, github, data, photos)
         assert runner.read_state(root / JOB)["status"] == "done"
-        assert Path(os.environ["FAKE_COUNT"]).read_text() == "1", "the photo is filed once"
+        assert filings() == 1, "the photo is filed once"
         assert github.opened == 2 and len(github.merged) == 2, "no pull request opened or merged twice"
 
 
@@ -481,7 +494,7 @@ def red_ci_then_main_moves():
         go(root, github, data, photos)
         state = runner.read_state(root / JOB)
         assert state["status"] == "done", state
-        assert Path(os.environ["FAKE_COUNT"]).read_text() == "2", "filed again on the current main"
+        assert filings() == 2, "filed again on the current main"
         assert state["prHead"] != first["prHead"] and state["pr"] == first["pr"] == github.merged[0], state
         assert git("--git-dir", photos, "rev-list", "--count", "main") == "2", "one archive copy, reused"
         assert git("--git-dir", data, "show", "main:foreign.txt") == "main", "main's newer commit is kept"
@@ -490,11 +503,8 @@ def red_ci_then_main_moves():
         github = StandIn(data, checks="failure")
         go(root, github, data, photos)
         first = runner.read_state(root / JOB)
-        os.environ["FAKE_REFUSE"] = "1"
-        try:
+        with patch.dict(os.environ, FAKE_REFUSE="1"):
             go(root, github, data, photos)
-        finally:
-            del os.environ["FAKE_REFUSE"]
         state = runner.read_state(root / JOB)
         assert state["status"] == "failed" and state["step"] == "intake" and "Kartenecken" in state["error"], state
         assert "intake" in state["done"] and runner.assignment_lock(state), "the filed SPEC keeps its lock"
@@ -523,17 +533,13 @@ def worker_survives_a_trashed_job():
         (root / gone).mkdir()
         (root / gone / "job.json").write_text("{}", encoding="utf-8", newline="\n")
         run = make(root, StandIn(data), data, photos)
-        run.recover = lambda: None  # started before both jobs are queued, as in the running inbox
         run.submit(gone)
         (root / gone / "job.json").unlink()
         (root / gone / runner.STATE).unlink()
         (root / gone).rmdir()  # moved to the trash while queued
         run.submit(JOB)
-        run.start()
-        for _ in range(600):
-            if runner.read_state(root / JOB).get("status") in ("done", "failed"):
-                break
-            time.sleep(0.1)
+        run.process_next(timeout=0)  # the worker's turns, one queued job each
+        run.process_next(timeout=0)
         assert runner.read_state(root / JOB)["status"] == "done", "the next job still runs"
 
 
@@ -545,11 +551,8 @@ def red_ci_and_refusal():
         assert state["status"] == "failed" and state["step"] == "merge" and "ist rot" in state["error"], state
     with TemporaryDirectory() as temp:
         root, data, photos = setup(temp)
-        os.environ["FAKE_REFUSE"] = "1"
-        try:
+        with patch.dict(os.environ, FAKE_REFUSE="1"):
             go(root, StandIn(data), data, photos)
-        finally:
-            del os.environ["FAKE_REFUSE"]
         state = runner.read_state(root / JOB)
         assert state["status"] == "failed" and "Kartenecken" in state["error"], state
 
@@ -561,24 +564,18 @@ def further_evidence():
             root, data, photos = setup(temp, alias=alias_on_main)
             before = social_on(data, "main")
             github = StandIn(data)
-            os.environ["FAKE_KEEPS"] = "SPEC-0000"
-            try:
+            with patch.dict(os.environ, FAKE_KEEPS="SPEC-0000"):
                 go(root, github, data, photos)
-            finally:
-                del os.environ["FAKE_KEEPS"]
             state = runner.read_state(root / JOB)
             assert state["status"] == "done" and state["keeps"] == "SPEC-0000", state
-            assert Path(os.environ["FAKE_COUNT"]).read_text() == "1" and github.merged == [state["pr"]], state
+            assert filings() == 1 and github.merged == [state["pr"]], state
             assert github.dispatched == [("pages.yml", {})], "the deploy, and no short link"
             assert social_on(data, "main") == before and "aliasPr" not in state, "the share rows stay as they were"
     with TemporaryDirectory() as temp:  # nothing Pages serves changed: no deploy either
         root, data, photos = setup(temp)
         github = StandIn(data)
-        os.environ.update(FAKE_KEEPS="SPEC-0000", FAKE_PRIVATE="1")
-        try:
+        with patch.dict(os.environ, FAKE_KEEPS="SPEC-0000", FAKE_PRIVATE="1"):
             go(root, github, data, photos)
-        finally:
-            del os.environ["FAKE_KEEPS"], os.environ["FAKE_PRIVATE"]
         state = runner.read_state(root / JOB)
         assert state["status"] == "done" and state["publish"] is False and github.dispatched == [], state
     assert runner.public(["data/claims.json"]) and runner.public(["images/previews/SPEC-0001.png"])
@@ -636,9 +633,7 @@ def old_checkpoint():
         root, data, photos = setup(temp)
         github = StandIn(data, fail_dispatch=1)
         go(root, github, data, photos)
-        state = runner.read_state(root / JOB)
-        del state["approval"]
-        runner.write_state(root / JOB, state)
+        unfreeze(root)
         write_job(root, itemId=OTHER)
         go(root, github, data, photos)
         assert runner.read_state(root / JOB)["status"] == "done"
@@ -660,9 +655,7 @@ def old_checkpoint():
         root, data, photos = setup(temp)
         github = StandIn(data, fail_dispatch=1)
         go(root, github, data, photos)
-        state = runner.read_state(root / JOB)
-        del state["approval"]
-        runner.write_state(root / JOB, state)
+        unfreeze(root)
         recite(data, temp, [])  # ambiguous: main ties SPEC-0001 to no printing
         go(root, github, data, photos)
         state = runner.read_state(root / JOB)
@@ -671,14 +664,12 @@ def old_checkpoint():
         root, data, photos = setup(temp)
         github = StandIn(data, checks="failure")
         go(root, github, data, photos)
-        state = runner.read_state(root / JOB)
-        del state["approval"]
-        runner.write_state(root / JOB, state)
+        state = unfreeze(root)
         github.result = "success"
         go(root, github, data, photos)
         after = runner.read_state(root / JOB)
         assert after["status"] == "done" and after["prHead"] == state["prHead"], after
-        assert Path(os.environ["FAKE_COUNT"]).read_text() == "1", "not filed again without a frozen approval"
+        assert filings() == 1, "not filed again without a frozen approval"
 
 
 def own_run_only():
@@ -848,7 +839,7 @@ def github_client():
     for code, kind in ((404, runner.Unseen), (502, runner.Unseen), (422, runner.RunError), (None, runner.Unseen)):
         fault = URLError("reset") if code is None else HTTPError("u", code, "refused", {}, BytesIO(b"no"))
         client = runner.GitHub("token")
-        client.opener = type("Refusing", (), {"open": lambda self, request, timeout: (_ for _ in ()).throw(fault)})()
+        client.opener = SimpleNamespace(open=raising(fault))
         try:
             client.run(42)
             raise AssertionError("refused")
@@ -898,7 +889,7 @@ def corners_frozen():
         run.run(JOB)
         state = runner.read_state(root / JOB)
         assert state["status"] == "failed" and state["step"] == "intake" and "Freigabe" in state["error"], state
-        assert not Path(os.environ["FAKE_COUNT"]).exists(), "intake.py never ran"
+        assert filings() == 0, "intake.py never ran"
         assert runner.assignment_lock(state) is None, "stopped before filing: the owner may correct it"
         go(root, StandIn(data), data, photos)  # "Erneut versuchen" freezes the corrected corners
         assert runner.read_state(root / JOB)["status"] == "done"
@@ -980,7 +971,8 @@ def page_button():
             "filed for A: locked for good, with the way to correct it"
         runner.write_state(root / JOB, {"status": "failed", "step": "intake", "done": []})
         described = client.post(f"/jobs/{JOB}", json={"note": "Relaxo"}).get_json()
-        assert described["intake"] == client.get("/jobs").get_json()["jobs"][0]["intake"],             "a changed job answers with its intake state, so the page never shows a stale box"
+        assert described["intake"] == client.get("/jobs").get_json()["jobs"][0]["intake"], \
+            "a changed job answers with its intake state, so the page never shows a stale box"
 
 
 def names_red_checks():
