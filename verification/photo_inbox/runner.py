@@ -43,7 +43,7 @@ import subprocess
 import sys
 import threading
 import time
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import uuid4
@@ -81,8 +81,9 @@ class RunError(Exception):
 
 
 class Unseen(RunError):
-    """GitHub answered 404 or 5xx. For a run GitHub itself just named, that is a moment of lag, not an
-    answer: on the night of 2026-11-30 a look at a running short-link run said 404 and stopped all 96 jobs."""
+    """GitHub answered 404 or 5xx, or not at all. For a run or a pull request GitHub itself just named, that
+    is a moment of lag, not an answer: on the night of 2026-11-30 a look at a running short-link run said
+    404 and stopped all 96 jobs."""
 
 
 
@@ -181,6 +182,8 @@ class GitHub:
             unseen = error.code == 404 or error.code >= 500
             raise (Unseen if unseen else RunError)(
                 f"GitHub {method} {path}: {error.code} {error.read()[:200].decode(errors='replace')}")
+        except (URLError, TimeoutError) as error:
+            raise Unseen(f"GitHub {method} {path}: keine Antwort ({error})") from error
         return json.loads(raw) if raw else {}
 
     def pull_for(self, branch):
@@ -584,31 +587,40 @@ class Runner:
         """Merge a pull request at the head the run pushed, once every check main requires passed there
         (#674). A red check, or a head someone else moved, stops the run with its link; so does a main
         that requires no check, since then nothing proves the gate ran. A run from before #674 recorded
-        no head and merges at the one it finds."""
+        no head and merges at the one it finds. GitHub's 404 or 5xx while CI runs is waited out."""
         deadline = datetime.now(timezone.utc) + self.patience
+        pull = None
         while datetime.now(timezone.utc) < deadline:
-            pull = self.github.pull(number)
-            sha = pull["head"]["sha"]
-            if head and sha != head and (pull.get("merged_at") or sha not in ours):
-                raise RunError(f"PR #{number} trägt einen anderen Stand als den der Übernahme und wird nicht "
-                               f"gemergt: {pull['html_url']}")
-            if pull.get("merged_at"):
-                return
-            required = self.github.required_checks()
-            if head and sha != head:  # this run's earlier commit: GitHub has not taken in the new push yet
-                self.sleep(self.poll)
-                continue
-            if not required:
-                raise RunError(f"main verlangt keine Pflichtchecks; ohne sie wird PR #{number} nicht gemergt.")
-            result = self.github.checks(sha, required)
-            if result == "failure":
-                checks = self.github.failed_checks(sha, required)
-                raise CheckFailed(f"Die CI von PR #{number} ist rot ({checks}): {pull['html_url']}")
-            if result == "success":
-                self.github.merge(number, sha)
-                return
+            try:
+                pull = self.github.pull(number)
+                if self.land_once(number, head, ours, pull):
+                    return
+            except Unseen:
+                pass  # a merge GitHub took despite a 5xx shows as merged on the next look
             self.sleep(self.poll)
-        raise RunError(f"PR #{number} wurde nicht rechtzeitig grün: {pull['html_url']}")
+        raise RunError(f"PR #{number} wurde nicht rechtzeitig grün: " + (pull["html_url"] if pull else f"#{number}"))
+
+    def land_once(self, number, head, ours, pull):
+        """True once the pull request is merged; False while its checks still run."""
+        sha = pull["head"]["sha"]
+        if head and sha != head and (pull.get("merged_at") or sha not in ours):
+            raise RunError(f"PR #{number} trägt einen anderen Stand als den der Übernahme und wird nicht "
+                           f"gemergt: {pull['html_url']}")
+        if pull.get("merged_at"):
+            return True
+        required = self.github.required_checks()
+        if head and sha != head:  # this run's earlier commit: GitHub has not taken in the new push yet
+            return False
+        if not required:
+            raise RunError(f"main verlangt keine Pflichtchecks; ohne sie wird PR #{number} nicht gemergt.")
+        result = self.github.checks(sha, required)
+        if result == "failure":
+            checks = self.github.failed_checks(sha, required)
+            raise CheckFailed(f"Die CI von PR #{number} ist rot ({checks}): {pull['html_url']}")
+        if result == "success":
+            self.github.merge(number, sha)
+            return True
+        return False
 
     def workflow(self, folder, state, name, inputs, allow_failure=False):
         """Start a workflow on main once and wait for exactly the run it started (#673). By default,

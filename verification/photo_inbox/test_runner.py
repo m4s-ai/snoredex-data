@@ -14,7 +14,7 @@ lost merge answer, guarded by the local gate, the required CI and the ownership 
 
 from datetime import timedelta
 from io import BytesIO
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 import json
 import os
 from pathlib import Path
@@ -100,7 +100,7 @@ class StandIn:
         # runs GitHub keeps, the (looks until done, conclusion) of the next dispatches, and the faults
         self.runs, self.script, self.lose_answer, self.no_answer, self.lag, self.fail_poll = [], {}, 0, False, 0, 0
         self.wrong_artifact = False
-        self.unseen = {"run": 0, "artifact": 0}  # looks GitHub answers with 404 (night of 2026-11-30)
+        self.unseen = {"run": 0, "artifact": 0, "pull": 0}  # looks GitHub answers with 404 (night of 2026-11-30)
         self.required = [("gate (ubuntu-latest)", 15368), ("gate (windows-latest)", 15368)]  # main's ruleset
         self.stale_heads = []  # heads GitHub still reports for a PR just after a push
 
@@ -118,6 +118,7 @@ class StandIn:
         return self.pulls[number]
 
     def pull(self, number):
+        self.look("pull")
         pull = self.pulls[number]
         sha = self.stale_heads.pop(0) if self.stale_heads else git("--git-dir", self.remote, "rev-parse", pull["branch"])
         return dict(pull, head={"sha": sha, "ref": pull["branch"]}, base={"ref": "main"})
@@ -777,10 +778,11 @@ def waits_out_unseen():
     with TemporaryDirectory() as temp:  # 404 on the run, then on its artifact
         root, data, photos = setup(temp)
         github = StandIn(data)
-        github.script["pages.yml"], github.unseen = [(1, "success")], {"run": 2, "artifact": 1}
+        github.script["pages.yml"], github.unseen = [(1, "success")], {"run": 2, "artifact": 1, "pull": 2}
         go(root, github, data, photos)
         assert runner.read_state(root / JOB)["status"] == "done"
         assert [name for name, _ in github.dispatched] == ["pages.yml", "yourls-pilot.yml"], "each ran once"
+        assert github.merged and not any(github.unseen.values()), "the PR merged once GitHub answered again"
     with TemporaryDirectory() as temp:  # still 404 when the patience is over
         root, data, photos = setup(temp)
         github = StandIn(data, fail_dispatch=1)
@@ -811,15 +813,15 @@ def github_client():
     assert client.runs_titled("pages.yml", "inbox-x", "2026-11-25T12:00:00+00:00") == [7]
     assert "created=%3E%3D2026-11-24T12%3A00%3A00Z" in calls[1][1], calls[1]
     assert client.runs_titled("pages.yml", "inbox-x", "2026-11-25T12:00:00+00:00") is None, "a cut list says nothing"
-    for code, kind in ((404, runner.Unseen), (502, runner.Unseen), (422, runner.RunError)):
+    for code, kind in ((404, runner.Unseen), (502, runner.Unseen), (422, runner.RunError), (None, runner.Unseen)):
+        fault = URLError("reset") if code is None else HTTPError("u", code, "refused", {}, BytesIO(b"no"))
         client = runner.GitHub("token")
-        client.opener = type("Refusing", (), {"open": lambda self, request, timeout: (_ for _ in ()).throw(
-            HTTPError(request.full_url, code, "refused", {}, BytesIO(b"no")))})()
+        client.opener = type("Refusing", (), {"open": lambda self, request, timeout: (_ for _ in ()).throw(fault)})()
         try:
             client.run(42)
             raise AssertionError("refused")
         except runner.RunError as error:
-            assert type(error) is kind and f": {code} no" in str(error), (code, error)
+            assert type(error) is kind and (f": {code} no" if code else "keine Antwort") in str(error), (code, error)
 
 
 def required_checks():
