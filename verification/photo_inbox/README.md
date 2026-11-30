@@ -179,7 +179,7 @@ orders after each intake run and otherwise once a minute. It gathers their links
 platform (`instagramPosts`, `facebookPosts`, `threadsPosts`), freezes a batch in
 `.work/permalinks/intake-run.json`, and imports it in the runner's own checkout. The mounted
 catalogue checkout stays read-only. It validates the complete result before replacing `social.json`,
-runs `regen.py`, commits, audits the commit, and opens or reuses a data PR through the same branch
+runs `regen.py --base origin/main`, commits, audits the final head at the shared push boundary, and opens or reuses a data PR through the same branch
 and exact-head required-check guards as intake. A failed or still-running target contributes no
 link; a broken order is logged under its SPEC and the others go on. Repeated links are added only
 once.
@@ -375,8 +375,8 @@ python verification/photo_inbox/intake.py I:\<job> --photos <photo checkout> [--
   its owner photograph is a further piece of evidence only (owner decision D03, #675): exactly one
   SPEC, no share row, no short link. It becomes a carousel candidate only when the owner picks it
   (#646).
-- Then `regen.py --photos`, which checks the model once together with the photo archive's originals
-  (#677), and a commit on `intake/SPEC-nnnn`. `--pr` pushes it and opens the pull request, which is
+- Then `regen.py --photos DIR --base origin/main`, which checks the model once together with the photo archive's originals
+  (#677), and a commit on `intake/SPEC-nnnn`. `--pr` audits that commit, then pushes it and opens the pull request, which is
   merged on green CI (AGENTS.md). `--dry-run` writes nothing.
 - It prints the branch. `--result` also writes what was filed as JSON: `branch`, `specimen`,
   `itemId` and `keeps`, the owner photo's SPEC the printing keeps, or `null`.
@@ -476,6 +476,13 @@ request tokens stay off the page.
 The job shows each step, and when a step fails, the reason. The run writes every finished step to
 `intake-run.json` beside the job, so a new start, by the button or the night, carries on where it
 stopped:
+
+Data-only runner and nightly-batch gates use `regen.py --base origin/main`, retaining model,
+output, link and publication-tree checks (including `--photos` where supplied). Code changes keep
+all selftests. Every new pushed runner head passes the candidate history audit at `Runner.push`;
+the shared batch audits its final head once, rather than auditing each member. Published-ref
+coverage and the complete L4 checks remain CI's responsibility. The weekly CI run exercises all
+selftests regardless of changed paths.
 
 - `intake.py` finds its archive copy again by its bytes.
 - An open pull request is reused, and a merged one gets no new action.

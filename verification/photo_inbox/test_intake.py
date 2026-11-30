@@ -288,7 +288,8 @@ def gate_checks(temp):
             self.returncode, self.stdout, self.stderr = code, out, ""
 
     intake.gate(intake.ROOT, temp / "photos", run=lambda command, **_: calls.append(command) or Done(0))
-    assert [command[1:] for command in calls] == [["scripts/regen.py", "--photos", str(temp / "photos")]], calls
+    assert [command[1:] for command in calls] == [["scripts/regen.py", "--photos", str(temp / "photos"),
+                                                 "--base", "origin/main"]], calls
     failed = ("=== scripts/check.py --photos P\nFAIL originals in P match their SHA-256 and carry no GPS: 1 of 1\n"
               "regen.py: FAILED at scripts/check.py --photos P\n")
     try:
@@ -362,7 +363,21 @@ def reproduction_checks(photos):
     assert preview == (intake.ROOT / "images/previews/SPEC-1125.png").read_bytes()
 
 
+def delivery_history_guard():
+    facts = {"language": "English", "setCode": "TEST", "number": "1", "cites": "printing"}
+    done = type("Done", (), {"returncode": 1, "stdout": "history rejected", "stderr": ""})()
+    with patch.object(intake, "git") as commands, patch.object(intake.subprocess, "run", return_value=done):
+        try:
+            intake.deliver(Path("unused"), "SPEC-0001", facts, None, True)
+        except Refused as error:
+            assert "history rejected" in str(error)
+        else:
+            raise AssertionError("a rejected commit was pushed")
+        assert all("push" not in call.args for call in commands.call_args_list)
+
+
 def main():
+    delivery_history_guard()
     photos = Path(sys.argv[sys.argv.index("--photos") + 1]) if "--photos" in sys.argv else None
     with TemporaryDirectory() as temp:
         temp = Path(temp)

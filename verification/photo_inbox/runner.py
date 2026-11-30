@@ -448,11 +448,10 @@ class Runner:
                 self.defer_publication(state["links"])
             return  # already on main, including a merge whose answer went missing
         self.git(self.data, "switch", "-q", "-C", state["branch"])
-        self.check_script("scripts/regen.py")
+        self.check_script("scripts/regen.py", "--base", "origin/main")
         message = f"Record {added} published platform permalinks from the photo inbox (#646)"
         self.git(self.data, "add", "-A")
         self.git(self.data, "commit", "-q", "-m", message)
-        self.check_script("verification/publication_audit.py")
         self.publish_branch(folder, state, "pr", state["branch"], message, message)
         write_state(folder, dict(state, status="running"))
         self.land(state["pr"], state.get("prHead"), state.get("pushed", []))
@@ -559,6 +558,7 @@ class Runner:
         if remote and remote not in pushed:
             self.foreign_branch(branch)
         head = self.git(self.data, "rev-parse", "HEAD")
+        self.check_script("verification/publication_audit.py")
         pushed.append(head)  # beside the job before GitHub has it: a push whose answer is lost is still ours
         write_state(folder, dict(state, status="running"))
         self.git(self.data, "push", "-q", f"--force-with-lease=refs/heads/{branch}:{remote}", "origin",
@@ -777,7 +777,7 @@ class Runner:
         path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
         branch = f"intake/{state['specimen']}-alias"
         self.git(self.data, "switch", "-q", "-C", branch)
-        self.check_script("scripts/regen.py")
+        self.check_script("scripts/regen.py", "--base", "origin/main")
         message = (f"Record the verified short link of {state['specimen']}\n\n{item_id} -> {state['alias']}, "
                    "verified by Provision Snoredex short links (#659).")
         self.git(self.data, "add", "-A")
