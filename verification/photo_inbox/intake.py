@@ -331,7 +331,7 @@ def deliver(root, specimen, facts, kept, open_pr, branch=None):
     git(root, "add", "-A")
     message = (f"File {specimen}: owner photograph of {facts['language']} {facts['setCode']} {facts['number']} "
                f"(#656)\n\nFiled by the inbox intake script from the owner's assignment to "
-               f"{facts['item']['sourcePrintingId']}; identity only."
+               f"{facts['cites']}; identity only."
                + (f" The item keeps its owner photograph {kept}." if kept else ""))
     git(root, "commit", "-q", "-m", message)
     if open_pr:
