@@ -9,6 +9,8 @@ so the inbox offers every candidate and the owner approves or drags the corners.
 
 import itertools
 
+from PIL import Image, ImageFilter
+
 SIZE = 1200          # the long side the search runs at
 CARD_RATIO = 63 / 88
 RATIO_TOLERANCE = 0.05
@@ -98,7 +100,6 @@ def suggest(image):
         import numpy as np
     except ImportError:
         return []
-    from PIL import Image
 
     scale = SIZE / max(image.size)
     rgb = image.convert("RGB").resize((round(image.width * scale), round(image.height * scale)), Image.LANCZOS)
@@ -157,8 +158,6 @@ def refine(image, rough, reach=0.07, tilt=0.1):
     rough = np.array(rough, float)
     width = float(np.linalg.norm(rough[1] - rough[0]))
     scale = min(1.0, 1000 / width)
-    from PIL import ImageFilter
-
     small = image.convert("L").resize((round(image.width * scale), round(image.height * scale)))
     # blurred over about 0.3 % of the card width: a woven backdrop's texture steps as hard as the card's
     # edge pixel to pixel, and its outermost step would win the search
