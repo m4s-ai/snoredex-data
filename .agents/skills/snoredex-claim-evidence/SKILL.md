@@ -27,9 +27,10 @@ finish section of METHODOLOGY.md as well.
 3. Classify what the source positively establishes. Provider silence, missing rows, zero results
    and TCGdex `false` are not negative evidence.
 4. Resolve the provider in `data/evidence.json` `providers`. A source not listed there needs a new
-   provider record (display name, category, `authorityTier` 1, 2, 3 or 5, coverage, attribution,
-   notes, hosts) and never `supportsAbsence`. Attribute the claim to the source it would fail
-   without; set `corroborated` only when a second provider supports this same claim.
+   provider record with the fields existing records carry (`authorityTier` 1, 2, 3 or 5, coverage,
+   `usedFor`, attribution, notes, hosts) and never `supportsAbsence` or `absenceScopes` (rule E9).
+   Attribute the claim to the source it would fail without; set `corroborated` only when a second
+   provider supports this same claim.
 5. Edit the record by hand: `providerId`, `sourceUrl` (a URL or null), `sourceRef` (a
    `specimen:SPEC-nnnn` reference or null), `sourceType`, an `evidence` text of at least 20
    characters, `evidenceGranularity`, `evidenceInference` and `checkedAt` (the real retrieval
