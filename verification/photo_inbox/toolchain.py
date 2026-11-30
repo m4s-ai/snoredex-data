@@ -33,8 +33,8 @@ def accepted():
 
 
 def binary():
-    """The Tesseract the number guard runs (number_check.tesseract): TESSERACT, else the one on PATH;
-    None when there is none. One resolution, so the check inspects the binary that reads the numbers."""
+    """The Tesseract the number guard runs (number_check.check): TESSERACT, else the one on PATH; None
+    when there is none. One resolution, so the check inspects the binary that reads the numbers."""
     return os.environ.get("TESSERACT") or shutil.which("tesseract")
 
 

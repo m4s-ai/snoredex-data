@@ -9,8 +9,9 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import zipfile
 
+import night_batch
 import runner
-from test_runner import Crash, StandIn, alias, commit_on, git, remote, social_on
+from test_runner import Crash, StandIn, alias, commit_on, filings, git, raising, remote, social_on
 
 FAKE_INTAKE = '''import json, os, pathlib, subprocess, sys
 data, photos, job = pathlib.Path.cwd(), pathlib.Path(sys.argv[3]), pathlib.Path(sys.argv[1])
@@ -121,6 +122,16 @@ def setup(temp, count=10, existing=()):
     return root, data, photos, jobs, items
 
 
+def refuse(root, job, refused=True):
+    """The stand-in intake.py refuses this job's photo, or files it again."""
+    path = root / job / "job.json"
+    record = json.loads(path.read_text())
+    record.pop("refuse", None)
+    if refused:
+        record["refuse"] = True
+    path.write_text(json.dumps(record), encoding="utf-8", newline="\n")
+
+
 def make(root, github, data, photos):
     run = runner.Runner(root, github, urls=(data, photos), poll=0, sleep=lambda _: None, public_wait=timedelta(0))
     run.timers = []  # automatic retries, started by the test instead of after 15 minutes
@@ -167,7 +178,7 @@ def ten_photos():
             f"File SPEC-{number:04d}" for number in range(10, 0, -1)]
         assert (Path(temp) / "gate-count").read_text() == "1"
         assert len({state["publishRun"] for state in states}) == 1 and all(state["aliasRun"] for state in states)
-        assert Path(os.environ["FAKE_COUNT"]).read_text() == "10"
+        assert filings() == 10
         assert all(row["shortAlias"] == alias(row["itemId"]) for row in social_on(data, "main"))
         # D06: the data PR is not followed by an immediate second deploy. The next round flushes it.
         run.night_round(lambda: [])
@@ -199,7 +210,7 @@ def partial_and_restart():
         assert all(runner.read_state(root / job)["status"] == "done" for job in jobs)
         assert dispatched(github, "yourls-pilot.yml")[-1]["item_ids"] == items[1], "only the failed item is retried"
         assert len(dispatched(github, "pages.yml")) == 1 and github.opened == 2
-        assert Path(os.environ["FAKE_COUNT"]).read_text() == "3"
+        assert filings() == 3
 
 
 def reused_and_button():
@@ -252,7 +263,7 @@ def interrupted_dispatch_and_results():
             run.process_next(timeout=0)
             assert all(runner.read_state(root / job)["status"] == "done" for job in jobs)
             assert len(dispatched(github, "pages.yml")) == len(dispatched(github, "yourls-pilot.yml")) == 1
-            assert github.opened == 2 and Path(os.environ["FAKE_COUNT"]).read_text() == "2"
+            assert github.opened == 2 and filings() == 2
 
 
 def wrong_artifact_and_foreign_branch():
@@ -283,7 +294,6 @@ def wrong_artifact_and_foreign_branch():
         run = make(root, github, data, photos)
         run.night_round(lambda: jobs)
         run.process_next(timeout=0)
-        import night_batch
         batch = runner.read_state(root / jobs[0])["batch"]
         branch = runner.read_state(night_batch.folder(run, batch))["branch"]
         foreign = commit_on(data, temp, branch)
@@ -297,10 +307,8 @@ def wrong_artifact_and_foreign_branch():
 
 def refused_and_public_check():
     with TemporaryDirectory() as temp:
-        root, data, photos, jobs, _items = setup(temp, count=3)
-        path = root / jobs[0] / "job.json"
-        job = json.loads(path.read_text())
-        path.write_text(json.dumps(dict(job, refuse=True)), encoding="utf-8", newline="\n")
+        root, data, photos, jobs, items = setup(temp, count=3)
+        refuse(root, jobs[0])
         github = GitHub(data)
         run = make(root, github, data, photos)
         run.night_round(lambda: jobs)
@@ -308,13 +316,13 @@ def refused_and_public_check():
         assert runner.read_state(root / jobs[0])["batchExcluded"]
         assert runner.read_state(root / jobs[1])["status"] == "done", "a refused intake does not stop its neighbour"
         assert github.opened == 2 and len(github.merged) == 2
-        assert [row["itemId"] for row in social_on(data, "main")] == _items[1:]
+        assert [row["itemId"] for row in social_on(data, "main")] == items[1:]
     with TemporaryDirectory() as temp:
         root, data, photos, jobs, _items = setup(temp, count=1)
         github = GitHub(data)
         run = make(root, github, data, photos)
         verify = run.verify_publication
-        run.verify_publication = lambda _items: (_ for _ in ()).throw(runner.RunError("Public check unavailable"))
+        run.verify_publication = raising(runner.RunError("Public check unavailable"))
         run.night_round(lambda: jobs)
         run.process_next(timeout=0)
         assert runner.read_state(root / jobs[0])["status"] == "failed"
@@ -345,7 +353,6 @@ def automatic_retry():
     """Owner decision 2026-11-30 (#679): a batch stopped by an outage starts again by itself, twice, 15
     minutes apart; a decision such as a refused public check waits for the owner, whose start grants the
     retries again."""
-    import night_batch
     from yourls_cards import UnexpectedStatus
     assert night_batch.outage(UnexpectedStatus(502, "u")) and night_batch.outage(UnexpectedStatus(404, "u"))
     assert not night_batch.outage(UnexpectedStatus(403, "u")) and not night_batch.outage(runner.CheckFailed("red"))
@@ -355,7 +362,7 @@ def automatic_retry():
         github = GitHub(data)
         run = make(root, github, data, photos)
         fresh = run.public_head
-        run.public_head = lambda: (_ for _ in ()).throw(UnexpectedStatus(503, "collector_deployment.json"))
+        run.public_head = raising(UnexpectedStatus(503, "collector_deployment.json"))
         run.night_round(lambda: jobs)
         run.process_next(timeout=0)
         for attempt in (1, 2):
@@ -376,7 +383,7 @@ def automatic_retry():
         root, data, photos, jobs, _items = setup(temp, count=1)
         github = GitHub(data)
         run = make(root, github, data, photos)
-        run.verify_publication = lambda _items: (_ for _ in ()).throw(runner.RunError("Backlink fehlt"))
+        run.verify_publication = raising(runner.RunError("Backlink fehlt"))
         run.night_round(lambda: jobs)
         run.process_next(timeout=0)
         state = runner.read_state(root / jobs[0])
@@ -385,11 +392,11 @@ def automatic_retry():
         root, data, photos, jobs, _items = setup(temp, count=1)
         github = GitHub(data)
         run = make(root, github, data, photos)
-        run.public_head = lambda: (_ for _ in ()).throw(TimeoutError("timed out"))
+        run.public_head = raising(TimeoutError("timed out"))
         run.night_round(lambda: jobs)
         run.process_next(timeout=0)
         assert len(run.timers) == 1
-        run.verify_publication = lambda _items: (_ for _ in ()).throw(runner.RunError("Backlink fehlt"))
+        run.verify_publication = raising(runner.RunError("Backlink fehlt"))
         run.public_head = lambda: github.runs[0]["head_sha"]
         assert run.submit(jobs[0])
         run.process_next(timeout=0)
@@ -411,7 +418,6 @@ def automatic_retry():
 
 
 def public_reconciliation():
-    import night_batch
     with TemporaryDirectory() as temp:
         repo = Path(temp)
         (repo / "data").mkdir()
@@ -442,7 +448,7 @@ def empty_publication_retry(superseded=False):
         run = make(root, github, data, photos)
         run.night_round(lambda: jobs)
         run.process_next(timeout=0)
-        run.verify_publication = lambda _items: (_ for _ in ()).throw(runner.RunError("Read failed"))
+        run.verify_publication = raising(runner.RunError("Read failed"))
         run.night_round(lambda: [])
         run.process_next(timeout=0)
         assert len(dispatched(github, "pages.yml")) == 2
@@ -474,16 +480,14 @@ def empty_publication_retry(superseded=False):
 def excluded_job_keeps_new_batch():
     with TemporaryDirectory() as temp:
         root, data, photos, jobs, items = setup(temp, count=2)
-        path = root / jobs[0] / "job.json"
-        job = json.loads(path.read_text())
-        path.write_text(json.dumps(dict(job, refuse=True)), encoding="utf-8", newline="\n")
+        refuse(root, jobs[0])
         github = GitHub(data)
         github.bad.add(items[1])
         run = make(root, github, data, photos)
         run.night_round(lambda: jobs)
         run.process_next(timeout=0)
         assert runner.read_state(root / jobs[0])["batchExcluded"]
-        path.write_text(json.dumps(job), encoding="utf-8", newline="\n")
+        refuse(root, jobs[0], refused=False)
         run.night_round(lambda: [jobs[0]])
         run.process_next(timeout=0)
         before = runner.read_state(root / jobs[0])
@@ -532,7 +536,7 @@ def failed_shared_run_keeps_link():
             state = runner.read_state(root / job)
             assert state["status"] == "done" and state["publishRun"] == github.runs[1]["id"], state
         assert len(dispatched(github, "pages.yml")) == 2
-        assert Path(os.environ["FAKE_COUNT"]).read_text() == "2"
+        assert filings() == 2
 
 
 def red_then_retry():
@@ -604,7 +608,7 @@ def foreign_intake_head():
         failed = runner.read_state(root / jobs[0])
         assert failed["status"] == "failed" and "fremden Stand" in failed["error"]
         assert git("--git-dir", data, "rev-parse", branch) == foreign
-        assert Path(os.environ["FAKE_COUNT"]).read_text() == "2"
+        assert filings() == 2
         assert not github.merged
 
 

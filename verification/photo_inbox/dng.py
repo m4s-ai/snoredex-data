@@ -2,7 +2,7 @@
 
 import struct
 
-TYPE_SIZES = {1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8, 12: 8, 13: 4}
+FORMATS = {3: "H", 4: "I"}  # SHORT and LONG, the only types read
 
 
 def first_ifd(data):
@@ -12,10 +12,11 @@ def first_ifd(data):
     tags = {}
     for index in range(struct.unpack_from(order + "H", data, offset)[0]):
         tag, kind, count, raw = struct.unpack_from(order + "HHI4s", data, offset + 2 + 12 * index)
-        if kind not in (3, 4):
+        if kind not in FORMATS:
             continue
-        where = offset + 10 + 12 * index if TYPE_SIZES[kind] * count <= 4 else struct.unpack(order + "I", raw)[0]
-        tags[tag] = list(struct.unpack_from(order + "HI"[kind - 3] * count, data, where))
+        values = order + FORMATS[kind] * count
+        where = offset + 10 + 12 * index if struct.calcsize(values) <= 4 else struct.unpack(order + "I", raw)[0]
+        tags[tag] = list(struct.unpack_from(values, data, where))
     return tags
 
 

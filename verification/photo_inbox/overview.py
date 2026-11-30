@@ -116,8 +116,8 @@ class Catalogue:
             if len(cited) == 1:
                 mapping[row["specimenId"]] = cited.pop()
         for item_id, item in self.items.items():
-            if self.owner_specimen(item):
-                mapping[self.owner_specimen(item)] = item_id
+            if specimen := self.owner_specimen(item):
+                mapping[specimen] = item_id
         return mapping
 
     def filed_item(self, specimen):
