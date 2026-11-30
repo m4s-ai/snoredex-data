@@ -50,8 +50,9 @@ The pilot's three aliases, recorded in `data/social.json`, are the worked exampl
 Read the `yourls-verified` artifact. A single item produces an object; a batch produces a list in
 input order. Only a result with `status: verified` may enter `data/social.json`. Each verified result
 includes its checked public `redirectStatus`. If an item's provision or redirect check fails, its
-result has `status: failed` and `error`; the other items are still checked and their outcomes retained
-(#679). The CLI returns nonzero when any item failed, and the workflow uploads the result even then.
+result has `status: failed`, `error` and `outage`: true when YOURLS or the site gave no answer, a
+404 or a 5xx, which a later attempt may get past (the photo inbox's nightly batch then retries by
+itself), false for a refusal. The other items are still checked and their outcomes retained (#679). The CLI returns nonzero when any item failed, and the workflow uploads the result even then.
 A rejected batch configuration or missing credential still stops before any provisioning result.
 
 Record each verified `shortAlias` under its exact `itemId` in a reviewed data change. A successful
