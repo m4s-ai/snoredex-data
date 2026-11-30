@@ -121,6 +121,7 @@ def verify_unportable_paths() -> None:
     assert publication_audit.unportable_paths(paths) == [
         "raw/s?-mirror.jpg", "a/b:c.txt", "docs/con.txt", "dir./x"], publication_audit.unportable_paths(paths)
 
+
 def verify_crlf_prone_writers() -> None:
     """X7: a text write without newline= writes CRLF on Windows and dirties every regenerated file."""
     import publication_audit
@@ -174,6 +175,21 @@ def verify_shallow(source: Path, target: Path) -> None:
     assert scan.scan_history(target) == (True, 0, [])
 
 
+def verify_commit_emails(root: Path) -> None:
+    """P7: a personal commit email fails, a noreply one passes, and unreadable history fails, not passes."""
+    import publication_audit
+    original = publication_audit.ROOT
+    try:
+        publication_audit.ROOT = root
+        assert publication_audit.commit_emails() == [], "the fixture commits under a noreply address"
+        git(root, "-c", "user.email=" + MAIL, "commit", "-q", "--allow-empty", "-m", "personal")
+        assert publication_audit.commit_emails() == [MAIL]
+        publication_audit.ROOT = root / "missing"
+        assert publication_audit.commit_emails() == ["commit metadata unavailable"]
+    finally:
+        publication_audit.ROOT = original
+
+
 def main() -> int:
     verify_findings()
     verify_endpoint_findings()
@@ -187,8 +203,9 @@ def main() -> int:
         verify_tree(root)
         verify_reviewed_history(root)
         verify_shallow(root, Path(folder) / "shallow")
+        verify_commit_emails(root)
     print("sensitive scan passed: findings, memo reuse, corrupt/disabled memo, size and path limits, "
-          "dirty tree files, shallow clone, private endpoints, Windows paths, owner-accepted history blobs")
+          "dirty tree files, shallow clone, private endpoints, Windows paths, owner-accepted history blobs, commit emails")
     return 0
 
 

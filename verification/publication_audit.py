@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Publication-scope audit: the tree and history boundary checked before and after every push.
 
-Carries the publication scope of the former findings harness unchanged (its section G8), together
-with the two portability checks X6 and X7 of its section G9, which guard the same tracked tree. Exit 0 when no FAIL check fires.
+L1 and P1-P3: the licence texts and publication documents; P4: the tracked tree carries nothing
+sensitive; P5: the publication decisions are complete; P6 and P7: the full history (both need it: a
+shallow clone fails P6); P8: the site's correction links reach a public tracker; X6 and X7: the
+tracked tree checks out on Windows and its text writers pin LF. Exit 0 when no FAIL check fires.
 
     python verification/publication_audit.py
 """
@@ -46,10 +48,10 @@ def check(check_id: str, title: str, severity: str, ok: bool, detail: str = "") 
 
 
 def licences() -> None:
-    missing = [name for name in REQUIRED_LICENCES if not (ROOT / name).exists()]
-    wrong = [f"{name}: {hashlib.sha256((ROOT / name).read_bytes()).hexdigest()}"
-             for name, source in REQUIRED_LICENCES.items()
-             if (ROOT / name).exists() and hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != source["sha256"]]
+    present = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+               for name in REQUIRED_LICENCES if (ROOT / name).exists()}
+    missing = [name for name in REQUIRED_LICENCES if name not in present]
+    wrong = [f"{name}: {sha}" for name, sha in present.items() if sha != REQUIRED_LICENCES[name]["sha256"]]
     check("L1", "Verbatim licence texts match their canonical publisher bytes", "FAIL", not missing and not wrong,
           f"missing={missing} wrong_hash={wrong}. Canonical sources and pinned SHA-256 values: {REQUIRED_LICENCES}")
     for index, doc in enumerate(REQUIRED_DOCS, start=1):
@@ -81,21 +83,19 @@ def published_refs() -> list[str]:
     to whoever opened the pull request. Branches, tags and remotes are audited in full, because
     making a repository public publishes every one of them.
     """
-    try:
-        refs = subprocess.check_output(["git", "for-each-ref", "--format=%(refname)", "refs/heads", "refs/tags",
-                                        "refs/remotes"], cwd=ROOT, text=True).split()
-    except (OSError, subprocess.CalledProcessError):
-        return []
+    refs = subprocess.check_output(["git", "for-each-ref", "--format=%(refname)", "refs/heads", "refs/tags",
+                                    "refs/remotes"], cwd=ROOT, text=True).split()
     return [ref for ref in refs if "/pull/" not in ref]
 
 
 def commit_emails() -> list[str]:
+    """The personal author and committer emails of every published commit; unreadable history fails P7."""
     try:
         audited = published_refs()
         fields = subprocess.check_output(["git", "log", "--format=%H%x00%ae%x00%ce"] + audited, cwd=ROOT).decode(
             "utf-8", errors="replace").splitlines() if audited else []
     except (OSError, subprocess.CalledProcessError):
-        fields = ["\0commit metadata unavailable\0"]
+        return ["commit metadata unavailable"]
     emails = {email.strip() for record in fields for email in record.partition("\0")[2].split("\0")}
     return sorted(email for email in emails if "@" in email and "noreply" not in email.lower())
 
