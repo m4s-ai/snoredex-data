@@ -39,6 +39,8 @@ FILES = [
     "index.html",
     "gallery.html",
     "card.html",
+    "comparison.html",
+    "site/cardcorpus-snorlax.json",
     SOCIAL_FILE,
     "README.md",
     "DATA-GUIDE.md",

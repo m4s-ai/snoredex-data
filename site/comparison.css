@@ -1,0 +1,40 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; color: #182d34; background: #f4f7f8; }
+* { box-sizing: border-box; }
+body { margin: 0; font-size: 1rem; line-height: 1.55; }
+main { max-width: 1320px; margin: auto; padding: 2rem 1rem; }
+h1 { margin-bottom: .5rem; font-size: clamp(1.7rem, 4vw, 2.5rem); }
+a { color: #075b79; text-underline-offset: .18em; }
+.controls { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.8rem; }
+label { display: grid; gap: .3rem; }
+input, select { font: inherit; color: inherit; background: #fff; border: 1px solid #596d75; border-radius: .35rem; padding: .6rem; max-width: 100%; }
+:focus-visible { outline: 3px solid #007b9d; outline-offset: 3px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { padding: 1rem; text-align: left; vertical-align: top; border-bottom: 1px solid #a6b7bd; overflow-wrap: anywhere; }
+th { background: #183f4b; color: white; }
+th:last-child { width: 11rem; }
+td { background: #fff; }
+td p { margin: .3rem 0; }
+.snoredex-only td, .cardcorpus-only td { background: #ffe6dc; }
+.uncertain td, .uncertain-corpus td { background: #fff3cb; }
+.missing { font-weight: 650; }
+.variant + .variant { border-top: 1px solid #a6b7bd; padding-top: .5rem; margin-top: .5rem; }
+.detail, footer { font-size: .9rem; }
+.detail { color: #3f555d; }
+footer { margin-top: 2rem; }
+[hidden] { display: none !important; }
+@media (max-width: 650px) {
+  main { padding: 1rem .6rem; }
+  th, td { padding: .6rem; }
+  th:last-child { width: 6.2rem; }
+  .controls label { width: 100%; }
+}
+@media (prefers-color-scheme: dark) {
+  :root { color: #e5eff1; background: #132329; }
+  a { color: #8edbf3; }
+  td, input, select { background: #1c343d; }
+  .snoredex-only td, .cardcorpus-only td { background: #583121; }
+  .uncertain td, .uncertain-corpus td { background: #4d421e; }
+  .detail { color: #c6d8df; }
+}
+@media print { .controls { display: none; } th { color: #000; background: #fff; } }
