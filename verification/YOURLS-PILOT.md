@@ -34,13 +34,12 @@ The core YOURLS signature grants broad API access. The workflow boundary and its
 limit which operations the pilot performs.
 
 Run **Provision Snoredex short links** from `main` using the GitHub Actions UI or workflow dispatch
-API. The job accepts one to ten space-separated item IDs from the catalogue (three in the pilot). Leave `request` empty: the photo inbox's intake run sets it to find its own run (#673). The photo
-inbox's individual intake run starts it for a primary owner photo. Its nightly round groups missing
-aliases in batches of at most ten and reuses already recorded verified aliases (#679).
+API. The job accepts one to ten space-separated item IDs from the catalogue. Leave `request` empty:
+the photo inbox's intake run sets it to find its own run (#673). The photo inbox's individual
+intake run starts it for a primary owner photo; its nightly round groups missing aliases in batches
+of at most ten and reuses already recorded verified aliases (#679).
 
-The pilot is done: SPEC-0774 alone, then the two CSV7C variants in one batch and again in reverse
-order, gave stable assignments, and all three aliases are recorded in `data/social.json`. They stay
-the worked examples:
+The pilot's three aliases, recorded in `data/social.json`, are the worked examples:
 
 | Pilot | Item ID |
 |---|---|
