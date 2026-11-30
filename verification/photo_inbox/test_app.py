@@ -1410,7 +1410,12 @@ def post_planner_checks(page):
     page.set_viewport_size({"width": 1440, "height": 1100})
     image, body = post.locator(".photo").bounding_box(), post.locator(".body").bounding_box()
     assert image["width"] > 400 and body["x"] > image["x"] + image["width"], "large image left, details right"
+    footer = page.locator(".version").bounding_box()
+    assert abs(footer["y"] + footer["height"] - 1100) < 1, "desktop version line stays at the window bottom"
     page.set_viewport_size({"width": 375, "height": 812})
+    post.scroll_into_view_if_needed()
+    tabs = page.locator(".tabs").bounding_box()
+    assert abs(tabs["y"] + tabs["height"] - 812) < 1, "mobile navigation stays at the window bottom after scrolling"
     page.evaluate("""posts => {
       postPlanner.inputs.clear(); postPlanner.day = null; postPlanner.month = null;
       listPosts(posts);
