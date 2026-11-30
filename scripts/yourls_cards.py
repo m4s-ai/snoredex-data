@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-from hashlib import sha256
 from html.parser import HTMLParser
 import json
 import os
@@ -20,6 +19,7 @@ from check import load
 SHORT_BASE = "https://go.m4s.eu/"
 API_URL = SHORT_BASE + "yourls-api.php"
 KEYWORD = re.compile(r"[a-z0-9]{1,40}")
+BATCH_LIMIT = 10  # item IDs one provisioning run takes: the pilot's three (#628), raised by the owner (#679)
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -126,7 +126,7 @@ def verify_public_page(plan: dict, preview: str, root=ROOT) -> None:
     if metadata.get("og:url") != plan["targetUrl"] or metadata.get("og:image") != plan["previewUrl"]:
         raise ValueError("The published card metadata does not match the selected printing")
     remote = request(plan["previewUrl"], maximum)
-    if sha256(remote).digest() != sha256((root / preview).read_bytes()).digest():
+    if remote != (root / preview).read_bytes():
         raise ValueError("The published preview bytes do not match the approved specimen preview")
 
 
@@ -168,8 +168,6 @@ def create_keyword(api, plan: dict) -> None:
     if expanded_target(api, alias) != target:
         raise ValueError("YOURLS did not confirm the exact assignment. No creation was retried.")
 
-
-BATCH_LIMIT = 10  # item IDs one provisioning run takes: the pilot's three (#628), raised by the owner (#679)
 
 
 def batch_plans(item_ids: list[str], keyword: str | None) -> list[tuple[dict, str]]:

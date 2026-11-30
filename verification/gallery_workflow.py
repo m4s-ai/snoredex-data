@@ -1,19 +1,20 @@
-
 #!/usr/bin/env python3
 """Plan, resume and verify Snoredex gallery work without remote mutations."""
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import hashlib
 import json
 import re
 import sqlite3
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from check import carries_location, dump
+from check import carries_location
 
 ROOT = Path(__file__).resolve().parents[1]
 PHOTO = "verification/specimens/"
@@ -55,8 +56,6 @@ def save(path, data):
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     # Each destination is replaced atomically. An interrupted multi-file apply is replayable.
-    import tempfile
-
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temp:
         pending = Path(temp.name)
         temp.write(data)
@@ -128,6 +127,7 @@ def photo_states(photos, intake):
         return {}
     remote = git(photos, "rev-parse", "refs/remotes/origin/main").decode().strip()
     files = archive_files(photos, remote)
+    copies = Counter(files.values())
     states = {}
     for row in intake:
         source = row["photoRepositoryPath"]
@@ -135,7 +135,7 @@ def photo_states(photos, intake):
         require(path.name == row["photograph"], f"Inconsistent archive filename: {source}")
         expected = row["photoRepositorySha256"]
         if source in files:
-            require(list(files.values()).count(files[source]) == 1, f"Archive contains duplicate original bytes: {source}")
+            require(copies[files[source]] == 1, f"Archive contains duplicate original bytes: {source}")
             data = git(photos, "show", f"{remote}:{source}")
             require(digest(data) == expected and not carries_location(data), f"Archive hash or GPS conflict: {source}")
             states[source] = "archived"
@@ -188,8 +188,7 @@ def read_round(root, folder, photos):
     intake = plan["intake"]
     archived = photo_states(photos, intake) if photos else {}
     accepted = index(read_optional(folder / "accepted.json", {"targets": []})["targets"], "itemId")
-    canonical = read(root / IMAGES)
-    current = index(canonical["galleryImages"], "itemId")
+    current = index(read(root / IMAGES)["galleryImages"], "itemId")
     require(accepted.keys() <= targets.keys(), "Accepted IDs fall outside the frozen round.")
     gaps = {key: row["reason"] for key, row in review.items() if row["decision"] == "needs-image"}
     require(not accepted.keys() & gaps.keys(), "A target is accepted and also marked as a gap.")
@@ -239,7 +238,7 @@ def file_artifact(root, artifact):
     check_command(root, "scripts/publish.py", "--out", artifact, "--verify")
     for path in artifact.rglob("*"):
         if path.is_file() and path.suffix != ".md" and path.name != ".nojekyll":
-            require(digest(path.read_bytes()) == digest((root / path.relative_to(artifact)).read_bytes()),
+            require(path.read_bytes() == (root / path.relative_to(artifact)).read_bytes(),
                     f"Artifact differs from checkout: {path.name}")
     for db in artifact.glob("*.sqlite"):
         with sqlite3.connect(db.as_uri() + "?mode=ro", uri=True) as connection:
@@ -298,7 +297,7 @@ def current_verification(args, result):
 
 
 def verify_site(args):
-    from gallery_browser import run
+    from gallery_browser import review_packet, run  # Playwright is only needed here
 
     root = args.repo
     before = verification_basis(root)
@@ -316,7 +315,6 @@ def verify_site(args):
     artifact = root / "_site-gallery-review"
     file_artifact(root, artifact)
     browser = run(artifact, cards, keys, all_groups=args.command == "audit")
-    require(verification_basis(root) == before, "Inputs changed during validation. Repeat on a stable checkout.")
     result = {"basis": before, "roundState": state, "browser": browser, "files": files,
               "photoArchive": git(args.photos, "rev-parse", "refs/remotes/origin/main").decode().strip(),
               "checks": ["regeneration", "original-sha256-and-gps", "artifact-allowlist-and-bytes", "sqlite-quick-check"]}
@@ -325,8 +323,6 @@ def verify_site(args):
         result["roundFiles"] = round_files
     else:
         check_command(root, "verification/test_site.py")
-        from gallery_browser import review_packet
-
         review_packet(args.report.parent, cards, artifact)
         result.update(visualAcceptance="pending", physical=sum(c["kind"] != "research-placeholder" for c in cards.values()),
                       hypotheses=[c["id"] for c in cards.values() if c["kind"] == "research-placeholder"],

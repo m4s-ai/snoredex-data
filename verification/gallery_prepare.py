@@ -1,4 +1,3 @@
-
 """Create reproducible gallery and preview files from an inspected local original."""
 from __future__ import annotations
 
@@ -98,12 +97,8 @@ def preview_output(root, stage, row, face, icc):
                     for spec in registry), f"Existing preview belongs to another original: {specimen}")
         data = existing.read_bytes()
         with Image.open(io.BytesIO(data)) as image:
-            dimensions = list(image.size)
             require(image.format == "PNG" and image.width == PREVIEW_WIDTH, f"Invalid retained preview: {specimen}")
-        staged = stage / target
-        save(staged, data)
-        return {"canonicalPath": target, "stagingPath": staged.relative_to(root).as_posix(),
-                "sha256": digest(data), "width": dimensions[0], "height": dimensions[1], "dimensions": dimensions}
+            return output(root, stage, target, data, image.size)
     return output(root, stage, target, *png_preview(face, icc))
 
 

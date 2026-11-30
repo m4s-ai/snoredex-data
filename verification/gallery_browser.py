@@ -1,4 +1,3 @@
-
 """Browser checks and contact sheets for the gallery workflow."""
 from __future__ import annotations
 
@@ -7,7 +6,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from gallery_workflow import local_path, require, write
+from gallery_workflow import local_path, require, save, write
 from test_site import serve_site
 
 VIEWPORTS = {
@@ -54,7 +53,7 @@ def check_grid(page, cards, keys, artifact):
         page.get_by_role("button", name="Close", exact=True).click()
 
 
-def check_binder(page, keys, cards, artifact):
+def check_binder(page, cards, keys, artifact):
     page.locator("#binder-toggle").click()
     for size in (2, 3, 4, 5):
         for order in ("page", "row"):
@@ -97,7 +96,7 @@ def check_page(page, origin, cards, keys, artifact, all_groups):
         keys_in_dom = page.locator("[data-card-id]").evaluate_all("nodes => nodes.map(node => node.dataset.cardId)")
         require(set(keys_in_dom) == set(cards) and len(keys_in_dom) == len(cards), "Grid omits or repeats cards.")
     check_grid(page, cards, keys, artifact)
-    check_binder(page, keys, cards, artifact)
+    check_binder(page, cards, keys, artifact)
     require(not errors, "Browser errors: " + ", ".join(errors[:5]))
 
 
@@ -141,7 +140,5 @@ def review_packet(folder, cards, artifact):
             '<h1>Gallery contact sheets</h1><p>Inspect every group for full faces, correct edition, framing, '
             'color, legibility and image scope. Record remaining needs and any corrections before sign-off.</p>'
             + "".join(sections) + "</html>")
-    from gallery_workflow import save
-
     save(folder / "contact-sheets.html", html.encode("utf-8"))
     write(folder / "group-inventory.json", inventory)
