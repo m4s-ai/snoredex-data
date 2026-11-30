@@ -46,7 +46,7 @@ EXPECTED_ROWS = len(CANONICAL_ITEMS)
 # indicators of user interface components. Decorative separators — panel edges, row rules, chip and
 # treatment borders, the masthead and footer lines — are deliberately absent: 1.4.11 covers what
 # identifies a component or a state, and raising every divider to 3:1 would draw a heavy grid over a
-# 204-row table. A chip is identified by its text and fill, a row by its content.
+# long table. A chip is identified by its text and fill, a row by its content.
 #
 # Floating previews and pinned columns need visible boundaries against the content beneath them.
 THEME_SURFACES = [
@@ -310,7 +310,7 @@ def check_card_pages(browser, origin):
     page = browser.new_page(viewport={"width": 393, "height": 852})
     page.route("**/cards/item-*/", serve_share)
     page.route("**/data/social.json", lambda route: route.fulfill(json=list(rows.values())))
-    for item, foil, posts in [(poke, "poke-ball", 2), (master, "master-ball", 1)]:
+    for item, foil in [(poke, "poke-ball"), (master, "master-ball")]:
         page.goto(f"{origin}/cards/{item}/")
         page.wait_for_url(f"**/card.html?item={item}")
         page.get_by_role("heading", name=re.compile(foil)).wait_for()
@@ -372,8 +372,7 @@ def check_gallery(browser, origin):
     first.press("Enter")
     assert page.locator("#card-dialog").is_visible()
     assert page.get_by_text("#1", exact=True).is_visible()
-    first_card = page.locator("#gallery-data").evaluate("(node) => JSON.parse(node.textContent)[0]")
-    representative = bool(first_card.get("preview") and first_card.get("imageScope") == "representative")
+    representative = bool(first_data.get("preview") and first_data.get("imageScope") == "representative")
     assert page.get_by_text("Representative card image", exact=True).count() == int(representative)
     page.keyboard.press("Escape")
     page.wait_for_function("document.activeElement === document.querySelector('.gallery-card')")
@@ -461,8 +460,6 @@ def main() -> int:
         check("page loads with no console errors", not console_errors, "; ".join(console_errors[:3]))
         for scheme in ("light", "dark"):
             theme_context = browser.new_context(color_scheme=scheme)
-            prior_scheme = "dark" if scheme == "light" else "light"
-            theme_context.add_init_script(f"localStorage.setItem('snoredex-theme', '{prior_scheme}');")
             theme_context.add_init_script("""
               window.__snoredexThemeAtFirstFrame = new Promise((resolve) => {
                 requestAnimationFrame(() => resolve(getComputedStyle(document.documentElement).colorScheme));
@@ -481,7 +478,7 @@ def main() -> int:
               const primary = getComputedStyle(document.querySelector('button.ghost'));
               const control = getComputedStyle(document.querySelector('.field select'));
               const panel = getComputedStyle(document.querySelector('.controls'));
-              const absent = getComputedStyle(document.querySelector('td.col-language'));
+              const language = getComputedStyle(document.querySelector('td.col-language'));
               const body = getComputedStyle(document.body);
               return {
                 colorScheme: getComputedStyle(document.documentElement).colorScheme,
@@ -489,7 +486,7 @@ def main() -> int:
                 primaryBackground: primary.backgroundColor,
                 controlBorder: control.borderTopColor,
                 panelBackground: panel.backgroundColor,
-                absentForeground: absent.color,
+                languageForeground: language.color,
                 bodyBackground: body.backgroundColor,
               };
             }""")
@@ -502,7 +499,7 @@ def main() -> int:
                                  theme_metrics["primaryBackground"]) >= 4.5
                   and contrast_ratio(theme_metrics["controlBorder"],
                                      theme_metrics["panelBackground"]) >= 3
-                  and contrast_ratio(theme_metrics["absentForeground"],
+                  and contrast_ratio(theme_metrics["languageForeground"],
                                      theme_metrics["bodyBackground"]) >= 4.5,
                   str(theme_metrics))
             # The representative sample above is a smoke test; #43 asks for the whole interface.
@@ -542,7 +539,7 @@ def main() -> int:
             check(f"keyboard focus in the table is visible in {scheme} mode",
                   focus_geometry["focused"] and focus_geometry["visible"], str(focus_geometry))
             theme_page.emulate_media(color_scheme="dark" if scheme == "light" else "light")
-            check("system preference changes apply without a persisted override",
+            check("system preference changes apply to an open page",
                   theme_page.evaluate("getComputedStyle(document.documentElement).colorScheme") != scheme)
             theme_context.close()
 
@@ -555,7 +552,7 @@ def main() -> int:
         check("sort indicators render as arrow glyphs, not literal escapes",
               "2195" not in indicator and "2191" not in indicator, f"content={indicator}")
 
-        # Rows must not blow up from text wrapping. With 34 columns squeezed into the page
+        # Rows must not blow up from text wrapping. With every column squeezed into the page
         # shell, cells wrapped to six lines and rows reached 173px; nowrap plus a scrolling
         # wrapper fixed it. The budget allows a 64px thumbnail plus a two-line variant cell.
         max_row = page.evaluate(
@@ -915,7 +912,6 @@ def main() -> int:
         identity_mismatches = page.evaluate("""() => {
           const rows = new Map(JSON.parse(document.querySelector('#data-rows').textContent)
             .map(row => [row.rowId, row]));
-          const languages = JSON.parse(document.querySelector('#data-meta').textContent).languages;
           return [...document.querySelectorAll('#rows tr:not(.yearsep)')].filter(element => {
             const row = rows.get(element.querySelector('.rowmore').dataset.rowId);
             return !row || element.querySelector('.col-card').textContent !== row.name
@@ -1315,7 +1311,7 @@ def main() -> int:
               f"for {visible_after_filter} visible rows")
         # Tabs are the whole reason this is TSV rather than CSV; a value containing one would
         # silently shift every later column of that row.
-        check("the export is tab-separated with one column per language and no ragged rows",
+        check("the export is tab-separated with one Language column and no ragged rows",
               export_header[:4] == ["Release", "Card", "Set", "No."]
               and "Language" in export_header and "Language count" not in export_header
               and all(len(line.split("\t")) == len(export_header) for line in export_lines[1:]),
