@@ -135,6 +135,18 @@ corners stored in `postCorners`, into `.drafts` inside the data folder (#678):
 Keep the photo checkout current (`git pull`), like the catalogue. A carousel shows every image in
 order, each with its own alt text.
 
+**Post planner.** The Posts tab has a monthly calendar with marked posting days and an agenda,
+sorted by due time, with previews. Clicking a day filters that agenda; clicking an agenda entry
+opens its frozen post. Month arrows and “Heute” navigate the calendar. The draft view shows one
+post at a time: a large image on the left and its fields on the right on desktop, stacked on a
+phone. Previous/next buttons and a horizontal swipe on the image browse the selected view; opening
+an unbuilt draft still requires “Entwurf öffnen”. A catalogue preview starts no exporter. Edits to
+the day, time and selected accounts survive browsing within the page. A new scheduling form defaults
+to today in Germany, or the calendar day after the last pending post if that is later, with 20:00
+as before. Calendar arithmetic follows Europe/Berlin, including month/year and daylight-saving
+boundaries; a past time still requires correction before scheduling. These suggestions never
+schedule a post by themselves.
+
 **Posting (#646, owner decisions 2026-11-24).** With `--uploader` pointing at the owner's upload
 service and its key in the environment variable `UPLOADER_KEY` (never in a file, the repository or a
 log), each draft offers the SnoreDex accounts on Instagram, Facebook and Threads, all preselected,

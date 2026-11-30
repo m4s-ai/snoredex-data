@@ -762,20 +762,97 @@ const POST_VIEWS = {ready: (post) => ["ready", "partial"].includes(post.stage) &
                     posted: (post) => post.stage === "posted", all: () => true};
 const byDue = (a, b) => Date.parse(a.order.dueAt) - Date.parse(b.order.dueAt);
 const dueLater = (post) => Date.parse(post.order.dueAt) > Date.now();
+const POST_DAY = new Intl.DateTimeFormat("en-CA", {timeZone: BERLIN, year: "numeric", month: "2-digit", day: "2-digit"});
+const POST_MONTH = new Intl.DateTimeFormat("de-DE", {timeZone: "UTC", month: "long", year: "numeric"});
+const postPlanner = {posts: [], shown: [], selected: null, month: null, day: null, inputs: new Map()};
 
-// the planned posts at a glance, soonest first, above whatever view is chosen
+function postDay(instant) {
+  const parts = Object.fromEntries(POST_DAY.formatToParts(instant).map((part) => [part.type, part.value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+function nextPostDay(posts, now = new Date()) {
+  const today = postDay(now);
+  const days = posts.filter(pendingOrder).map((post) => postDay(new Date(post.order.dueAt))).sort();
+  const last = days.at(-1);
+  if (!last || last < today) return today;
+  // Calendar arithmetic, independent of the browser's zone and of 23/25-hour Berlin days.
+  const next = new Date(`${last}T12:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return next.toISOString().slice(0, 10);
+}
+
+function showCalendar(planned) {
+  const today = postDay(new Date());
+  postPlanner.month ||= today.slice(0, 7);
+  const first = new Date(`${postPlanner.month}-01T12:00:00Z`);
+  const count = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  field("calendar-month").textContent = POST_MONTH.format(first);
+  const cells = Array.from({length: (first.getUTCDay() + 6) % 7}, () => document.createElement("span"));
+  for (let number = 1; number <= count; number++) {
+    const day = `${postPlanner.month}-${String(number).padStart(2, "0")}`;
+    const posts = planned.filter((post) => postDay(new Date(post.order.dueAt)) === day);
+    const button = Object.assign(document.createElement("button"), {type: "button", textContent: number});
+    button.dataset.day = day;
+    button.classList.toggle("has-post", Boolean(posts.length));
+    button.setAttribute("aria-label", `${day.split("-").reverse().join(".")}: ${posts.length} Posts`);
+    button.setAttribute("aria-pressed", String(postPlanner.day === day));
+    if (day === today) button.setAttribute("aria-current", "date");
+    button.onclick = () => {
+      postPlanner.day = postPlanner.day === day ? null : day;
+      showPlanned(planned);
+      field("calendar-days").querySelector(`[data-day="${day}"]`).focus();
+    };
+    cells.push(button);
+  }
+  field("calendar-days").replaceChildren(...cells);
+}
+
+function movePostMonth(delta) {
+  const first = new Date(`${postPlanner.month}-01T12:00:00Z`);
+  first.setUTCMonth(first.getUTCMonth() + delta);
+  postPlanner.month = first.toISOString().slice(0, 7);
+  postPlanner.day = null;
+  showPlanned(postPlanner.posts.filter(pendingOrder).sort(byDue));
+}
+
+// Calendar and agenda stay visible independently of the draft filter.
 function showPlanned(planned) {
-  field("posts-planned").replaceChildren(...planned.map((post) => {
+  showCalendar(planned);
+  const day = postPlanner.day;
+  const shown = day ? planned.filter((post) => postDay(new Date(post.order.dueAt)) === day) : planned;
+  field("agenda-title").textContent = day ? day.split("-").reverse().join(".") : "Als Nächstes";
+  field("agenda-all").hidden = !day;
+  field("agenda-empty").hidden = Boolean(shown.length);
+  field("posts-planned").replaceChildren(...shown.map((post) => {
     const due = dueLater(post) ? `${POST_DATE.format(new Date(post.order.dueAt))} Uhr` : "wird gesendet";
     const accounts = Object.keys(post.order.targets).map(accountName).join(", ");
-    return message(`${due} · ${post.label} · ${accounts}`);
+    const line = document.createElement("li");
+    const button = Object.assign(document.createElement("button"), {type: "button"});
+    const image = Object.assign(document.createElement("img"), {alt: "", loading: "lazy"});
+    if (post.image || post.preview) image.src = post.image || post.preview;
+    else image.hidden = true;
+    const text = document.createElement("span");
+    text.append(Object.assign(document.createElement("strong"), {textContent: `${due} · `}),
+                Object.assign(document.createElement("span"), {className: "agenda-label", textContent: post.label}),
+                Object.assign(document.createElement("small"), {textContent: accounts}));
+    button.append(image, text);
+    button.onclick = () => {
+      postPlanner.selected = post.itemId;
+      field("post-view").value = "planned";
+      listPosts(postPlanner.posts);
+      field("post-position").scrollIntoView({block: "nearest"});
+      field("posts").querySelector(".post").focus({preventScroll: true});
+    };
+    line.append(button);
+    return line;
   }));
-  field("posts-planned-box").hidden = !planned.length;
 }
 
 function postItem(post) {
   const item = field("post-template").content.firstElementChild.cloneNode(true);
   item.dataset.item = post.itemId;
+  item.tabIndex = -1;
   const planned = pendingOrder(post);
   const badge = planned ? (dueLater(post) ? "eingeplant" : "wird gesendet") : STAGE_NAMES[post.stage];
   item.querySelector(".badge").textContent = badge;
@@ -783,8 +860,12 @@ function postItem(post) {
   item.querySelector(".label").textContent = `${post.label} · ${post.draftSpecimen}`;
   const links = printingLinks(post);
   showOrder(item, post);
-  if (post.opened === false || post.error) {  // no draft to show: its photo and texts go
-    item.querySelector(".photo").remove();
+  if (post.opened === false || post.error) {  // no draft yet: show its catalogue preview without exporting
+    const photo = item.querySelector(".photo");
+    if (!post.error && post.preview) {
+      photo.href = post.card;
+      showPreview(photo.querySelector("img"), post.preview, `Katalogvorschau: ${post.label}`, "Vorschau beim Öffnen des Entwurfs.");
+    } else photo.textContent = "Öffne den Entwurf für die Bildvorschau.";
     item.querySelectorAll("label").forEach((label) => label.remove());
   }
   if (post.opened === false) {  // not built yet (#678): the list starts no exporter, opening builds it
@@ -809,14 +890,38 @@ function postItem(post) {
     item.querySelector(".slides").replaceChildren(...post.slides.slice(1).map(slideItem));
   }
   item.querySelector(".links").replaceChildren(...links);
+  wirePostSwipe(item.querySelector(".photo"));
   return item;
+}
+
+function wirePostSwipe(photo) {
+  if (!photo) return;
+  let start;
+  photo.addEventListener("touchstart", (event) => { start = event.touches.length === 1 ? event.touches[0] : null; }, {passive: true});
+  photo.addEventListener("touchend", (event) => {
+    if (!start) return;
+    const dx = event.changedTouches[0].clientX - start.clientX;
+    const dy = event.changedTouches[0].clientY - start.clientY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      event.preventDefault();
+      movePost(dx < 0 ? 1 : -1);
+    }
+    start = null;
+  }, {passive: false});
+  photo.addEventListener("touchcancel", () => { start = null; }, {passive: true});
 }
 
 async function openDraft(item, post, button) {
   button.disabled = true;
   button.textContent = "Entwurf wird gebaut …";
   try {
-    item.replaceWith(postItem(await call(`/posts/${post.draftSpecimen}`)));
+    const opened = await call(`/posts/${post.draftSpecimen}`);
+    if (!item.isConnected) return;
+    postPlanner.posts = postPlanner.posts.map((entry) => entry.itemId === post.itemId ? opened : entry);
+    postPlanner.shown = postPlanner.shown.map((entry) => entry.itemId === post.itemId ? opened : entry);
+    const replacement = postItem(opened);
+    item.replaceWith(replacement);
+    replacement.focus({preventScroll: true});
   } catch (error) {
     item.querySelector(".todo").textContent = error.message;
     button.disabled = false;
@@ -860,12 +965,20 @@ function showOrder(item, post) {
   if (!state.canPost || post.error || post.opened === false || !state.accounts.length) return;
   const form = item.querySelector(".send");
   form.hidden = false;
+  const saved = postPlanner.inputs.get(post.draftSpecimen);
+  form.elements.postDay.value = saved?.day ?? nextPostDay(postPlanner.posts);
+  form.elements.postTime.value = saved?.time ?? "20:00";
   form.querySelector(".accounts").replaceChildren(...state.accounts.map((account) => {
     const label = document.createElement("label");
     label.className = "check";
-    label.append(Object.assign(document.createElement("input"), {type: "checkbox", name: "account", value: account.id, checked: true}),
+    label.append(Object.assign(document.createElement("input"), {type: "checkbox", name: "account", value: account.id,
+                 checked: saved ? saved.accounts.includes(account.id) : true}),
                  accountName(account.id));
     return label;
+  }));
+  form.addEventListener("input", () => postPlanner.inputs.set(post.draftSpecimen, {
+    day: form.elements.postDay.value, time: form.elements.postTime.value,
+    accounts: [...form.querySelectorAll("input[name=account]:checked")].map((box) => box.value),
   }));
   form.addEventListener("submit", (event) => sendOrder(event, post, sent));
 }
@@ -938,13 +1051,34 @@ async function loadAccounts() {
 }
 
 function listPosts(posts) {
+  postPlanner.posts = posts;
   showCount("count-posts", posts.filter(POST_VIEWS.ready).length);
   const planned = posts.filter(pendingOrder).sort(byDue);
   showPlanned(planned);
   const view = POST_VIEWS[field("post-view").value];
   const shown = [...planned.filter(view), ...posts.filter((post) => !pendingOrder(post) && view(post))];
-  field("posts").replaceChildren(...shown.map(postItem));
+  postPlanner.shown = shown;
+  if (!shown.some((post) => post.itemId === postPlanner.selected)) postPlanner.selected = shown[0]?.itemId;
+  showSelectedPost();
+  field("posts-summary").textContent = `${posts.filter(POST_VIEWS.ready).length} offen · ${planned.length} eingeplant`;
   field("posts-status").textContent = shown.length ? "" : "Keine Entwürfe in dieser Ansicht.";
+}
+
+function showSelectedPost() {
+  const index = postPlanner.shown.findIndex((post) => post.itemId === postPlanner.selected);
+  field("posts").replaceChildren(...(index < 0 ? [] : [postItem(postPlanner.shown[index])]));
+  field("post-navigation").hidden = index < 0;
+  field("post-position").textContent = index < 0 ? "" : `${index + 1} von ${postPlanner.shown.length}`;
+  field("post-prev").disabled = index <= 0;
+  field("post-next").disabled = index < 0 || index >= postPlanner.shown.length - 1;
+}
+
+function movePost(delta) {
+  const index = postPlanner.shown.findIndex((post) => post.itemId === postPlanner.selected);
+  const next = postPlanner.shown[index + delta];
+  if (!next) return;
+  postPlanner.selected = next.itemId;
+  showSelectedPost();
 }
 
 async function showPosts() {
@@ -1112,6 +1246,20 @@ window.addEventListener("hashchange", follow);
 follow();
 field("job-view").addEventListener("change", showJobs);
 field("post-view").addEventListener("change", showPosts);
+field("post-prev").onclick = () => movePost(-1);
+field("post-next").onclick = () => movePost(1);
+field("month-prev").onclick = () => movePostMonth(-1);
+field("month-next").onclick = () => movePostMonth(1);
+field("month-today").onclick = () => {
+  postPlanner.month = postDay(new Date()).slice(0, 7);
+  postPlanner.day = null;
+  showPlanned(postPlanner.posts.filter(pendingOrder).sort(byDue));
+};
+field("agenda-all").onclick = () => {
+  postPlanner.day = null;
+  showPlanned(postPlanner.posts.filter(pendingOrder).sort(byDue));
+  field("month-today").focus();
+};
 for (const id of ["view", "stage", "search"]) field(id).addEventListener("input", showRows);
 field("group-by").addEventListener("change", showStats);
 // a link to one job (#job-...) can only scroll once the jobs are there

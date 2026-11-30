@@ -88,10 +88,29 @@
 </section>
 
 <section id="panel-posts" role="tabpanel" aria-labelledby="tab-posts" tabindex="0" hidden>
-  <p class="lead">Entwürfe für @SnoreDex auf Instagram, der Facebook-Seite und Threads, gebaut aus dem Katalog
-    und dem Fotoarchiv. Gepostet wird nur auf deinen Klick, sofort oder zur gewählten Uhrzeit. Ein Post
-    lässt sich nicht zurücknehmen.</p>
-  <div class="filters">
+  <div class="posts-heading"><div><p class="eyebrow">SnoreDex · Social Media</p><h2>Posts planen</h2></div>
+    <p id="posts-summary" class="hint"></p></div>
+  <p class="lead">Deine Beiträge für Instagram, Facebook und Threads. Prüfe Bild und Text und plane
+    den nächsten Tag. Veröffentlicht wird nach deiner Bestätigung; ein Post lässt sich nicht zurücknehmen.</p>
+  <div class="post-planner">
+    <section class="post-calendar" aria-label="Post-Kalender">
+      <div class="calendar-heading">
+        <button id="month-prev" type="button" class="quiet" aria-label="Vorheriger Monat">←</button>
+        <h3 id="calendar-month" aria-live="polite"></h3>
+        <button id="month-next" type="button" class="quiet" aria-label="Nächster Monat">→</button>
+        <button id="month-today" type="button" class="quiet">Heute</button>
+      </div>
+      <div class="weekdays" aria-hidden="true"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+      <div id="calendar-days" class="calendar-days" role="group" aria-labelledby="calendar-month"></div>
+      <p class="calendar-key"><span aria-hidden="true">●</span> Geplanter Post · Tag anklicken für Details</p>
+    </section>
+    <section id="posts-planned-box" class="post-agenda" aria-labelledby="agenda-title">
+      <div class="agenda-heading"><h3 id="agenda-title">Als Nächstes</h3><button id="agenda-all" type="button" class="quiet" hidden>Alle Termine</button></div>
+      <p id="agenda-empty" class="hint" hidden>Hier ist noch kein Post eingeplant.</p>
+      <ul id="posts-planned" class="planned"></ul>
+    </section>
+  </div>
+  <div class="post-toolbar">
     <label>Ansicht
       <select id="post-view">
         <option value="ready">Offen</option>
@@ -99,10 +118,14 @@
         <option value="posted">Gepostet</option>
         <option value="all">Alle</option>
       </select></label>
+    <nav id="post-navigation" class="post-navigation" aria-label="Durch Posts blättern" hidden>
+      <button id="post-prev" type="button" class="quiet" aria-label="Vorheriger Post">←</button>
+      <span id="post-position" role="status"></span>
+      <button id="post-next" type="button" class="quiet" aria-label="Nächster Post">→</button>
+    </nav>
   </div>
-  <div id="posts-planned-box" hidden><h2>Eingeplant</h2><ul id="posts-planned" class="planned"></ul></div>
   <p id="posts-status" class="hint" role="status"></p>
-  <ul id="posts" class="jobs"></ul>
+  <ul id="posts" class="jobs" aria-label="Ausgewählter Post"></ul>
 </section>
 
 <!-- the intake runs (#685): read from each job's intake-run.json; it starts nothing but a retry -->
@@ -215,23 +238,26 @@
 
 <template id="post-template">
   <li class="post">
-    <a class="photo" target="_blank" rel="noopener"><img alt="" loading="lazy" width="1080" height="1350"></a>
+    <a class="photo" target="_blank" rel="noopener"><img alt="" width="1080" height="1350"></a>
     <div class="body">
       <p class="facts"><span class="badge"></span> <span class="label"></span></p>
       <!-- a draft is built when it is opened, never for the whole list (#678) -->
       <div class="actions open-draft" hidden><button type="button" class="primary">Entwurf öffnen</button></div>
-      <label>Caption<textarea class="caption" readonly rows="11"></textarea></label>
-      <label>Alt-Text<textarea class="alt" readonly rows="3"></textarea></label>
+      <label>Caption<textarea class="caption" readonly rows="7"></textarea></label>
+      <label>Alt-Text<textarea class="alt" readonly rows="2"></textarea></label>
       <ol class="slides"></ol>
       <p class="todo"></p>
       <p class="links"></p>
       <form class="send" hidden>
         <fieldset><legend>Konten</legend><div class="accounts"></div></fieldset>
-        <label>Veröffentlichungstag<input type="date" name="postDay" required></label>
-        <label>Uhrzeit (Deutschland)<input type="time" name="postTime" value="20:00" required></label>
+        <div class="post-timing">
+          <label>Veröffentlichungstag<input type="date" name="postDay" required></label>
+          <label>Uhrzeit (Deutschland)<input type="time" name="postTime" value="20:00" required></label>
+        </div>
+        <p class="schedule-hint hint">Ein Post pro Tag: heute oder einen Tag nach dem letzten geplanten Post.</p>
         <div class="actions">
           <button type="submit" class="primary" value="schedule">Einplanen</button>
-          <button type="submit" value="now" formnovalidate>Jetzt posten</button>
+          <button type="submit" class="quiet" value="now" formnovalidate>Jetzt posten</button>
         </div>
       </form>
       <ul class="targets lines"></ul>
