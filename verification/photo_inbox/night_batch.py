@@ -1,4 +1,5 @@
 """D05/D06 (#679): shared intake, deployment, durable alias groups and one alias PR."""
+from datetime import datetime, timezone
 from io import BytesIO
 import json
 import re
@@ -43,7 +44,8 @@ def verify_publication(repo, items):
     if not items:
         return
     local = read_social(repo)
-    public = {row["itemId"]: row for row in json.loads(request(ASSET_BASE_URL + "data/social.json", 2 * 1024 * 1024))}
+    fresh = "?v=" + uuid4().hex[:12]  # past a cached copy: Pages serves with max-age=600
+    public = {row["itemId"]: row for row in json.loads(request(ASSET_BASE_URL + "data/social.json" + fresh, 2 * 1024 * 1024))}
     for item in items:
         if public.get(item) != local[item]:
             raise runner.RunError(f"Der öffentliche Social-Datenstand für {item} ist noch nicht abgeglichen.")
@@ -163,6 +165,15 @@ class Batch:
     def __init__(self, run, batch):
         self.runner, self.batch, self.folder = run, batch, folder(run, batch)
         self.state = runner.read_state(self.folder)
+        self.printings = {}
+
+    def printing(self, state):
+        """The job's printing on the alias step's checkout, read once per job: each group's results are
+        matched against every job, and reading the catalogue each time cost about 30 s a group (#679)."""
+        key = (state["specimen"], (state.get("approval") or {}).get("itemId"))
+        if key not in self.printings:
+            self.printings[key] = self.runner.filed_printing(state)
+        return self.printings[key]
 
     def save(self):
         runner.write_state(self.folder, self.state)
@@ -465,7 +476,28 @@ class Batch:
             state.get("publish", True) and "publish" not in state.get("done", []) for _job, state in self.states())
 
     def reconcile_deployment(self):
+        """The public site checked against the deployment, looked at again while Pages still serves an
+        older copy: right after the run, a cache can hold the previous one for up to ten minutes."""
         run = self.runner.workflow(self.folder, self.state, "pages.yml", {})
+        deadline = datetime.now(timezone.utc) + self.runner.public_wait
+        while True:
+            try:
+                head, deployed = self.deployed(run)
+                break
+            except (runner.RunError, ValueError, OSError, subprocess.SubprocessError):
+                if datetime.now(timezone.utc) >= deadline:
+                    raise
+            self.runner.sleep(self.runner.poll)
+        items, repo = self.state["publicCheckedItems"], self.runner.data
+        self.runner.prepare()
+        latest = read_social(repo)
+        # A later data PR can change an already pending item while this deployment is retried.
+        reconciled(self.runner, [item for item in items if deployed.get(item) == latest.get(item)], run["id"])
+        self.state.update(publishRun=run["id"], publicHead=head, publicCheckedAt=runner.now())
+
+    def deployed(self, run):
+        """The commit the public site serves, at or after the deployment's and on main, and its social
+        rows, once the public pages carry them."""
         head, items = self.runner.public_head(), self.state["publicCheckedItems"]
         repo = self.runner.data
         if not isinstance(head, str) or not re.fullmatch(r"[0-9a-f]{40}", head):
@@ -477,11 +509,7 @@ class Batch:
         self.runner.git(repo, "checkout", "-q", "--detach", head)
         deployed = read_social(repo)
         self.runner.verify_publication(items)
-        self.runner.prepare()
-        latest = read_social(repo)
-        # A later data PR can change an already pending item while this deployment is retried.
-        reconciled(self.runner, [item for item in items if deployed.get(item) == latest.get(item)], run["id"])
-        self.state.update(publishRun=run["id"], publicHead=head, publicCheckedAt=runner.now())
+        return head, deployed
 
     def publish_jobs(self):
         for job, state in self.states():
@@ -495,7 +523,7 @@ class Batch:
         for job, state in self.states():
             if state.get("keeps"):
                 continue
-            item = self.runner.filed_printing(state)
+            item = self.printing(state)
             recorded = rows[item].get("shortAlias")
             if recorded and not state.get("alias"):
                 state.update(alias=recorded, aliasItem=item, aliasReused=True)
@@ -515,6 +543,7 @@ class Batch:
 
     def aliases(self):
         self.runner.prepare()
+        self.printings = {}  # main may have moved since an earlier attempt
         self.replay()
         rows, todo = self.alias_inputs()
         self.add_groups(todo)
@@ -538,7 +567,7 @@ class Batch:
         state = runner.read_state(path)
         if not state.get("handled"):
             run = self.runner.workflow(path, state, "yourls-pilot.yml", {"item_ids": " ".join(items)}, allow_failure=True)
-            artifact = self.runner.github.artifact(run["id"], "yourls-verified")
+            artifact = self.runner.artifact(run["id"], "yourls-verified")
             try:
                 if artifact is None:
                     raise ValueError("No alias artifact")
@@ -553,7 +582,7 @@ class Batch:
 
     def apply(self, row, run_id):
         for job, state in self.states():
-            if state.get("keeps") or row["itemId"] != self.runner.filed_printing(state):
+            if state.get("keeps") or row["itemId"] != self.printing(state):
                 continue
             state["aliasRun"] = run_id
             if row.get("status") == "verified":

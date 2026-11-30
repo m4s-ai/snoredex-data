@@ -554,7 +554,7 @@ def runs_checks(temp):
     root, repo = Path(temp) / "runs-inbox", catalogue_repo(Path(temp) / "runs-repo", "sha256:none")
     client = create_app(root, repo, published).test_client()
     ids = [post(client, jpeg(colour)).json["id"]
-           for colour in ((11, 0, 0), (0, 11, 0), (0, 0, 11), (11, 11, 0), (0, 11, 11))]
+           for colour in ((11, 0, 0), (0, 11, 0), (0, 0, 11), (11, 11, 0), (0, 11, 11), (11, 0, 11), (5, 5, 5))]
     at = "2026-11-26T03:00:05+00:00"
     states = [{"status": "queued", "done": [], "origin": "night", "queuedAt": at},
               {"status": "running", "step": "merge", "done": ["intake"], "specimen": "SPEC-0101", "pr": 101,
@@ -566,7 +566,11 @@ def runs_checks(temp):
                "alias": "sdabc", "startedAt": at, "finishedAt": at, "publishRun": 9001, "aliasRun": 9002},
               # failed before filing, and its job has no printing now: a retry is refused (409)
               {"status": "failed", "step": "intake", "done": [], "origin": "night", "finishedAt": at,
-               "error": "https://example.invalid/a-very-long-unbreakable-token-" + "x" * 80}]
+               "error": "https://example.invalid/a-very-long-unbreakable-token-" + "x" * 80},
+              # a nightly batch stopped by one GitHub answer: one entry, one retry, its jobs folded in (#679)
+              *({"status": "failed", "step": "alias", "done": done, "origin": "night", "batch": "b" * 32,
+                 "finishedAt": at, "error": "GitHub GET /actions/runs/9: 404 Not Found"}
+                for done in (["intake", "merge", "publish", "alias"], ["intake", "merge", "publish"]))]
     for job_id, state in zip(ids, states):
         intake_runner.write_state(root / job_id, state)
     (root / intake_runner.WORK).mkdir(exist_ok=True)
@@ -586,9 +590,17 @@ def runs_checks(temp):
             page = browser.new_page(viewport={"width": 375, "height": 812})
             page.goto(f"http://127.0.0.1:{servers[0].effective_port}/#laeufe")
             page.locator("#runs-done li").wait_for()
-            group = lambda name: page.locator(f"#runs-{name} li").evaluate_all("items => items.map(i => i.dataset.job)")
+            group = lambda name: page.locator(f"#runs-{name} > li").evaluate_all(
+                "items => items.map(i => i.dataset.job || 'batch:' + i.dataset.batch)")
             groups = {name: sorted(group(name)) for name in ("active", "failed", "done")}
-            assert groups == {"active": sorted(ids[:2]), "failed": sorted([ids[2], ids[4]]), "done": [ids[3]]}, groups
+            assert groups == {"active": sorted(ids[:2]), "failed": sorted([ids[2], ids[4], "batch:" + "b" * 32]),
+                              "done": [ids[3]]}, groups
+            batch = page.locator("#runs-failed > li.batch")
+            own = lambda part: batch.locator(f":scope > .body > {part}").text_content()
+            assert own(".label") == "Nachtlauf mit 2 Aufträgen · angehalten bei Kurzlink · 1 Kurzlink schon bestätigt",                 own(".label")
+            assert own(".error") == "GitHub GET /actions/runs/9: 404 Not Found"
+            assert batch.locator(".retry:visible").count() == 1, "one retry for the whole batch"
+            assert batch.locator("details li.run").count() == 2 and batch.locator("details .error:visible").count() == 0
             failed = page.locator(f'#runs-failed li[data-job="{ids[2]}"]')
             assert failed.get_by_role("link", name="Veröffentlichung").get_attribute("href") == (
                 "https://github.com/m4s-ai/snoredex-data/actions/runs/9000")
@@ -611,7 +623,7 @@ def runs_checks(temp):
             assert failed.locator(".photo").get_attribute("href") == f"#job-{ids[2]}", "a jump to the photo"
             assert "Veröffentlichen" in failed.locator(".steps").text_content()
             assert "1 Auftrag" in page.locator("#runs-night").text_content()
-            assert page.locator("#count-laeufe").text_content() == "4", "waiting, running and failed runs"
+            assert page.locator("#count-laeufe").text_content() == "5", "waiting, running and failed runs, a batch once"
             assert page.evaluate("document.documentElement.scrollWidth") <= 375, "no sideways scroll on a phone"
             failed.locator(".retry").click()
             failed.wait_for(state="detached")
