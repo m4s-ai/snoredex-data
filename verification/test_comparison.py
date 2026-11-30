@@ -31,6 +31,11 @@ def check_comparison(browser, origin):
       assert(variantState(item,{finish:'holo',material:'jumbo'}) === 'different', 'Jumbo stays distinct');
       assert(variantState(item,{finish:'holo',errorState:'no_set_symbol'}) === 'different', 'Errors stay distinct');
       assert(variantState(item,{finish:'holo',stamp:'staff_prerelease'}) === 'different', 'Staff stays distinct');
+      const prerelease = {...item,edition:null,distribution:{kind:'prerelease'}};
+      assert(variantState(prerelease,{finish:'holo',stamp:'prerelease'}) === 'match', 'Recorded prerelease distribution identifies its stamp');
+      assert(variantState({...prerelease,distribution:{kind:'prerelease-staff'}},{finish:'holo',stamp:'staff_prerelease'}) === 'match', 'Recorded Staff distribution identifies its stamp');
+      assert(variantState(prerelease,{finish:'holo',stamp:'staff_prerelease'}) === 'different', 'Regular prerelease cannot match Staff');
+      assert(variantState(prerelease,{finish:'holo'}) !== 'match', 'Known prerelease identity cannot become a generic unstamped match');
       assert(variantState({...item,finish:'mirror-holo',foilPattern:'poke-ball'}, {finish:'master_ball'}) !== 'match', 'Ball patterns stay distinct');
       assert(variantState({...item,edition:null,foilPattern:'cosmos'}, {finish:'holo'}) === 'uncertain', 'A generic holo cannot identify a Cosmos printing');
       assert(variantState({...item,edition:null,foilPattern:null}, {finish:'cosmos_holo'}) === 'uncertain', 'Pattern uncertainty is symmetric');
@@ -60,6 +65,8 @@ def check_comparison(browser, origin):
       assert(rejected.some(r=>r.status==='cardcorpus-only'), 'Rejected variants are unmatched in both directions');
       const unknown = compare(fixture,{cards:[{...card,variants:[{id:'plain',edition:'unlimited'}]}]});
       assert(unknown[0].status==='uncertain', 'An underspecified compatible variant remains uncertain');
+      const ambiguous = compare(fixture,{cards:[{...card,variants:[...card.variants,{id:'plain',edition:'unlimited'}]}]});
+      assert(ambiguous[0].status==='uncertain' && ambiguous[0].variants.length===2, 'An exact candidate cannot hide another compatible alternative');
       const deck = {...prize,cardName:'Snorlax',localSetCode:'EXS',collectorNumber:null,distribution:{kind:'fixed-deck',name:'Quick Starter Gift Set Red Deck'}};
       const japanese = corpus.cards.filter(c=>c.language==='ja');
       const deckCards = cardCandidates(deck,japanese,{}, {languageTag:'ja'});

@@ -58,12 +58,13 @@ export function cardCandidates(item, cards, edition, localization) {
 
 function stampMatches(item, variant) {
   const marks = item.markings.filter(m => m.role === "distribution-promo");
-  if (!variant.stamp) return marks.length === 0;
+  const kind = item.distribution?.kind;
+  if (!variant.stamp) return marks.length === 0 && !["prerelease", "prerelease-staff", "prize-pack"].includes(kind);
   const text = normalize(marks.map(m => `${m.kind} ${m.text}`).join(" "));
   const stamp = normalize(variant.stamp.replace(/stamp|silhouette/g, ""));
   if (stamp === "playpokemon") return /playpokemon|prizepack/.test(text + normalize(item.distribution?.kind));
-  if (stamp === "staffprerelease") return text.includes("staff");
-  if (stamp === "prerelease") return marks.length > 0 && !text.includes("staff") && item.distribution?.kind === "prerelease";
+  if (stamp === "staffprerelease") return text.includes("staff") || kind === "prerelease-staff";
+  if (stamp === "prerelease") return !text.includes("staff") && (kind === "prerelease" || text.includes("prerelease"));
   return text.includes(stamp);
 }
 
@@ -98,7 +99,7 @@ export function compare(catalogue, snapshot) {
       ({card, variant, state: variantState(item, variant)})));
     const exact = variants.filter(v => v.state === "match");
     const compatible = variants.filter(v => v.state !== "different");
-    const status = cards.length === 1 && exact.length === 1 ? "match" : compatible.length ? "uncertain" : "snoredex-only";
+    const status = cards.length === 1 && exact.length === 1 && compatible.length === 1 ? "match" : compatible.length ? "uncertain" : "snoredex-only";
     if (status === "match") matched.add(variantKey(exact[0].card, exact[0].variant));
     for (const v of compatible) possible.add(variantKey(v.card, v.variant));
     return {item, localization, cards, variants: status === "match" ? exact : variants,
