@@ -58,15 +58,24 @@ export function cardCandidates(item, cards, edition, localization) {
 
 function stampMatches(item, variant) {
   const marks = item.markings.filter(m => m.role === "distribution-promo");
+  const identities = item.markings.filter(m => m.role === "print-identity" && m.kind !== "rarity-symbol");
   const kind = item.distribution?.kind;
-  if (!variant.stamp) return marks.length === 0 && !["prerelease", "prerelease-staff", "prize-pack"].includes(kind);
+  const knownDistribution = ["prerelease", "prerelease-staff", "prize-pack"].includes(kind);
+  // null is missing annotation metadata; only positive incompatible identities return false.
+  if (!variant.stamp) return marks.length || identities.length || knownDistribution ? null : true;
   const text = normalize(marks.map(m => `${m.kind} ${m.text}`).join(" "));
   const stamp = normalize(variant.stamp.replace(/stamp|silhouette/g, ""));
-  if (stamp === "playpokemon") return /playpokemon|prizepack/.test(text + normalize(item.distribution?.kind));
-  if (stamp === "staffprerelease") return text.includes("staff") || kind === "prerelease-staff";
-  if (stamp === "prerelease") return !text.includes("staff") && (kind === "prerelease" || text.includes("prerelease"));
-  return text.includes(stamp) || item.markings.some(m => m.role === "print-identity" &&
-    m.kind !== "rarity-symbol" && normalize(m.text).includes(stamp));
+  if (stamp === "playpokemon") return /playpokemon|prizepack/.test(text + normalize(kind)) ? true : knownDistribution ? false : null;
+  if (stamp === "staffprerelease") {
+    if (text.includes("staff") || kind === "prerelease-staff") return true;
+    return knownDistribution ? false : null;
+  }
+  if (stamp === "prerelease") {
+    if (text.includes("staff") || kind === "prerelease-staff") return false;
+    if (kind === "prerelease" || text.includes("prerelease")) return true;
+    return knownDistribution ? false : null;
+  }
+  return text.includes(stamp) || identities.some(m => normalize(m.text).includes(stamp)) ? true : null;
 }
 
 export function variantState(item, variant) {
@@ -76,14 +85,15 @@ export function variantState(item, variant) {
   const noRarity = item.markings.some(m => m.kind === "rarity-symbol" && m.text === "No rarity symbol");
   const edition = noRarity ? "no_rarity" : {"1st Edition": "first_edition", Unlimited: "unlimited"}[item.edition];
   if (edition && variant.edition && edition !== variant.edition) return "different";
-  if (!stampMatches(item, variant)) return "different";
+  const stampMatch = stampMatches(item, variant);
+  if (stampMatch === false) return "different";
   if (!variant.finish) return "uncertain";
   // These two technical values share a collector family; a specific pattern still has to agree.
   const family = finish => finish === "mirror-holo" ? "reverse-holo" : finish;
   if (family(item.finish) !== family(finishMap[variant.finish])) return "different";
   const corpusPattern = patterns[variant.finish] ?? null, ownPattern = item.foilPattern ?? null;
   if (corpusPattern && ownPattern && corpusPattern !== ownPattern) return "different";
-  if (corpusPattern !== ownPattern) return "uncertain";
+  if (stampMatch === null || corpusPattern !== ownPattern) return "uncertain";
   return Boolean(variant.edition) !== Boolean(edition) ? "uncertain" : "match";
 }
 

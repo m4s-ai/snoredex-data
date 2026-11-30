@@ -30,7 +30,7 @@ def check_comparison(browser, origin):
       assert(variantState(item,{finish:'holo'}) === 'uncertain', 'Missing edition stays uncertain');
       assert(variantState(item,{finish:'holo',material:'jumbo'}) === 'different', 'Jumbo stays distinct');
       assert(variantState(item,{finish:'holo',errorState:'no_set_symbol'}) === 'different', 'Errors stay distinct');
-      assert(variantState(item,{finish:'holo',stamp:'staff_prerelease'}) === 'different', 'Staff stays distinct');
+      assert(variantState({...item,edition:null},{finish:'holo',stamp:'staff_prerelease'}) === 'uncertain', 'An unrecorded Staff marking cannot become an exact match or an absence');
       const prerelease = {...item,edition:null,distribution:{kind:'prerelease'}};
       assert(variantState(prerelease,{finish:'holo',stamp:'prerelease'}) === 'match', 'Recorded prerelease distribution identifies its stamp');
       assert(variantState({...prerelease,distribution:{kind:'prerelease-staff'}},{finish:'holo',stamp:'staff_prerelease'}) === 'match', 'Recorded Staff distribution identifies its stamp');
@@ -41,7 +41,10 @@ def check_comparison(browser, origin):
       const rarity = {...item,edition:null,markings:[{kind:'rarity-symbol',role:'print-identity',text:'Rare'}]};
       assert(variantState(rarity,{finish:'holo'}) === 'match', 'A rarity identity mark does not become a distribution stamp');
       const treatment = {...anniversary,finish:'reverse-holo',markings:[{kind:'set-logo',role:'reverse-holo-treatment',text:'yellow Pikachu 30th anniversary logo'}]};
-      assert(variantState(treatment,{finish:'reverse_holo',stamp:'30th_anniversary_stamp'}) === 'different', 'Reverse treatments do not become identity or distribution stamps');
+      assert(variantState(treatment,{finish:'reverse_holo',stamp:'30th_anniversary_stamp'}) === 'uncertain', 'A reverse treatment does not establish or refute a separate stamp');
+      const signature = {...item,edition:null,markings:[{kind:'signature',role:'distribution-promo',text:'Gabriel Fernandez'}]};
+      assert(variantState(signature,{finish:'holo'}) === 'uncertain', 'An unrepresented signature is incomplete metadata, not an explicit contradiction');
+      assert(variantState({...signature,finish:'non-holo'},{finish:'holo'}) === 'different', 'Unknown marking metadata cannot hide a known finish conflict');
       assert(variantState({...item,finish:'mirror-holo',foilPattern:'poke-ball'}, {finish:'master_ball'}) !== 'match', 'Ball patterns stay distinct');
       assert(variantState({...item,edition:null,foilPattern:'cosmos'}, {finish:'holo'}) === 'uncertain', 'A generic holo cannot identify a Cosmos printing');
       assert(variantState({...item,edition:null,foilPattern:null}, {finish:'cosmos_holo'}) === 'uncertain', 'Pattern uncertainty is symmetric');
@@ -82,6 +85,7 @@ def check_comparison(browser, origin):
       const wcdLanguage = cat.localizations.find(l=>l.localizationId===wcd.localizationId);
       const wcdCards = cardCandidates(wcd,corpus.cards,wcdEdition,wcdLanguage);
       assert(wcdCards.length===1 && wcdCards[0].set==='english/2023-world-championships-deck-colorless-lugia', 'WCD year and deck name match the longer source title');
+      assert(rows.find(r=>r.item?.itemId===wcd.itemId).status==='uncertain', 'The retained WCD signature stays an open annotation rather than a missing deck match');
       assert(!cardCandidates({...wcd,distribution:{...wcd.distribution,name:'2022 Colorless Lugia'}},wcdCards,wcdEdition,wcdLanguage).length, 'WCD years cannot cross-match');
       assert(!cardCandidates({...wcd,distribution:{...wcd.distribution,name:'2023 Other Deck'}},wcdCards,wcdEdition,wcdLanguage).length, 'WCD deck names cannot cross-match');
       return {items:active.length, cards:corpus.cards.length, variants:corpus.cards.reduce((n,c)=>n+c.variants.length,0), rows:rows.length};
