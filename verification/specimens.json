@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1210,
+  "count": 1211,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -25925,6 +25925,33 @@
         ],
         "ownerAttestedAt": "2026-11-28",
         "basis": "The owner assigned this photograph to item-65155e79-7bef-572f-872e-80d1c14ff8ad (printing F0006-P01) in the private photo inbox on 2026-11-28."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1204",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-11-24, job 71cec35acf8b78e29914fa337ea4c882ec86a3214d13855d710b6de38dd9f8e9.",
+      "setCode": "s10a I",
+      "number": "077/071",
+      "variant": "V2",
+      "language": "Indonesian",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1204.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:52a85d77d0988551110c52d9395d145c61002467be8ee7715adedecfe3ebc780",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0332-P01 (Indonesian s10a I 077/071); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-11-28",
+      "citedBy": [
+        "F0332-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-11-28",
+        "basis": "The owner assigned this photograph to item-6bd72d44-0446-57e4-94a6-6cc96c2ab28b (printing F0332-P01) in the private photo inbox on 2026-11-28."
       },
       "listingUrl": null
     }
