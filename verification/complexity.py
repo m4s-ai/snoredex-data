@@ -8,7 +8,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT_CEILING = 10
-BASELINE_PATH = Path(__file__).with_name("complexity_baseline.json")
 
 
 @dataclass(frozen=True)
@@ -16,7 +15,6 @@ class FunctionMetric:
     path: str
     qualified_name: str
     complexity: int
-    line: int
 
     @property
     def key(self) -> str:
@@ -91,9 +89,7 @@ class _FunctionCollector(ast.NodeVisitor):
         qualified_name = ".".join((*self.stack, name))
         visitor = _ComplexityVisitor(node)
         visitor.visit(node)
-        self.metrics.append(FunctionMetric(
-            self.path, qualified_name, visitor.score, getattr(node, "lineno", 0)
-        ))
+        self.metrics.append(FunctionMetric(self.path, qualified_name, visitor.score))
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
         self._record(node, node.name)
@@ -110,6 +106,7 @@ class _FunctionCollector(ast.NodeVisitor):
 
 
 def active_paths(root: Path) -> list[Path]:
+    """Every non-test module under scripts/ and directly in verification/ (not its subfolders)."""
     scripts = sorted((root / "scripts").rglob("*.py"))
     verification = sorted((root / "verification").glob("*.py"))
     return [path for path in (*scripts, *verification) if not path.name.startswith("test_")]
@@ -123,15 +120,13 @@ def collect_metrics(path: Path, root: Path) -> list[FunctionMetric]:
     return collector.metrics
 
 
-def load_baseline(path: Path = BASELINE_PATH) -> dict[str, int]:
+def load_baseline(path: Path) -> dict[str, int]:
     payload = json.loads(path.read_text(encoding="utf-8"))
     return {str(key): int(value) for key, value in payload["exceptions"].items()}
 
 
-def scan(
-    root: Path, baseline_path: Path | None = None
-) -> tuple[list[FunctionMetric], list[str], list[str], list[str]]:
-    baseline = load_baseline(baseline_path or root / "verification" / "complexity_baseline.json")
+def scan(root: Path) -> tuple[list[FunctionMetric], list[str], list[str], list[str]]:
+    baseline = load_baseline(root / "verification" / "complexity_baseline.json")
     metrics = [metric for path in active_paths(root) for metric in collect_metrics(path, root)]
     current = {metric.key: metric.complexity for metric in metrics}
     failures = [

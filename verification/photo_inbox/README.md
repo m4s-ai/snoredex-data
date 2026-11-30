@@ -269,7 +269,9 @@ Homelab) makes it reachable in the home network on port 8765 (`--port`). Uploads
 - `env.example` lists the settings. Copy it to `.env` beside `compose.yaml`; Git ignores that file.
   It holds the three host paths, `PUID`/`PGID`, the port, the sync interval, for posting
   `UPLOADER_URL` and `UPLOADER_KEY`, and for the intake run `INTAKE_GITHUB_TOKEN` and
-  `PHOTOS_DEPLOY_KEY_FILE` (below). Keys reach the inbox only through the environment.
+  `PHOTOS_DEPLOY_KEY_FILE` (below). The uploader key and the intake token reach the inbox only
+  through the environment; the deploy key is a host file mounted read-only, and only its path is
+  passed on as `PHOTOS_DEPLOY_KEY`.
 
 ```console
 git clone https://github.com/m4s-ai/snoredex-data /srv/snoredex/snoredex-data

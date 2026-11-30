@@ -21,6 +21,12 @@ def metric(source: str, name: str) -> int:
     return visitor.score
 
 
+def nested_ifs(name: str, count: int) -> str:
+    return f"def {name}(x):\n" + "".join(
+        f"{'    ' * (index + 1)}if x:\n" for index in range(count)
+    ) + f"{'    ' * (count + 1)}pass\n"
+
+
 def check(label: str, condition: bool) -> None:
     if not condition:
         raise AssertionError(label)
@@ -53,8 +59,8 @@ def outer(value, rows):
     return result
 
 """
-    check("all AST branch forms are counted", metric(fixture, "outer") == 12)
-    check("nested functions are scored independently", metric(fixture, "outer") == 12)
+    # 12 with every branch form counted once; folding in `inner` or the lambda would raise it
+    check("all AST branch forms are counted, nested functions and lambdas apart", metric(fixture, "outer") == 12)
     check("nested function score is independent", metric(fixture, "inner") == 2)
     check("default ceiling is ten", DEFAULT_CEILING == 10)
 
@@ -64,11 +70,6 @@ def outer(value, rows):
         (root / "verification").mkdir()
         (root / "verification" / "archive").mkdir()
         (root / "verification" / "passes").mkdir()
-        def nested_ifs(name: str, count: int) -> str:
-            return f"def {name}(x):\n" + "".join(
-                f"{'    ' * (index + 1)}if x:\n" for index in range(count)
-            ) + f"{'    ' * (count + 1)}pass\n"
-
         (root / "scripts" / "active.py").write_text(
             nested_ifs("eleven", 10), encoding="utf-8", newline="\n"
         )
@@ -84,9 +85,9 @@ def outer(value, rows):
         (root / "verification" / "complexity_baseline.json").write_text(
             '{"exceptions": {}}', encoding="utf-8", newline="\n"
         )
-        metrics, failures, _, _ = scan(root)
-        check("new CC 11 fails", any("active.py::eleven" in failure for failure in failures))
-        check("test/archive/pass files are excluded", not any("old" in failure for failure in failures))
+        _, failures, _, _ = scan(root)
+        check("new CC 11 fails; test, archive and pass files are excluded",
+              failures == ["scripts/active.py::eleven CC 11 exceeds 10"])
 
         (root / "verification" / "complexity_baseline.json").write_text(
             '{"exceptions": {"scripts/active.py::eleven": 11}}', encoding="utf-8", newline="\n"
@@ -111,7 +112,7 @@ def outer(value, rows):
 
     check("CC 10 passes", metric("def ten(x):\n" + "    if x: pass\n" * 9, "ten") == 10)
     report = format_report(
-        [FunctionMetric("x.py", "f", 2, 1)], [], ["x.py::f: 4 -> 2"], ["y.py::gone: removed"]
+        [FunctionMetric("x.py", "f", 2)], [], ["x.py::f: 4 -> 2"], ["y.py::gone: removed"]
     )
     check("tightening and removal are reported", "[TIGHTEN]" in "\n".join(report)
           and "[REMOVED]" in "\n".join(report))

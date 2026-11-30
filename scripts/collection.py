@@ -167,14 +167,13 @@ def migrate(old: Path, tracker: Path, catalogue: Path) -> int:
                               "ORDER BY checklist_id").fetchall()
     defaults = old_defaults(source)
     source.close()
-    db = sqlite3.connect(tracker)
     placed, problems = placed_state(old_rows, legacy_map(catalogue), defaults)
     for checklist_id, item_id, state, personal in problems:
         print(f"{'LOST' if personal else 'skipped'}: {checklist_id} -> {item_id or 'no item'} {state}")
     if any(personal for *_, personal in problems):
-        db.close()
         print("migrate: nothing written; rows with personal state could not be placed")
         return 1
+    db = sqlite3.connect(tracker)
     db.executemany("UPDATE collection_state SET have=?, wanted=?, quantity=?, notes=? WHERE item_id=?",
                    [(*state, item_id) for item_id, state in sorted(placed.items())])
     db.commit()

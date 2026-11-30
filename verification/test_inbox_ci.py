@@ -116,7 +116,10 @@ def toolchain_checks():
         os.environ["TESSERACT"] = str(Path(__file__).with_name("no-such-tesseract"))
         assert toolchain.binary() == os.environ["TESSERACT"] and toolchain.tesseract() == (None, [])
     finally:
-        os.environ.pop("TESSERACT") if configured is None else os.environ.update(TESSERACT=configured)
+        if configured is None:
+            del os.environ["TESSERACT"]
+        else:
+            os.environ["TESSERACT"] = configured
     gone = dict(have, tesseract=None, languages=[], packages=dict(have["packages"], numpy=None))
     assert toolchain.drift(want, gone) == [f"tesseract: fehlt statt {want['tesseract']}",
                                            f"numpy: fehlt statt {want['packages']['numpy']}"]

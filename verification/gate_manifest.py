@@ -84,7 +84,6 @@ def build_manifest(
     *,
     commit: str | None = None,
     gate_level: str = "L3",
-    gate_result: str = "passed",
     catalogue: pathlib.Path = CATALOGUE,
     workflow: str | None = None,
     run_id: str | None = None,
@@ -93,8 +92,6 @@ def build_manifest(
 ) -> dict[str, Any]:
     if gate_level not in {"L3", "L4"}:
         raise ValueError("gate level must be L3 or L4")
-    if gate_result != "passed":
-        raise ValueError("only a passed gate can be handed to deployment")
     commit = current_commit(commit)
     if not commit_contains_catalogue(commit, catalogue):
         raise ValueError("checked commit does not contain the exact collector catalogue bytes")
@@ -104,7 +101,7 @@ def build_manifest(
         "schemaVersion": VERSION,
         "commit": commit,
         "gateLevel": gate_level,
-        "gateResult": gate_result,
+        "gateResult": "passed",  # only a passed gate writes a manifest
         "treeFingerprint": tree_fingerprint(commit),
         "catalogueFingerprint": catalogue_fingerprint,
         "catalogueDigest": catalogue_digest,
@@ -117,18 +114,9 @@ def build_manifest(
     return manifest
 
 
-def validate_manifest(
-    manifest: dict[str, Any],
-    *,
-    catalogue: pathlib.Path = CATALOGUE,
-    expected_commit: str | None = None,
-    expected_gate: str | None = None,
-) -> list[str]:
+def identity_errors(manifest: dict[str, Any], expected_commit: str | None, expected_gate: str | None) -> list[str]:
+    """A full commit SHA and an L3/L4 gate level, each the expected one where one is expected."""
     errors: list[str] = []
-    if set(manifest) != FIELDS:
-        errors.append("gate manifest fields differ from the contract")
-    if manifest.get("schema") != SCHEMA or manifest.get("schemaVersion") != VERSION:
-        errors.append("unexpected gate manifest schema")
     commit = manifest.get("commit")
     if not isinstance(commit, str) or not FULL_SHA.fullmatch(commit):
         errors.append("commit is not a full lowercase Git SHA")
@@ -139,10 +127,27 @@ def validate_manifest(
         errors.append("gateLevel must be L3 or L4")
     elif expected_gate and gate != expected_gate:
         errors.append(f"gateLevel differs from expected {expected_gate}")
+    return errors
+
+
+def contract_errors(manifest: dict[str, Any], expected_commit: str | None, expected_gate: str | None) -> list[str]:
+    """The manifest's own fields: the contract, its identity, a passed gate, its fingerprint."""
+    errors: list[str] = []
+    if set(manifest) != FIELDS:
+        errors.append("gate manifest fields differ from the contract")
+    if manifest.get("schema") != SCHEMA or manifest.get("schemaVersion") != VERSION:
+        errors.append("unexpected gate manifest schema")
+    errors += identity_errors(manifest, expected_commit, expected_gate)
     if manifest.get("gateResult") != "passed":
         errors.append("gateResult is not passed")
     if manifest.get("manifestFingerprint") != manifest_fingerprint(manifest):
         errors.append("manifestFingerprint does not match the manifest bytes")
+    return errors
+
+
+def checkout_errors(manifest: dict[str, Any], catalogue: pathlib.Path) -> list[str]:
+    """The manifest against the checkout: its tree (for the checked-out commit) and the catalogue bytes."""
+    commit, errors = manifest.get("commit"), []
     try:
         actual_commit = current_commit()
         if commit == actual_commit and manifest.get("treeFingerprint") != tree_fingerprint(actual_commit):
@@ -160,6 +165,16 @@ def validate_manifest(
     except (OSError, ValueError, json.JSONDecodeError, subprocess.CalledProcessError) as error:
         errors.append(f"could not verify catalogue: {error}")
     return errors
+
+
+def validate_manifest(
+    manifest: dict[str, Any],
+    *,
+    catalogue: pathlib.Path = CATALOGUE,
+    expected_commit: str | None = None,
+    expected_gate: str | None = None,
+) -> list[str]:
+    return contract_errors(manifest, expected_commit, expected_gate) + checkout_errors(manifest, catalogue)
 
 
 def validate_directory(
@@ -201,7 +216,6 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--out", type=pathlib.Path)
-    source.add_argument("--check", type=pathlib.Path)
     source.add_argument("--check-dir", type=pathlib.Path)
     parser.add_argument("--catalogue", type=pathlib.Path, default=CATALOGUE)
     parser.add_argument("--commit")
@@ -211,9 +225,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         if args.out:
-            manifest = build_manifest(
-                commit=args.commit, gate_level=args.gate_level, catalogue=args.catalogue,
-            )
+            manifest = build_manifest(commit=args.commit, gate_level=args.gate_level, catalogue=args.catalogue)
             write(args.out, manifest)
             print(
                 f"gate manifest: commit={manifest['commit']} gate={manifest['gateLevel']} "
@@ -221,23 +233,16 @@ def main() -> int:
                 f"catalogue={manifest['catalogueFingerprint']} manifest={args.out}"
             )
             return 0
-        if args.check:
-            manifest = json.loads(args.check.read_text(encoding="utf-8"))
-            errors = validate_manifest(
-                manifest, catalogue=args.catalogue, expected_commit=args.commit, expected_gate=args.expected_gate,
-            )
-            summary = manifest
-        else:
-            errors = validate_directory(
-                args.check_dir, catalogue=args.catalogue, expected_commit=args.commit,
-                expected_gate=args.expected_gate, minimum=args.minimum,
-            )
-            paths = sorted(args.check_dir.glob("gate-manifest-*.json"))
-            summary = json.loads(paths[0].read_text(encoding="utf-8")) if paths else {}
+        errors = validate_directory(
+            args.check_dir, catalogue=args.catalogue, expected_commit=args.commit,
+            expected_gate=args.expected_gate, minimum=args.minimum,
+        )
         if errors:
             for error in errors:
                 print(f"gate manifest: {error}", file=sys.stderr)
             return 1
+        paths = sorted(args.check_dir.glob("gate-manifest-*.json"))
+        summary = json.loads(paths[0].read_text(encoding="utf-8")) if paths else {}
         print(
             f"gate manifest verified: commit={args.commit or summary.get('commit') or current_commit()} "
             f"gate={args.expected_gate or summary.get('gateLevel') or 'any'} result=passed "

@@ -70,15 +70,15 @@ jobs:
         run: |
           python - <<'PY'
           import ast, pathlib, sys
+          paths = [path for path in pathlib.Path(".").rglob("*.py")
+                   if not {".git", "cache", "__pycache__"} & set(path.parts)]
           bad = []
-          for path in pathlib.Path(".").rglob("*.py"):
-              if any(part in {".git", "cache", "__pycache__"} for part in path.parts):
-                  continue
+          for path in paths:
               try:
                   ast.parse(path.read_text(encoding="utf-8"))
               except SyntaxError as error:
                   bad.append(f"{path}: {error}")
-          print(f"parsed {len(list(pathlib.Path('.').rglob('*.py')))} Python files")
+          print(f"parsed {len(paths)} Python files")
           if bad:
               sys.exit("\n".join(bad))
           PY

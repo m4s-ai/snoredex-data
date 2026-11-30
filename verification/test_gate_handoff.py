@@ -45,13 +45,11 @@ def main() -> int:
         assert "gateResult is not passed" in validate_manifest(
             tampered, catalogue=committed_catalogue, expected_commit=commit
         )
-        tampered = dict(linux)
-        tampered["manifestFingerprint"] = manifest_fingerprint({**tampered, "gateResult": "passed"})
-        tampered["catalogueFingerprint"] = "sha256:stale"
-        assert "catalogueFingerprint differs from the checked-out catalogue" in validate_manifest(
-            tampered, catalogue=committed_catalogue,
-            expected_commit=commit, expected_gate="L4"
-        )
+        # re-signed after the change, so the catalogue check alone must catch it
+        tampered = dict(linux, catalogueFingerprint="sha256:stale")
+        tampered["manifestFingerprint"] = manifest_fingerprint(tampered)
+        assert validate_manifest(tampered, catalogue=committed_catalogue, expected_commit=commit,
+                                 expected_gate="L4") == ["catalogueFingerprint differs from the checked-out catalogue"]
 
     release = (ROOT / ".github" / "workflows" / "release-gate.yml").read_text(encoding="utf-8")
     pages = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
@@ -106,6 +104,12 @@ def main() -> int:
     assert "name: UI browser gate" in ui
     assert "ui-browser (chromium)" in ui
     assert "python verification/test_site.py" in ui
+    # the browser suite's own modules start it too (#1276 added test_comparison.py and comparison.html)
+    suite = (ROOT / "verification" / "test_site.py").read_text(encoding="utf-8")
+    for module in re.findall(r"^\s*from (\w+) import", suite, re.M):
+        if (ROOT / "verification" / f"{module}.py").exists():
+            assert f"      - verification/{module}.py\n" in ui, module
+    assert "      - comparison.html\n" in ui
     print("gate handoff contract passed: PR=L3, push=P6/P7, Pages=L4 artifact handoff")
     return 0
 
