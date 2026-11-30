@@ -170,10 +170,19 @@ def job_folder(root, job_id):
     return folder
 
 
-def job_summary(folder, catalogue=None):
-    job = json.loads((folder / "job.json").read_text(encoding="utf-8"))
-    received = job.get("receivedAt") or datetime.fromtimestamp(
+def read_job(folder):
+    return json.loads((folder / "job.json").read_text(encoding="utf-8"))
+
+
+def received_at(folder, job):
+    """When the photo arrived; a job from before receivedAt was recorded counts from its record's time."""
+    return job.get("receivedAt") or datetime.fromtimestamp(
         (folder / "job.json").stat().st_mtime, timezone.utc).isoformat(timespec="seconds")
+
+
+def job_summary(folder, catalogue=None):
+    job = read_job(folder)
+    received = received_at(folder, job)
     filed = catalogue.filed_as(folder) if catalogue else None
     if filed:
         adopt_filing(folder, job, received, filed, catalogue.filed_item(filed))
@@ -224,8 +233,8 @@ def empty_trash(trash, catalogue):
 def to_trash(root, folder, catalogue):
     """Move one job out of the inbox, unless intake may already have filed it."""
     keep_filed(folder, catalogue)
-    job = json.loads((folder / "job.json").read_text(encoding="utf-8"))
-    write_json(folder / "job.json", dict(job, receivedAt=job_summary(folder)["receivedAt"], deletedAt=now()))
+    job = read_job(folder)
+    write_json(folder / "job.json", dict(job, receivedAt=received_at(folder, job), deletedAt=now()))
     trash = root / TRASH
     trash.mkdir(mode=0o700, exist_ok=True)
     shutil.rmtree(trash / folder.name, ignore_errors=True)
@@ -236,13 +245,7 @@ def preview(folder, size):
     """A small JPEG of the job's photo: upright, without Exif or XMP, kept beside the job."""
     cached = folder / f"preview-{size}.jpg"
     if not cached.is_file():
-        photo = next(folder.glob("photo.*"))
-        data = photo.read_bytes()
-        try:
-            source = dng_preview(data) if photo.suffix == ".dng" else data
-        except (ValueError, KeyError, struct.error):
-            abort(404)
-        with Image.open(BytesIO(source)) as image:
+        with Image.open(BytesIO(source_photo(folder))) as image:
             upright = ImageOps.exif_transpose(image).convert("RGB")
             profile = image.info.get("icc_profile")
         upright.thumbnail((size, size), Image.Resampling.LANCZOS)
@@ -329,7 +332,7 @@ def number_reading(folder, quad, item, language):
 def restore(root, folder):
     if (root / folder.name).exists():
         raise PermissionError("Dieses Foto ist schon wieder im Eingang.")
-    job = json.loads((folder / "job.json").read_text(encoding="utf-8"))
+    job = read_job(folder)
     job.pop("deletedAt", None)
     write_json(folder / "job.json", job)
     folder.rename(root / folder.name)
@@ -481,7 +484,8 @@ def with_intake(job, folder, runner):
 
 RUN_FIELDS = ("status", "step", "done", "error", "specimen", "pr", "aliasPr", "alias", "origin", "queuedAt",
               "startedAt", "finishedAt", "updatedAt", "batch", "batchExcluded", "publishRun", "aliasRun", "aliasReused")
-PULL_URL = "https://github.com/m4s-ai/snoredex-data/pull/"
+PULL_URL = f"https://github.com/{intake_runner.REPO}/pull/"
+RUN_URL = f"https://github.com/{intake_runner.REPO}/actions/runs/"
 
 
 def run_view(job, run):
@@ -490,8 +494,8 @@ def run_view(job, run):
     view = {key: run.get(key) for key in RUN_FIELDS}
     links = {"prUrl": view["pr"] and f"{PULL_URL}{view['pr']}",
              "aliasPrUrl": view["aliasPr"] and f"{PULL_URL}{view['aliasPr']}",
-             "publishUrl": view["publishRun"] and f"https://github.com/m4s-ai/snoredex-data/actions/runs/{view['publishRun']}",
-             "aliasRunUrl": view["aliasRun"] and f"https://github.com/m4s-ai/snoredex-data/actions/runs/{view['aliasRun']}",
+             "publishUrl": view["publishRun"] and f"{RUN_URL}{view['publishRun']}",
+             "aliasRunUrl": view["aliasRun"] and f"{RUN_URL}{view['aliasRun']}",
              "shortUrl": view["alias"] and SHORT_BASE + view["alias"]}
     return dict(view, **links, jobId=job["id"], file=job["file"], itemId=job.get("itemId"))
 
@@ -615,7 +619,7 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
     def describe(job_id):
         folder = job_folder(root, job_id)
         form = request.get_json(silent=True) or {}
-        job = json.loads((folder / "job.json").read_text(encoding="utf-8"))
+        job = read_job(folder)
         if (str(form.get("itemId") or "").strip() or None) != job.get("itemId"):
             refuse_if_locked(folder)  # the note and the SPEC hint stay open
         try:
@@ -626,14 +630,14 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
             for key in ("corners", "cornersApprovedAt", "numberCheck", "numberConfirmedAt"):
                 job.pop(key, None)
         # an older job keeps the upload time it is listed by once its record is rewritten
-        job.update(details, receivedAt=job_summary(folder)["receivedAt"], describedAt=now())
+        job.update(details, receivedAt=received_at(folder, job), describedAt=now())
         write_json(folder / "job.json", job)
         return jsonify(with_intake(job_summary(folder, catalogue), folder, runner))
 
     @app.get("/jobs/<job_id>/corners")
     def corner_suggestion(job_id):
         folder = job_folder(root, job_id)
-        job = json.loads((folder / "job.json").read_text(encoding="utf-8"))
+        job = read_job(folder)
         return jsonify(dict(suggested_corners(folder), approved=job.get("corners")))
 
     @app.post("/jobs/<job_id>/corners")
@@ -643,7 +647,7 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
         if catalogue and catalogue.filed_as(folder):
             raise PermissionError("Das Foto ist schon übernommen; seine Ecken stehen im Katalog.")
         refuse_if_locked(folder)
-        job = json.loads((folder / "job.json").read_text(encoding="utf-8"))
+        job = read_job(folder)
         if not job.get("itemId"):
             return jsonify(error="Ordne dem Foto zuerst einen Druck zu."), 400
         try:
@@ -693,7 +697,7 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
         folder = job_folder(root, job_id)
         if catalogue is None:
             return jsonify(error="Vorschläge brauchen einen Katalog (--repo)."), 503
-        job = json.loads((folder / "job.json").read_text(encoding="utf-8"))
+        job = read_job(folder)
         if job.get("itemId") or catalogue.filed_as(folder):
             return jsonify(error="Das Foto hat schon einen Druck."), 409
         try:
@@ -707,7 +711,7 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
     def confirm_number(job_id):
         """The owner confirms the assignment although the number read differs: intake may go on."""
         folder = job_folder(root, job_id)
-        job = json.loads((folder / "job.json").read_text(encoding="utf-8"))
+        job = read_job(folder)
         if (job.get("numberCheck") or {}).get("result") != "mismatch":
             return jsonify(error="Es gibt keine abweichende Nummer zu bestätigen."), 400
         job["numberConfirmedAt"] = now()

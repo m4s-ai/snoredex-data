@@ -10,7 +10,7 @@
     {
       "type": "markdown",
       "attributes": {
-        "value": "<!-- Maintained by hand. -->\n\nThanks for helping correct the catalogue.\n\n**Most fields below are pre-filled** if you arrived from a *Correction?* link on the\nreview view. You normally only need to tick the right boxes and describe what is\nwrong.\n\nTwo things worth knowing before you fill this in:\n\n- **`pending` means *not yet established*, never *does not exist*.** If the site shows\n  a finish as pending, that is not a claim that it is unavailable — so there is nothing\n  to correct unless you have seen the printing.\n- **We cannot act on \"it isn't listed anywhere\".** A source failing to mention a\n  printing is a gap in that source, not evidence of absence. This rule exists because\n  an absence argument once produced a false correction here that had to be reverted.\n  Positive evidence — a photo, a listing, a card in your hands — is what moves a claim.\n"
+        "value": "<!-- Maintained by hand. -->\n\nThanks for helping correct the catalogue.\n\n**Most fields below are pre-filled** if you arrived from a *Correction?* link on the\ncollection page. You normally only need to tick the right boxes and describe what is\nwrong.\n\nTwo things worth knowing before you fill this in:\n\n- **`pending` means *not yet established*, never *does not exist*.** If the site shows\n  a finish as pending, that is not a claim that it is unavailable — so there is nothing\n  to correct unless you have seen the printing.\n- **We cannot act on \"it isn't listed anywhere\".** A source failing to mention a\n  printing is a gap in that source, not evidence of absence. This rule exists because\n  an absence argument once produced a false correction here that had to be reverted.\n  Positive evidence — a photo, a listing, a card in your hands — is what moves a claim.\n"
       }
     },
     {
@@ -25,7 +25,7 @@
       "attributes": {
         "label": "Row ID",
         "description": "Stable identifier of the row you are correcting. Pre-filled from the link; leave it as-is.",
-        "placeholder": "e.g. jtg-117-v1-unl"
+        "placeholder": "e.g. item-bbea2621-c8f4-5647-b576-e309aa29d24a"
       },
       "validations": {
         "required": true
@@ -158,7 +158,6 @@
           "Energy symbol + Poké Ball artwork",
           "Fireworks",
           "Flat foil card body",
-          "Full art",
           "Geometric sparkle across artwork and frame",
           "Gold textured",
           "Intricate tiled type symbol",
@@ -254,11 +253,12 @@
           "Portuguese",
           "Russian",
           "S-Chinese",
-          "Spanish",
+          "Spanish (Europe, WEST / es-ES)",
+          "Spanish (Latin America, LATAM / es-419)",
           "T-Chinese",
           "Thai"
         ],
-        "description": "The language of the card you are reporting."
+        "description": "The language of the card you are reporting. Spanish needs its locality: European and Latin-American Spanish are distinct editions."
       },
       "validations": {
         "required": true
@@ -273,8 +273,7 @@
           "Not applicable / no edition system",
           "I do not know",
           "1st Edition",
-          "Unlimited",
-          "—"
+          "Unlimited"
         ],
         "description": "Edition systems vary by set and language. Report the observed 1st Edition marking; choose I do not know when uncertain."
       }

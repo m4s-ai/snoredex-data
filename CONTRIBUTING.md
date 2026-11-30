@@ -51,9 +51,9 @@ strongest first; tier 5 marks what is *not* external evidence.
 
 **An inspected physical specimen is tier 1.** Exact seller or catalogue photographs and
 collection-owner attestations are tier 2. A photograph supports only details actually visible on
-the card, not unverified listing metadata. Specimen reports have overturned three databases at once here: TCGdex,
-pokumon and Bulbapedia all recorded `XYPR 179` as English-only until photographs of the German,
-Italian, Spanish and Portuguese cards proved otherwise.
+the card, not unverified listing metadata. Specimen reports have overturned three databases at once
+here: TCGdex, pokumon and Bulbapedia all recorded `XYPR 179` as English-only until photographs of
+the German, Italian, Spanish and Portuguese cards proved otherwise.
 
 Absence is the one thing this ladder does not settle by rank — **no source settles it, at any
 tier**. Converging evidence from dependable sources is what the collection owner weighs, and
@@ -80,7 +80,8 @@ it stays checkable after the listing or issue attachment is gone.
 - **Physical cards only.** Online and live code cards are deliberately excluded.
 - **Spanish locality is required.** From *Journey Together* (2025) onward, Latin-American Spanish
   is a physically distinct edition and is in scope, but it has no rows in the legacy Cardmarket
-  universe. State `WEST / es-ES` or `LATAM / es-419`; never submit an unqualified Spanish claim.
+  universe. Pick `WEST / es-ES` or `LATAM / es-419` in the form; never submit an unqualified
+  Spanish claim.
 - Before reporting, it is worth skimming
   [Scope and caveats](DATA-GUIDE.md#scope-and-caveats--read-before-using) — some surprising values are
   documented limitations rather than errors.

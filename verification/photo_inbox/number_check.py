@@ -26,12 +26,6 @@ CONFUSIONS = str.maketrans({"O": "0", "o": "0", "D": "0", "Q": "0", "l": "1", "I
 PAIR = re.compile(r"[A-Z]{0,4}\d{1,3}/[A-Z]{0,4}\d{1,3}")
 
 
-def tesseract():
-    """The Tesseract binary: TESSERACT, else the one on PATH; None when it is not installed. toolchain.py
-    resolves it, so the tool check inspects this same binary (#681)."""
-    return toolchain.binary()
-
-
 def installed_languages(binary):
     done = subprocess.run([binary, "--list-langs"], capture_output=True, text=True, timeout=30)
     return set(done.stdout.split()[1:]) if done.returncode == 0 else set()
@@ -108,7 +102,7 @@ def verdict(wanted, text):
 def check(face, number, denominator, language):
     """The guard's result for one card face: {result, expected, read}; unavailable without Tesseract."""
     wanted = expected(number, denominator)
-    binary = tesseract()
+    binary = toolchain.binary()  # the binary the tool check inspects (#681)
     if not binary:
         return {"result": "unavailable", "expected": wanted, "read": []}
     band = bottom_band(face)

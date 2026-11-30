@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """Regression tests for gallery identity, replay and native crop geometry."""
 import unittest

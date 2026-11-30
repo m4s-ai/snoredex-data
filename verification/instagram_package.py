@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 from importlib import metadata
 import io
 import json
@@ -14,6 +13,7 @@ from tempfile import TemporaryDirectory
 import unicodedata
 
 from gallery_prepare import coefficients, extract
+from gallery_workflow import digest
 from card_pages import read_social
 from build import ASSET_BASE_URL, printed_number
 from check import load
@@ -31,13 +31,9 @@ CANVAS = "#0d0f10"
 # card and 40 % at the frame's edge, so even a dark wall and the stand stay visible.
 DARKEN = (0.6, 0.4)
 WATERMARK = "@SnoreDex"
-# Instagram takes at most five hashtags per post (Help Center, 2026); they label, they do not reach
+# Instagram takes at most five hashtags per post (Help Center, 2026); they label a post, they do not widen its reach
 HASHTAGS = ("#Snorlax", "#PokemonTCG", "#PokemonCards")
 SPECIES = ("カビゴン", "卡比兽", "卡比獸", "잠만보", "Relaxo", "Ronflex", "คาบิกอน", "Снорлакс")
-
-
-def digest(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
 
 
 def release_label(item: dict, edition: dict) -> str:
@@ -50,11 +46,17 @@ def release_label(item: dict, edition: dict) -> str:
     return f"c. {year}" if source.get("releaseApproximate") else year
 
 
-def caption_facts(model: dict, item: dict) -> tuple[str, str, str, str]:
+def set_rows(model: dict, item: dict) -> tuple[dict, dict, dict]:
+    """The printing's set edition, local set and localization."""
     sets = model["sets"]
     edition = next(row for row in sets["setEditions"] if row["setEditionId"] == item["setEditionId"])
     local_set = next(row for row in sets["localSets"] if row["localSetId"] == edition["localSetId"])
     locale = next(row for row in sets["localizations"] if row["localizationId"] == edition["localizationId"])
+    return edition, local_set, locale
+
+
+def caption_facts(model: dict, item: dict) -> tuple[str, str, str, str]:
+    edition, local_set, locale = set_rows(model, item)
     language = locale["displayName"]
     # a localized name joins Snorlax, it never replaces it
     name = item.get("localCardName") or item["cardName"]
@@ -230,7 +232,7 @@ def draft_photo(original: bytes, corners, owner_feed_jpeg: Path | None, feed_alt
             raise ValueError("Ein eigener Feed-Alt-Text gehört zu einem bearbeiteten Feed-Foto.")
         photo, geometry = post_image(original, corners)
         return photo, geometry, None
-    if corners or feed_alt is None or not feed_alt.strip():
+    if corners or not (feed_alt or "").strip():
         raise ValueError("Für das bearbeitete Feed-Foto bitte einen Alt-Text angeben und keine Kartenecken übergeben.")
     feed = owner_feed_jpeg.read_bytes()
     return edited_post_image(feed), {}, {
@@ -313,15 +315,11 @@ def fingerprint(model: dict, specimen_id: str) -> str:
     catalogue leaves it as it is. `dataAsOf` in the manifest only says from which state a draft was built."""
     specimen, item = owner_specimen(model, specimen_id)
     share, _short, _corners, slides = shared(item["itemId"], specimen_id)
-    sets = model["sets"]
-    edition = next(row for row in sets["setEditions"] if row["setEditionId"] == item["setEditionId"])
+    edition, local_set, locale = set_rows(model, item)
     inputs = {
         "photographs": [specimen["photographSha256"],
                         *(owner_specimen(model, slide["specimenId"])[0]["photographSha256"] for slide in slides)],
-        "item": item, "edition": edition, "share": share,
-        "localSet": next(row for row in sets["localSets"] if row["localSetId"] == edition["localSetId"]),
-        "localization": next(row for row in sets["localizations"]
-                             if row["localizationId"] == edition["localizationId"]),
+        "item": item, "edition": edition, "share": share, "localSet": local_set, "localization": locale,
         "code": [digest(path.read_bytes()) for path in renderer_files()],
         "pillow": metadata.version("pillow"),  # it encodes the images; imported only when they are drawn
     }

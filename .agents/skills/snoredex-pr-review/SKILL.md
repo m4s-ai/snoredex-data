@@ -30,7 +30,9 @@ rules override the general guidelines below wherever they are more specific.
 4. Run cheap observational checks only when they decide a finding: `python scripts/check.py`,
    `python scripts/build.py --check` or `python scripts/regen.py --check`. Never run a write mode.
 5. Verify each candidate finding by tracing a concrete path from a real input or caller to the
-   wrong result. Drop speculation that names no provably affected code.
+   wrong result, or by reproducing it with a minimal script or test run in a scratch directory
+   outside the checkout. Drop speculation that names no provably affected code, and edge cases
+   that no real input, caller or recorded incident produces.
 6. Emit the output below. Post to GitHub only when asked (see *Posting*).
 
 ## Snoredex-specific findings
@@ -50,8 +52,15 @@ Flag these when the diff introduces them; they are bugs here even when the code 
 - A `--check` path that writes, a script that resolves paths from the working directory instead
   of `Path(__file__)`, a non-stdlib dependency, CRLF or a UTF-8 BOM.
 - A removed or re-keyed `itemId` that the commit does not name and justify.
-- A check.py rule without a negative case, a complexity-baseline exception added or raised, an
-  edited archive file, or a rule stated more strictly (or loosely) than the check that enforces it.
+- A check.py rule without a negative case, a test or selftest case that cannot fail, a
+  complexity-baseline exception added or raised, an edited archive file, or a rule stated more
+  strictly (or loosely) than the check that enforces it.
+- In the photo inbox: a changed route, JSON field or state-file format that `static/inbox.js` or
+  the state already on the Homelab still uses; an outside-service error classified as the wrong
+  kind (a refusal retried automatically, or an outage left waiting for the owner's click); a
+  public text, commit or photograph that carries a private host, token or GPS data.
+- Code, a skill or a workflow that lets an agent act beyond the AGENTS.md authority table
+  (posting, `update.sh`, merging, publishing).
 - Active instructions left contradicting the change in another live document.
 
 Do not flag: style without documented standard, pre-existing issues outside the diff, or a lone

@@ -186,10 +186,9 @@ def race_checks(temp):
     git(temp, "clone", "-q", str(remote), str(seed))
     (seed / intake.PHOTO_DIR).mkdir(parents=True)
     (seed / intake.PHOTO_DIR / "README").write_text("archive\n", encoding="utf-8", newline="\n")
-    for repo in (seed,):
-        git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "add", "-A")
-        git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "seed")
-        git(repo, "push", "-q", "origin", "HEAD:main")
+    git(seed, "add", "-A")
+    git(seed, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "seed")
+    git(seed, "push", "-q", "origin", "HEAD:main")
     for clone in (ours, theirs):
         git(temp, "clone", "-q", "-b", "main", str(remote), str(clone))
         git(clone, "config", "user.name", "t")
@@ -259,7 +258,9 @@ def batch_mode(temp):
     branch = "intake/night-" + "a" * 32
     intake.git(repo, "switch", "-q", "-c", branch)
     job = {"itemId": "item"}
-    facts = {"item": {"sourcePrintingId": None}, "language": "English", "setCode": "SSH", "number": "140"}
+    # a source-first printing: the commit names it by its key, never as None (SPEC-1211 to SPEC-1229 did)
+    facts = {"item": {"sourcePrintingId": None}, "cites": "source-first-key", "language": "English",
+             "setCode": "SSH", "number": "140"}
     with (patch.object(intake, "ROOT", repo), patch.object(intake, "gate") as gate,
           patch.object(intake, "plan", return_value=(job, [], {}, facts, b"image", {"sha256": "hash"})),
           patch.object(intake, "reserve", side_effect=["SPEC-0001", "SPEC-0002"]) as reserve,
@@ -274,6 +275,7 @@ def batch_mode(temp):
         assert [call.args[-1] for call in reserve.call_args_list] == ["SPEC-0001", "SPEC-0002"]
     assert intake.git(repo, "branch", "--show-current").stdout.strip() == branch
     assert len(intake.git(repo, "log", "--format=%s", "main..HEAD").stdout.splitlines()) == 2
+    assert "assignment to source-first-key;" in intake.git(repo, "log", "-1", "--format=%B").stdout
 
 
 def gate_checks(temp):

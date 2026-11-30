@@ -5,6 +5,8 @@ const labels = {match: "Treffer", uncertain: "Zuordnung offen", "uncertain-corpu
 const languageNames = new Intl.DisplayNames(["de"], {type: "language"});
 const languageName = tag => tag === "es" || tag === "es-ES" ? "Spanisch (Europa)" :
   tag === "es-419" ? "Spanisch (LATAM)" : languageNames.of(tag);
+// CardCorpus tags European Spanish "es"; the language filter offers it as "es-ES".
+const filterLanguage = tag => tag === "es" ? "es-ES" : tag;
 const $ = selector => document.querySelector(selector);
 const text = (tag, value, className) => {
   const element = document.createElement(tag);
@@ -63,7 +65,7 @@ async function main() {
   const activeCount = catalogue.items.filter(i => i.active).length;
   const variantCount = snapshot.cards.reduce((n, c) => n + c.variants.length, 0);
   $("#source").textContent = `Snoredex: ${activeCount} Einträge, Stand ${catalogue.meta.dataAsOf} · CardCorpus: ${snapshot.cards.length} Karten / ${variantCount} Varianten, Release ${snapshot.source.release}.`;
-  const languages = [...new Set(rows.map(r => r.language === "es" ? "es-ES" : r.language))].sort((a,b) => languageName(a).localeCompare(languageName(b), "de"));
+  const languages = [...new Set(rows.map(r => filterLanguage(r.language)))].sort((a,b) => languageName(a).localeCompare(languageName(b), "de"));
   for (const tag of languages) {
     const option = text("option", languageName(tag));
     option.value = tag;
@@ -82,7 +84,7 @@ async function main() {
     for (const entry of rendered) {
       const r = entry.row;
       const state = status === "gaps" ? r.status !== "match" : status === "uncertain" ? r.status.startsWith("uncertain") : !status || r.status === status;
-      entry.tr.hidden = !(state && (!lang || (r.language === "es" ? "es-ES" : r.language) === lang) && entry.search.includes(query));
+      entry.tr.hidden = !(state && (!lang || filterLanguage(r.language) === lang) && entry.search.includes(query));
       if (!entry.tr.hidden) shown++;
     }
     const count = status => rows.filter(r => r.status === status).length;

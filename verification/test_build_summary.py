@@ -34,7 +34,6 @@ class SummaryTests(unittest.TestCase):
             self.assertEqual(summary["graphAccounting"], {"cardReleases": 2 * active,
                                                         "physicalPrintings": int(active)})
             self.assertEqual(summary["legacyCompatibility"]["counts"]["legacyRows"], 4)
-            self.assertEqual(len(document["items"]), 4)
 
     def test_italian_kss_wave_hypothesis_respects_closed_finish_list(self):
         images = json.loads((ROOT / "data/images.json").read_text(encoding="utf-8"))

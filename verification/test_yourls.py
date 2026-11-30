@@ -1,18 +1,16 @@
 """Offline YOURLS protocol and safety checks."""
-from email.message import Message
 from contextlib import redirect_stdout
-from io import BytesIO
-from io import StringIO
+from email.message import Message
+from io import BytesIO, StringIO
 import json
+from pathlib import Path
 import shutil
+import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
-
-import sys
-from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from yourls_cards import ROOT, SHORT_BASE, UnexpectedStatus, batch_plans, card_plan, main, provision, provision_result, run_batch, verify_public_page, verify_redirect

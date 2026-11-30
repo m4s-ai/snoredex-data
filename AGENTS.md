@@ -50,9 +50,13 @@ CI and review can run. If the owner asks to keep it in draft, keep it there.
 
 | Level | Actions |
 |---|---|
-| Free | local builds and checks, commits on the task branch, fast-forward pushes of verified follow-up commits to an existing authorized PR branch, pushes of intake photographs to `main` of the photo repository `m4s-ai/snoredex-photos`; once a specimen intake is merged (owner decision, 2026-11-23): the `Publish site` run that puts it on Pages, the `Provision Snoredex short links` run for its printings, and the data PR recording their verified aliases (opened, and merged on green CI); once the owner has posted from the photo inbox (owner decision, 2026-11-24, #646): the data PR recording those posts' permalinks with `verification/photo_inbox/permalinks.py` (opened, and merged on green CI). Posting itself is never an agent's action: only the owner's click in the inbox posts; for a photo-inbox job the owner assigned to a printing with approved card corners (owner decision, 2026-11-24, #654): filing it with `verification/photo_inbox/intake.py`, whose intake PR is opened and merged on green CI; once a task is finished (owner decision, 2026-11-26): documenting it in its connected issues without asking. That means a result comment naming the PR and merge commit, what was checked and what is not verified; ticking the acceptance boxes the change verifiably meets; closing the issue when its criteria are met; updating tracking and roadmap rows (#622); and extending the issue with follow-ups found on the way |
+| Free | local builds and checks, commits on the task branch, fast-forward pushes of verified follow-up commits to an existing authorized PR branch, pushes of intake photographs to `main` of the photo repository `m4s-ai/snoredex-photos` |
+| Free once a specimen intake is merged (owner decision, 2026-11-23) | the `Publish site` run that puts it on Pages, the `Provision Snoredex short links` run for its printings, and the data PR recording their verified aliases (opened, and merged on green CI) |
+| Free once the owner has posted from the photo inbox (owner decision, 2026-11-24, #646) | the data PR recording those posts' permalinks with `verification/photo_inbox/permalinks.py` (opened, and merged on green CI). Posting itself is never an agent's action: only the owner's click in the inbox posts |
+| Free for a photo-inbox job the owner assigned to a printing with approved card corners (owner decision, 2026-11-24, #654) | filing it with `verification/photo_inbox/intake.py`, whose intake PR is opened and merged on green CI |
+| Free once a task is finished (owner decision, 2026-11-26) | documenting it in its connected issues without asking: a result comment naming the PR and merge commit, what was checked and what is not verified; ticking the acceptance boxes the change verifiably meets; closing the issue when its criteria are met; updating tracking and roadmap rows (#622); and extending the issue with follow-ups found on the way |
 | Only on explicit instruction | first pushes and PR openings outside the draft workflow and the exceptions above, force pushes (including `--force-with-lease` after a rebase), merging a PR (one instruction may name a series), issue/PR comments outside the authorized PR workflow or issue handoff, new issues, live source refreshes (Cardmarket quota), running the `Publish site` workflow outside a merged specimen intake |
-| Homelab (owner or Hermes) | updating the photo inbox with `verification/photo_inbox/docker/update.sh` after a merge that changes it, Hermes by the skill `snoredex-inbox-update`; an agent does not run it (owner decision, 2026-11-25, #669). The inbox's intake run (`verification/photo_inbox/runner.py`, #659), started by the owner's "Übernehmen" or the nightly round, acts there without an agent and with its own rights: a token for snoredex-data only (pull requests, merges and workflow runs) and a deploy key for snoredex-photos only, both only in the Homelab's environment; filing with `intake.py`, the automatic merge on green CI, `Publish site`, `Provision Snoredex short links` and the alias PR merged on green CI |
+| Homelab (owner or Hermes) | updating the photo inbox with `verification/photo_inbox/docker/update.sh` after a merge that changes it, Hermes by the skill `snoredex-inbox-update`; an agent does not run it (owner decision, 2026-11-25, #669). The inbox's intake run (`verification/photo_inbox/runner.py`, #659), started by the owner's "Übernehmen" or the nightly round, acts there without an agent and with its own rights: a token for snoredex-data only (pull requests, merges and workflow runs) and a deploy key for snoredex-photos only, both only in the Homelab's environment; filing with `intake.py`, the automatic merge on green CI, `Publish site`, `Provision Snoredex short links`, the alias PR merged on green CI, and the PR recording published posts' permalinks (#646), merged the same way |
 | Owner only | `verification/owner_adjudications.json` entries (including `rejectedFinishes`), `publication-decisions.json` |
 | Never | push to this repository's `main`, edit `verification/archive/`, bypass or weaken the publication gate |
 
@@ -196,17 +200,15 @@ and report the run. Publishing cannot be undone.
   or release event: its cards belong to the base set (rule V2). Sorting stays on `localSetCode`; a set
   relation is never inferred from similar codes (DATA-GUIDE.md).
 - **Code cards are excluded**: `legacyProducts.isCodeCard`; their claims are `out-of-scope`.
-- **Physical specimens are cited, not described.** A card the owner holds has a stable id in
-  `verification/specimens.json`; a claim references it as `sourceRef: "specimen:SPEC-nnnn"`. The
-  issue URL a photograph came from is provenance, not a place the image will still be: commit the
-  bytes to the photo repository `m4s-ai/snoredex-photos` under the path the record names
-  (`verification/specimens/SPEC-nnnn.<ext>`) and record their SHA-256 in `photographSha256`. A
-  photograph is pushed to the photo repository as part of intake, before the record that names it
-  lands here, and it is never changed or renamed afterwards. The photo repository is public: intake
-  removes GPS metadata losslessly before the push. check.py proves every specimen path in `data/` is
-  a registered photograph; `python scripts/check.py --photos DIR` proves each registered photograph
-  exists in a checkout with its SHA-256 and carries no GPS.
-  WebP originals are retained and losslessly converted, never rejected.
+- **Physical specimens are cited, not described.** A photographed card has a stable id in
+  `verification/specimens.json`, cited as `sourceRef: "specimen:SPEC-nnnn"`. Its bytes go to the
+  public photo repository `m4s-ai/snoredex-photos` under the path the record names
+  (`verification/specimens/SPEC-nnnn.<ext>`, hash in `photographSha256`), with GPS removed
+  losslessly, before the record lands here, and are never changed or renamed; the issue URL a
+  photograph came from is provenance, not storage. check.py proves every specimen path in `data/`
+  is a registered photograph; `python scripts/check.py --photos DIR` proves the bytes exist with
+  their SHA-256 and carry no GPS. WebP originals are retained and losslessly converted, never
+  rejected.
 - **Item identity is frozen.** `itemId`, `physicalPrintingId`, `finishGroupId`, `legacyChecklistIds`
   and the other contract ids in `data/printings.json` are stored verbatim and never recomputed; an
   external app keys user state by `itemId`. No migration routes are kept: removing or re-keying an
@@ -227,6 +229,7 @@ python -m playwright install chromium            # for the browser suite
 
 python scripts/regen.py                          # build the outputs, then run every check
 python scripts/regen.py --check                  # observational: what CI runs
+python scripts/regen.py --photos DIR             # the gate with the photo checkout's originals
 python scripts/check.py                          # validate data/ (format, schema, references, rules)
 python scripts/check.py --selftest               # each rule fires on exactly its own mutation
 python scripts/check.py --photos DIR             # also: registered photographs exist with their bytes
@@ -273,8 +276,10 @@ Serve the site locally with `python -m http.server 8000`, then open <http://loca
   request** — never push to this repository's `main`.
 - **Sync `main` before starting any task**: `git fetch origin` and base the work on the current
   `origin/main`. A stale base is how parallel work silently collides.
-- **One isolated branch per issue**, cut fresh from `origin/main` and never shared with another
-  in-flight task. A branch the runtime assigns takes precedence; link the issue from the PR. When an
+- **Keep large or complex issues on isolated branches**, cut fresh from `origin/main` and never
+  shared with another in-flight task. Small, related catalogue corrections in an owner-directed
+  collaborative round may share one branch and PR (owner clarification, 2026-11-30); link every
+  included issue and keep unrelated complex work separate. A branch the runtime assigns takes precedence. When an
   authorized PR branch falls behind, merge `origin/main` into it, resolve conflicts in generated
   outputs only by rerunning `python scripts/build.py`, and fast-forward push. A rebase needs the
   force push the authority table gates.

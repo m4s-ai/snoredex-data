@@ -8,10 +8,11 @@ description: Suggest card corners for owner photos waiting in the photo inbox, f
 # Snoredex inbox corners
 
 The owner decided on 28.11.2026 (#710, #662) that an agent working from its app suggests the card
-corners in the photo inbox: Claude, or ChatGPT/Codex. There is no API key in the Homelab and no trained model.
-OpenCV's own suggestion fails on the stand photos. Measured against 28 owner approvals, an agent's
-reading of the corners off a grid lands within 1–2 % of the card width. The inbox then snaps each side
-to the card's edge. Approval stays the owner's: a suggestion never files, posts or approves anything.
+corners in the photo inbox: Claude, or ChatGPT/Codex. There is no API key in the Homelab and no
+trained model. OpenCV's own suggestion fails on the stand photos; the inbox snaps each side of the
+agent's frame to the card's edge, searching only within 7 % of the card width of each side
+([inbox README](../../../verification/photo_inbox/README.md), *Agent corners*), so the reading must
+already be close. Approval stays the owner's: a suggestion never files, posts or approves anything.
 
 ## Before you start
 
@@ -19,7 +20,8 @@ to the card's edge. Approval stays the owner's: a suggestion never files, posts 
   `SNOREDEX_INBOX` is not set. Never write it into the repository, an issue or a PR.
 - The inbox must run a version with `POST /jobs/<id>/corners/agent`. If `submit` answers 404 or
   405, the inbox needs its update (owner or Hermes, `update.sh`). Do not run it yourself.
-- Run from the repository root with Python 3.11 and Pillow (`verification/photo_inbox/requirements.txt`).
+- Run from the repository root with Python 3.11 and Pillow
+  (`verification/photo_inbox/requirements.txt`).
 
 ## Procedure
 
@@ -51,8 +53,9 @@ to the card's edge. Approval stays the owner's: a suggestion never files, posts 
 
 ## Boundaries
 
-- Corners only. The printing suggestion ([snoredex-inbox-items](../snoredex-inbox-items/SKILL.md)), the printing assignment, the number check, intake, posting and permalinks have their
-  own flows and are untouched.
+- Corners only. The printing suggestion ([snoredex-inbox-items](../snoredex-inbox-items/SKILL.md)),
+  the printing assignment, the number check, intake, posting and permalinks have their own flows
+  and are untouched.
 - Never call `POST /jobs/<id>/corners`. That is the owner's approval.
 - The photos are the owner's private originals. Keep the scratch folder out of every repository and
   out of any upload, and delete it when done.

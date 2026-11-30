@@ -10,8 +10,8 @@ description: Hermes only, on the Homelab - bring the photo inbox to the newest i
 The photo inbox runs as a Docker container on the Homelab, built from the snoredex-data checkout
 that holds `verification/photo_inbox/docker/compose.yaml`. A merge that changes inbox code reaches
 the running inbox only after `update.sh` rebuilds it
-([inbox README](../../../verification/photo_inbox/README.md), "Container on the Homelab"). The owner's word,
-"Update" or the like, is the instruction for one update. It covers only the steps below.
+([inbox README](../../../verification/photo_inbox/README.md), "Container on the Homelab"). The
+owner's word, "Update" or the like, is the instruction for one update. It covers only the steps below.
 
 **Private details.** The inbox's address and the checkout's path come from your own Homelab notes.
 Never write them, or any host name, IP, `.env` value or token, into the repository, an issue, a PR
@@ -45,6 +45,10 @@ and needs another "Erneut versuchen" (A00, #654).
   update. Tell the owner which job is running (first 12 characters of its id) and at which step, and
   wait for their word.
 - The nightly round starts runs at 03:00 UTC. Between 02:55 and the end of that round's runs, wait.
+- A batch that an outage stopped retries itself 15 minutes later; a restart drops that retry and
+  leaves the batch to the next nightly round (inbox README, *Shared nightly round*). If a job's
+  `intake.run.error` contains "Neuer Versuch automatisch", tell the owner and wait for
+  their word.
 - Posting needs no pause: the uploader keeps every send, and the inbox follows it again after a
   restart.
 

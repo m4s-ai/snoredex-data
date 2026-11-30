@@ -17,7 +17,7 @@ import secrets
 import shutil
 import threading
 import time
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 POSTS = ".posts"
@@ -50,7 +50,7 @@ class Uploader:
                 message = None
             detail = f": {message}" if message else ""
             raise UploaderError(f"Uploader {method} {path}: HTTP {error.code}{detail}") from error
-        except (URLError, OSError, ValueError) as error:
+        except (OSError, ValueError) as error:  # URLError is an OSError
             raise UploaderError(f"Uploader {method} {path} nicht erreichbar: {error}") from error
 
     def accounts(self):

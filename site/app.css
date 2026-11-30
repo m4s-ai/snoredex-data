@@ -1,10 +1,5 @@
-/* Snoredex public site styles.
- *
- * Extracted from the page generator, which once embedded ~500 lines of CSS in a Python
- * string literal. Kept as a real stylesheet so it can be edited, diffed and linted.
- *
- * Project-relative paths support locally served checkouts and the GitHub Pages project path.
- */
+/* Snoredex public site styles: the collection table (index.html), with gallery.css on top for the
+ * gallery and card detail pages. */
 
 :root {
   color-scheme: light;
@@ -19,7 +14,6 @@
   --marketplace: #765100;
   --pending: #59636f;
   --contradicted: #9f2222;
-  --absent: #647082;
   --chip: #e3e8ee;
   --focus: #0b57b5;
 }
@@ -38,7 +32,6 @@
     --marketplace: #ffd166;
     --pending: #c4cbd4;
     --contradicted: #ff8b8e;
-    --absent: #8a96a5;
     --chip: #29313c;
     --focus: #8ab4ff;
   }
@@ -55,7 +48,7 @@ body {
 
 a { color: var(--accent); }
 a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible,
-summary:focus-visible, th button:focus-visible {
+summary:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
@@ -122,8 +115,6 @@ p { max-width: 78ch; }
 
 details.morefilters { margin-top: 10px; }
 details.morefilters > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
-.langgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; margin-top: 8px; }
-.langgrid .field select { min-width: 0; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .chip {
@@ -137,7 +128,6 @@ button.ghost {
 }
 .count { color: var(--muted); font-size: 13px; margin-top: 8px; }
 
-.tableframe { position: relative; }
 .tablewrap {
   overflow-x: auto; border: 1px solid var(--line); border-radius: 8px;
   overscroll-behavior-x: contain;
@@ -147,7 +137,6 @@ th, td {
   padding: 4px 5px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top;
   white-space: nowrap;
 }
-td small { white-space: normal; }
 thead th { position: sticky; top: 0; background: var(--panel); z-index: 2; white-space: nowrap; }
 th button.sort {
   background: none; border: 0; color: inherit; font: inherit; font-weight: 650;
@@ -168,7 +157,10 @@ tr.yearsep td {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .col-expansion { width: calc(10rem + 10px); min-width: calc(10rem + 10px); }
-.col-language { width: calc(8rem + 10px); min-width: calc(8rem + 10px); }
+.col-language {
+  width: calc(8rem + 10px); min-width: calc(8rem + 10px);
+  color: var(--confirmed); white-space: normal;
+}
 .col-rarity { width: calc(6.5rem + 10px); min-width: calc(6.5rem + 10px); }
 .col-artist { width: calc(7rem + 10px); min-width: calc(7rem + 10px); }
 .col-pattern { width: calc(4.75rem + 10px); min-width: calc(4.75rem + 10px); }
@@ -183,21 +175,20 @@ tr.yearsep td {
   overflow: visible; text-overflow: clip; white-space: normal; cursor: zoom-out;
 }
 
-/* Frozen identity pane (#124). Scrolling a 34-column table sideways used to carry the card's
- * identity off the left edge, leaving a screen of finish and evidence values with nothing saying
- * which printing they belong to. These five columns stay put instead.
+/* Frozen identity pane (#124). Scrolling the table sideways used to carry the card's identity off
+ * the left edge, leaving a screen of finish and evidence values with nothing saying which printing
+ * they belong to. These five columns stay put instead.
  *
  * They need explicit widths because each `left` is the sum of the widths before it — that is also
  * why they have to be the first five columns, and why the page template moved "No." up beside "Set".
  * The widths are declared once here and consumed by the offsets directly below.
  *
- * From 1024px only: the pane costs 458px, which is affordable on a laptop and absurd on a phone,
+ * From 1024px only: the pane costs 392px, which is affordable on a laptop and absurd on a phone,
  * where the narrow-breakpoint work carries the layout instead. The edge and shadow match the
  * already-pinned correction column on the right, so both frozen panes read the same way. */
 @media (min-width: 1024px) {
-  /* The pane totals 392px. It has to stay within what the matrix already had to spare: the suite
-   * asserts the whole 34-column table still fits a 2560px viewport, and a first attempt at 458px
-   * broke that by 49px. */
+  /* The pane has to stay within what the table has to spare: the suite asserts the whole table
+   * still fits a 2560px viewport, and a first attempt at 458px broke that by 49px. */
   th.img, td.img { width: 48px; min-width: 48px; }
   .col-release { width: 80px; min-width: 80px; }
   .col-card { width: 152px; min-width: 152px; }
@@ -270,7 +261,6 @@ tr.yearsep td {
   box-shadow: 0 18px 55px -16px rgba(0, 0, 0, .65);
   pointer-events: none;
 }
-.card-preview[hidden] { display: none; }
 .card-preview img { display: block; width: 100%; max-height: calc(100vh - 72px); object-fit: contain; border-radius: 6px; }
 .card-preview figcaption {
   overflow: hidden; padding: 6px 3px 1px; color: var(--muted);
@@ -300,27 +290,19 @@ tbody tr:hover td.corr { background: var(--panel); }
   border-radius: 4px; border: 1px solid var(--line); background: var(--panel);
   color: var(--muted); font-size: 11px; font-weight: 600;
 }
-.langcell { min-width: 1.8rem; width: 1.8rem; padding-inline: 2px; text-align: center; font-weight: 650; }
-.langcell button.sort { gap: 1px; }
 .lang-evidence-trigger {
   display: inline-grid; place-items: center; padding: 0; border: 0; background: transparent;
-  color: inherit; font: inherit; font-weight: inherit; line-height: 1; cursor: help;
+  color: inherit; font: inherit; font-weight: inherit; line-height: 1.3; text-align: left; cursor: help;
 }
-.lang-evidence-trigger:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.langcount { text-align: center; font-weight: 650; }
-.langcell.yes { color: var(--confirmed); }
-.langcell.no { color: var(--absent); }
 
 /* Evidence strength behind a confirmed language (#32). "Confirmed" is not one thing: an official
-   database entry and an uncorroborated owner attestation are both a tick. The provider, tier and
-   corroboration state are available from the cell title, the evidence control's accessible label,
-   and its touch/keyboard popover; this marks the one case a reader most needs to notice — a claim
-   with no public URL and no second source, which nobody can re-check by following a link.
+   database entry and an uncorroborated owner attestation are both confirmed. The provider, tier and
+   corroboration state are available from the evidence control's accessible label and its
+   touch/keyboard popover; this marks the one case a reader most needs to notice — a claim with no
+   public URL and no second source, which nobody can re-check by following a link.
    Deliberately an underline rather than a colour change, so it carries no contrast burden and
    stays visible to anyone who cannot distinguish the colours. */
-.legend-unverifiable,
-.col-language[data-unverifiable="true"] .lang-evidence-trigger > span,
-.col-language[data-unverifiable="true"] > span {
+.col-language[data-unverifiable="true"] .lang-evidence-trigger > span {
   border-bottom: 2px dotted currentColor;
   padding-bottom: 1px;
 }
@@ -330,13 +312,10 @@ tbody tr:hover td.corr { background: var(--panel); }
   background: var(--bg); color: var(--fg); box-shadow: 0 16px 42px -14px rgba(0, 0, 0, .65);
   font-size: 13px; line-height: 1.4; pointer-events: none;
 }
-.lang-evidence-popover[hidden] { display: none; }
 .language-legend {
   display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px;
   margin: 8px 0; color: var(--muted); font-size: 12px;
 }
-.language-legend .yes { color: var(--confirmed); font-weight: 750; }
-.language-legend .no { color: var(--absent); font-weight: 750; }
 
 .empty { padding: 28px; text-align: center; color: var(--muted); }
 
@@ -344,9 +323,6 @@ tbody tr:hover td.corr { background: var(--panel); }
 footer.sitefoot { border-top: 1px solid var(--line); margin-top: 40px; padding-top: 16px; color: var(--muted); font-size: 13px; }
 
 /* Evidence sources remain reachable through the same row disclosure at every viewport width. */
-.col-more { display: table-cell; }
-tr.rowdetail { display: none; }
-tr.rowdetail:not([hidden]) { display: table-row; }
 tr.rowdetail > td { white-space: normal; background: var(--panel); }
 .rowmore {
   padding: 4px 5px; border: 1px solid var(--control-line); border-radius: 5px;
@@ -360,7 +336,6 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
 }
 .rowdetail-list dt { color: var(--muted); font-weight: 600; }
 .rowdetail-list dd { margin: 0; white-space: normal; overflow-wrap: anywhere; }
-.rowdetail-list .detail-count { color: var(--muted); }
 .mobile-sort { display: none; }
 
 @media (max-width: 720px) {
@@ -369,15 +344,12 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   .card-preview-trigger img { width: 34px; max-height: 48px; }
   .field input, .field select { min-width: 110px; }
 
-  /* #121 — the 34-column matrix reduced to what identifies a printing and what the page is read
-   * for. Everything withdrawn here is restated by the per-row panel, so nothing becomes
-   * unreachable; the language matrix in particular conveys presence by column position, which a
-   * phone cannot show, and the panel names the confirmed languages instead. */
+  /* #121 — the table reduced to what identifies a printing and what the page is read for.
+   * Everything withdrawn here is restated by the per-row panel, so nothing becomes unreachable. */
   .col-release, .col-expansion, .col-rarity, .col-artist, .col-edition,
-  .col-pattern, .col-marking, .col-marking-role, .col-size, .col-distribution,
-  .langcount, .langcell { display: none; }
-  /* The retained columns keep the fixed widths meant for a 34-column desktop matrix, which alone
-   * overflowed a phone by ~530px. Here they wrap to the space available instead. */
+  .col-pattern, .col-marking, .col-marking-role, .col-size, .col-distribution { display: none; }
+  /* The retained columns would keep their fixed desktop widths and overflow a phone; here they
+   * wrap to the space available instead. */
   .col-card, .col-language, .col-evidence, .col-finish {
     width: auto; min-width: 0; white-space: normal;
   }
@@ -398,7 +370,6 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   .field input, .field select { width: 100%; min-width: 0; }
   .field input[type="number"] { width: 100%; }
   .field select[multiple] { width: 100%; }
-  .langgrid { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
 
   /* #128 — on a phone the reduced table becomes one card per physical printing. The existing row
    * remains the only DOM/data surface: rearranging its cells keeps sorting, correction links,
@@ -476,14 +447,14 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
     --bg: #fff; --fg: #000; --muted: #333; --line: #777; --control-line: #555;
     --panel: #f3f4f6; --accent: #000;
     --confirmed: #000; --marketplace: #000; --pending: #000; --contradicted: #000;
-    --absent: #333; --chip: #eee; --focus: #000;
+    --chip: #eee; --focus: #000;
   }
 
   /* ponytail: print is a seven-column summary; use TSV for the full matrix.
    * Add a dedicated print layout only if a full paper audit is needed. */
   header.masthead, main > section:not(#collection), .controls, details,
   .card-preview, .lang-evidence-popover, .language-legend,
-  td.corr, th.corr, .langcell, .secondary, td.img, th.img,
+  td.corr, th.corr, .secondary, td.img, th.img,
   .col-more, tr.rowdetail { display: none !important; }
 
   body { background: #fff; color: #000; font-size: 9pt; }
@@ -506,6 +477,3 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   a { color: #000; text-decoration: none; }
   section { padding-top: 12px; break-inside: auto; }
 }
-
-.col-language { color: var(--confirmed); white-space: normal; }
-.lang-evidence-trigger { text-align: left; line-height: 1.3; }

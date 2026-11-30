@@ -37,8 +37,9 @@ pull requests before planning. If the issue changes evidence, read
    and inspect the complete diff, preserving unrelated user changes.
 8. Commit on the task branch; push only when authorized. After the commit or push, run
    `python verification/publication_audit.py` again so P6 and P7 see the real history.
-9. Create or update the requested pull request: title and description around the final scope, the
-   linked issue, and the verification actually run. Close an issue only when its criteria are met.
+9. Create or update the pull request as AGENTS.md authorizes it: a draft, marked ready once the
+   local gate is green, with title and description around the final scope, the linked issue and
+   the verification actually run. Close an issue only when its criteria are met.
 
 Finish with the issue state, branch or PR, files changed, verification results, known pre-existing
 failures and any required owner or source input. Merge only on explicit instruction. Once the work
