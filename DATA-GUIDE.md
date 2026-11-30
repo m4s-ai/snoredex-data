@@ -78,15 +78,15 @@ current record. They qualify coverage, not the positive card records already ret
 schema is
 [`collector_catalogue.schema.json`](collector_catalogue.schema.json). `meta.catalogueFingerprint`
 hashes the whole document. Contract 1.1.0 added, without changing an existing value, the set
-fields derived from `data/sets.json`: on `localSets` the `baseSetCode`, the Cardmarket bookkeeping (`cardmarketSetCodes` through the legacy
-claims its printings cite, an x code included; `cardmarketVariantPrefix` and `variantOfLocalSetId` stay
-null since the x-sets are normalized away; never evidence), the
-`availabilityGroupId` of the sets joined by availability-merging relations and their
+fields derived from `data/sets.json`: on `localSets` the `baseSetCode`, the Cardmarket bookkeeping
+(`cardmarketSetCodes` through the legacy claims its printings cite, an x code included;
+`cardmarketVariantPrefix` and `variantOfLocalSetId` stay null since the x-sets are normalized away;
+never evidence), the `availabilityGroupId` of the sets joined by availability-merging relations and their
 `knownLocalizationIds` (a missing localization is unknown, never absent); on `setEditions` the
 `printedSetCode` and `localityMarker`, `availability` (`established`, `unresolved-placeholder`, or
 `not-printed` only beside an owner adjudication) and the `releaseSource` of its release event.
-`sortKey` still orders by `localSetCode`. An `itemId` is stored verbatim and never recomputed. No migration
-routes are published, so between two catalogue versions an item can be removed or re-keyed, and a
+`sortKey` still orders by `localSetCode`. An `itemId` is stored verbatim and never recomputed. No
+migration routes are published, so between two catalogue versions an item can be removed or re-keyed, and a
 consumer sees that as an id that is gone and one that is new.
 
 Items with `active: false` stay in the catalogue for traceability, but are excluded from the table
@@ -114,9 +114,13 @@ status, claim refs), `completenessStatus` and `completenessEvidence`, `imageAsse
 where reviewed. `releaseDate`, `releaseDatePrecision` and `releaseApproximate` appear only where the
 item's date differs from its set edition's. A run card is never dated before its own set edition
 (rule D2): an earlier date is another locality's start carried over; promos, distributions and
-distribution rarities are exempt. A date known only to its month is stored on the 1st
-with `releaseDatePrecision: month` and shown as that day (rule D1, owner decision #581); a year date stays the bare year. The table's `dateStatus` says how far to trust the day: `exact` is a source-stated day, `month` and `year` carry a placeholder day or none, `approximate` is a flagged estimate, `unknown` has no date. `meta` carries the data date (`dataAsOf`, bumped by
-hand with a data change) and frozen fields of the previous pipeline.
+distribution rarities are exempt. A date known only to its month is stored on the 1st with
+`releaseDatePrecision: month` and shown as that day (rule D1, owner decision #581); a year date stays
+the bare year. The table's `dateStatus` says how far to trust the day: `exact` is a source-stated
+day, `month` and `year` carry a placeholder day or none, `approximate` is a flagged estimate,
+`unknown` has no date. `meta` carries the data date (`dataAsOf`) and the page date
+(`siteGenerated`), both bumped by hand with a data change, and frozen fields of the previous
+pipeline.
 
 **`data/sets.json`** — `localizations` (locality-qualified languages: `WEST/es-ES` and
 `LATAM/es-419` are distinct; their `displayOrder` is the language order of the table and
@@ -137,26 +141,29 @@ set fields from two others (`setEditionCodes`, `releaseEvents`, see the catalogu
 `cardmarketVariantSets` and `localityMarkers` stay out of it.
 
 - `setEditionCodes` — the set code an edition prints, at most one record per `setEditionId`:
-  `printedSetCode` exactly as printed, without the regulation mark (`ma3 T`, `JTG DE`, `s2`,
-  `XY10` from a set-mark badge). The code font prints a lowercase letter as a small capital: read
-  the case from the letter's height against the digits (a letter at x-height is lowercase, one at
-  digit height uppercase), never from its shape, and only where the image is sharp enough to
-  compare them. A locality marker is told by its own glyph style, not by spacing (the F in
-  `sv2a F`, the C in `cs1D C`). A promo whose code box shows only PROMO takes its code from the collector number
-  (`S-P` from `030/S-P`, `SWSH` from `SWSH032`, `XY` from `XY179`; owner ruling 2026-11-15).
-  Where a card prints no code at all (the Wizards promo number `49`, Diamond & Pearl's set
-  symbol), only the collection owner may assign the recognized code (`WP`, `DP`), recorded as an
-  `owner-attestation`; without that ruling the edition has no record,
-  `printedBaseCode` only where the printed base differs from the set's `baseSetCode` (`JTG` on
-  `PPS8 JTG`), `localityMarker` (null: the card shows the code without a marker), and the proof:
-  `providerId`, `sourceRef` (`specimen:SPEC-nnnn` or null), `sourceUrl`, `evidence` (required, at
-  least 20 characters, without a specimen; null with one, whose observation is the evidence),
-  `corroborated` and `checkedAt`. PC1 holds the proof at tier 1-2, resting on a specimen, a URL or the
-  owner; PC2 holds the marker to the one registered for the edition's localization; PC3 holds a
-  cited specimen to the edition's language and to showing the code verbatim (it does not apply to an
-  owner attestation); PC4 holds the printed code to the base (printed or the set's) plus a space and
-  the marker; PC5 keeps markers and regulation marks out of a base code; PC6 lets a set
-  carry a `baseSetCode` only where an edition of it has a printed code.
+  `printedSetCode` exactly as printed, without the regulation mark (`ma3 T`, `JTG DE`, `s2`, `XY10`
+  from a set-mark badge); `printedBaseCode` only where the printed base differs from the set's
+  `baseSetCode` (`JTG` on `PPS8 JTG`); `localityMarker` (null: the card shows the code without a
+  marker); and the proof: `providerId`, `sourceRef` (`specimen:SPEC-nnnn` or null), `sourceUrl`,
+  `evidence` (required, at least 20 characters, without a specimen; null with one, whose
+  observation is the evidence), `corroborated` and `checkedAt`.
+
+  Reading the code: the code font prints a lowercase letter as a small capital, so read the case
+  from the letter's height against the digits (a letter at x-height is lowercase, one at digit
+  height uppercase), never from its shape, and only where the image is sharp enough to compare
+  them. A locality marker is told by its own glyph style, not by spacing (the F in `sv2a F`, the C
+  in `cs1D C`). A promo whose code box shows only PROMO takes its code from the collector number
+  (`S-P` from `030/S-P`, `SWSH` from `SWSH032`, `XY` from `XY179`; owner ruling 2026-11-15). Where a
+  card prints no code at all (the Wizards promo number `49`, Diamond & Pearl's set symbol), only
+  the collection owner may assign the recognized code (`WP`, `DP`), recorded as an
+  `owner-attestation`; without that ruling the edition has no record.
+
+  PC1 holds the proof at tier 1-2, resting on a specimen, a URL or the owner; PC2 holds the marker
+  to the one registered for the edition's localization; PC3 holds a cited specimen to the edition's
+  language and to showing the code verbatim (it does not apply to an owner attestation); PC4 holds
+  the printed code to the base (printed or the set's) plus a space and the marker; PC5 keeps
+  markers and regulation marks out of a base code; PC6 lets a set carry a `baseSetCode` only where
+  an edition of it has a printed code.
 
 - `releaseEvents` — the dated release of a set edition and its source. A `setEditions` record with
   a date names its `releaseEventId` and repeats the event's `releaseDate`, `releaseDatePrecision`
@@ -182,8 +189,8 @@ set fields from two others (`setEditionCodes`, `releaseEvents`, see the catalogu
   to the prefix plus the base code; V2 keeps any local set from carrying it.
 - `localityMarkers` — the marker a localization prints after the set code (`F` Traditional Chinese,
   `C` Simplified Chinese, `I` Indonesian, `T` Thai, `LA` Latin American Spanish, `EN`, `DE`, `FR`,
-  `IT`, `ES`, `PT` in the West), one per localization. A marker enters only with its proof: `sourceRef` cites a specimen of
-  that language whose observation shows the marker (rule LM1). A localization without a record has
+  `IT`, `ES`, `PT` in the West), one per localization. A marker enters only with its proof:
+  `sourceRef` cites a specimen of that language whose observation shows the marker (rule LM1). A localization without a record has
   no marker established, which does not mean it prints none.
 - `setRelationTypes` — the registry of relation types: `symmetric` (no direction; the pair is stored
   in id order), `mergesAvailability` (the two sets count as one for language availability),

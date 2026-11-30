@@ -8,90 +8,95 @@ specimen intake, never through this inbox. The service keeps the original bytes 
 included, in a private folder outside every Git checkout and publishes nothing. Each photo becomes a
 job folder named by the SHA-256 of its bytes, holding `photo.dng` or `photo.jpg` and `job.json` with
 `ownPhoto`, the file name, the hash, `receivedAt`, and once described `specimenHint`, `note` and
-`describedAt`. A job is its bytes: uploading the same photo again, described or not, is the same job.
+`describedAt`. A job is its bytes: uploading the same photo again, described or not, is the same
+job.
 
 **Page (owner decision, 2026-11-24).** The German page (`templates/index.html`, `static/`) has seven
-tabs instead of one long page: Hochladen, Fotos, Übersicht, Posts, Läufe, Statistik and Papierkorb. On a phone the
-tab bar sits at the bottom with an icon and a label, each tab at least 44 × 44 CSS px. From 48rem
-upward it moves beside the title, in a second row where seven do not fit. The tabs follow the WAI-ARIA tabs pattern: automatic activation,
-arrow keys, Home and End, one tab stop. Each tab has a hash (`#fotos`) for reload, back and links;
-the hash never equals the panel's id, so the browser neither scrolls nor focuses on load. Badges
-on the tabs count the photos without details, the drafts ready for Instagram, the waiting, running and failed intake runs and the trashed ones. The layout follows WCAG 2.2
-target sizes and impeccable.style guidance: 17 px body text at 1.5 line height, flat lists with
-dividers instead of nested cards, a visible focus outline, and no motion.
+tabs instead of one long page: Hochladen, Fotos, Übersicht, Posts, Läufe, Statistik and Papierkorb.
+On a phone the tab bar sits at the bottom with an icon and a label, each tab at least 44 × 44 CSS
+px. From 48rem upward it moves beside the title, in a second row where seven do not fit. The tabs
+follow the WAI-ARIA tabs pattern: automatic activation, arrow keys, Home and End, one tab stop. Each
+tab has a hash (`#fotos`) for reload, back and links; the hash never equals the panel's id, so the
+browser neither scrolls nor focuses on load. Badges on the tabs count the photos without details,
+the drafts ready for Instagram, the waiting, running and failed intake runs and the trashed ones.
+The layout follows WCAG 2.2 target sizes and impeccable.style guidance: 17 px body text at 1.5 line
+height, flat lists with dividers instead of nested cards, a visible focus outline, and no motion.
 
 Upload and card assignment are separate (owner decision, 2026-11-23). Hochladen takes any number of
 photos at once, without details, and sends them one by one with progress and a result per file; a
-bad file does not stop the rest. Fotos lists every job, newest first, with a preview (a DNG shows its embedded full-size
-preview), a link to a large view, its state ("ohne Angabe", "beschrieben" or "übernommen als
-SPEC-nnnn") and a form for the SPEC number, a short note or the exact printing picked from the
-catalogue (`itemId`), checked as the single upload always checked them. A printing is picked by
-its label, which names everything that tells variants apart (foil pattern, markings, a size other
-than standard) and carries the `itemId` where two printings would still read the same. Its views show all jobs,
-those without details, the unclassified ones (no printing yet) and those already filed. Saving writes `job.json`
-at once; a description can be corrected, the photo never changes. Previews are cached beside the job
-as `preview-400.jpg` and `preview-1600.jpg`, upright and without Exif. There is no access code (owner
-decision, 2026-11-23): the service is reachable only in the home network.
+bad file does not stop the rest. Fotos lists every job, newest first, with a preview (a DNG shows
+its embedded full-size preview), a link to a large view, its state ("ohne Angabe", "beschrieben" or
+"übernommen als SPEC-nnnn") and a form for the SPEC number, a short note or the exact printing
+picked from the catalogue (`itemId`), checked as the single upload always checked them. A printing
+is picked by its label, which names everything that tells variants apart (foil pattern, markings, a
+size other than standard) and carries the `itemId` where two printings would still read the same.
+Its views show all jobs, those without details, the unclassified ones (no printing yet) and those
+already filed. Saving writes `job.json` at once; a description can be corrected, the photo never
+changes. Previews are cached beside the job as `preview-400.jpg` and `preview-1600.jpg`, upright and
+without Exif. There is no access code (owner decision, 2026-11-23): the service is reachable only in
+the home network.
 
 **Card corners (#657).** A job with a printing gets "Ecken festlegen". The inbox suggests the card
 corners with `corners.py`: long straight edges paired into quads of the card's shape, without a
-trained model (OpenCV and NumPy; measured in #655, within about 1 % of the card width for one card on
-a dark backdrop). The suggestion is cached beside the job as `corners-suggested.json`. With several
-cards on the photo the owner taps the right one; with none found, a card-shaped frame in the middle
-is the start. The owner drags the four handles on the photo, at least 44 × 44 px, with a loupe beside
-the corner under the thumb, or moves them with the arrow keys (Shift for large steps), and sees the
-post's title image those corners make. "Ecken freigeben" writes `corners` (four `[x, y]` pairs,
-clockwise from top left in the upright full-size photo, the coordinates intake uses) and
-`cornersApprovedAt` into `job.json`. The corners must lie inside the photo, run clockwise and frame a
-card at least 600 px wide, as the gallery needs. Another printing drops the approval; a filed job
+trained model (OpenCV and NumPy; measured in #655, within about 1 % of the card width for one card
+on a dark backdrop). The suggestion is cached beside the job as `corners-suggested.json`. With
+several cards on the photo the owner taps the right one; with none found, a card-shaped frame in the
+middle is the start. The owner drags the four handles on the photo, at least 44 × 44 px, with a
+loupe beside the corner under the thumb, or moves them with the arrow keys (Shift for large steps),
+and sees the post's title image those corners make. "Ecken freigeben" writes `corners` (four `[x,
+y]` pairs, clockwise from top left in the upright full-size photo, the coordinates intake uses) and
+`cornersApprovedAt` into `job.json`. The corners must lie inside the photo, run clockwise and frame
+a card at least 600 px wide, as the gallery needs. Another printing drops the approval; a filed job
 keeps its corners in the catalogue. Without OpenCV the inbox suggests nothing and the owner drags
 from the middle.
 
 **Agent corners (#710).** On the stand photos the edge search frames the stand or the backdrop
-instead of the card. Measured on 28 owner approvals on 28.11.2026, it hit none of 16 stand photos. So
-an agent working from its app suggests the corners: Claude, or ChatGPT/Codex. No API key is involved
-(owner, 28.11.2026). Following `.agents/skills/snoredex-inbox-corners`, the agent fetches the waiting
-photos with `agent_corners.py pending`. It reads each card's corners off a per-cent grid and sends them
-with `agent_corners.py submit`. `corners.refine` snaps each side to the card's edge, searching only
-within 7 % of the card width of the agent's side, on a slightly blurred image so a woven backdrop's
-texture does not win. A side keeps the agent's line when fewer than half its cross-sections agree on
-an edge, or when the edge turns more than about six degrees against it. Measured on the 28 owner
-approvals, frames off by up to 6 % land within 2 % of the card width in 22 of 28. On the first live
-batch, Claude's readings from four-photo sheets were up to 6 % off at the bottom edge. The frame is stored as `corners-agent.json` with the agent's name. The editor starts
+instead of the card. Measured on 28 owner approvals on 28.11.2026, it hit none of 16 stand photos.
+So an agent working from its app suggests the corners: Claude, or ChatGPT/Codex. No API key is
+involved (owner, 28.11.2026). Following `.agents/skills/snoredex-inbox-corners`, the agent fetches
+the waiting photos with `agent_corners.py pending`. It reads each card's corners off a per-cent grid
+and sends them with `agent_corners.py submit`. `corners.refine` snaps each side to the card's edge,
+searching only within 7 % of the card width of the agent's side, on a slightly blurred image so a
+woven backdrop's texture does not win. A side keeps the agent's line when fewer than half its
+cross-sections agree on an edge, or when the edge turns more than about six degrees against it.
+Measured on the 28 owner approvals, frames off by up to 6 % land within 2 % of the card width in 22
+of 28. On the first live batch, Claude's readings from four-photo sheets were up to 6 % off at the
+bottom edge. The frame is stored as `corners-agent.json` with the agent's name. The editor starts
 from it and says "Von <Agent> vorgeschlagen". The inbox's own suggestions stay a choice beside it.
 Approving stays the owner's.
 
-The printing is suggested the same way (#710). Following `.agents/skills/snoredex-inbox-items`, the agent
-fetches the photos without a printing with `agent_items.py pending`, reads the card, looks up the
-catalogue's candidates with `agent_items.py find` and sends one to five itemIds, the best first, with what
-it read, by `agent_items.py submit`. The suggestion is stored as `item-agent.json`. The photo then shows
-"Von <Agent> vorgeschlagen" with the reading and one button per candidate. The field is never prefilled,
-so saving a note cannot assign a suggestion unseen: a pick fills the field and only "Speichern" assigns it. The photos
-tab's view "Druck von KI vorgeschlagen" lists these photos and the tab's count includes them.
+The printing is suggested the same way (#710). Following `.agents/skills/snoredex-inbox-items`, the
+agent fetches the photos without a printing with `agent_items.py pending`, reads the card, looks up
+the catalogue's candidates with `agent_items.py find` and sends one to five itemIds, the best first,
+with what it read, by `agent_items.py submit`. The suggestion is stored as `item-agent.json`. The
+photo then shows "Von <Agent> vorgeschlagen" with the reading and one button per candidate. The
+field is never prefilled, so saving a note cannot assign a suggestion unseen: a pick fills the field
+and only "Speichern" assigns it. The photos tab's view "Druck von KI vorgeschlagen" lists these
+photos and the tab's count includes them.
 
 **Number check (#658).** On approval the inbox reads the collector number from the bottom of the
 card face those corners frame, with Tesseract offline (`number_check.py`: two readings, grey and
 binarized, in the printing's language and English), and stores `numberCheck` (`result`, `expected`,
-`read`, `itemId`, `checkedAt`) in `job.json`. It is a guard, never evidence. A number that contradicts
-the printing (`mismatch`, e.g. read `067/080` for `066/080`) shows on the job and stops intake until
-the owner corrects the printing or presses "Zuordnung stimmt trotzdem" (`numberConfirmedAt`). A number
-it cannot read (`unreadable`), or no Tesseract at all (`unavailable`), stops nothing. A new frame is
-read again and needs a new confirmation; another printing drops the check. It cannot tell apart
-variants with the same number, and it does not check the set code (read in only 18 % in #655).
-On the Homelab the container needs `tesseract-ocr` with the language packs of the collection
-(`tesseract-ocr-jpn`, `-deu`, `-chi-sim`, `-kor`, `-fra`, `-ita`, `-spa`, `-ind`, …); `TESSERACT` names
-another binary.
+`read`, `itemId`, `checkedAt`) in `job.json`. It is a guard, never evidence. A number that
+contradicts the printing (`mismatch`, e.g. read `067/080` for `066/080`) shows on the job and stops
+intake until the owner corrects the printing or presses "Zuordnung stimmt trotzdem"
+(`numberConfirmedAt`). A number it cannot read (`unreadable`), or no Tesseract at all
+(`unavailable`), stops nothing. A new frame is read again and needs a new confirmation; another
+printing drops the check. It cannot tell apart variants with the same number, and it does not check
+the set code (read in only 18 % in #655). On the Homelab the container needs `tesseract-ocr` with
+the language packs of the collection (`tesseract-ocr-jpn`, `-deu`, `-chi-sim`, `-kor`, `-fra`,
+`-ita`, `-spa`, `-ind`, …); `TESSERACT` names another binary.
 
 **Trash (owner decision, 2026-11-24).** A job that has not been filed as a specimen can be moved to
-the trash after a confirmation. The trash is the folder `.trash` inside the data folder: intake reads
-only job folders named by their hash, so it never sees it. A trashed job can be restored, or deleted
-for good at once after a second confirmation; after 30 days it is deleted for good on its own. A
-filed job is never lost here: its archive copy is already in the public photo archive, and taking
-back a SPEC is a catalogue change. The same check guards all three ways a job goes: into the trash,
-for good from it, and the 30-day sweep. A job intake files after it was trashed stays there until it
-is restored. Each check reads the checkout as it is at that moment. Uploading a deleted photo again
-makes it a new job. Deleting needs the catalogue (below); without it the inbox cannot tell whether a
-photo was filed, so it neither deletes nor empties the trash.
+the trash after a confirmation. The trash is the folder `.trash` inside the data folder: intake
+reads only job folders named by their hash, so it never sees it. A trashed job can be restored, or
+deleted for good at once after a second confirmation; after 30 days it is deleted for good on its
+own. A filed job is never lost here: its archive copy is already in the public photo archive, and
+taking back a SPEC is a catalogue change. The same check guards all three ways a job goes: into the
+trash, for good from it, and the 30-day sweep. A job intake files after it was trashed stays there
+until it is restored. Each check reads the checkout as it is at that moment. Uploading a deleted
+photo again makes it a new job. Deleting needs the catalogue (below); without it the inbox cannot
+tell whether a photo was filed, so it neither deletes nor empties the trash.
 
 **Overview (#641).** With `--repo` pointing at a checkout of snoredex-data `main`, the page lists
 every active printing with the furthest stage its own photo has reached: no own photo, uploaded and
@@ -119,8 +124,8 @@ corners stored in `postCorners`, into `.drafts` inside the data folder (#678):
   already built for their current inputs.
 - **One draft per fingerprint.** `instagram_package.py SPEC --fingerprint` hashes what the draft is
   made of: its photographs' SHA-256, the printing's record, its set edition, local set and
-  localization, the share row (short link, corners, carousel), every module of the checkout the exporter
-  loads (`gallery_prepare.py` for the cover included) and Pillow's version. A change to
+  localization, the share row (short link, corners, carousel), every module of the checkout the
+  exporter loads (`gallery_prepare.py` for the cover included) and Pillow's version. A change to
   another printing rebuilds nothing; a change to this one, or a pulled fix to the cover (#691),
   rebuilds it once it is opened. The inbox asks for the fingerprint again only after the catalogue
   files or the code changed.
@@ -131,26 +136,26 @@ Keep the photo checkout current (`git pull`), like the catalogue. A carousel sho
 order, each with its own alt text.
 
 **Posting (#646, owner decisions 2026-11-24).** With `--uploader` pointing at the owner's upload
-service and its key in the environment variable `UPLOADER_KEY` (never in a file, the repository
-or a log), each draft offers the SnoreDex accounts on Instagram, Facebook and Threads, all
-preselected, and a time; the uploader's other accounts never appear and cannot be posted to (owner decision
-2026-11-25). The list shows at once; an opened draft's send form follows when the uploader names the accounts. Only the owner's
-click, after a confirmation, posts: "Jetzt posten" at once, "Einplanen" at the chosen time. The
-order freezes the draft the owner saw in `.posts/<SPEC>/` inside the data folder, so a later catalogue
-change never alters it; a draft that changed since the page loaded is refused. A queue thread sends
-every due order: it uploads the images to the uploader, which serves them to Meta under an
-unguessable URL, and starts one job per account. Orders live on disk, so a scheduled post survives a
-restart. Every job carries a `clientRef` the uploader deduplicates on, so a restart between sending
-and recording never posts twice. The page shows each account's state and permalink. The Posts tab and
-the overview show “Teilweise veröffentlicht” after the first successful target, then “gepostet” once
-all selected targets have published. Partial posts stay under “Offen” in the Posts tab. Every post
-with a target still to go is listed above the Posts tab with its time and accounts, soonest first,
-carries the badge “eingeplant” (“wird gesendet” once due), comes first in each view it belongs to
-and has a view “Eingeplant” of its own. A job that failed
-before publishing shows its reason and can be sent again, as a new attempt. A planned order can be
-taken back until it goes; a sent post cannot. One order per draft. The queue touches only accounts
-still to send or still running: a published or failed one costs no call to the uploader and no write,
-and an order is written only when one of its accounts changed. An `order.json` that cannot be read is
+service and its key in the environment variable `UPLOADER_KEY` (never in a file, the repository or a
+log), each draft offers the SnoreDex accounts on Instagram, Facebook and Threads, all preselected,
+and a time; the uploader's other accounts never appear and cannot be posted to (owner decision
+2026-11-25). The list shows at once; an opened draft's send form follows when the uploader names the
+accounts. Only the owner's click, after a confirmation, posts: "Jetzt posten" at once, "Einplanen"
+at the chosen time. The order freezes the draft the owner saw in `.posts/<SPEC>/` inside the data
+folder, so a later catalogue change never alters it; a draft that changed since the page loaded is
+refused. A queue thread sends every due order: it uploads the images to the uploader, which serves
+them to Meta under an unguessable URL, and starts one job per account. Orders live on disk, so a
+scheduled post survives a restart. Every job carries a `clientRef` the uploader deduplicates on, so
+a restart between sending and recording never posts twice. The page shows each account's state and
+permalink. The Posts tab and the overview show “Teilweise veröffentlicht” after the first successful
+target, then “gepostet” once all selected targets have published. Partial posts stay under “Offen”
+in the Posts tab. Every post with a target still to go is listed above the Posts tab with its time
+and accounts, soonest first, carries the badge “eingeplant” (“wird gesendet” once due), comes first
+in each view it belongs to and has a view “Eingeplant” of its own. A job that failed before
+publishing shows its reason and can be sent again, as a new attempt. A planned order can be taken
+back until it goes; a sent post cannot. One order per draft. The queue touches only accounts still
+to send or still running: a published or failed one costs no call to the uploader and no write, and
+an order is written only when one of its accounts changed. An `order.json` that cannot be read is
 logged under its SPEC and shown at its own post; the other orders go on (#676).
 
 Uploader failures include the HTTP method and API path, for example
@@ -163,16 +168,17 @@ platform (`instagramPosts`, `facebookPosts`, `threadsPosts`), freezes a batch in
 `.work/permalinks/intake-run.json`, and imports it in the runner's own checkout. The mounted
 catalogue checkout stays read-only. It validates the complete result before replacing `social.json`,
 runs `regen.py`, commits, audits the commit, and opens or reuses a data PR through the same branch
-and exact-head required-check guards as intake. A failed or still-running target contributes no link;
-a broken order is logged under its SPEC and the others go on. Repeated links are added only once.
+and exact-head required-check guards as intake. A failed or still-running target contributes no
+link; a broken order is logged under its SPEC and the others go on. Repeated links are added only
+once.
 
 A restart or lost response resumes the saved batch and its PR. Targets published meanwhile join the
 next batch. Once the unchanged batch is on main, subsequent checks make no Git/API call or write.
 Errors and the PR number/head remain beside the batch; a failure is retried on the next worker turn.
 This starts no post and no immediate Pages run. It marks merged links for the next common nightly
-deployment (D06, #679). `sync` brings them into the inbox sooner. Their public data, short-link target
-and preview are reconciled after the common deployment. The phone/test-account acceptance in #646
-remains separate.
+deployment (D06, #679). `sync` brings them into the inbox sooner. Their public data, short-link
+target and preview are reconciled after the common deployment. The phone/test-account acceptance in
+#646 remains separate.
 
 Without a runner, the existing local import from the data folder or its read-only share is available
 for an authorized data PR (AGENTS.md):
@@ -186,9 +192,11 @@ A JPEG is decoded completely. A DNG is checked at header level only (a TIFF whos
 
 | Request | Does |
 |---|---|
+| `GET /version` | the running code, the mounted checkouts and the tools (#666, #681) |
 | `POST /uploads` | one photo as `application/octet-stream`; 201 new, 200 already there |
 | `GET /jobs` | every job, newest first |
 | `GET /runs` | every intake run the jobs record, newest first, and the last nightly round (#685) |
+| `POST /jobs/<id>/intake` | "Übernehmen": queues the job for the intake run, 202; 409 when it is not ready or already running, 503 without a runner |
 | `GET /jobs/<id>/preview?size=400\|1600` | the cached preview JPEG |
 | `POST /jobs/<id>` | JSON `{"specimen", "note", "itemId"}`: saves the description; another printing drops approved corners |
 | `GET /jobs/<id>/corners` | the photo's upright size, the suggested card quads and the approved corners |
@@ -229,11 +237,11 @@ Homelab) makes it reachable in the home network on port 8765 (`--port`). Uploads
 `docker/` holds the manifest the Homelab runs:
 
 - `Dockerfile` builds one image from the repository root.
-  - **Contents:** Python 3.12, the inbox's packages (OpenCV and NumPy for the corners), Tesseract with
-    the collection's languages for the number check, and git.
+  - **Contents:** Python 3.12, the inbox's packages (OpenCV and NumPy for the corners), Tesseract
+    with the collection's languages for the number check, and git.
   - **Fixed tools** (#681, owner decision D04): the base image is named by its digest, and
-    `requirements.lock` pins every Python package, dependencies included; `requirements.txt` keeps the
-    ranges the lock is chosen from. `toolchain.json` records the rest of the accepted state: the
+    `requirements.lock` pins every Python package, dependencies included; `requirements.txt` keeps
+    the ranges the lock is chosen from. `toolchain.json` records the rest of the accepted state: the
     Python version of that base, Tesseract's version and the languages. Debian's packages, Tesseract
     among them, follow bookworm's updates and are not pinned.
   - **Repository code:** the image holds only the code the inbox runs or imports.
@@ -246,9 +254,10 @@ Homelab) makes it reachable in the home network on port 8765 (`--port`). Uploads
     snoredex-photos (branch `main`) read-only under `/checkouts`.
   - The inbox notices a changed catalogue by itself.
   - A change to the inbox's own code or requirements needs a rebuild.
-- `env.example` lists the settings. Copy it to `.env` beside `compose.yaml`; Git ignores that file. It
-  holds the three host paths, `PUID`/`PGID`, the port and, for posting, `UPLOADER_URL` and
-  `UPLOADER_KEY`. The key reaches the inbox only through the environment.
+- `env.example` lists the settings. Copy it to `.env` beside `compose.yaml`; Git ignores that file.
+  It holds the three host paths, `PUID`/`PGID`, the port, the sync interval, for posting
+  `UPLOADER_URL` and `UPLOADER_KEY`, and for the intake run `INTAKE_GITHUB_TOKEN` and
+  `PHOTOS_DEPLOY_KEY_FILE` (below). Keys reach the inbox only through the environment.
 
 ```console
 git clone https://github.com/m4s-ai/snoredex-data /srv/snoredex/snoredex-data
@@ -277,20 +286,20 @@ update it must name the merged commit and say `Code aktuell`. It shows:
   checkout carries other inbox code (`scripts/`, `verification/photo_inbox/`, `verification/*.py`)
   than the running image. It says `Code aktuell` when it does not.
 - **Werkzeuge:** `Werkzeuge wie abgenommen` when Python, every locked package, Tesseract and its
-  languages are the accepted ones; else `Werkzeuge weichen ab`, with the differences under `tools` in
-  `/version`. In the container, `docker compose exec inbox python verification/photo_inbox/toolchain.py`
-  prints them.
+  languages are the accepted ones; else `Werkzeuge weichen ab`, with the differences under `tools`
+  in `/version`. In the container, `docker compose exec inbox python
+  verification/photo_inbox/toolchain.py` prints them.
 
 **Rollback** is the owner's decision. Building an earlier accepted commit restores its tools: the
-same base by digest and the same locked packages. Only a Debian package can have moved since, and the
-version line shows it. A renewed lock or base is its own change, with the inbox suites and the
+same base by digest and the same locked packages. Only a Debian package can have moved since, and
+the version line shows it. A renewed lock or base is its own change, with the inbox suites and the
 image's smoke test, never a side effect.
 
 The workflow `Inbox image` builds the image on every pull request that touches the inbox. It checks
 Tesseract's languages, that the image has the accepted tools (`toolchain.py --check`) and the number
-guard's tests, starts the inbox against the repository and runs `docker/smoke.py` inside it. The smoke
-test covers the page, the catalogue, suggested corners, a printed number read, and a version line
-naming the commit just built with the accepted tools.
+guard's tests, starts the inbox against the repository and runs `docker/smoke.py` inside it. The
+smoke test covers the page, the catalogue, suggested corners, a printed number read, and a version
+line naming the commit just built with the accepted tools.
 
 ## Intake access
 
@@ -341,34 +350,35 @@ python verification/photo_inbox/intake.py I:\<job> --photos <photo checkout> [--
   finish, edition or marking, neither read nor copied from the printing. The printing's source row
   cites it with the provider `owner-attestation`.
 - The photo's archive copy comes from `derive.py`. Bytes that are already registered stop the run
-  with their SPEC. A copy that an interrupted run pushed but never recorded is found again by its bytes
-  and reused. Otherwise the next number after `origin/main` and the photo archive is reserved by pushing
-  the copy; when another intake pushed first, the run takes the next one.
+  with their SPEC. A copy that an interrupted run pushed but never recorded is found again by its
+  bytes and reused. Otherwise the next number after `origin/main` and the photo archive is reserved
+  by pushing the copy; when another intake pushed first, the run takes the next one.
 - Preview and gallery images come from the approved corners, with the gallery workflow's own encoder
-  (`gallery_prepare.webp_renditions` and `png_preview`, #680): WebP at 240, 480 and up to 1200 px and a
-  360 px PNG preview carrying the source's ICC profile, so the same face gives the same bytes on both
-  paths. They replace the item's image unless that already is an owner photograph, which the item
-  keeps. A new share row records the corners as `postCorners`. A photo of a printing that keeps its
-  owner photograph is a further piece of evidence only (owner decision D03, #675): exactly one SPEC, no
-  share row, no short link. It becomes a carousel candidate only when the owner picks it (#646).
+  (`gallery_prepare.webp_renditions` and `png_preview`, #680): WebP at 240, 480 and up to 1200 px
+  and a 360 px PNG preview carrying the source's ICC profile, so the same face gives the same bytes
+  on both paths. They replace the item's image unless that already is an owner photograph, which the
+  item keeps. A new share row records the corners as `postCorners`. A photo of a printing that keeps
+  its owner photograph is a further piece of evidence only (owner decision D03, #675): exactly one
+  SPEC, no share row, no short link. It becomes a carousel candidate only when the owner picks it
+  (#646).
 - Then `regen.py --photos`, which checks the model once together with the photo archive's originals
   (#677), and a commit on `intake/SPEC-nnnn`. `--pr` pushes it and opens the pull request, which is
   merged on green CI (AGENTS.md). `--dry-run` writes nothing.
-- It prints the branch. `--result` also writes what was filed as JSON: `branch`, `specimen`, `itemId`
-  and `keeps`, the owner photo's SPEC the printing keeps, or `null`.
+- It prints the branch. `--result` also writes what was filed as JSON: `branch`, `specimen`,
+  `itemId` and `keeps`, the owner photo's SPEC the printing keeps, or `null`.
 
 ## Intake run on the Homelab (#659)
 
-`runner.py` runs the chain in the inbox container, without an agent. The **Übernehmen** button starts
-an individual run immediately. At 03:00 UTC the nightly round groups ready jobs and resumes failed
-batches (D05/D06, owner decisions of 2026-11-26 in #679). A job is ready when it has its printing,
-approved corners and no unconfirmed number mismatch, and is not filed yet; a failed delivery of a
-filed job is ready to resume too.
+`runner.py` runs the chain in the inbox container, without an agent. The **Übernehmen** button
+starts an individual run immediately. At 03:00 UTC the nightly round groups ready jobs and resumes
+failed batches (D05/D06, owner decisions of 2026-11-26 in #679). A job is ready when it has its
+printing, approved corners and no unconfirmed number mismatch, and is not filed yet; a failed
+delivery of a filed job is ready to resume too.
 
 An individual button run follows these steps:
 
-1. `intake.py` files the job in the run's own clones (`.work/` in the data folder) and hands its result
-   over with `--result`. The run then pushes the branch and opens its pull request.
+1. `intake.py` files the job in the run's own clones (`.work/` in the data folder) and hands its
+   result over with `--result`. The run then pushes the branch and opens its pull request.
 2. The pull request is merged at the head the run pushed, once every check main's ruleset requires
    (`gate (ubuntu-latest)`, `gate (windows-latest)`) passed there (#674). Another green check never
    stands in for a required one, and a check still running, required or not, is waited for (#890's
@@ -378,8 +388,8 @@ An individual button run follows these steps:
    (`scripts/publish.py`); otherwise nothing is deployed (#675).
 4. `Provision Snoredex short links` runs for the printing; its verified alias is read from the run's
    artifact.
-5. A second pull request records the alias in `data/social.json` and is merged on green CI. Once `sync`
-   has pulled main, the Posts tab shows the draft.
+5. A second pull request records the alias in `data/social.json` and is merged on green CI. Once
+   `sync` has pulled main, the Posts tab shows the draft.
 
 A further piece of evidence (`keeps` in the result) ends after step 3: no short link, no second pull
 request, and the printing's image and share row stay as they are.
@@ -397,18 +407,17 @@ request, and the printing's image and share row stay as they are.
   keeps its number. Two red CI heads for the same tree stop further attempts at that tree, with the
   failing check named on each job. Once the intake PR has merged, a retry resumes the remaining
   delivery steps.
-- The next nightly round also collects failed individual filings with an unmerged PR, including
-  the open intake PRs from the night of 29 November. It uses their existing frozen approvals and
-  archived SPECs. Once those records are on `main` through the batch, it closes the superseded PRs
-  with a link to the batch PR. It deletes an old branch only at its recorded runner head and after
-  checking that its unmerged history belongs to the runner. A pre-#672 filing without a frozen
-  approval continues on its original path. Tapping “Übernehmen” on a fresh job still starts an
-  immediate individual run.
+- The nightly round also collects failed individual filings with an unmerged PR. It uses their
+  existing frozen approvals and archived SPECs. Once those records are on `main` through the batch,
+  it closes the superseded PRs with a link to the batch PR. It deletes an old branch only at its
+  recorded runner head and after checking that its unmerged history belongs to the runner. A
+  pre-#672 filing without a frozen approval continues on its original path. Tapping “Übernehmen” on
+  a fresh job still starts an immediate individual run.
 - The successfully merged cohort gets one common initial Pages run if it changed public files.
   Its run ID stays on the batch and each job. The public social rows, card metadata and exact own
   preview bytes are checked against the prepared checkout before alias work starts.
 - Already recorded verified aliases are reused and marked `aliasReused`; they consume no YOURLS
-  dispatch. Missing aliases are checked in groups of at most ten distinct item IDs (three until #679). Both the
+  dispatch. Missing aliases are checked in groups of at most ten distinct item IDs. Both the
   single-object and list artifact formats are checked against the frozen group, expected keyword,
   exact card target and verified public redirect. An item-local failure does not discard its
   neighbours' results, even when the workflow failed.
@@ -427,27 +436,28 @@ request, and the printing's image and share row stay as they are.
   again. Empty rounds with nothing pending publish nothing.
 - A batch stopped by an outage starts again by itself, twice, 15 minutes apart (owner decision,
   2026-11-30). An outage is GitHub, the network or the site not answering, or answering 404 or 5xx.
-  Red CI, a refused photo, a catalogue conflict or a failed public check wait for „Erneut versuchen“.
-  A start by the owner or the nightly round grants the two retries again. A restart of the inbox
-  drops a pending retry; the next nightly round takes the batch up.
+  Red CI, a refused photo, a catalogue conflict or a failed public check wait for „Erneut
+  versuchen“. A start by the owner or the nightly round grants the two retries again. A restart of
+  the inbox drops a pending retry; the next nightly round takes the batch up.
 
 The shared round's record and its per-group `alias-<n>/intake-run.json` distinguish completed work
 from reused aliases. The Läufe tab links each job to its deployment and alias verification run and
 labels reused aliases. The real Homelab acceptance remains separate from the local simulated
 ten-photo test. An inbox-code change still needs the owner/Hermes update described above.
 
-**Läufe (#685).** The tab lists every run from the jobs' `intake-run.json`, newest first, in three groups:
-waiting or running, failed, done. Each run shows a thumbnail that jumps to its photo, its SPEC and
-printing, where it came from (the button or the nightly round), its start and end, the step it is at or
-stopped at and the steps done, and links to its intake PR, its alias PR and its short link. A failed one
-shows the error the run stored and "Erneut versuchen", the same `POST /jobs/<id>/intake` as on the
-photo. A retry of a filing whose intake PR never merged files it again on the current main, with the
-frozen approval and the same SPEC, and replaces only the run's own commit on that PR: a red check or a
-conflict on the old head is never retried in place. Above them stands the last nightly round with the number of jobs it started; without a runner
-the tab says so. It reads only; the run records `origin`, `queuedAt`, `startedAt` and `finishedAt` for
-it, the night `.work/nightly.json`. The Pages link identifies the latest known dispatch, including
-failed attempts. The completed steps show whether publication succeeded. Approvals, pushed commits
-and request tokens stay off the page.
+**Läufe (#685).** The tab lists every run from the jobs' `intake-run.json`, newest first, in three
+groups: waiting or running, failed, done. Each run shows a thumbnail that jumps to its photo, its
+SPEC and printing, where it came from (the button or the nightly round), its start and end, the step
+it is at or stopped at and the steps done, and links to its intake PR, its alias PR and its short
+link. A failed one shows the error the run stored and "Erneut versuchen", the same `POST
+/jobs/<id>/intake` as on the photo. A retry of a filing whose intake PR never merged files it again
+on the current main, with the frozen approval and the same SPEC, and replaces only the run's own
+commit on that PR: a red check or a conflict on the old head is never retried in place. Above them
+stands the last nightly round with the number of jobs it started; without a runner the tab says so.
+It reads only; the run records `origin`, `queuedAt`, `startedAt` and `finishedAt` for it, the night
+`.work/nightly.json`. The Pages link identifies the latest known dispatch, including failed
+attempts. The completed steps show whether publication succeeded. Approvals, pushed commits and
+request tokens stay off the page.
 
 The job shows each step, and when a step fails, the reason. The run writes every finished step to
 `intake-run.json` beside the job, so a new start, by the button or the night, carries on where it
@@ -455,17 +465,18 @@ stopped:
 
 - `intake.py` finds its archive copy again by its bytes.
 - An open pull request is reused, and a merged one gets no new action.
-- The branch on GitHub is reused when it holds the same files, and replaced only when it holds a commit
-  this run pushed, with a lease on exactly that commit. Anything else on it is someone's: it stays, and
-  the run stops (#674). The run checks the head itself and does not rely on native auto-merge.
+- The branch on GitHub is reused when it holds the same files, and replaced only when it holds a
+  commit this run pushed, with a lease on exactly that commit. Anything else on it is someone's: it
+  stays, and the run stops (#674). The run checks the head itself and does not rely on native
+  auto-merge.
 - An alias already on main is not recorded again.
-- `Publish site` and `Provision Snoredex short links` are dispatched once and followed by the id of the
-  run GitHub started (#673), never by its start time, so a foreign run of the same workflow decides
-  nothing. The id is written beside the job: a new start waits for that same run.
-- The dispatch is written down before GitHub hears of it, with a request token the run carries in its
-  title (`run-name`). An answer lost on the way is found again by that token. A new dispatch follows
-  only a run that clearly failed, or once GitHub lists every run since the dispatch, ten minutes on,
-  and none carries the token. Until then the job says it is unresolved.
+- `Publish site` and `Provision Snoredex short links` are dispatched once and followed by the id of
+  the run GitHub started (#673), never by its start time, so a foreign run of the same workflow
+  decides nothing. The id is written beside the job: a new start waits for that same run.
+- The dispatch is written down before GitHub hears of it, with a request token the run carries in
+  its title (`run-name`). An answer lost on the way is found again by that token. A new dispatch
+  follows only a run that clearly failed, or once GitHub lists every run since the dispatch, ten
+  minutes on, and none carries the token. Until then the job says it is unresolved.
 
 A restart of the container marks a cut-off run as interrupted.
 
@@ -474,20 +485,22 @@ button or the night, freezes the photo's hash, its printing and its corners in `
 
 - Intake starts only when the job still has the frozen printing and corners; otherwise the run stops
   before anything is filed.
-- Before the short link and again before the alias pull request, the run checks on main that its SPEC
-  is filed for the frozen printing. A different or no unique printing stops the run there.
+- Before the short link and again before the alias pull request, the run checks on main that its
+  SPEC is filed for the frozen printing. A different or no unique printing stops the run there.
 - A run from before the freeze takes the printing main filed its SPEC for.
 - The run records which printing a short link was verified for. The alias pull request verifies the
-  link again when that printing is unknown or another one, so a row never gets another printing's link.
-- The page closes the printing field and the corners from the queue on. A run that stops before filing
-  opens them again, and the next start freezes the corrected approval. Once the SPEC is filed they stay
-  closed: a wrong assignment is then corrected in the catalogue.
+  link again when that printing is unknown or another one, so a row never gets another printing's
+  link.
+- The page closes the printing field and the corners from the queue on. A run that stops before
+  filing opens them again, and the next start freezes the corrected approval. Once the SPEC is filed
+  they stay closed: a wrong assignment is then corrected in the catalogue.
 
 Access stays in the Homelab's environment only (owner decision, 2026-11-24, #654):
 
-- `INTAKE_GITHUB_TOKEN`: a fine-grained token for snoredex-data only (contents, pull requests and actions
-  read/write, checks read).
-- `PHOTOS_DEPLOY_KEY_FILE`: a deploy key with write access to snoredex-photos only, mounted read-only.
+- `INTAKE_GITHUB_TOKEN`: a fine-grained token for snoredex-data only (contents, pull requests and
+  actions read/write, checks read).
+- `PHOTOS_DEPLOY_KEY_FILE`: the host path of a deploy key with write access to snoredex-photos
+  only, mounted read-only; the inbox reads its container path from `PHOTOS_DEPLOY_KEY`.
 
 Without both, the page shows no button and nothing runs at night. The token reaches git through an
 askpass script that reads it from the environment, never from a file or a command line. The run
@@ -507,11 +520,12 @@ python verification/test_instagram_package.py
 ```
 
 CI runs them on every pull request that changes the inbox, `scripts/`, a Python file in
-`verification/` or the requirements (`inbox-image.yml`, #677): the image job runs the number guard,
-the intake run and the smoke test in the built image, and the `inbox suites` job runs `test_app.py`,
-`test_intake.py` on synthetic photos and `test_instagram_package.py`. A pull request that changes only
-Markdown starts neither; `verification/test_inbox_ci.py` checks that filter. The byte comparison with
-the photo archive stays a local run: `test_intake.py --photos <photo checkout>`.
+`verification/` or the requirements (`inbox-image.yml`, #677): the image job checks the accepted
+tools and runs the number guard, the intake run, the nightly batch and the smoke test in the built
+image, and the `inbox suites` job runs `test_app.py`, `test_intake.py` on synthetic photos and
+`test_instagram_package.py`. A pull request that changes only Markdown starts neither;
+`verification/test_inbox_ci.py` checks that filter. The byte comparison with the photo archive stays
+a local run: `test_intake.py --photos <photo checkout>`.
 
 What each suite covers:
 
@@ -520,8 +534,8 @@ What each suite covers:
   the frozen approval (#672); the workflow runs followed by their id (#673); a foreign commit on the
   branch, the required checks at the pushed head and a PR merged by hand (#674); a further piece of
   evidence (#675); the run records and the nightly round (#685); the page's button and lock.
-- `test_night_batch.py`: ten synthetic jobs sharing one initial deploy, at most four alias
-  dispatches and one alias PR; failed group members, restarts at persistence boundaries, foreign
+- `test_night_batch.py`: ten synthetic jobs sharing one initial deploy, one alias dispatch and one
+  alias PR; failed group members, restarts at persistence boundaries, foreign
   artifacts/branches, reused aliases, refused intakes, pending-only publication retries and public
   reconciliation. The same button path still runs individually.
 - `test_intake.py`: a synthetic phone photo (sideways, with GPS) filed for a printing with and one
@@ -530,18 +544,15 @@ What each suite covers:
   for intake and gallery (#680); with the photo archive, SPEC-1125's gallery and preview files byte
   for byte.
 - `test_number_check.py`: the misreadings seen in #655 as verdicts, and when the guard stops intake.
+- `test_posting.py`: the uploader client's error messages (#741); it runs in `regen.py`.
 - `test_app.py`: uploads (JPEG with GPS kept privately, DNGs in both byte orders, refused files,
-  limits, repeats), the dashboard, the trash, the overview for every stage, restart, the card corners
-  and the number read (with Tesseract installed, else it says so), the Posts tab with a stand-in
-  exporter (a draft built when opened, once per fingerprint, a stale draft refused; #678) and a
-  stand-in uploader (orders, retries, deduplication, finished targets left alone, a broken order
-  isolated; #676), the Läufe tab (#685), the version line with its tools (#681), the archive copy,
-  and in a phone-sized Chromium the tabs, labels in a wide font and no sideways scroll. It is not
-  part of `regen.py`, whose gate stays standard-library only.
+  limits, repeats), the dashboard, the trash, the overview for every stage, restart, the card
+  corners and the number read (with Tesseract installed, else it says so), the Posts tab with a
+  stand-in exporter (a draft built when opened, once per fingerprint, a stale draft refused; #678)
+  and a stand-in uploader (orders, retries, deduplication, finished targets left alone, a broken
+  order isolated; #676), the Läufe tab (#685), the version line with its tools (#681), the archive
+  copy, and in a phone-sized Chromium the tabs, labels in a wide font and no sideways scroll. It is
+  not part of `regen.py`, whose gate stays standard-library only.
 
-## Still open
-
-- The Instagram package from an owner SPEC and its acceptance with the pilot cards: #625.
-- HEIC input, an edited JPEG and its DNG in one job, and questions on the job: #660.
-
-[Upload and import issue](https://github.com/m4s-ai/snoredex-data/issues/626) · [Bulk upload and dashboard](https://github.com/m4s-ai/snoredex-data/issues/639)
+[Upload and import issue](https://github.com/m4s-ai/snoredex-data/issues/626) · [Bulk upload and
+dashboard](https://github.com/m4s-ai/snoredex-data/issues/639)

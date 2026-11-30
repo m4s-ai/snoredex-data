@@ -24,12 +24,12 @@ cover then frames the card at about 60 % of the width, nudged down to keep its s
 darkens everything around the card in a soft vignette, in the style of the owner's edited holder
 photos: to about 60 % of its brightness beside the card and 40 % at the edge, so even a dark wall and
 the stand stay visible instead of turning black (#691). The card's own pixels, foil included, stay as
-photographed. With no corners, the draft shows
-the whole original on a dark canvas. Every cover carries a small `@SnoreDex` watermark at the bottom
-right. The exporter never enlarges a small crop. Once a cover is approved, record its corners as
-`postCorners` in the item's `data/social.json` entry; the exporter then uses them when no `--corners`
-are passed, so every machine with the photo archive and `main` builds the same draft (#646). Use a new output directory via `--out` if the inputs
-have changed.
+photographed. With no corners, the draft shows the whole original on a dark canvas. Every cover
+carries a small `@SnoreDex` watermark at the bottom right. The exporter never enlarges a small
+crop. Once a cover is approved, record its corners as `postCorners` in the item's
+`data/social.json` entry; the exporter then uses them when no `--corners` are passed, so every
+machine with the photo archive and `main` builds the same draft (#646). Use a new output directory
+via `--out` if the inputs have changed.
 
 ## Use an edited photo of the card on its stand
 
@@ -42,8 +42,8 @@ python verification/instagram_package.py SPEC-0774 --photos ../snoredex-photos -
 ```
 
 This option preserves the edited composition, adds padding when needed, adds the watermark, and
-writes a 1080 × 1350 sRGB JPEG without EXIF or XMP. Use `--corners` only with the original-photo path. The archive still
-supplies the verified specimen and its hash. The private manifest also records the edited JPEG's
+writes a 1080 × 1350 sRGB JPEG without EXIF or XMP. Use `--corners` only with the original-photo
+path. The archive still supplies the verified specimen and its hash. The private manifest also records the edited JPEG's
 hash and your confirmation that it shows the same printing. Keep any DNG originals in your private
 photo archive. Review legibility, borders and foil in the phone draft before posting.
 
@@ -57,10 +57,10 @@ on the target account.
 
 Posting goes through the photo inbox's Posts tab (#646, [README](photo_inbox/README.md)): the owner
 checks the draft there and clicks to post it now or at a chosen time, to Instagram, the Facebook page
-and Threads. No agent posts on its own. Once a post is published, an agent records its permalinks in
-the same item's `instagramPosts`, `facebookPosts` and `threadsPosts` with
-`python verification/photo_inbox/permalinks.py <inbox data folder>` and a data PR, so that the card
-page and gallery can link back to it.
+and Threads. No agent posts on its own. The permalinks of a published post reach the item's
+`instagramPosts`, `facebookPosts` and `threadsPosts` through a data PR, opened by the inbox's intake
+runner or, without one, by an agent with `verification/photo_inbox/permalinks.py` (README,
+*Permalinks into the data*); the card page and gallery then link back to the post.
 
 ## Carousel
 
@@ -71,8 +71,8 @@ describes that photo and, when approved, its `postCorners`. The exporter writes 
 `post-2.jpg`, `alt-text-2.txt` and so on, every image 4:5 like the cover, since Instagram crops a
 carousel to its first image.
 
-`--fingerprint` builds nothing and prints one hash over what the SPEC's draft is made of (its photographs,
-the printing's record and set rows, the share row, the checkout's modules it loads and Pillow's version); the photo inbox keys its draft
-cache by it (#678).
+`--fingerprint` builds nothing and prints one hash over what the SPEC's draft is made of (its
+photographs, the printing's record and set rows, the share row, the checkout's modules it loads and
+Pillow's version); the photo inbox keys its draft cache by it (#678).
 
 Run the focused tests with `python verification/test_instagram_package.py`.

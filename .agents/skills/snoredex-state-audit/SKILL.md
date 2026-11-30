@@ -1,33 +1,64 @@
 ---
 name: snoredex-state-audit
-description: Audit the current Snoredex-Data repository and data handoff as a read-only, evidence-backed report. Use for current-state, data-quality, architecture, dependency, documentation, or consumer-readiness reviews; not for implementing fixes.
+description: Audit the current Snoredex-Data repository as an evidence-backed report - data truth, generators and page, the gate and CI, the photo inbox and its nightly batch, documentation and skills, or a stated combination. Use for current-state, code-quality, data-quality, architecture, dependency, documentation or consumer-readiness audits; read-only unless the owner also asks for the fixes.
 ---
 
 <!-- doc: role=repository-state audit workflow skill; stage=task -->
 
 # Snoredex state audit
 
-Report what the current tree and its checks establish, which contracts fail, and where evidence or maintenance work remains. Do not change the repository unless the user separately requests remediation.
+Establish what the current tree actually does and where it falls short, from evidence you can
+show. Read [AGENTS.md](../../../AGENTS.md) and the document that owns the audited layer
+([README.md](../../../README.md), [DATA-GUIDE.md](../../../DATA-GUIDE.md),
+[DATABASE.md](../../../DATABASE.md), [METHODOLOGY.md](../../../METHODOLOGY.md),
+[the photo inbox README](../../../verification/photo_inbox/README.md)). Priorities come from the
+issue tracker, never from prose.
 
-## State-audit context
+## Boundary
 
-Read [AGENTS.md](../../../AGENTS.md), [README.md](../../../README.md), [DATA-GUIDE.md](../../../DATA-GUIDE.md) and [DATABASE.md](../../../DATABASE.md). Use the issue tracker only for priorities; do not infer backlog from stale prose.
+Name the boundary before you start and keep to it: the data (`data/`, the owner files read in
+place), the generators and page (`scripts/build.py`, `scripts/card_pages.py`, `scripts/publish.py`,
+`templates/`, `site/`), the gate and CI (`scripts/check.py`, `scripts/regen.py`, `verification/`
+gate scripts, `.github/workflows/`), the photo inbox and its nightly batch
+(`verification/photo_inbox/`), the publishing tools (Instagram package, YOURLS, gallery workflow),
+or the documentation and skills. "Everything" means all of these. History, other branches and
+`verification/archive/` stay outside unless named.
 
-## State-audit workflow
+Record branch, HEAD, `origin/main` freshness and `git status` before and after. Never switch,
+clean or rewrite the owner's checkout.
 
-1. Define the requested audit boundary: data truth, architecture, gates, documentation, consumer handoff, or a stated combination. Do not silently expand to history or unrelated branches.
-2. Record branch, HEAD, `origin/main` freshness, working-tree state, and pre-existing changes. Do not switch, clean, or rewrite the user's checkout.
-3. Trace each fact from its source in `data/` (or an owner file read in place) through `scripts/build.py` to the outputs and the gate (`scripts/regen.py`). Distinguish curated sources, build outputs and the immutable `verification/archive/`.
-4. Read current counts from `data/`, the built database or the page, never from remembered prose. Keep bounded-input completion separate from historical or all-locality completeness.
-5. Run the narrowest read-only checks needed (`python scripts/check.py`, `python scripts/build.py --check`, `python scripts/regen.py --check`). Capture `git status` before and after; if a check dirties the tree, report that as a gate defect and do not leave its side effects in a read-only audit.
-6. Validate each finding with a concrete file, command result, invariant, or reproducible example. Absence of a record is not evidence of a missing printing.
-7. Rank findings by correctness or data-loss risk, downstream graph fan-out, reproducibility, and remediation cost. Separate confirmed defects from questions and enhancement ideas.
+## Standard
 
-## State-audit cross-layer validation
+- **Every unit in the boundary gets a verdict.** For a code or documentation audit that is each
+  file; for a data audit each rule or collection. "Unchanged" or "fine" needs a concrete reason
+  (what you checked, what it would take to be wrong); "looks fine" is not a verdict.
+- **A finding is demonstrated, not imagined.** Trace a real input, caller or recorded incident to
+  the wrong result, or reproduce it with a minimal script in a scratch directory. A situation no
+  real input or caller produces is not a finding; neither is a missing feature.
+- **Read the code, then the claim.** Compare documents, docstrings and skill text against the
+  code they describe; when they disagree, decide which states the truth before calling either a
+  defect.
+- **Counts come from the data, the built database or the page**, never from remembered prose.
+  Bounded-input completion is not historical or all-locality completeness, and absence of a
+  record is not evidence that a printing is missing (AGENTS.md rules 3-5).
+- **Checks stay observational**: `python scripts/check.py`, `python scripts/build.py --check`,
+  `python scripts/regen.py --check`, the test suites the boundary reaches. A check that dirties
+  the tree is itself a gate defect; report it and leave no side effect. A failed invariant is a
+  finding, not permission to repair data or weaken an assertion.
 
-Trace source and asset identity through the affected outputs; compare current counts rather than
-copying historical totals. Use the read-only checks in step 5, never a write mode. A failed invariant is a finding, not permission to repair
-data, regenerate outputs or weaken an assertion. Determinism checks that require rebuilding belong
-to a separately authorized implementation workflow, not this read-only audit.
+## Report
 
-Return an executive conclusion, audit boundary, verified findings with paths, affected consumers, gate evidence, and a small ordered remediation list. Do not create issues or modify files without explicit authorization.
+An executive conclusion; the boundary; findings ranked by correctness or data-loss risk, then
+fan-out to consumers, reproducibility and remediation cost, each with path, evidence and the
+smallest fix; the per-unit verdicts; gate evidence (commands and results, and what could not be
+run); and a short ordered remediation list. Keep confirmed defects, open questions and ideas in
+separate lists.
+
+## When the owner also asks for the fixes
+
+The audit stays the same; the fixes follow
+[issue delivery](../snoredex-issue-delivery/SKILL.md) and AGENTS.md: a branch per coherent area
+from current `origin/main`, root-cause fixes with the smallest regression check, refactors that
+keep behaviour and every built output identical unless a named bug fix changes them, no new
+features, options or invented edge-case handling, and the complexity baseline only shrinking.
+Without that request, create no issues and change no files.

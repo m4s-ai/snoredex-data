@@ -1,33 +1,48 @@
 ---
 name: snoredex-ui-audit
-description: Audit the generated static Snoredex UI for responsive layout, accessibility, interaction, dark mode, print and image behavior, or inspect the artwork records in data/images.json for issue-based corrections. The embedded browser proposal interface is retired.
+description: Audit the static Snoredex pages (table, gallery, card detail and share pages) or the photo inbox's browser UI for responsive layout, accessibility, interaction, dark mode, print and image behaviour, or inspect the artwork records in data/images.json for issue-based corrections. Read-only unless the owner also asks for the fixes. The embedded browser proposal interface is retired.
 ---
 
-<!-- doc: role=static-UI audit and artwork correction handoff workflow skill; stage=task -->
+<!-- doc: role=static-UI and inbox-UI audit and artwork correction handoff workflow skill; stage=task -->
 
 # Snoredex UI audit
 
-Review artwork proposals or produce a reproducible review of the static site's behavior, according to the requested task. Keep generated output and data truth boundaries intact.
+Find what a reader or the owner actually hits in the browser, and trace each defect to the source
+that owns it. Read [AGENTS.md](../../../AGENTS.md) first.
 
-## UI-audit context
+## Sources
 
-Read [AGENTS.md](../../../AGENTS.md). `index.html` and `gallery.html` are written by `scripts/build.py` from `templates/index.html`, `site/gallery.html` and `data/`; the styles and scripts are `site/app.css`, `site/app.js`, `site/gallery.css` and `site/gallery.js`. Trace defects to those sources instead of editing a built page.
+- **Static site.** `scripts/build.py` writes `index.html` and `gallery.html` from
+  `templates/index.html`, `site/gallery.html` and `data/`; the card detail page is `card.html`
+  with `site/card.js`; `scripts/publish.py` renders the per-card share pages from
+  `templates/card.html` via `scripts/card_pages.py`. Styles and scripts: `site/app.css`,
+  `site/app.js`, `site/gallery.css`, `site/gallery.js`, `site/social.js`. Never edit a built page.
+- **Photo inbox.** `verification/photo_inbox/templates/index.html`, `static/inbox.js` and
+  `static/inbox.css`, served by `app.py` on the owner's LAN and used mostly on a phone. Its routes
+  and JSON fields belong to `app.py`; a UI fix keeps them.
+- **Artwork.** The browser proposal editor was retired by owner instruction on 2026-10-10: do not
+  offer it or its export, and do not delete existing browser draft storage. Artwork findings cite
+  exact item ids, source observations and images from `data/images.json` in the site's correction
+  issue form; a correction still needs positive evidence and reviewed integration.
 
-The embedded artwork/proposal interface was retired by owner instruction on 2026-10-10.
-For artwork findings, inspect `data/images.json` (assets, gallery images, artwork groups) and cite
-exact item ids, source observations and images in the site's linked correction issue form. Do not offer the retired
-browser editor or proposal export. Existing browser draft storage must not be deleted.
-Corrections still require positive evidence and reviewed canonical integration; the browser never
-writes catalogue truth. For ordinary site behavior, use the UI-audit procedure below.
+## Audit
 
-## UI-audit workflow
+Serve the tree as it is (`python -m http.server 8000`; for a built artifact,
+`python scripts/publish.py --out _site` when artifact preparation is authorized). Run
+`python verification/test_site.py`, or for the inbox `verification/photo_inbox/test_app.py` the way
+CI runs it, and use a real browser for what the suites do not cover: narrow mobile, tablet,
+desktop and wide viewports; overflow, sticky and clipped content; zoom; keyboard navigation and
+visible focus; semantics, accessible names and contrast; reduced motion, dark mode, print; enlarged
+card images.
 
-1. Confirm whether the user requested audit-only or implementation. In audit-only mode, do not modify files or open issues.
-2. Establish current branch, working-tree state, and the existing generated page. For audit-only work, serve that tree without regenerating files. When artifact preparation is authorized, build it with `python scripts/publish.py --out _site`.
-3. Run `python verification/test_site.py` when Playwright and Chromium are available. Serve the site locally and use a browser for behavior the automated suite does not cover.
-4. Test representative narrow mobile, tablet, desktop, and wide viewports. Check overflow discoverability, sticky behavior, clipped content, zoom, keyboard navigation, focus visibility, semantics, accessible names, contrast, reduced motion, dark mode, print, and enlarged card images.
-5. Verify findings against the owning source and existing tests. Distinguish data defects from presentation defects and avoid speculative redesign advice.
-6. Report each actionable finding with severity, reproduction steps, viewport or input method, affected source path, user impact, and the smallest likely repair. Report unavailable browser coverage explicitly.
-7. If implementation is separately authorized, edit only the UI sources, add a focused regression (runtime behaviour in `verification/test_site.py`; a rule about the data in `scripts/check.py`), run `python scripts/regen.py` and `python verification/test_site.py`, then build a fresh artifact with `python scripts/publish.py --out _site` before running `python scripts/publish.py --out _site --verify`. Review the built diff.
+Report each finding with severity, reproduction steps, viewport or input method, the owning source
+path, the impact, and the smallest repair. Separate data defects from presentation defects, give
+no redesign advice the evidence does not carry, and name any coverage you could not run. Broken
+access, hidden data and misleading presentation outrank cosmetics.
 
-Prioritize broken access, hidden data, and misleading presentation over cosmetic preference.
+## When the owner also asks for the fixes
+
+Edit only the UI sources and add a focused regression: runtime behaviour in
+`verification/test_site.py` (or `test_app.py` for the inbox), a rule about the data in
+`scripts/check.py`. Run `python scripts/regen.py` and the browser suite; for the static site also
+build `python scripts/publish.py --out _site` and verify it with `--verify`. Review the built diff.

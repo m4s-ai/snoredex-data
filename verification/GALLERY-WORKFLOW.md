@@ -1,11 +1,10 @@
-
 # Gallery gap rounds and whole-gallery acceptance
 
 Gap rounds close selected image gaps; the whole-gallery acceptance reviews every current gallery
 group. Both began as [#481](https://github.com/m4s-ai/snoredex-data/issues/481) and
 [#482](https://github.com/m4s-ai/snoredex-data/issues/482), which are closed; a new round names its
-own issue. Run from an isolated data checkout. Use a current independent checkout of the photo archive.
-Image preparation uses Pillow. Browser checks require Pillow, Playwright and Chromium.
+own issue. Run from an isolated data checkout with a current, independent checkout of the photo
+archive. Image preparation uses Pillow. Browser checks require Pillow, Playwright and Chromium.
 
 ## Run or resume a round
 
@@ -54,8 +53,8 @@ Image preparation uses Pillow. Browser checks require Pillow, Playwright and Chr
    committing and follow the usual authorization rules for PRs and pushes.
 
 Use `check DIR --photos PHOTO_CHECKOUT` for a read-only round comparison with canonical
-rows, image hashes and the photo archive. Round 24 is a working reference on branches containing
-that round. `--repo DATA_CHECKOUT` before the command selects a separate checkout.
+rows, image hashes and the photo archive. `--repo DATA_CHECKOUT` before the command selects a
+separate checkout.
 
 ## Whole-gallery acceptance
 

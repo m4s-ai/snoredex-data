@@ -45,29 +45,20 @@ a fact.
 | [`snoredex.sqlite`](snoredex.sqlite) | The same facts as an application database; start from the `app_*` views ([DATABASE.md](DATABASE.md)) |
 | [`snoredex-tracker-template.sqlite`](snoredex-tracker-template.sqlite) | A blank personal have/need tracker; manage your copy with `scripts/collection.py` |
 | [`index.html`](index.html), [`gallery.html`](gallery.html) | The table and the artwork gallery |
+| [`comparison.html`](comparison.html) | Every active catalogue item beside the retained [CardCorpus](https://github.com/cardcorpus/pokemon-card-dataset) Snorlax slice (CC BY 4.0), with the variants that match in neither direction; CardCorpus is accepted for that comparison only and changes no catalogue evidence |
 | [`verification/owner_adjudications.json`](verification/owner_adjudications.json), [`verification/specimens.json`](verification/specimens.json) | Owner decisions and the register of inspected physical specimens; the photographs it names live in [`m4s-ai/snoredex-photos`](https://github.com/m4s-ai/snoredex-photos) under `verification/specimens/` |
 
 The catalogue, both pages, the database and the tracker template are built from `data/` by
 `scripts/build.py`; never edit them by hand.
 
-The gallery and table open card details at `card.html?item=<itemId>`. The page loads the selected
-printing and its image from the current catalogue. The Pages artifact also serves a share URL
-`cards/<itemId>/` for every printing, built from the data; its link preview is the printing's own
-exact owner photo, and a printing without one shares without an image. Those URLs open the same
-detail view. `data/social.json` names the printings shared on Instagram: record only verified YOURLS
-aliases, the permalinks of published Instagram, Facebook and Threads posts (`instagramPosts`,
-`facebookPosts`, `threadsPosts`), the approved post cover's card corners (`postCorners`) and any
-further carousel photos (`carousel`). Keep an existing alias assigned to the same
-item when updating its target.
+The gallery and table open card details at `card.html?item=<itemId>`, which loads the printing and
+its image from the current catalogue. The Pages artifact also serves a share URL `cards/<itemId>/`
+for every printing, built from the data and opening the same detail view; its link preview is the
+printing's own exact owner photo, and a printing without one shares without an image. The printings
+shared on social media, with their short links and post permalinks, are in `data/social.json`
+([DATA-GUIDE.md](DATA-GUIDE.md#the-six-files-in-data)).
 
 ## Build and check
-
-[`comparison.html`](comparison.html) compares every active catalogue item with the retained
-CardCorpus Snorlax slice, including variants without a match in either direction. It treats
-CardCorpus as accepted for that comparison only; catalogue evidence is unchanged. The page works
-with the local HTTP server below and makes no external data requests. To explicitly refresh the
-pinned release snapshot, run `python scripts/cardcorpus_snapshot.py` (network access required).
-Source: [CardCorpus](https://github.com/cardcorpus/pokemon-card-dataset), CC BY 4.0.
 
 Python 3.11, standard library only; `requirements.txt` (Playwright) is for the browser suite.
 
@@ -78,6 +69,9 @@ python scripts/regen.py           # build the outputs from data/, then run every
 python scripts/regen.py --check   # the same, observational (what CI runs)
 python -m http.server 8000        # serve the site locally at http://localhost:8000/
 ```
+
+`comparison.html` reads a pinned CardCorpus snapshot (`site/cardcorpus-snorlax.json`) and makes no
+external requests; `python scripts/cardcorpus_snapshot.py` refreshes the snapshot over the network.
 
 [`AGENTS.md`](AGENTS.md) has the working rules; the
 [issue tracker](https://github.com/m4s-ai/snoredex-data/issues) has the current priorities.

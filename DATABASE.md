@@ -1,15 +1,15 @@
 <!-- doc: role=application database and tracker contract; stage=reference -->
 # Application database and collection tracker
 
-[`snoredex.sqlite`](snoredex.sqlite) is the current-known catalogue as a relational database, schema
-`snoredex-database` 2.2.0. It is built from the canonical model in `data/` ([`data/printings.json`](data/printings.json) and its
-neighbours) and holds the
-same facts: the catalogue items, their sets and localizations, images, providers, the legacy
-language claims with their Cardmarket products, release rows and finish evidence, plus the owner
-adjudications and specimens read from `verification/`. Its candidate denominator is the frozen
-legacy universe in [`legacy-cardmarket-baseline.json`](legacy-cardmarket-baseline.json); it is not a
-complete all-locality catalogue, and a Cardmarket language filter is marketplace availability, not
-a print manifest.
+[`snoredex.sqlite`](snoredex.sqlite) is the catalogue as a relational database, schema
+`snoredex-database` 2.2.0. It is built from the canonical model in `data/`
+([`data/printings.json`](data/printings.json) and its neighbours) and holds the same facts: the
+catalogue items, their sets and localizations, images, providers, the legacy language claims with
+their Cardmarket products, release rows and finish evidence, plus the owner adjudications and
+specimens read from `verification/`. Its candidate denominator is the frozen legacy universe in
+[`legacy-cardmarket-baseline.json`](legacy-cardmarket-baseline.json); it is not a complete
+all-locality catalogue, and a Cardmarket language filter is marketplace availability, not a print
+manifest.
 
 [`templates/schema.sql`](templates/schema.sql) is the contract: every table and view, with a comment
 saying what one row is. `metadata` names the schema version, the data date and the catalogue
@@ -27,7 +27,7 @@ python scripts/build.py --check   # fails if a committed output is stale
 | `app_checklist` | catalogue item to collect, keyed by the stable `item_id`, with names, number, edition, finish, pattern, markings, distribution, size, status and release fields resolved |
 | `app_sets` | set edition: its local set, localization, legacy `local_set_code`, `base_set_code`, `printed_set_code` and `locality_marker`, availability, release with its source, Cardmarket bookkeeping codes and availability group |
 | `app_language_claims` | legacy language claim: product identity, repository verdict, application status, provider and tier, evidence, and the owner adjudication where one exists |
-| `collection_tracker_seed` | item, with blank `have`, `wanted` and `quantity`; only `current-known` items start as wanted |
+| `collection_tracker_seed` | item, with `have` and `quantity` at 0 and `wanted` 1 only for a `current-known` item |
 
 ## What the schema enforces
 
