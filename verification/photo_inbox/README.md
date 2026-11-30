@@ -371,7 +371,8 @@ An individual button run follows these steps:
    over with `--result`. The run then pushes the branch and opens its pull request.
 2. The pull request is merged at the head the run pushed, once every check main's ruleset requires
    (`gate (ubuntu-latest)`, `gate (windows-latest)`) passed there (#674). Another green check never
-   stands in for a required one. A red check, a head someone else moved, or a main that requires no
+   stands in for a required one, and a check still running, required or not, is waited for (#890's
+   follow-up). A red check, a head someone else moved, or a main that requires no
    check stops the run with its link.
 3. `Publish site` runs on main, when the filing changed a file the Pages artifact carries
    (`scripts/publish.py`); otherwise nothing is deployed (#675).
@@ -385,10 +386,24 @@ request, and the printing's image and share row stay as they are.
 
 ### Shared nightly round (#679)
 
-- The queue freezes membership and approvals under `.work/night-batches/<id>/intake-run.json`
-  before queuing the batch. Each job names its batch, keeps its SPEC and intake PR, and uses the
-  same identity and exact-head merge guards as an individual run. A refused intake leaves the
-  group; its successful neighbours continue, and it may be corrected and tried again separately.
+- The queue freezes membership and approvals under `.work/night-batches/<id>/intake-run.json`.
+  The runner files one commit per SPEC on `intake/night-<id>`, builds and checks the combined
+  catalogue locally, then opens one intake PR. It merges only its own head after the required
+  checks pass and every check has finished. A refused photo leaves the group and its neighbours
+  continue. If the combined local gate fails, the runner first checks the base and then narrows the
+  failure to a prefix of the photo commits before excluding a photo.
+- Retrying any included job resumes its batch. Before merge, the runner files the group again on
+  current `main` from the frozen approvals. The archive hash matches each reserved SPEC, so a retry
+  keeps its number. Two red CI heads for the same tree stop further attempts at that tree, with the
+  failing check named on each job. Once the intake PR has merged, a retry resumes the remaining
+  delivery steps.
+- The next nightly round also collects failed individual filings with an unmerged PR, including
+  the open intake PRs from the night of 29 November. It uses their existing frozen approvals and
+  archived SPECs. Once those records are on `main` through the batch, it closes the superseded PRs
+  with a link to the batch PR. It deletes an old branch only at its recorded runner head and after
+  checking that its unmerged history belongs to the runner. A pre-#672 filing without a frozen
+  approval continues on its original path. Tapping “Übernehmen” on a fresh job still starts an
+  immediate individual run.
 - The successfully merged cohort gets one common initial Pages run if it changed public files.
   Its run ID stays on the batch and each job. The public social rows, card metadata and exact own
   preview bytes are checked against the prepared checkout before alias work starts.
@@ -421,7 +436,9 @@ waiting or running, failed, done. Each run shows a thumbnail that jumps to its p
 printing, where it came from (the button or the nightly round), its start and end, the step it is at or
 stopped at and the steps done, and links to its intake PR, its alias PR and its short link. A failed one
 shows the error the run stored and "Erneut versuchen", the same `POST /jobs/<id>/intake` as on the
-photo. Above them stands the last nightly round with the number of jobs it started; without a runner
+photo. A retry of a filing whose intake PR never merged files it again on the current main, with the
+frozen approval and the same SPEC, and replaces only the run's own commit on that PR: a red check or a
+conflict on the old head is never retried in place. Above them stands the last nightly round with the number of jobs it started; without a runner
 the tab says so. It reads only; the run records `origin`, `queuedAt`, `startedAt` and `finishedAt` for
 it, the night `.work/nightly.json`. The Pages link identifies the latest known dispatch, including
 failed attempts. The completed steps show whether publication succeeded. Approvals, pushed commits

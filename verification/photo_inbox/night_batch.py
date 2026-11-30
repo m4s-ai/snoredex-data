@@ -1,4 +1,5 @@
-"""D05/D06 (#679): one nightly deployment, durable alias groups, one alias PR and deferred public checks."""
+"""D05/D06 (#679): shared intake, deployment, durable alias groups and one alias PR."""
+from datetime import datetime, timezone
 from io import BytesIO
 import json
 import re
@@ -43,7 +44,8 @@ def verify_publication(repo, items):
     if not items:
         return
     local = read_social(repo)
-    public = {row["itemId"]: row for row in json.loads(request(ASSET_BASE_URL + "data/social.json", 2 * 1024 * 1024))}
+    fresh = "?v=" + uuid4().hex[:12]  # past a cached copy: Pages serves with max-age=600
+    public = {row["itemId"]: row for row in json.loads(request(ASSET_BASE_URL + "data/social.json" + fresh, 2 * 1024 * 1024))}
     for item in items:
         if public.get(item) != local[item]:
             raise runner.RunError(f"Der öffentliche Social-Datenstand für {item} ist noch nicht abgeglichen.")
@@ -90,9 +92,18 @@ def create(run, jobs):
     batch = uuid4().hex
     path = folder(run, batch)
     path.mkdir(parents=True)
-    runner.write_state(path, {"jobs": jobs, "approvals": {job: runner.approval(run.root / job) for job in jobs},
-                              "status": "queued", "groups": [], "branch": "intake/night-" + batch + "-aliases"})
+    approvals = {job: frozen_approval(run.root / job) for job in jobs}
+    runner.write_state(path, {"jobs": jobs, "approvals": approvals, "status": "queued", "groups": [],
+                              "branch": "intake/night-" + batch + "-aliases",
+                              "intakeBranch": "intake/night-" + batch})
     return batch
+
+
+def frozen_approval(path):
+    state = runner.read_state(path)
+    if state.get("pr") or state.get("pushed") or "intake" in state.get("done", []):
+        return state.get("approval")  # None is the pre-#672 path, not a new approval
+    return runner.approval(path)
 
 
 def partition(run, ready):
@@ -154,6 +165,15 @@ class Batch:
     def __init__(self, run, batch):
         self.runner, self.batch, self.folder = run, batch, folder(run, batch)
         self.state = runner.read_state(self.folder)
+        self.printings = {}
+
+    def printing(self, state):
+        """The job's printing on the alias step's checkout, read once per job: each group's results are
+        matched against every job, and reading the catalogue each time cost about 30 s a group (#679)."""
+        key = (state["specimen"], (state.get("approval") or {}).get("itemId"))
+        if key not in self.printings:
+            self.printings[key] = self.runner.filed_printing(state)
+        return self.printings[key]
 
     def save(self):
         runner.write_state(self.folder, self.state)
@@ -199,23 +219,241 @@ class Batch:
                                startedAt=state.get("startedAt") or runner.now(), finishedAt=None))
 
     def file(self):
-        active = []
-        for job in members(self.state):
-            current = runner.read_state(self.runner.root / job)
-            if current.get("batch") != self.batch or excluded(current, self.batch):
-                continue
-            self.runner.run(job, steps=("intake", "merge"), finish=False)
-            state = runner.read_state(self.runner.root / job)
-            if "merge" in state.get("done", []):
-                active.append(job)
-            elif (self.runner.root / job).is_dir():
-                with self.runner.queue_lock:
-                    runner.write_state(self.runner.root / job, dict(state, batchExcluded=True))
-                    self.state.setdefault("excluded", []).append(job)
-                    self.save()
-                    self.runner.waiting.discard(job)
-        self.state["active"] = active
+        self.state.setdefault("intakeBranch", "intake/night-" + self.batch)
+        self.state["step"] = "intake"
         self.save()
+        if self.landed():
+            self.finish_intake()
+            return
+        already, todo = self.filing_jobs()
+        self.runner.prepare()
+        remote = self.runner.remote_head(self.state["intakeBranch"])
+        if remote and remote not in self.state.get("intakePushed", []):
+            self.runner.foreign_branch(self.state["intakeBranch"])
+        self.state["alreadyMerged"] = already
+        self.state["filed"] = self.assemble(todo)
+        self.save()
+        if self.state["filed"]:
+            self.lock_filed()
+            self.merge_intake()
+        self.finish_intake()
+
+    def landed(self):
+        number = self.state.get("pr")
+        if number:
+            return bool(self.runner.github.pull(number).get("merged_at"))
+        if not self.state.get("intakePushed"):
+            return False
+        pull = self.runner.github.pull_for(self.state["intakeBranch"])
+        if not pull or not pull.get("merged_at"):
+            return False
+        self.state.update(pr=pull["number"], prHead=self.state["intakePushed"][-1])
+        self.save()
+        return True
+
+    def filing_jobs(self):
+        already, todo = [], []
+        for job in members(self.state):
+            path = self.runner.root / job
+            current = runner.read_state(path)
+            if current.get("batch") != self.batch or not (path / "job.json").is_file():
+                continue
+            if self.previous_merge(path, current):
+                already.append(job)
+            elif job not in self.state.get("excluded", []):
+                self.remember_single(job, current)
+                todo.append(job)
+        return already, todo
+
+    def previous_merge(self, path, current):
+        if "merge" in current.get("done", []):
+            return True
+        prior = self.state.get("replaced", {}).get(path.name)
+        number = prior["number"] if prior else current.get("pr")
+        if not number or number == self.state.get("pr"):
+            return False
+        pull = self.runner.github.pull(number)
+        if pull.get("merged_at"):
+            current.update(pr=number, prHead=pull["head"]["sha"])
+            current.setdefault("done", []).append("merge")
+            runner.write_state(path, current)
+            return True
+        if not current.get("approval"):
+            self.runner.run(path.name, steps=("intake", "merge"), finish=False)
+            resumed = runner.read_state(path)
+            if "merge" in resumed.get("done", []):
+                return True
+            self.exclude(path.name, resumed["error"])
+        return False
+
+    def remember_single(self, job, current):
+        number, specimen = current.get("pr"), current.get("specimen")
+        if not specimen or number and number == self.state.get("pr"):
+            return
+        branch = f"intake/{specimen}"
+        if not number:
+            pull = self.runner.github.pull_for(branch)
+            if not pull or pull.get("merged_at"):
+                return
+            number = pull["number"]
+        self.state.setdefault("replaced", {})[job] = {
+            "number": number, "branch": branch, "pushed": current.get("pushed", []),
+        }
+        self.save()
+
+    def assemble(self, todo):
+        branch = self.state["intakeBranch"]
+        self.runner.git(self.runner.data, "switch", "-q", "-C", branch, "origin/main")
+        base = self.runner.git(self.runner.data, "rev-parse", "HEAD")
+        while True:
+            commits = self.file_jobs(todo)
+            if not commits:
+                return []
+            try:
+                self.local_gate()
+            except runner.RunError:
+                bad, reason = self.gate_refusal(base, commits)
+                self.exclude(bad, reason)
+                todo = [job for job, _sha in commits if job != bad]
+            else:
+                return [job for job, _sha in commits]
+
+    def file_jobs(self, todo):
+        commits = []
+        for job in todo:
+            path = self.runner.root / job
+            current = runner.read_state(path)
+            current.update(status="running", step="intake", error=None, startedAt=runner.now())
+            runner.write_state(path, current)
+            before = self.runner.git(self.runner.data, "rev-parse", "HEAD")
+            try:
+                self.runner.intake_commit(path, current, batch=True)
+            except runner.IntakeRefused as error:
+                self.reset_checkout(before)
+                self.exclude(job, str(error))
+                continue
+            runner.write_state(path, current)
+            commits.append((job, self.runner.git(self.runner.data, "rev-parse", "HEAD")))
+        return commits
+
+    def reset_checkout(self, head):
+        self.runner.git(self.runner.data, "reset", "-q", "--hard", head)
+        self.runner.git(self.runner.data, "clean", "-q", "-fd")
+
+    def local_gate(self):
+        self.runner.check_script("scripts/regen.py", "--photos", str(self.runner.photos))
+
+    def gate_refusal(self, base, commits):
+        """Diagnose only a failed group gate. The first failing prefix adds one rejectable photo."""
+        self.reset_checkout(base)
+        self.local_gate()  # an environmental/base failure is never blamed on a photo
+        low, high = 0, len(commits) - 1
+        while low < high:
+            mid = (low + high) // 2
+            self.reset_checkout(commits[mid][1])
+            try:
+                self.local_gate()
+            except runner.RunError:
+                high = mid
+            else:
+                low = mid + 1
+        job, head = commits[low]
+        self.reset_checkout(head)
+        try:
+            self.local_gate()
+        except runner.RunError as error:
+            reason = str(error)
+        else:
+            raise runner.RunError("Der Fehler im lokalen Sammel-Gate ließ sich keinem Foto zuordnen.")
+        self.reset_checkout(base)
+        return job, reason
+
+    def exclude(self, job, message):
+        with self.runner.queue_lock:
+            path = self.runner.root / job
+            current = runner.read_state(path)
+            self.state.setdefault("excluded", []).append(job)
+            if self.state.get("pr") and current.get("pr") == self.state["pr"]:
+                prior = self.state.get("replaced", {}).get(job, {})
+                current.update(pr=prior.get("number"), prHead=None, pushed=prior.get("pushed", []))
+            runner.write_state(path, dict(current, status="failed", error=message, batchExcluded=True,
+                                          finishedAt=runner.now()))
+            self.save()
+            self.runner.waiting.discard(job)
+
+    def merge_intake(self):
+        run, path = self.runner, self.runner.data
+        self.state["step"] = "merge"
+        run.git(path, "add", "-A")
+        tree = run.git(path, "write-tree")
+        red = self.state.get("red", {}).get(tree, [])
+        if len(red) >= 2:
+            raise runner.RunError(f"Zwei rote CI-Versuche für denselben Katalogstand. {red[-1]['message']}")
+        dirty = run.git(path, "status", "--porcelain")
+        self.state["intakePublic"] = runner.public(run.git(path, "diff", "--cached", "--name-only").splitlines())
+        if dirty or red:
+            run.git(path, "commit", "-q", "--allow-empty", "-m",
+                    f"Build the nightly intake catalogue (#679, attempt {len(red) + 1})")
+        self.state["redHead"] = red[-1]["head"] if red else None
+        title = "File the nightly batch from the photo inbox (#679)"
+        run.publish_branch(self.folder, self.state, "pr", self.state["intakeBranch"], title, title)
+        self.save()
+        self.mark_filed("merge")
+        self.wait_ci(tree)
+
+    def wait_ci(self, tree):
+        head = self.state["prHead"]
+        try:
+            self.runner.land(self.state["pr"], head, self.state["intakePushed"])
+        except runner.CheckFailed as error:
+            failures = self.state.setdefault("red", {}).setdefault(tree, [])
+            if not any(failure["head"] == head for failure in failures):
+                failures.append({"head": head, "message": str(error)})
+            self.save()
+            if len(failures) >= 2:
+                raise runner.RunError(f"Zwei rote CI-Versuche für denselben Katalogstand. {error}") from error
+            raise
+
+    def lock_filed(self):
+        for job in self.state["filed"]:
+            path = self.runner.root / job
+            current = runner.read_state(path)
+            done = current.setdefault("done", [])
+            if "intake" not in done:
+                done.append("intake")
+                runner.write_state(path, current)
+
+    def mark_filed(self, step):
+        for job in self.state["filed"]:
+            path = self.runner.root / job
+            current = runner.read_state(path)
+            current.update(pr=self.state["pr"], prHead=self.state["prHead"], step=step, status="running")
+            done = current.setdefault("done", [])
+            if "intake" not in done:
+                done.append("intake")
+            if step == "publish" and "merge" not in done:
+                done.append("merge")
+            runner.write_state(path, current)
+
+    def finish_intake(self):
+        filed = self.state["filed"]
+        if filed:
+            self.runner.land(self.state["pr"], self.state["prHead"], self.state["intakePushed"])
+            self.runner.prepare()
+            for job in filed:
+                self.runner.filed_printing(runner.read_state(self.runner.root / job))
+            self.mark_filed("publish")
+            self.retire_singles()
+        self.state["active"] = self.state["alreadyMerged"] + filed
+        self.save()
+
+    def retire_singles(self):
+        replaced = self.state.get("replaced", {})
+        for job in self.state["filed"]:
+            if job in replaced:
+                self.runner.retire_intake(replaced[job], self.state["pr"])
+                del replaced[job]
+                self.save()
 
     def publish(self):
         if self.state.get("published"):
@@ -234,11 +472,32 @@ class Batch:
         self.publish_jobs()
 
     def needs_publication(self):
-        return bool(pending(self.runner)) or any(
+        return bool(self.state.get("intakePublic") or pending(self.runner)) or any(
             state.get("publish", True) and "publish" not in state.get("done", []) for _job, state in self.states())
 
     def reconcile_deployment(self):
+        """The public site checked against the deployment, looked at again while Pages still serves an
+        older copy: right after the run, a cache can hold the previous one for up to ten minutes."""
         run = self.runner.workflow(self.folder, self.state, "pages.yml", {})
+        deadline = datetime.now(timezone.utc) + self.runner.public_wait
+        while True:
+            try:
+                head, deployed = self.deployed(run)
+                break
+            except (runner.RunError, ValueError, OSError, subprocess.SubprocessError):
+                if datetime.now(timezone.utc) >= deadline:
+                    raise
+            self.runner.sleep(self.runner.poll)
+        items, repo = self.state["publicCheckedItems"], self.runner.data
+        self.runner.prepare()
+        latest = read_social(repo)
+        # A later data PR can change an already pending item while this deployment is retried.
+        reconciled(self.runner, [item for item in items if deployed.get(item) == latest.get(item)], run["id"])
+        self.state.update(publishRun=run["id"], publicHead=head, publicCheckedAt=runner.now())
+
+    def deployed(self, run):
+        """The commit the public site serves, at or after the deployment's and on main, and its social
+        rows, once the public pages carry them."""
         head, items = self.runner.public_head(), self.state["publicCheckedItems"]
         repo = self.runner.data
         if not isinstance(head, str) or not re.fullmatch(r"[0-9a-f]{40}", head):
@@ -250,11 +509,7 @@ class Batch:
         self.runner.git(repo, "checkout", "-q", "--detach", head)
         deployed = read_social(repo)
         self.runner.verify_publication(items)
-        self.runner.prepare()
-        latest = read_social(repo)
-        # A later data PR can change an already pending item while this deployment is retried.
-        reconciled(self.runner, [item for item in items if deployed.get(item) == latest.get(item)], run["id"])
-        self.state.update(publishRun=run["id"], publicHead=head, publicCheckedAt=runner.now())
+        return head, deployed
 
     def publish_jobs(self):
         for job, state in self.states():
@@ -268,7 +523,7 @@ class Batch:
         for job, state in self.states():
             if state.get("keeps"):
                 continue
-            item = self.runner.filed_printing(state)
+            item = self.printing(state)
             recorded = rows[item].get("shortAlias")
             if recorded and not state.get("alias"):
                 state.update(alias=recorded, aliasItem=item, aliasReused=True)
@@ -288,6 +543,7 @@ class Batch:
 
     def aliases(self):
         self.runner.prepare()
+        self.printings = {}  # main may have moved since an earlier attempt
         self.replay()
         rows, todo = self.alias_inputs()
         self.add_groups(todo)
@@ -311,7 +567,7 @@ class Batch:
         state = runner.read_state(path)
         if not state.get("handled"):
             run = self.runner.workflow(path, state, "yourls-pilot.yml", {"item_ids": " ".join(items)}, allow_failure=True)
-            artifact = self.runner.github.artifact(run["id"], "yourls-verified")
+            artifact = self.runner.artifact(run["id"], "yourls-verified")
             try:
                 if artifact is None:
                     raise ValueError("No alias artifact")
@@ -326,7 +582,7 @@ class Batch:
 
     def apply(self, row, run_id):
         for job, state in self.states():
-            if state.get("keeps") or row["itemId"] != self.runner.filed_printing(state):
+            if state.get("keeps") or row["itemId"] != self.printing(state):
                 continue
             state["aliasRun"] = run_id
             if row.get("status") == "verified":
@@ -371,8 +627,12 @@ class Batch:
     def fail(self, message):
         self.state.update(status="failed", error=message, finishedAt=runner.now())
         self.save()
-        for job, state in self.states():
+        for job in members(self.state):
+            path = self.runner.root / job
+            state = runner.read_state(path)
+            if state.get("batch") != self.batch or excluded(state, self.batch) or not path.is_dir():
+                continue
             if self.state.get("publishRun"):
                 state["publishRun"] = self.state["publishRun"]
-            runner.write_state(self.runner.root / job, dict(state, status="failed", error=message,
+            runner.write_state(self.runner.root / job, dict(state, status="failed", step=self.state.get("step"), error=message,
                                                            finishedAt=runner.now()))

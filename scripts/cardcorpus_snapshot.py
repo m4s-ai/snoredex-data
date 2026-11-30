@@ -38,16 +38,23 @@ def retained_card(card: dict, card_set: dict) -> dict:
     return result
 
 
+def selected_cards(lists: list) -> tuple[set, dict]:
+    wanted = set()
+    for path, part, _ in lists:
+        wanted.update((c["set"], c["id"]) for c in part["cards"]
+                      if path.startswith("pokemon-cards/")
+                      or "snorlax" in c.get("englishName", c.get("name", "")).lower())
+    return wanted, {path: sha for path, _, sha in lists}
+
+
 def main() -> None:
     _, species, species_sha = fetch("pokemon.json")
     catalogs = next(p for p in species["species"] if p["dex"] == 143)["catalogs"]
     hashes = {"pokemon.json": species_sha}
     with ThreadPoolExecutor(max_workers=8) as pool:
-        lists = list(pool.map(fetch, [f"pokemon-cards/{c}/143.json" for c in catalogs]))
-        wanted = set()
-        for path, part, sha in lists:
-            hashes[path] = sha
-            wanted.update((c["set"], c["id"]) for c in part["cards"])
+        indexes = [f"pokemon-cards/{c}/143.json" for c in catalogs] + [f"cards/{c}.json" for c in catalogs]
+        wanted, index_hashes = selected_cards(list(pool.map(fetch, indexes)))
+        hashes.update(index_hashes)
         paths = sorted({f"sets/{s}.json" for s, _ in wanted})
         cards = []
         for path, card_set, sha in pool.map(fetch, paths):

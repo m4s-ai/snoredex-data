@@ -14,6 +14,7 @@ lost merge answer, guarded by the local gate, the required CI and the ownership 
 
 from datetime import timedelta
 from io import BytesIO
+from urllib.error import HTTPError, URLError
 import json
 import os
 from pathlib import Path
@@ -99,6 +100,7 @@ class StandIn:
         # runs GitHub keeps, the (looks until done, conclusion) of the next dispatches, and the faults
         self.runs, self.script, self.lose_answer, self.no_answer, self.lag, self.fail_poll = [], {}, 0, False, 0, 0
         self.wrong_artifact = False
+        self.unseen = {"run": 0, "artifact": 0, "pull": 0}  # looks GitHub answers with 404 (night of 2026-11-30)
         self.required = [("gate (ubuntu-latest)", 15368), ("gate (windows-latest)", 15368)]  # main's ruleset
         self.stale_heads = []  # heads GitHub still reports for a PR just after a push
 
@@ -116,12 +118,24 @@ class StandIn:
         return self.pulls[number]
 
     def pull(self, number):
+        self.look("pull")
         pull = self.pulls[number]
         sha = self.stale_heads.pop(0) if self.stale_heads else git("--git-dir", self.remote, "rev-parse", pull["branch"])
-        return dict(pull, head={"sha": sha})
+        return dict(pull, head={"sha": sha, "ref": pull["branch"]}, base={"ref": "main"})
 
     def required_checks(self):
         return self.required
+
+    def failed_checks(self, _sha, _required):
+        return "synthetic browser gate"
+
+    def reopen_pull(self, number):
+        self.pulls[number]["state"] = "open"
+        return self.pulls[number]
+
+    def supersede(self, pull, replacement):
+        if pull["state"] == "open":
+            self.pulls[pull["number"]].update(state="closed", superseded=replacement)
 
     def checks(self, _sha, required):
         assert required == self.required, "the checks main requires decide"
@@ -154,7 +168,13 @@ class StandIn:
             raise Crash  # accepted, and the inbox died before the answer arrived
         return None if self.no_answer else run["id"]
 
+    def look(self, kind):
+        if self.unseen[kind]:
+            self.unseen[kind] -= 1
+            raise runner.Unseen(f"GitHub GET /actions/runs/9000 ({kind}): 404 Not Found")
+
     def run(self, run_id):
+        self.look("run")
         if self.fail_poll:
             self.fail_poll -= 1
             raise Crash  # the inbox restarts while it waits for the run
@@ -172,6 +192,7 @@ class StandIn:
 
     def artifact(self, run_id, name):
         assert name == "yourls-verified"
+        self.look("artifact")
         run = next(run for run in self.runs if run["id"] == run_id)
         item = OTHER if self.wrong_artifact else run["inputs"]["item_ids"]  # the run's own printing
         out = BytesIO()
@@ -415,8 +436,8 @@ def keeps_the_branch():
         moved = commit_on(data, temp, "intake/SPEC-0001")
         github.result = "success"
         go(root, github, data, photos)
-        state = runner.read_state(root / JOB)
-        assert state["status"] == "failed" and state["step"] == "merge" and "anderen Stand" in state["error"], state
+        state = runner.read_state(root / JOB)  # the re-filing refuses to push over it
+        assert state["status"] == "failed" and state["step"] == "intake" and "fremden Stand" in state["error"], state
         assert github.merged == [] and git("--git-dir", data, "rev-parse", "intake/SPEC-0001") == moved
     with TemporaryDirectory() as temp:  # merged by hand meanwhile: no new action
         root, data, photos = setup(temp)
@@ -434,7 +455,7 @@ def keeps_the_branch():
         go(root, github, data, photos)
         state = runner.read_state(root / JOB)
         runner.write_state(root / JOB, dict(state, pushed=["e" * 40, *state["pushed"]]))
-        github.result, github.stale_heads = "success", ["e" * 40]
+        github.result, github.stale_heads = "success", ["e" * 40, "e" * 40]  # the re-filing's look, then the merge's
         go(root, github, data, photos)
         assert runner.read_state(root / JOB)["status"] == "done" and github.merged[0] == state["pr"], "waited for it"
     with TemporaryDirectory() as temp:  # a main that requires no check proves nothing about the gate
@@ -444,6 +465,44 @@ def keeps_the_branch():
         go(root, github, data, photos)
         state = runner.read_state(root / JOB)
         assert state["status"] == "failed" and "keine Pflichtchecks" in state["error"] and github.merged == [], state
+
+
+def red_ci_then_main_moves():
+    """A filing whose CI was red, while main moved on: the retry files again on the current main, under the
+    same SPEC, on the same pull request, and merges once the new head is green."""
+    with TemporaryDirectory() as temp:
+        root, data, photos = setup(temp)
+        github = StandIn(data, checks="failure")
+        go(root, github, data, photos)
+        first = runner.read_state(root / JOB)
+        assert first["status"] == "failed" and first["step"] == "merge", first
+        commit_on(data, temp, "main")
+        github.result = "success"
+        go(root, github, data, photos)
+        state = runner.read_state(root / JOB)
+        assert state["status"] == "done", state
+        assert Path(os.environ["FAKE_COUNT"]).read_text() == "2", "filed again on the current main"
+        assert state["prHead"] != first["prHead"] and state["pr"] == first["pr"] == github.merged[0], state
+        assert git("--git-dir", photos, "rev-list", "--count", "main") == "2", "one archive copy, reused"
+        assert git("--git-dir", data, "show", "main:foreign.txt") == "main", "main's newer commit is kept"
+    with TemporaryDirectory() as temp:  # the re-filing itself fails: the SPEC stays filed and locked
+        root, data, photos = setup(temp)
+        github = StandIn(data, checks="failure")
+        go(root, github, data, photos)
+        first = runner.read_state(root / JOB)
+        os.environ["FAKE_REFUSE"] = "1"
+        try:
+            go(root, github, data, photos)
+        finally:
+            del os.environ["FAKE_REFUSE"]
+        state = runner.read_state(root / JOB)
+        assert state["status"] == "failed" and state["step"] == "intake" and "Kartenecken" in state["error"], state
+        assert "intake" in state["done"] and runner.assignment_lock(state), "the filed SPEC keeps its lock"
+        write_job(root, itemId=OTHER)  # a changed assignment does not replace the frozen approval
+        go(root, github, data, photos)
+        state = runner.read_state(root / JOB)
+        assert state["approval"] == first["approval"] and state["status"] == "failed", state
+        assert "weichen von der Freigabe" in state["error"] and github.merged == [], state
 
 
 def commit_on(data_remote, temp, branch):
@@ -608,6 +667,18 @@ def old_checkpoint():
         go(root, github, data, photos)
         state = runner.read_state(root / JOB)
         assert state["status"] == "failed" and "eindeutig" in state["error"] and len(github.dispatched) == 1, state
+    with TemporaryDirectory() as temp:  # an unmerged filing from before the freeze merges at its head
+        root, data, photos = setup(temp)
+        github = StandIn(data, checks="failure")
+        go(root, github, data, photos)
+        state = runner.read_state(root / JOB)
+        del state["approval"]
+        runner.write_state(root / JOB, state)
+        github.result = "success"
+        go(root, github, data, photos)
+        after = runner.read_state(root / JOB)
+        assert after["status"] == "done" and after["prHead"] == state["prHead"], after
+        assert Path(os.environ["FAKE_COUNT"]).read_text() == "1", "not filed again without a frozen approval"
 
 
 def own_run_only():
@@ -701,6 +772,31 @@ def one_dispatch():
         assert state["runs"]["pages.yml"]["runId"] == github.runs[0]["id"], state
 
 
+def waits_out_unseen():
+    """Night of 2026-11-30: GitHub named the run, then a look at it said 404. A 404 or 5xx is waited out
+    while the patience lasts; past it the job fails with the run's id kept, and a retry dispatches nothing."""
+    with TemporaryDirectory() as temp:  # 404 on the run, then on its artifact
+        root, data, photos = setup(temp)
+        github = StandIn(data)
+        github.script["pages.yml"], github.unseen = [(1, "success")], {"run": 2, "artifact": 1, "pull": 2}
+        go(root, github, data, photos)
+        assert runner.read_state(root / JOB)["status"] == "done"
+        assert [name for name, _ in github.dispatched] == ["pages.yml", "yourls-pilot.yml"], "each ran once"
+        assert github.merged and not any(github.unseen.values()), "the PR merged once GitHub answered again"
+    with TemporaryDirectory() as temp:  # still 404 when the patience is over
+        root, data, photos = setup(temp)
+        github = StandIn(data, fail_dispatch=1)
+        go(root, github, data, photos)  # merged; Publish site refused once, so the job waits at publish
+        github.unseen["run"] = 1
+        go(root, github, data, photos, patience=timedelta(0))
+        state = runner.read_state(root / JOB)
+        assert state["status"] == "failed" and state["step"] == "publish", state
+        assert state["runs"]["pages.yml"]["runId"] == github.runs[0]["id"], "the run's id stays beside the job"
+        go(root, github, data, photos)
+        assert runner.read_state(root / JOB)["status"] == "done"
+        assert [name for name, _ in github.dispatched] == ["pages.yml", "yourls-pilot.yml"], "not dispatched anew"
+
+
 def github_client():
     """The real client: the dispatch asks for the run's id and reads it from GitHub's answer; a run is
     found by its title only in a list GitHub gave in full."""
@@ -717,6 +813,15 @@ def github_client():
     assert client.runs_titled("pages.yml", "inbox-x", "2026-11-25T12:00:00+00:00") == [7]
     assert "created=%3E%3D2026-11-24T12%3A00%3A00Z" in calls[1][1], calls[1]
     assert client.runs_titled("pages.yml", "inbox-x", "2026-11-25T12:00:00+00:00") is None, "a cut list says nothing"
+    for code, kind in ((404, runner.Unseen), (502, runner.Unseen), (422, runner.RunError), (None, runner.Unseen)):
+        fault = URLError("reset") if code is None else HTTPError("u", code, "refused", {}, BytesIO(b"no"))
+        client = runner.GitHub("token")
+        client.opener = type("Refusing", (), {"open": lambda self, request, timeout: (_ for _ in ()).throw(fault)})()
+        try:
+            client.run(42)
+            raise AssertionError("refused")
+        except runner.RunError as error:
+            assert type(error) is kind and (f": {code} no" if code else "keine Antwort") in str(error), (code, error)
 
 
 def required_checks():
@@ -738,6 +843,7 @@ def required_checks():
                            ([run(side)], "pending"),  # an early green side job stands in for nothing
                            ([run(side), run(ubuntu), run(windows, None)], "pending"),
                            ([run(ubuntu), run(windows), run(side, "skipped")], "success"),
+                           ([run(ubuntu), run(windows), run(side, None)], "pending"),  # a running side check waits
                            ([run(ubuntu), run(windows, "skipped")], "success"),
                            ([run(ubuntu), run(windows, "cancelled")], "failure"),
                            ([run(ubuntu), run(windows, "neutral"), run(side, "failure")], "failure")):
@@ -816,6 +922,8 @@ def page_button():
             assert client.post(f"/jobs/{JOB}/intake").status_code == 409, "a queued job is not started twice"
             assert inbox.ready_jobs(root, None) == [], "the night skips a queued job"
             assert client.delete(f"/jobs/{JOB}").status_code == 409, "a queued job stays out of the trash"
+            assert run.jobs.get_nowait() == JOB
+            run.waiting.discard(JOB)
             runner.write_state(root / JOB, {"status": "failed", "error": "x", "done": []})
             assert inbox.ready_jobs(root, None) == [JOB], "the night tries a failed job again"
             # filed, but publishing failed: the catalogue names the SPEC, and the run still resumes
@@ -843,7 +951,18 @@ def page_button():
         assert described["intake"] == client.get("/jobs").get_json()["jobs"][0]["intake"],             "a changed job answers with its intake state, so the page never shows a stale box"
 
 
+def names_red_checks():
+    client = runner.GitHub("token")
+    client.call = lambda *_args: {"check_runs": [
+        {"name": "UI browser gate", "status": "completed", "conclusion": "failure"},
+        {"name": "Release gate", "status": "completed", "conclusion": "action_required"},
+        {"name": "Another gate", "status": "in_progress", "conclusion": None},
+    ]}
+    assert client.failed_checks("head", []) == "Release gate, UI browser gate"
+
+
 def main():
+    names_red_checks()
     permalink_feedback()
     permalink_failure()
     permalink_local_gate()
@@ -853,6 +972,7 @@ def main():
     keeps_the_branch()
     worker_survives_a_trashed_job()
     red_ci_and_refusal()
+    red_ci_then_main_moves()
     alias_already_recorded()
     further_evidence()
     approval_holds()
@@ -861,6 +981,7 @@ def main():
     corners_frozen()
     own_run_only()
     one_dispatch()
+    waits_out_unseen()
     github_client()
     required_checks()
     recovers_and_queues_once()

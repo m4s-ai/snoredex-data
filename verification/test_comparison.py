@@ -15,6 +15,7 @@ def check_comparison(browser, origin):
       const [cat, corpus] = await Promise.all(['collector_catalogue.json', 'site/cardcorpus-snorlax.json'].map(p => fetch(p).then(r=>r.json())));
       const rows = compare(cat, corpus);
       const assert = (ok, message) => { if (!ok) throw Error(message); };
+      assert(corpus.cards.some(c=>c.englishName==='Snorlax Doll'), 'Named Trainer cards are retained beyond species 143');
       const active = cat.items.filter(i => i.active);
       assert(rows.filter(r=>r.item).length === active.length, 'Every active item appears exactly once');
       assert(new Set(rows.filter(r=>r.item).map(r=>r.item.itemId)).size === active.length, 'Unique item rows');

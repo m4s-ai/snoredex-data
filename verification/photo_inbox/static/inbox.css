@@ -101,6 +101,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .open, .stage-none, .stage-partial { color: var(--open); }
 .ok, .stage-ready, .stage-posted { color: var(--ok); }
 .stage-planned { color: var(--open); }
+#posts-planned-box { border-bottom: 1px solid var(--line); margin-bottom: 1rem; padding-bottom: .5rem; }
 .error { color: var(--danger); font-weight: 600; }
 .todo { color: var(--muted); }
 textarea[readonly] { background: var(--bg); }
@@ -154,6 +155,7 @@ fieldset { margin: 0; padding: .5rem .75rem; border: 1px solid var(--line); bord
 /* the intake runs (#685): an empty group says so; links and steps wrap, never the page */
 .runs:empty::before { content: "Keine."; color: var(--muted); }
 .jobs.runs > li { grid-template-columns: 5.5rem 1fr; align-items: start; }  /* a thumbnail beside each run */
+.jobs.runs > li.batch { grid-template-columns: 1fr; }  /* a stopped nightly batch: no single photo */
 .runs .photo img { max-height: 7.5rem; }
 .runs .body p { margin: 0 0 .3rem; }
 .runs .links a { margin-right: .9rem; }

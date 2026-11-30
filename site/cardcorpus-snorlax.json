@@ -4,7 +4,7 @@
     "license": "CC BY 4.0",
     "release": "2026-11-27",
     "commit": "28ee9506f4c291c3f219600c0231a0724744f6b3",
-    "retrievedAt": "2026-11-29",
+    "retrievedAt": "2026-11-30",
     "url": "https://github.com/cardcorpus/pokemon-card-dataset",
     "fileSha256": {
       "pokemon.json": "5e827ad7478743d25d07b60f1d817a9a782383ab397ef09ee097e98bf868b080",
@@ -446,7 +446,35 @@
       "sets/zh-hant/v-starter-deck-partner.json": "aab2f368aa49c9e3852ae357415abdfe89a39800a625d4100ead3023e5dd965f",
       "sets/zh-hant/v-starter-deck-power.json": "7aab3fce29d1ed7b6c8f2ac0d2c5e931637d6f57d30a682db515ec685fa79870",
       "sets/zh-hant/v-starter-deck-sword-shield.json": "55692ef50836667f7126e81095e436b5381f4040aaa6f8c6500a1631d6bcb860",
-      "sets/zh-hant/vmax-climax.json": "8caa4ab28a3daea1375203e0b09feba11a879028bac9c939ccbc5d7f424a4cf4"
+      "sets/zh-hant/vmax-climax.json": "8caa4ab28a3daea1375203e0b09feba11a879028bac9c939ccbc5d7f424a4cf4",
+      "cards/english.json": "138a9d6f946e22c910673e5b34e4736c75e97458c556dfc9c3d928fa50c5e1d7",
+      "cards/japanese.json": "52078e36f6e15ea3d9d1bca6e6fe876d89a53f0a47f0aa51033a9278c0add319",
+      "cards/zh-hans.json": "85c82b2266860434853f3a068f45ed9c542d6bb5408c2a2be3c1b5270f00e278",
+      "cards/korean.json": "ffc4fc09901a54a3b0886a664b17797832c280d7a0059519b0d2c691b4ddc8de",
+      "cards/zh-hant.json": "30662cd4a7fcc05db826a482813d8ac9108a959b54697b1468c52862310fdd3d",
+      "cards/thai.json": "427cd0442520dd266e3f5fc5251e7ec86f1a3f6decd6e471407c63bb44474131",
+      "cards/indonesian.json": "125c2b25f0ca4c5e9befb3b7164226bb8bf407c4888be4e65b735ddae7b258d4",
+      "cards/french.json": "05194476d29ed804dfc1197f02fb0e76c0abb73d8c492a95190975e8d370a6ab",
+      "cards/german.json": "a71a2df486dcf461ef6202876af6f59d7d2b53916ddb7343e37f3870808de620",
+      "cards/italian.json": "d19308a92a94406d36a346a548690d9649e4ce23a7d62227698a81ca09003dc2",
+      "cards/spanish.json": "a88c2475e6feb5fe661e04933bd62141f11dd2093bdf718870e20a1fbe05c7a1",
+      "cards/portuguese.json": "77b56629a72a0523eb2ff6dc552d42f82c0c01dc1be1ab754342283d5370f045",
+      "cards/latin-american-spanish.json": "86b331e5c179f5637c50bb303a8e42f1b8a158f94aabd7a72c74bb2188a5e134",
+      "cards/dutch.json": "13a8e0e2dde9fcf88302d08334853587c635e8460a91976b708e492b594c43e8",
+      "cards/russian.json": "65c66659e708ad1bb5a26884d6fe2c3382186717e216cfeb0f37d9fa1f94bb92",
+      "cards/polish.json": "9c5f83d61b6e8630e462dad162127830d399f8db3fdd2788a8fa3d9195679254",
+      "sets/english/paradox-rift.json": "8a589278f2bc41a3089b66991bda79f353aca0970af308c546c769da657e9b12",
+      "sets/french/paradox-rift.json": "45ea7af4c87a8c98798dc8d8d7f56d5d2401e3abf914c10fa48842eadda66e1f",
+      "sets/german/paradox-rift.json": "38a107e999060f81edd237350edf582a1fe9a0c303208286529ba11fff7db2cc",
+      "sets/indonesian/paradox-encounters.json": "49f577d3054d7773aff878ac3de77dea6063b3d0a72aef764a83ad4ec6110762",
+      "sets/italian/paradox-rift.json": "1f1371736e7c5b60f9500cef962f7b83b510743a03688df28359d266d8e29f4b",
+      "sets/japanese/ancient-roar.json": "ddfebb4a41a52ce8627ad97680f0efb4308b318c8e52d3fce945e75378f960b1",
+      "sets/korean/ancient-roar.json": "b7df8ab79d1f322c21323a46b221354cc7de5ecf37bc67434473d61f172574e6",
+      "sets/portuguese/paradox-rift.json": "d3216bbaa4949a917bfe2dfb085d8c44eaa135593fd6bcf474c32f231762ecf1",
+      "sets/spanish/paradox-rift.json": "ac3943c1bbc86f502bba6ad7847a0ecb089a96b39532c956627cd52b845b1785",
+      "sets/thai/ancient-roar.json": "e4eafec1d881a630d6634f97a9ca05129cf5cb104980a1977990a1d36795bbb9",
+      "sets/zh-hans/dark-crystal-blaze.json": "e258d7611488ca79d814e1c3cf7a3062556ec97b012f5d0feea5d43eb32c4113",
+      "sets/zh-hant/ancient-roar.json": "90e3fe713ff615a24d049b8a6d0745f1d3feae74332ce5f63f24f2809be45dfc"
     }
   },
   "catalogs": [
@@ -1486,6 +1514,39 @@
           "name": "Standard",
           "finish": "holo",
           "role": "standard"
+        }
+      ]
+    },
+    {
+      "id": "175",
+      "set": "english/paradox-rift",
+      "name": "Snorlax Doll",
+      "englishName": "Snorlax Doll",
+      "language": "en",
+      "number": {
+        "printed": "175/182",
+        "short": "175"
+      },
+      "rarity": "Uncommon",
+      "setInfo": {
+        "name": "Paradox Rift",
+        "englishName": "Paradox Rift",
+        "code": "PAR",
+        "printedCode": "PAR EN",
+        "type": "expansion"
+      },
+      "variants": [
+        {
+          "id": "non-holo",
+          "name": "Standard",
+          "finish": "non_holo",
+          "role": "standard"
+        },
+        {
+          "id": "reverse-holo",
+          "name": "Reverse holo",
+          "finish": "reverse_holo",
+          "role": "parallel"
         }
       ]
     },
@@ -3340,6 +3401,39 @@
       ]
     },
     {
+      "id": "175",
+      "set": "french/paradox-rift",
+      "name": "Poupée Ronflex",
+      "englishName": "Snorlax Doll",
+      "language": "fr",
+      "number": {
+        "printed": "175/182",
+        "short": "175"
+      },
+      "rarity": "Uncommon",
+      "setInfo": {
+        "name": "Faille Paradoxe",
+        "englishName": "Paradox Rift",
+        "code": "PAR",
+        "printedCode": "PAR FR",
+        "type": "expansion"
+      },
+      "variants": [
+        {
+          "id": "non-holo",
+          "name": "Standard",
+          "finish": "non_holo",
+          "role": "standard"
+        },
+        {
+          "id": "reverse-holo",
+          "name": "Reverse holo",
+          "finish": "reverse_holo",
+          "role": "parallel"
+        }
+      ]
+    },
+    {
       "id": "063",
       "set": "french/perfect-order",
       "name": "Ronflex",
@@ -4868,6 +4962,39 @@
       ]
     },
     {
+      "id": "175",
+      "set": "german/paradox-rift",
+      "name": "Relaxo-Puppe",
+      "englishName": "Snorlax Doll",
+      "language": "de",
+      "number": {
+        "printed": "175/182",
+        "short": "175"
+      },
+      "rarity": "Uncommon",
+      "setInfo": {
+        "name": "Paradoxrift",
+        "englishName": "Paradox Rift",
+        "code": "PAR",
+        "printedCode": "PAR DE",
+        "type": "expansion"
+      },
+      "variants": [
+        {
+          "id": "non-holo",
+          "name": "Standard",
+          "finish": "non_holo",
+          "role": "standard"
+        },
+        {
+          "id": "reverse-holo",
+          "name": "Reverse holo",
+          "finish": "reverse_holo",
+          "role": "parallel"
+        }
+      ]
+    },
+    {
       "id": "063",
       "set": "german/perfect-order",
       "name": "Relaxo",
@@ -6029,6 +6156,33 @@
           "name": "Poké Ball pattern",
           "finish": "poke_ball",
           "role": "parallel"
+        }
+      ]
+    },
+    {
+      "id": "118",
+      "set": "indonesian/paradox-encounters",
+      "name": "Boneka Snorlax",
+      "englishName": "Snorlax Doll",
+      "language": "id",
+      "number": {
+        "printed": "118/132",
+        "short": "118"
+      },
+      "rarity": "Uncommon (U)",
+      "setInfo": {
+        "name": "Pertemuan Paradoks",
+        "englishName": "Paradox Encounters",
+        "code": "SV4s",
+        "printedCode": "SV4s I",
+        "type": "expansion"
+      },
+      "variants": [
+        {
+          "id": "plain",
+          "name": "Standard",
+          "finish": "non_holo",
+          "role": "standard"
         }
       ]
     },
@@ -7421,6 +7575,39 @@
       ]
     },
     {
+      "id": "175",
+      "set": "italian/paradox-rift",
+      "name": "Bambola Snorlax",
+      "englishName": "Snorlax Doll",
+      "language": "it",
+      "number": {
+        "printed": "175/182",
+        "short": "175"
+      },
+      "rarity": "Uncommon",
+      "setInfo": {
+        "name": "Paradosso Temporale",
+        "englishName": "Paradox Rift",
+        "code": "PAR",
+        "printedCode": "PAR IT",
+        "type": "expansion"
+      },
+      "variants": [
+        {
+          "id": "non-holo",
+          "name": "Standard",
+          "finish": "non_holo",
+          "role": "standard"
+        },
+        {
+          "id": "reverse-holo",
+          "name": "Reverse holo",
+          "finish": "reverse_holo",
+          "role": "parallel"
+        }
+      ]
+    },
+    {
       "id": "063",
       "set": "italian/perfect-order",
       "name": "Snorlax",
@@ -8357,6 +8544,33 @@
           "id": "holo",
           "name": "Standard",
           "finish": "holo",
+          "role": "standard"
+        }
+      ]
+    },
+    {
+      "id": "059",
+      "set": "japanese/ancient-roar",
+      "name": "カビゴンドール",
+      "englishName": "Snorlax Doll",
+      "language": "ja",
+      "number": {
+        "printed": "059/066",
+        "short": "059"
+      },
+      "rarity": "Uncommon (U)",
+      "setInfo": {
+        "name": "古代の咆哮",
+        "englishName": "Ancient Roar",
+        "code": "SV4K",
+        "printedCode": "SV4K",
+        "type": "expansion"
+      },
+      "variants": [
+        {
+          "id": "non-holo",
+          "name": "Standard",
+          "finish": "non_holo",
           "role": "standard"
         }
       ]
@@ -10234,6 +10448,33 @@
       ]
     },
     {
+      "id": "060",
+      "set": "korean/ancient-roar",
+      "name": "잠만보인형",
+      "englishName": "Snorlax Doll",
+      "language": "ko",
+      "number": {
+        "printed": "060/066",
+        "short": "060"
+      },
+      "rarity": "Uncommon (U)",
+      "setInfo": {
+        "name": "고대의 포효",
+        "englishName": "Ancient Roar",
+        "code": "SV4K",
+        "printedCode": "SV4K",
+        "type": "expansion"
+      },
+      "variants": [
+        {
+          "id": "plain",
+          "name": "Standard",
+          "finish": "non_holo",
+          "role": "standard"
+        }
+      ]
+    },
+    {
       "id": "046",
       "set": "korean/battle-academy",
       "name": "잠만보",
@@ -12031,6 +12272,39 @@
       ]
     },
     {
+      "id": "175",
+      "set": "portuguese/paradox-rift",
+      "name": "Boneco de Snorlax",
+      "englishName": "Snorlax Doll",
+      "language": "pt",
+      "number": {
+        "printed": "175/182",
+        "short": "175"
+      },
+      "rarity": "Uncommon",
+      "setInfo": {
+        "name": "Fenda Paradoxal",
+        "englishName": "Paradox Rift",
+        "code": "PAR",
+        "printedCode": "PAR PT",
+        "type": "expansion"
+      },
+      "variants": [
+        {
+          "id": "non-holo",
+          "name": "Standard",
+          "finish": "non_holo",
+          "role": "standard"
+        },
+        {
+          "id": "reverse-holo",
+          "name": "Reverse holo",
+          "finish": "reverse_holo",
+          "role": "parallel"
+        }
+      ]
+    },
+    {
       "id": "063",
       "set": "portuguese/perfect-order",
       "name": "Snorlax",
@@ -13447,6 +13721,39 @@
       ]
     },
     {
+      "id": "175",
+      "set": "spanish/paradox-rift",
+      "name": "Muñeco de Snorlax",
+      "englishName": "Snorlax Doll",
+      "language": "es",
+      "number": {
+        "printed": "175/182",
+        "short": "175"
+      },
+      "rarity": "Uncommon",
+      "setInfo": {
+        "name": "Brecha Paradójica",
+        "englishName": "Paradox Rift",
+        "code": "PAR",
+        "printedCode": "PAR ES",
+        "type": "expansion"
+      },
+      "variants": [
+        {
+          "id": "non-holo",
+          "name": "Standard",
+          "finish": "non_holo",
+          "role": "standard"
+        },
+        {
+          "id": "reverse-holo",
+          "name": "Reverse holo",
+          "finish": "reverse_holo",
+          "role": "parallel"
+        }
+      ]
+    },
+    {
       "id": "063",
       "set": "spanish/perfect-order",
       "name": "Snorlax",
@@ -14176,6 +14483,33 @@
           "id": "plain",
           "name": "Standard",
           "finish": "holo",
+          "role": "standard"
+        }
+      ]
+    },
+    {
+      "id": "059",
+      "set": "thai/ancient-roar",
+      "name": "ตุ๊กตาคาบิกอน",
+      "englishName": "Snorlax Doll",
+      "language": "th",
+      "number": {
+        "printed": "059/066",
+        "short": "059"
+      },
+      "rarity": "Uncommon (U)",
+      "setInfo": {
+        "name": "เสียงคำรามจากอดีต",
+        "englishName": "Ancient Roar",
+        "code": "SV4K",
+        "printedCode": "SV4K T",
+        "type": "expansion"
+      },
+      "variants": [
+        {
+          "id": "plain",
+          "name": "Standard",
+          "finish": "non_holo",
           "role": "standard"
         }
       ]
@@ -15439,6 +15773,45 @@
       ]
     },
     {
+      "id": "115",
+      "set": "zh-hans/dark-crystal-blaze",
+      "name": "卡比兽娃娃",
+      "englishName": "Snorlax Doll",
+      "language": "zh-Hans",
+      "number": {
+        "printed": "115/129",
+        "short": "115"
+      },
+      "rarity": "Uncommon (U)",
+      "setInfo": {
+        "name": "黑晶炽诚",
+        "englishName": "Dark Crystal Blaze",
+        "code": "CSV5C",
+        "printedCode": "CSV5C",
+        "type": "expansion"
+      },
+      "variants": [
+        {
+          "id": "non-holo",
+          "name": "Standard",
+          "finish": "non_holo",
+          "role": "standard"
+        },
+        {
+          "id": "master-ball",
+          "name": "Master Ball pattern",
+          "finish": "master_ball",
+          "role": "parallel"
+        },
+        {
+          "id": "poke-ball",
+          "name": "Poké Ball pattern",
+          "finish": "poke_ball",
+          "role": "parallel"
+        }
+      ]
+    },
+    {
       "id": "009",
       "set": "zh-hans/dynamax-clash-deck-building-gift-box",
       "name": "卡比兽V",
@@ -16365,6 +16738,33 @@
           "id": "plain",
           "name": "Standard",
           "finish": "holo",
+          "role": "standard"
+        }
+      ]
+    },
+    {
+      "id": "059",
+      "set": "zh-hant/ancient-roar",
+      "name": "卡比獸娃娃",
+      "englishName": "Snorlax Doll",
+      "language": "zh-Hant",
+      "number": {
+        "printed": "059/066",
+        "short": "059"
+      },
+      "rarity": "Uncommon (U)",
+      "setInfo": {
+        "name": "古代咆哮",
+        "englishName": "Ancient Roar",
+        "code": "SV4K",
+        "printedCode": "SV4K F",
+        "type": "expansion"
+      },
+      "variants": [
+        {
+          "id": "plain",
+          "name": "Standard",
+          "finish": "non_holo",
           "role": "standard"
         }
       ]

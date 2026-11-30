@@ -480,7 +480,7 @@ def with_intake(job, folder, runner):
 
 
 RUN_FIELDS = ("status", "step", "done", "error", "specimen", "pr", "aliasPr", "alias", "origin", "queuedAt",
-              "startedAt", "finishedAt", "updatedAt", "batch", "publishRun", "aliasRun", "aliasReused")
+              "startedAt", "finishedAt", "updatedAt", "batch", "batchExcluded", "publishRun", "aliasRun", "aliasReused")
 PULL_URL = "https://github.com/m4s-ai/snoredex-data/pull/"
 
 
@@ -598,9 +598,8 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
         job = with_intake(job_summary(folder, catalogue), folder, runner)
         if job["intake"]["blocked"]:
             return jsonify(error=job["intake"]["blocked"]), 409
-        if (job["intake"]["run"] or {}).get("status") in BUSY:
+        if (job["intake"]["run"] or {}).get("status") in BUSY or not runner.submit(job_id):
             return jsonify(error="Die Übernahme läuft schon oder ist fertig."), 409
-        runner.submit(job_id)
         return jsonify(with_intake(job_summary(folder, catalogue), folder, runner)), 202
 
     @app.get("/<any(jobs, trash):place>/<job_id>/preview")

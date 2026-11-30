@@ -43,7 +43,7 @@ import subprocess
 import sys
 import threading
 import time
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import uuid4
@@ -78,6 +78,21 @@ IDENTITY = {"GIT_AUTHOR_NAME": "SnoreDex inbox", "GIT_COMMITTER_NAME": "SnoreDex
 
 class RunError(Exception):
     """A step that cannot finish; the message is shown at the job, in the inbox's language."""
+
+
+class Unseen(RunError):
+    """GitHub answered 404 or 5xx, or not at all. For a run or a pull request GitHub itself just named, that
+    is a moment of lag, not an answer: on the night of 2026-11-30 a look at a running short-link run said
+    404 and stopped all 96 jobs."""
+
+
+
+class IntakeRefused(RunError):
+    """One photo cannot be filed; other members of its batch can continue."""
+
+
+class CheckFailed(RunError):
+    """GitHub reported a completed red check at the expected head."""
 
 
 def now():
@@ -164,7 +179,11 @@ class GitHub:
         except HTTPError as error:
             if error.code in (301, 302, 303, 307):
                 return {"location": error.headers["Location"]}
-            raise RunError(f"GitHub {method} {path}: {error.code} {error.read()[:200].decode(errors='replace')}")
+            unseen = error.code == 404 or error.code >= 500
+            raise (Unseen if unseen else RunError)(
+                f"GitHub {method} {path}: {error.code} {error.read()[:200].decode(errors='replace')}")
+        except (URLError, TimeoutError) as error:
+            raise Unseen(f"GitHub {method} {path}: keine Antwort ({error})") from error
         return json.loads(raw) if raw else {}
 
     def pull_for(self, branch):
@@ -184,13 +203,15 @@ class GitHub:
 
     def checks(self, sha, required):
         """failure when any check run on the commit failed or a required one did not pass; success only
-        when every required check passed there; else pending. Other green checks never stand in for a
-        required one (#674): GitHub lists each name's latest run, a skipped one passes as it does for GitHub."""
+        when every required check passed there and no other check is still running; else pending. Other
+        green checks never stand in for a required one (#674), and a running side check is waited for: a
+        merge must not outrun a check that then fails (night of 2026-11-29, #890). GitHub lists each
+        name's latest run, a skipped one passes as it does for GitHub."""
         found = self.call("GET", f"/commits/{sha}/check-runs?per_page=100")
         runs = found["check_runs"]
         if any(run["conclusion"] in FAILED for run in runs):
             return "failure"
-        if found["total_count"] > len(runs):
+        if found["total_count"] > len(runs) or any(run["status"] != "completed" for run in runs):
             return "pending"  # a cut list cannot show that every required check passed
         for name, app in required:
             run = next((run for run in runs if run["name"] == name and app in (None, run["app"]["id"])), None)
@@ -199,6 +220,21 @@ class GitHub:
             if run["conclusion"] not in PASSED:
                 return "failure"
         return "success"
+
+    def failed_checks(self, sha, required):
+        runs = self.call("GET", f"/commits/{sha}/check-runs?per_page=100")["check_runs"]
+        required_names = {name for name, _app in required}
+        return ", ".join(sorted({run["name"] for run in runs if run["status"] == "completed" and (
+            run["conclusion"] in FAILED or run["name"] in required_names and run["conclusion"] not in PASSED
+        )})) or "unbekannter Check"
+
+    def reopen_pull(self, number):
+        return self.call("PATCH", f"/pulls/{number}", {"state": "open"})
+
+    def supersede(self, pull, replacement):
+        if pull["state"] == "open":
+            body = (pull.get("body") or "") + f"\n\nAbgelöst durch den Sammel-Intake-PR #{replacement} (#679)."
+            self.call("PATCH", f"/pulls/{pull['number']}", {"state": "closed", "body": body})
 
     def merge(self, number, sha):
         self.call("PUT", f"/pulls/{number}/merge", {"sha": sha, "merge_method": "merge"})
@@ -237,9 +273,9 @@ class Runner:
     """One run at a time, in order; the page and the nightly round only queue job ids."""
 
     def __init__(self, root, github, key=None, urls=(DATA_URL, PHOTOS_URL), sleep=time.sleep, poll=30,
-                 patience=timedelta(minutes=45), grace=GRACE):
+                 patience=timedelta(minutes=45), grace=GRACE, public_wait=timedelta(minutes=15)):
         self.root, self.github, self.sleep, self.poll, self.patience = Path(root), github, sleep, poll, patience
-        self.grace = grace
+        self.grace, self.public_wait = grace, public_wait
         self.urls = urls
         self.data, self.photos = self.root / WORK / "snoredex-data", self.root / WORK / "snoredex-photos"
         self.env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_ASKPASS=str(self.root / WORK / "askpass.sh"),
@@ -333,6 +369,7 @@ class Runner:
         state.setdefault("done", [])
         state.update(startedAt=now(), finishedAt=None)
         try:
+            self.refile(folder, state)
             for name in steps:
                 if name not in state["done"]:
                     state.update(step=name, error=None)
@@ -345,6 +382,20 @@ class Runner:
         except (RunError, OSError, subprocess.SubprocessError, KeyError, ValueError) as error:
             write_state(folder, dict(state, status="failed", error=str(error) or type(error).__name__,
                                      finishedAt=now()))
+
+    def refile(self, folder, state):
+        """A filing whose pull request never merged is filed again on the current main: its old head can
+        stay red or conflict for good once main moves on. "intake" stays done throughout, since it marks
+        the SPEC as filed (the assignment lock, the frozen approval): a failed re-filing keeps both. The
+        approval is the frozen one, intake.py finds the pushed photo again by its bytes (same SPEC), and
+        push() replaces only this run's own commit. A run from before #672 froze no approval to file
+        against: it resumes at the merge as it did."""
+        done = state["done"]
+        if "intake" in done and "merge" not in done and state.get("approval"):
+            if not state.get("pr") or not self.github.pull(state["pr"]).get("merged_at"):
+                state.update(step="intake", error=None)
+                write_state(folder, dict(state, status="running"))
+                self.step_intake(folder, state)
 
     def git(self, cwd, *args):
         done = subprocess.run(["git", "-C", str(cwd), *args], env=self.env, capture_output=True, text=True,
@@ -401,10 +452,11 @@ class Runner:
 
     def public_head(self):
         from night_batch import ASSET_BASE_URL, request
-        return json.loads(request(ASSET_BASE_URL + "collector_deployment.json", 65536))["artifactCommit"]
+        fresh = "?v=" + uuid4().hex[:12]  # past a cached copy: Pages serves with max-age=600
+        return json.loads(request(ASSET_BASE_URL + "collector_deployment.json" + fresh, 65536))["artifactCommit"]
 
-    def check_script(self, script):
-        done = subprocess.run([sys.executable, script], cwd=self.data, env=self.env,
+    def check_script(self, script, *args):
+        done = subprocess.run([sys.executable, script, *args], cwd=self.data, env=self.env,
                               capture_output=True, text=True, timeout=1800)
         if done.returncode:
             raise RunError(f"{script} schlägt fehl: " + ((done.stdout + done.stderr).strip().splitlines() or ["?"])[-1])
@@ -428,25 +480,39 @@ class Runner:
                     self.git(path, "branch", "-q", "-D", branch)
 
     def step_intake(self, folder, state):
-        job, approved = json.loads((folder / "job.json").read_text(encoding="utf-8")), state.get("approval") or {}
-        if not approved.get("itemId") or [job.get(key) for key in ("itemId", "corners")] != [
-                approved["itemId"], approved.get("corners")]:
-            raise RunError("Druck oder Ecken weichen von der Freigabe bei „Übernehmen“ ab. "
-                           "Bitte prüfen, dann „Erneut versuchen“.")
         self.prepare()
-        result = self.root / WORK / RESULT
-        result.unlink(missing_ok=True)  # an earlier attempt's answer is not this one's
-        done = subprocess.run([sys.executable, str(self.data / "verification/photo_inbox/intake.py"), str(folder),
-                               "--photos", str(self.photos), "--result", str(result)], cwd=self.data, env=self.env,
-                              capture_output=True, text=True, timeout=1800)
-        if done.returncode:
-            lines = (done.stderr or done.stdout).strip().splitlines()
-            raise RunError(lines[-1] if lines else f"intake.py endete mit {done.returncode}")
-        filed(state, json.loads(result.read_text(encoding="utf-8")),
-              self.git(self.data, "diff", "--name-only", "origin/main", "HEAD").splitlines())
+        self.intake_commit(folder, state)
         branch = f"intake/{state['specimen']}"
         self.publish_branch(folder, state, "pr", branch, f"File {state['specimen']} from the photo inbox (#656)",
                             self.git(self.data, "log", "-1", "--format=%B"))
+
+    def intake_commit(self, folder, state, batch=False):
+        self.check_approval(folder, state)
+        result = self.root / WORK / RESULT
+        result.unlink(missing_ok=True)  # an earlier attempt's answer is not this one's
+        args = ["--batch"] if batch else []
+        if state.get("specimen") and state.get("approval"):
+            args.extend(("--expected-specimen", state["specimen"]))
+        done = subprocess.run([sys.executable, str(self.data / "verification/photo_inbox/intake.py"), str(folder),
+                               "--photos", str(self.photos), "--result", str(result), *args], cwd=self.data,
+                              env=self.env, capture_output=True, text=True, timeout=1800)
+        if done.returncode:
+            lines = (done.stderr or done.stdout).strip().splitlines()
+            error = IntakeRefused if done.returncode == 2 else RunError
+            raise error(lines[-1] if lines else f"intake.py endete mit {done.returncode}")
+        filed(state, json.loads(result.read_text(encoding="utf-8")),
+              self.git(self.data, "diff", "--name-only", "HEAD~1", "HEAD").splitlines())
+
+    @staticmethod
+    def check_approval(folder, state):
+        job = json.loads((folder / "job.json").read_text(encoding="utf-8"))
+        frozen = state.get("approval") or {}
+        if frozen.get("photoSha256") and frozen["photoSha256"] != (job.get("sha256") or folder.name):
+            raise IntakeRefused("Das Foto stimmt nicht mit der eingefrorenen Freigabe überein.")
+        if not frozen.get("itemId") or [job.get(key) for key in ("itemId", "corners")] != [
+                frozen["itemId"], frozen.get("corners")]:
+            raise IntakeRefused("Druck oder Ecken weichen von der Freigabe bei „Übernehmen“ ab. "
+                                "Bitte prüfen, dann „Erneut versuchen“.")
 
     def publish_branch(self, folder, state, key, branch, title, message):
         """Bring the runner's branch to GitHub and reuse or open its pull request, as state[key] with the
@@ -456,7 +522,9 @@ class Runner:
             state[key] = pull["number"]
             return
         state[key + "Head"] = self.push(folder, state, branch)
-        if pull is None or pull["state"] == "closed":
+        if pull and pull["state"] == "closed" and branch == state.get("intakeBranch"):
+            pull = self.github.reopen_pull(pull["number"])
+        elif pull is None or pull["state"] == "closed":
             pull = self.github.open_pull(branch, title, f"{message}\n\nOpened by the photo inbox's intake run (#659).")
         state[key] = pull["number"]
 
@@ -464,20 +532,56 @@ class Runner:
         """The head the remote branch holds once it carries this filing (#674). The same files on it are
         reused as they are; a commit this run pushed earlier is replaced, by a lease on exactly that commit;
         anything else is someone else's: it stays, and the run stops."""
-        remote = self.git(self.data, "for-each-ref", "--format=%(objectname)", f"refs/remotes/origin/{branch}")
+        remote = self.remote_head(branch)
         tree = self.git(self.data, "rev-parse", "HEAD^{tree}")
-        if remote and self.git(self.data, "rev-parse", f"{remote}^{{tree}}") == tree:
+        batch = branch == state.get("intakeBranch")
+        pushed = state.setdefault("intakePushed" if batch else "pushed", [])
+        if "jobs" in state and remote and remote not in pushed:
+            self.foreign_branch(branch)
+        if remote and remote != state.get("redHead") and self.git(self.data, "rev-parse", f"{remote}^{{tree}}") == tree:
             return remote
-        pushed = state.setdefault("pushed", [])
         if remote and remote not in pushed:
-            raise RunError(f"Auf GitHub trägt {branch} einen fremden Stand. Er bleibt unverändert; bitte prüfen, "
-                           "dann „Erneut versuchen“.")
+            self.foreign_branch(branch)
         head = self.git(self.data, "rev-parse", "HEAD")
         pushed.append(head)  # beside the job before GitHub has it: a push whose answer is lost is still ours
         write_state(folder, dict(state, status="running"))
         self.git(self.data, "push", "-q", f"--force-with-lease=refs/heads/{branch}:{remote}", "origin",
                  f"HEAD:refs/heads/{branch}")
         return head
+
+    def remote_head(self, branch):
+        return self.git(self.data, "for-each-ref", "--format=%(objectname)", f"refs/remotes/origin/{branch}")
+
+    @staticmethod
+    def foreign_branch(branch):
+        raise RunError(f"Auf GitHub trägt {branch} einen fremden Stand. Er bleibt unverändert; bitte prüfen, "
+                       "dann „Erneut versuchen“.")
+
+    def retire_intake(self, replaced, replacement):
+        """Close the superseded PR. Delete only the unchanged branch proven to be runner-authored."""
+        pull = self.github.pull(replaced["number"])
+        if pull.get("merged_at") or replaced["number"] == replacement:
+            return
+        branch, sha = replaced["branch"], pull["head"]["sha"]
+        if pull["head"]["ref"] != branch or pull["base"]["ref"] != "main":
+            raise RunError(f"PR #{pull['number']} gehört nicht zum ersetzten Intake-Branch.")
+        self.github.supersede(pull, replacement)
+        ref = f"refs/heads/{branch}"
+        remote = self.git(self.data, "ls-remote", "--heads", "origin", ref).split()
+        if remote and remote[0] == sha and sha in replaced["pushed"]:
+            self.delete_owned_intake(branch, sha)
+
+    def delete_owned_intake(self, branch, sha):
+        if not branch.startswith("intake/SPEC-") or not branch.removeprefix("intake/SPEC-").isdigit():
+            return
+        ref = f"refs/heads/{branch}"
+        self.git(self.data, "fetch", "-q", "origin", sha)
+        authors = self.git(self.data, "log", "--format=%ae %ce", f"origin/main..{sha}").splitlines()
+        identity = f"{IDENTITY['GIT_AUTHOR_EMAIL']} {IDENTITY['GIT_COMMITTER_EMAIL']}"
+        # no commit beyond main: the batch filed the same commit (same content, same second), and the
+        # branch holds nothing main lacks; a foreign author anywhere keeps it
+        if set(authors) <= {identity}:
+            self.git(self.data, "push", "-q", f"--force-with-lease={ref}:{sha}", "origin", ":" + ref)
 
     def step_merge(self, _folder, state):
         self.land(state["pr"], state.get("prHead"), state.get("pushed", []))
@@ -486,29 +590,40 @@ class Runner:
         """Merge a pull request at the head the run pushed, once every check main requires passed there
         (#674). A red check, or a head someone else moved, stops the run with its link; so does a main
         that requires no check, since then nothing proves the gate ran. A run from before #674 recorded
-        no head and merges at the one it finds."""
+        no head and merges at the one it finds. GitHub's 404 or 5xx while CI runs is waited out."""
         deadline = datetime.now(timezone.utc) + self.patience
+        pull = None
         while datetime.now(timezone.utc) < deadline:
-            pull = self.github.pull(number)
-            if pull.get("merged_at"):
-                return
-            sha, required = pull["head"]["sha"], self.github.required_checks()
-            if head and sha != head and sha not in ours:
-                raise RunError(f"PR #{number} trägt einen anderen Stand als den der Übernahme und wird nicht "
-                               f"gemergt: {pull['html_url']}")
-            if head and sha != head:  # this run's earlier commit: GitHub has not taken in the new push yet
-                self.sleep(self.poll)
-                continue
-            if not required:
-                raise RunError(f"main verlangt keine Pflichtchecks; ohne sie wird PR #{number} nicht gemergt.")
-            result = self.github.checks(sha, required)
-            if result == "failure":
-                raise RunError(f"Die CI von PR #{number} ist rot: {pull['html_url']}")
-            if result == "success":
-                self.github.merge(number, sha)
-                return
+            try:
+                pull = self.github.pull(number)
+                if self.land_once(number, head, ours, pull):
+                    return
+            except Unseen:
+                pass  # a merge GitHub took despite a 5xx shows as merged on the next look
             self.sleep(self.poll)
-        raise RunError(f"PR #{number} wurde nicht rechtzeitig grün: {pull['html_url']}")
+        raise RunError(f"PR #{number} wurde nicht rechtzeitig grün: " + (pull["html_url"] if pull else f"#{number}"))
+
+    def land_once(self, number, head, ours, pull):
+        """True once the pull request is merged; False while its checks still run."""
+        sha = pull["head"]["sha"]
+        if head and sha != head and (pull.get("merged_at") or sha not in ours):
+            raise RunError(f"PR #{number} trägt einen anderen Stand als den der Übernahme und wird nicht "
+                           f"gemergt: {pull['html_url']}")
+        if pull.get("merged_at"):
+            return True
+        required = self.github.required_checks()
+        if head and sha != head:  # this run's earlier commit: GitHub has not taken in the new push yet
+            return False
+        if not required:
+            raise RunError(f"main verlangt keine Pflichtchecks; ohne sie wird PR #{number} nicht gemergt.")
+        result = self.github.checks(sha, required)
+        if result == "failure":
+            checks = self.github.failed_checks(sha, required)
+            raise CheckFailed(f"Die CI von PR #{number} ist rot ({checks}): {pull['html_url']}")
+        if result == "success":
+            self.github.merge(number, sha)
+            return True
+        return False
 
     def workflow(self, folder, state, name, inputs, allow_failure=False):
         """Start a workflow on main once and wait for exactly the run it started (#673). By default,
@@ -518,7 +633,10 @@ class Runner:
         record = self.dispatched(folder, state, name, inputs)
         deadline = datetime.now(timezone.utc) + self.patience
         while True:
-            run = self.own_run(folder, state, name, record)
+            try:
+                run = self.own_run(folder, state, name, record)
+            except Unseen:
+                run = None  # looked at again until the patience runs out; the run's id stays beside the job
             if run and run["status"] == "completed":
                 if run["conclusion"] != "success" and not allow_failure:
                     del state["runs"][name]
@@ -528,6 +646,17 @@ class Runner:
                 raise RunError(f"{name} wurde nicht rechtzeitig fertig: {run['html_url']}" if run else
                                f"{name}: Ob GitHub den Lauf gestartet hat, ist ungeklärt. „Erneut versuchen“ "
                                "sucht ihn wieder; neu gestartet wird erst, wenn sicher keiner läuft.")
+            self.sleep(self.poll)
+
+    def artifact(self, run_id, name):
+        """A finished run's artifact; GitHub's 404 or 5xx is waited out like a look at the run."""
+        deadline = datetime.now(timezone.utc) + self.patience
+        while True:
+            try:
+                return self.github.artifact(run_id, name)
+            except Unseen:
+                if datetime.now(timezone.utc) >= deadline:
+                    raise
             self.sleep(self.poll)
 
     def dispatched(self, folder, state, name, inputs):
@@ -598,7 +727,7 @@ class Runner:
             return  # a further piece of evidence has no social order: no short link, no share row (D03)
         item_id = self.printing(state)
         run = self.workflow(folder, state, "yourls-pilot.yml", {"item_ids": item_id})
-        found = self.github.artifact(run["id"], "yourls-verified")
+        found = self.artifact(run["id"], "yourls-verified")
         del state["runs"]["yourls-pilot.yml"]  # the run has answered; another verification is another run
         if found is None:
             raise RunError("Der Lauf hat kein Ergebnis yourls-verified hinterlassen.")

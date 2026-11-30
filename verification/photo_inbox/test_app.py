@@ -554,7 +554,7 @@ def runs_checks(temp):
     root, repo = Path(temp) / "runs-inbox", catalogue_repo(Path(temp) / "runs-repo", "sha256:none")
     client = create_app(root, repo, published).test_client()
     ids = [post(client, jpeg(colour)).json["id"]
-           for colour in ((11, 0, 0), (0, 11, 0), (0, 0, 11), (11, 11, 0), (0, 11, 11))]
+           for colour in ((11, 0, 0), (0, 11, 0), (0, 0, 11), (11, 11, 0), (0, 11, 11), (11, 0, 11), (5, 5, 5))]
     at = "2026-11-26T03:00:05+00:00"
     states = [{"status": "queued", "done": [], "origin": "night", "queuedAt": at},
               {"status": "running", "step": "merge", "done": ["intake"], "specimen": "SPEC-0101", "pr": 101,
@@ -566,7 +566,11 @@ def runs_checks(temp):
                "alias": "sdabc", "startedAt": at, "finishedAt": at, "publishRun": 9001, "aliasRun": 9002},
               # failed before filing, and its job has no printing now: a retry is refused (409)
               {"status": "failed", "step": "intake", "done": [], "origin": "night", "finishedAt": at,
-               "error": "https://example.invalid/a-very-long-unbreakable-token-" + "x" * 80}]
+               "error": "https://example.invalid/a-very-long-unbreakable-token-" + "x" * 80},
+              # a nightly batch stopped by one GitHub answer: one entry, one retry, its jobs folded in (#679)
+              *({"status": "failed", "step": "alias", "done": done, "origin": "night", "batch": "b" * 32,
+                 "finishedAt": at, "error": "GitHub GET /actions/runs/9: 404 Not Found"}
+                for done in (["intake", "merge", "publish", "alias"], ["intake", "merge", "publish"]))]
     for job_id, state in zip(ids, states):
         intake_runner.write_state(root / job_id, state)
     (root / intake_runner.WORK).mkdir(exist_ok=True)
@@ -586,9 +590,17 @@ def runs_checks(temp):
             page = browser.new_page(viewport={"width": 375, "height": 812})
             page.goto(f"http://127.0.0.1:{servers[0].effective_port}/#laeufe")
             page.locator("#runs-done li").wait_for()
-            group = lambda name: page.locator(f"#runs-{name} li").evaluate_all("items => items.map(i => i.dataset.job)")
+            group = lambda name: page.locator(f"#runs-{name} > li").evaluate_all(
+                "items => items.map(i => i.dataset.job || 'batch:' + i.dataset.batch)")
             groups = {name: sorted(group(name)) for name in ("active", "failed", "done")}
-            assert groups == {"active": sorted(ids[:2]), "failed": sorted([ids[2], ids[4]]), "done": [ids[3]]}, groups
+            assert groups == {"active": sorted(ids[:2]), "failed": sorted([ids[2], ids[4], "batch:" + "b" * 32]),
+                              "done": [ids[3]]}, groups
+            batch = page.locator("#runs-failed > li.batch")
+            own = lambda part: batch.locator(f":scope > .body > {part}").text_content()
+            assert own(".label") == "Nachtlauf mit 2 Aufträgen · angehalten bei Kurzlink · 1 Kurzlink schon bestätigt",                 own(".label")
+            assert own(".error") == "GitHub GET /actions/runs/9: 404 Not Found"
+            assert batch.locator(".retry:visible").count() == 1, "one retry for the whole batch"
+            assert batch.locator("details li.run").count() == 2 and batch.locator("details .error:visible").count() == 0
             failed = page.locator(f'#runs-failed li[data-job="{ids[2]}"]')
             assert failed.get_by_role("link", name="Veröffentlichung").get_attribute("href") == (
                 "https://github.com/m4s-ai/snoredex-data/actions/runs/9000")
@@ -611,7 +623,7 @@ def runs_checks(temp):
             assert failed.locator(".photo").get_attribute("href") == f"#job-{ids[2]}", "a jump to the photo"
             assert "Veröffentlichen" in failed.locator(".steps").text_content()
             assert "1 Auftrag" in page.locator("#runs-night").text_content()
-            assert page.locator("#count-laeufe").text_content() == "4", "waiting, running and failed runs"
+            assert page.locator("#count-laeufe").text_content() == "5", "waiting, running and failed runs, a batch once"
             assert page.evaluate("document.documentElement.scrollWidth") <= 375, "no sideways scroll on a phone"
             failed.locator(".retry").click()
             failed.wait_for(state="detached")
@@ -632,6 +644,28 @@ def runs_checks(temp):
     finally:
         for server in servers:
             server.close()
+
+
+def batch_retry_endpoint(temp):
+    import night_batch
+    import runner
+
+    root = Path(temp) / "batch-retry"
+    upload = create_app(root).test_client()
+    jobs = [post(upload, jpeg(colour)).json["id"] for colour in ((70, 0, 0), (0, 70, 0))]
+    run = runner.Runner(root, None)
+    batch = night_batch.create(run, jobs)
+    for job in jobs:
+        runner.write_state(root / job, {"status": "failed", "step": "merge", "done": ["intake"],
+                                        "batch": batch, "specimen": "SPEC-0001"})
+    client = create_app(root, runner=run, schedule=False).test_client()
+    run.waiting.add(jobs[1])
+    assert client.post(f"/jobs/{jobs[0]}/intake").status_code == 409
+    run.waiting.clear()
+    assert client.post(f"/jobs/{jobs[0]}/intake").status_code == 202
+    assert run.jobs.get_nowait() == "night:" + batch and run.jobs.empty()
+    assert client.post(f"/jobs/{jobs[1]}/intake").status_code == 409
+    assert all(runner.read_state(root / job)["done"] == ["intake"] for job in jobs)
 
 
 def queue_checks(temp):
@@ -1277,6 +1311,9 @@ def posts_page(page, root, uploader):
     boxes.nth(1).uncheck()
     page.once("dialog", lambda dialog: dialog.accept())
     send.click()
+    page.locator("#posts-planned li").first.wait_for()
+    assert page.locator("#posts li.post").count() == 0, "a planned post leaves the open view"
+    page.select_option("#post-view", "planned")
     post.locator(".targets li").first.wait_for()
     assert post.locator(".targets").text_content().count("wartet") == 2, "only the chosen accounts"
     assert post.locator(".sent").text_content().startswith("Eingeplant für")
@@ -1295,7 +1332,8 @@ def posts_page(page, root, uploader):
     page.select_option("#post-view", "posted")
     assert page.locator("#posts-planned li").count() == 1, "the planned posts stay in sight in every view"
     page.select_option("#post-view", "ready")
-    post.locator(".badge", has_text="eingeplant").wait_for()
+    post.first.wait_for(state="detached")
+    assert page.locator("#count-posts").is_hidden(), "a planned post is no longer open, nor counted as open"
     partial = json.loads(json.dumps(planned))
     partial["targets"]["ig:snoredex"].update(status="published", permalink="https://www.instagram.com/p/new/")
     partial["targets"]["threads:snoredex"].update(status="failed", error="Versand fehlgeschlagen")
@@ -1310,8 +1348,11 @@ def posts_page(page, root, uploader):
     held = uploader.held = threading.Event()  # the plan is taken back while the page still waits for the accounts
     page.reload()
     page.click("#tab-posts")
+    page.select_option("#post-view", "planned")
     page.once("dialog", lambda dialog: dialog.accept())
     post.locator(".cancel").click()
+    page.locator("#posts-planned-box").wait_for(state="hidden")
+    page.select_option("#post-view", "ready")  # taken back, the post is open again
     post.locator(".send").wait_for()
     assert not list((root / ".posts").glob("SPEC-*")), "a plan can be taken back before it goes"
     assert page.locator("#posts-planned-box").is_hidden(), "nothing planned, no list of planned posts"
@@ -1499,6 +1540,7 @@ def main():
         browser_checks(root, files, repo, command, Path(temp))
         posting_checks(root, repo, temp, command)
         queue_checks(temp)
+        batch_retry_endpoint(temp)
         runs_checks(temp)
         permalink_checks(temp)
     print("photo inbox: all checks passed")
