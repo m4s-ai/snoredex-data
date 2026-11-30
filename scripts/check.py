@@ -66,7 +66,7 @@ COLLECTIONS = {
         "cardName": S, "localCardName": OS, "collectorNumber": OS, "collectorNumberDenominator": OS,
         "edition": enum("1st Edition", "Unlimited", None),
         "editionAssignmentStatus": enum("assigned", "not-applicable", "unresolved"),
-        # the finish-status vocabulary the table ranks (build.py STATUS_RANK)
+        # the finish-status vocabulary; the table shows a status pill for every value but pending (build.py finish_view)
         "finishVerificationStatus": enum("pending", "other-product", "unmapped", "marketplace-claimed",
                                          "owner-attested", "observed", "confirmed"),
         "finish": FINISHES | {None}, "finishGroupId": S, "foilPattern": OS, "markings": L, "distribution": OD,
