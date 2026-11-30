@@ -11,9 +11,10 @@ reuse a SPEC whose archived bytes are the same; else take the next free SPEC aft
 origin/main and the photo archive, and push the copy to the photo archive, which reserves the number
 (a copy pushed by an interrupted run is found again by its bytes and reused); then write the specimen,
 its citation, preview, gallery images and share row on a new branch, run regen.py --photos (one model
-check, with the photo archive), and commit. `--pr` pushes the branch and opens the pull request; `--dry-run` writes
-nothing and prints what it would file. The branch is printed; `--result FILE` also writes what was
-filed as JSON (`outcome`), which the inbox's intake run reads (#675).
+check, with the photo archive), and commit. `--pr` pushes the branch and opens the pull request; `--batch`
+instead appends the commit to the current nightly branch, whose run gates the whole batch once (#679);
+`--dry-run` writes nothing and prints what it would file. The branch is printed; `--result FILE` also
+writes what was filed as JSON (`outcome`), which the inbox's intake run reads (#675).
 """
 
 from argparse import ArgumentParser
@@ -25,7 +26,6 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
 import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -243,10 +243,10 @@ def citation(specimen, facts, attested):
 
 
 def gallery_row(item_id, specimen, path, renditions):
+    from PIL import Image
+
     images = []
     for data in renditions.values():
-        from PIL import Image
-
         with Image.open(io.BytesIO(data)) as image:
             digest = sha256(data).hexdigest()
             images.append({"width": image.width, "height": image.height,

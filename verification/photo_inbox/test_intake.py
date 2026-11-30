@@ -186,10 +186,9 @@ def race_checks(temp):
     git(temp, "clone", "-q", str(remote), str(seed))
     (seed / intake.PHOTO_DIR).mkdir(parents=True)
     (seed / intake.PHOTO_DIR / "README").write_text("archive\n", encoding="utf-8", newline="\n")
-    for repo in (seed,):
-        git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "add", "-A")
-        git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "seed")
-        git(repo, "push", "-q", "origin", "HEAD:main")
+    git(seed, "add", "-A")
+    git(seed, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "seed")
+    git(seed, "push", "-q", "origin", "HEAD:main")
     for clone in (ours, theirs):
         git(temp, "clone", "-q", "-b", "main", str(remote), str(clone))
         git(clone, "config", "user.name", "t")
