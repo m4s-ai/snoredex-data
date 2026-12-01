@@ -63,28 +63,31 @@
       <button type="button" class="ghost" id="reset">Reset all</button>
       <button type="button" class="ghost" id="export-tsv">Export TSV</button>
       <button type="button" class="ghost" onclick="window.print()">Print filtered view</button>
+      <details class="columns-menu" id="columns-menu">
+        <summary class="ghost">Columns</summary>
+        <fieldset id="column-choices"><legend>Show columns</legend></fieldset>
+      </details>
     </div>
-    <details class="morefilters">
-      <summary>Column filters</summary>
-      <div class="row" style="margin-top:8px">
-        <div class="field"><label for="f-dateStatus">Release status</label><select id="f-dateStatus" multiple size="4" aria-label="Filter by Release status"></select></div>
-        <div class="field"><label for="f-name">Card</label><select id="f-name" multiple size="4" aria-label="Filter by Card"></select></div>
-        <div class="field"><label for="f-setCode">Set</label><select id="f-setCode" multiple size="4" aria-label="Filter by Set"></select></div>
-        <div class="field"><label for="f-setName">Expansion</label><select id="f-setName" multiple size="4" aria-label="Filter by Expansion"></select></div>
-        <div class="field"><label for="f-number">Collector number</label><select id="f-number" multiple size="4" aria-label="Filter by Collector number"></select></div>
-        <div class="field"><label for="f-edition">Edition</label><select id="f-edition" multiple size="4" aria-label="Filter by Edition"></select></div>
-        <div class="field"><label for="f-language">Language</label><select id="f-language" multiple size="4" aria-label="Filter by Language"></select></div>
-        <div class="field"><label for="f-rarity">Rarity</label><select id="f-rarity" multiple size="4" aria-label="Filter by Rarity"></select></div>
-        <div class="field"><label for="f-artist">Artist</label><select id="f-artist" multiple size="4" aria-label="Filter by Artist"></select></div>
-        <div class="field"><label for="f-finish">Finish</label><select id="f-finish" multiple size="4" aria-label="Filter by Finish"></select></div>
-        <div class="field"><label for="f-pattern">Foil pattern</label><select id="f-pattern" multiple size="4" aria-label="Filter by Foil pattern"></select></div>
-        <div class="field"><label for="f-marking">Stamp / marking</label><select id="f-marking" multiple size="4" aria-label="Filter by Stamp / marking"></select></div>
-        <div class="field"><label for="f-markingRole">Marking role</label><select id="f-markingRole" multiple size="4" aria-label="Filter by Marking role"></select></div>
-        <div class="field"><label for="f-size">Card size</label><select id="f-size" multiple size="4" aria-label="Filter by Card size"></select></div>
-        <div class="field"><label for="f-distribution">Distribution</label><select id="f-distribution" multiple size="4" aria-label="Filter by Distribution"></select></div>
-        <div class="field"><label for="f-evidence">Evidence</label><select id="f-evidence" multiple size="4" aria-label="Filter by Evidence"></select></div>
-      </div>
-    </details>
+    <div class="facet-bar">
+      <details class="facet-menu"><summary data-label="Language">Language</summary><fieldset class="facet" id="f-language"><legend class="sr">Language</legend></fieldset></details>
+      <details class="facet-menu"><summary data-label="Set">Set</summary><fieldset class="facet" id="f-setCode"><legend class="sr">Set</legend></fieldset></details>
+      <details class="facet-menu"><summary data-label="Finish">Finish</summary><fieldset class="facet" id="f-finish"><legend class="sr">Finish</legend></fieldset></details>
+      <details class="facet-menu"><summary data-label="Edition">Edition</summary><fieldset class="facet" id="f-edition"><legend class="sr">Edition</legend></fieldset></details>
+      <details class="facet-menu"><summary data-label="Rarity">Rarity</summary><fieldset class="facet" id="f-rarity"><legend class="sr">Rarity</legend></fieldset></details>
+      <details class="facet-menu"><summary data-label="Artist">Artist</summary><fieldset class="facet" id="f-artist"><legend class="sr">Artist</legend></fieldset></details>
+      <details class="facet-menu"><summary data-label="Stamp / marking">Stamp / marking</summary><fieldset class="facet" id="f-marking"><legend class="sr">Stamp / marking</legend></fieldset></details>
+      <details class="facet-menu morefilters"><summary data-label="More filters">More filters</summary>
+        <div class="facets">
+          <fieldset class="facet" id="f-dateStatus"><legend>Release date precision</legend></fieldset>
+          <fieldset class="facet" id="f-setName"><legend>Expansion name</legend></fieldset>
+          <fieldset class="facet" id="f-pattern"><legend>Foil pattern</legend></fieldset>
+          <fieldset class="facet" id="f-markingRole"><legend>Marking role</legend></fieldset>
+          <fieldset class="facet" id="f-size"><legend>Card size</legend></fieldset>
+          <fieldset class="facet" id="f-distribution"><legend>Distribution</legend></fieldset>
+          <fieldset class="facet" id="f-evidence"><legend>Evidence</legend></fieldset>
+        </div>
+      </details>
+    </div>
     <div class="chips" id="chips"></div>
     <div class="count" id="count" role="status" aria-live="polite" aria-atomic="true"></div>
     <div class="mobile-sort" id="collection-mobile-sort">
@@ -107,7 +110,7 @@
       aria-describedby="collection-table-legend">
       <table id="collection-table">
         <caption class="sr">Chronological list of documented Snorlax card printings</caption>
-        <thead><tr><th scope="col" class="img"><span class="sr">Image</span></th><th scope="col" class="col-release" data-key="release" aria-sort="none"><button type="button" class="sort" data-key="release">Release</button></th><th scope="col" class="col-card" data-key="name" aria-sort="none"><button type="button" class="sort" data-key="name">Card</button></th><th scope="col" class="col-set" data-key="setCode" aria-sort="none"><button type="button" class="sort" data-key="setCode">Set</button></th><th scope="col" class="col-number" data-key="number" aria-sort="none"><button type="button" class="sort" data-key="number">No.</button></th><th scope="col" class="col-language" data-key="language" aria-sort="none"><button type="button" class="sort" data-key="language">Language</button></th><th scope="col" class="secondary col-expansion" data-key="setName" aria-sort="none"><button type="button" class="sort" data-key="setName">Expansion</button></th><th scope="col" class="secondary col-rarity" data-key="rarity" aria-sort="none"><button type="button" class="sort" data-key="rarity">Rarity</button></th><th scope="col" class="secondary col-artist" data-key="artist" aria-sort="none"><button type="button" class="sort" data-key="artist">Artist</button></th><th scope="col" class="col-edition" data-key="edition" aria-sort="none"><button type="button" class="sort" data-key="edition">Edition</button></th><th scope="col" class="col-finish" data-key="finish" aria-sort="none"><button type="button" class="sort" data-key="finish">Finish</button></th><th scope="col" class="secondary col-pattern" data-key="pattern" aria-sort="none"><button type="button" class="sort" data-key="pattern">Pattern</button></th><th scope="col" class="secondary col-marking" data-key="marking" aria-sort="none"><button type="button" class="sort" data-key="marking">Stamp / marking</button></th><th scope="col" class="secondary col-marking-role" data-key="markingRole" aria-sort="none"><button type="button" class="sort" data-key="markingRole">Marking role</button></th><th scope="col" class="secondary col-size" data-key="size" aria-sort="none"><button type="button" class="sort" data-key="size">Size</button></th><th scope="col" class="secondary col-distribution" data-key="distribution" aria-sort="none"><button type="button" class="sort" data-key="distribution">Distribution</button></th><th scope="col" class="secondary col-evidence" data-key="evidence" aria-sort="none"><button type="button" class="sort" data-key="evidence">Evidence</button></th><th scope="col" class="col-more"><span class="sr">Details</span></th><th scope="col" class="corr">Report</th></tr></thead>
+        <thead><tr><th scope="col" class="img"><span class="sr">Image</span></th><th scope="col" class="col-release" data-key="release" aria-sort="none"><button type="button" class="sort" data-key="release">Release</button></th><th scope="col" class="col-card" data-key="name" aria-sort="none"><button type="button" class="sort" data-key="name">Card</button></th><th scope="col" class="col-set" data-key="setCode" aria-sort="none"><button type="button" class="sort" data-key="setCode">Set</button></th><th scope="col" class="col-number" data-key="number" aria-sort="none"><button type="button" class="sort" data-key="number">No.</button></th><th scope="col" class="col-language" data-key="language" aria-sort="none"><button type="button" class="sort" data-key="language">Language</button></th><th scope="col" class="secondary col-expansion" data-key="setName" aria-sort="none"><button type="button" class="sort" data-key="setName">Expansion</button></th><th scope="col" class="secondary col-rarity" data-key="rarity" aria-sort="none"><button type="button" class="sort" data-key="rarity">Rarity</button></th><th scope="col" class="secondary col-artist" data-key="artist" aria-sort="none"><button type="button" class="sort" data-key="artist">Artist</button></th><th scope="col" class="col-edition" data-key="edition" aria-sort="none"><button type="button" class="sort" data-key="edition">Edition</button></th><th scope="col" class="col-finish" data-key="finish" aria-sort="none"><button type="button" class="sort" data-key="finish">Finish</button></th><th scope="col" class="secondary col-pattern" data-key="pattern" aria-sort="none"><button type="button" class="sort" data-key="pattern">Pattern</button></th><th scope="col" class="secondary col-marking" data-key="marking" aria-sort="none"><button type="button" class="sort" data-key="marking">Stamp / marking</button></th><th scope="col" class="secondary col-marking-role" data-key="markingRole" aria-sort="none"><button type="button" class="sort" data-key="markingRole">Marking role</button></th><th scope="col" class="secondary col-size" data-key="size" aria-sort="none"><button type="button" class="sort" data-key="size">Size</button></th><th scope="col" class="secondary col-distribution" data-key="distribution" aria-sort="none"><button type="button" class="sort" data-key="distribution">Distribution</button></th><th scope="col" class="secondary col-evidence" data-key="evidence" aria-sort="none"><button type="button" class="sort" data-key="evidence">Evidence</button></th><th scope="col" class="col-more"><span class="sr">Details</span></th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
@@ -169,7 +172,7 @@
 
 <section id="contribute">
   <h2>Help correct this</h2>
-  <p>Use the row&rsquo;s <strong>Correction?</strong> link to report positive evidence for that
+  <p>Open a row&rsquo;s <strong>Info</strong> and use <strong>Report a correction</strong> to report positive evidence for that
   printing. For artwork or a printing outside this table,
   <a href="https://github.com/m4s-ai/snoredex-data/issues/new/choose">open a correction issue</a>
   and identify the card with supporting sources or images. A missing source entry is not proof of absence; pending means unresolved, never
