@@ -1,0 +1,132 @@
+{
+  "source": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/chasing-glory.json",
+  "retrievedAt": "2026-12-01",
+  "fileSha256": "f74f0f91eebcbed784a4f4723aa0ebb4ab4aec8d4c37bcbef020780736c549b1",
+  "fileBytes": 664065,
+  "license": "CardCorpus Pokémon Card Dataset, CC BY 4.0",
+  "note": "Set header fields and the verbatim card objects named below, from the retained dataset file.",
+  "set": {
+    "id": "zh-hans/chasing-glory",
+    "catalog": "zh-hans",
+    "name": "共逐荣光",
+    "englishName": "Chasing Glory",
+    "type": "expansion",
+    "language": "zh-Hans",
+    "printedTotal": 222,
+    "actualTotal": 287,
+    "code": "CSV10C",
+    "printedCode": "CSV10C",
+    "released": {
+      "date": "2026-07-16"
+    }
+  },
+  "cards": [
+    {
+      "$kind": "card",
+      "set": "zh-hans/chasing-glory",
+      "id": "175",
+      "name": "赫普的卡比兽",
+      "englishName": "Hop's Snorlax",
+      "number": {
+        "printed": "175/222",
+        "short": "175"
+      },
+      "rarity": "Rare (R)",
+      "cardType": "pokemon",
+      "language": "zh-Hans",
+      "credit": "GOSSAN",
+      "artists": [
+        {
+          "$kind": "artist",
+          "id": "gossan",
+          "name": "GOSSAN"
+        }
+      ],
+      "released": {
+        "date": "2026-07-16",
+        "sort": "2026-07-16.00 zh-hans/chasing-glory 00174"
+      },
+      "species": [
+        {
+          "$kind": "species",
+          "id": 143,
+          "name": "Snorlax"
+        }
+      ],
+      "characters": [
+        {
+          "$kind": "character",
+          "id": "hop",
+          "name": "Hop",
+          "role": "owner"
+        }
+      ],
+      "picture": {
+        "front": {
+          "image": "217dc589be30f8e7436615c7f6f40e3f",
+          "of": {
+            "$kind": "variant",
+            "set": "zh-hans/chasing-glory",
+            "card": "175",
+            "id": "holo"
+          }
+        }
+      },
+      "variants": [
+        {
+          "id": "holo",
+          "name": "Standard",
+          "role": "standard",
+          "finish": "holo",
+          "tell": {
+            "text": "The picture shines; the rest of the card doesn't."
+          },
+          "picture": {
+            "front": {
+              "image": "217dc589be30f8e7436615c7f6f40e3f"
+            }
+          }
+        },
+        {
+          "id": "master-ball",
+          "name": "Master Ball pattern",
+          "role": "parallel",
+          "finish": "master_ball",
+          "differsFromStandard": {
+            "finish": "master_ball"
+          },
+          "tell": {
+            "text": "Reverse foil with Master Balls worked into it, the rarer twin of the Poké Ball pattern."
+          },
+          "picture": {
+            "front": {
+              "image": "4ee955c2d742d41e2a768a6fec0cf293"
+            }
+          }
+        },
+        {
+          "id": "poke-ball",
+          "name": "Poké Ball pattern",
+          "role": "parallel",
+          "finish": "poke_ball",
+          "differsFromStandard": {
+            "finish": "poke_ball"
+          },
+          "tell": {
+            "text": "Reverse foil with Poké Balls worked into it, in rows or one large ball below the picture."
+          },
+          "picture": {
+            "front": {
+              "image": "53139915107a03bb097f6772ce655f04"
+            }
+          }
+        }
+      ],
+      "defaultVariant": "holo",
+      "painting": {
+        "$kind": "painting",
+        "id": "hop-s-snorlax-kxno"
+      }
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "source": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/latin-american-spanish/journey-together.json",
+  "retrievedAt": "2026-12-01",
+  "fileSha256": "833229b3e0be9639fbb0ca5a33c513baa22e906199d8e71bdddf4df3911453a6",
+  "fileBytes": 367750,
+  "license": "CardCorpus Pokémon Card Dataset, CC BY 4.0",
+  "note": "Set header fields and the verbatim card objects named below, from the retained dataset file.",
+  "set": {
+    "id": "latin-american-spanish/journey-together",
+    "catalog": "latin-american-spanish",
+    "name": "Aventuras Compartidas",
+    "englishName": "Journey Together",
+    "type": "expansion",
+    "language": "es-419",
+    "printedTotal": 159,
+    "actualTotal": 190,
+    "code": "JTG",
+    "printedCode": "JTG LA",
+    "released": {
+      "date": "2025-03-28"
+    }
+  },
+  "cards": [
+    {
+      "$kind": "card",
+      "set": "latin-american-spanish/journey-together",
+      "id": "117",
+      "name": "Snorlax de Paul",
+      "englishName": "Hop's Snorlax",
+      "number": {
+        "printed": "117/159",
+        "short": "117"
+      },
+      "rarity": "Rare",
+      "cardType": "pokemon",
+      "language": "es-419",
+      "credit": "GOSSAN",
+      "artists": [
+        {
+          "$kind": "artist",
+          "id": "gossan",
+          "name": "GOSSAN"
+        }
+      ],
+      "released": {
+        "date": "2025-03-28",
+        "sort": "2025-03-28.00 latin-american-spanish/journey-together 00116"
+      },
+      "species": [
+        {
+          "$kind": "species",
+          "id": 143,
+          "name": "Snorlax"
+        }
+      ],
+      "characters": [
+        {
+          "$kind": "character",
+          "id": "hop",
+          "name": "Hop",
+          "role": "owner"
+        }
+      ],
+      "picture": {
+        "front": {
+          "image": "eb9350b1a7708087975775fd920924f6",
+          "of": {
+            "$kind": "variant",
+            "set": "latin-american-spanish/journey-together",
+            "card": "117",
+            "id": "holo"
+          }
+        }
+      },
+      "variants": [
+        {
+          "id": "holo",
+          "name": "Standard",
+          "role": "standard",
+          "finish": "holo",
+          "tell": {
+            "text": "The picture shines; the rest of the card doesn't."
+          },
+          "picture": {
+            "front": {
+              "image": "eb9350b1a7708087975775fd920924f6"
+            }
+          }
+        },
+        {
+          "id": "reverse-holo",
+          "name": "Reverse holo",
+          "role": "parallel",
+          "finish": "reverse_holo",
+          "differsFromStandard": {
+            "finish": "reverse_holo"
+          },
+          "tell": {
+            "text": "Everything but the picture shines."
+          },
+          "picture": {
+            "front": {
+              "image": "eb9350b1a7708087975775fd920924f6"
+            }
+          }
+        }
+      ],
+      "defaultVariant": "holo",
+      "painting": {
+        "$kind": "painting",
+        "id": "hop-s-snorlax-kxno"
+      }
+    }
+  ]
+}

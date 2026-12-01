@@ -1,0 +1,107 @@
+{
+  "source": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/latin-american-spanish/perfect-order.json",
+  "retrievedAt": "2026-12-01",
+  "fileSha256": "03d9d0a3c358f871289e1c003c349592ab12cc4b391bf393614feaf3519ac4ee",
+  "fileBytes": 224825,
+  "license": "CardCorpus Pokémon Card Dataset, CC BY 4.0",
+  "note": "Set header fields and the verbatim card objects named below, from the retained dataset file.",
+  "set": {
+    "id": "latin-american-spanish/perfect-order",
+    "catalog": "latin-american-spanish",
+    "name": "Equilibrio Perfecto",
+    "englishName": "Perfect Order",
+    "type": "expansion",
+    "language": "es-419",
+    "printedTotal": 88,
+    "actualTotal": 124,
+    "code": "POR",
+    "printedCode": "POR LA",
+    "released": {
+      "date": "2026-03-27"
+    }
+  },
+  "cards": [
+    {
+      "$kind": "card",
+      "set": "latin-american-spanish/perfect-order",
+      "id": "063",
+      "name": "Snorlax",
+      "englishName": "Snorlax",
+      "number": {
+        "printed": "063/088",
+        "short": "063"
+      },
+      "rarity": "Common",
+      "cardType": "pokemon",
+      "language": "es-419",
+      "credit": "Toshinao Aoki",
+      "artists": [
+        {
+          "$kind": "artist",
+          "id": "toshinao-aoki",
+          "name": "Toshinao Aoki"
+        }
+      ],
+      "released": {
+        "date": "2026-03-27",
+        "sort": "2026-03-27.00 latin-american-spanish/perfect-order 00062"
+      },
+      "species": [
+        {
+          "$kind": "species",
+          "id": 143,
+          "name": "Snorlax"
+        }
+      ],
+      "picture": {
+        "front": {
+          "image": "f20ff39611cc6ea7b1c1aeb927714600",
+          "of": {
+            "$kind": "variant",
+            "set": "latin-american-spanish/perfect-order",
+            "card": "063",
+            "id": "non-holo"
+          }
+        }
+      },
+      "variants": [
+        {
+          "id": "non-holo",
+          "name": "Standard",
+          "role": "standard",
+          "finish": "non_holo",
+          "tell": {
+            "text": "No foil anywhere on the card."
+          },
+          "picture": {
+            "front": {
+              "image": "f20ff39611cc6ea7b1c1aeb927714600"
+            }
+          }
+        },
+        {
+          "id": "reverse-holo",
+          "name": "Reverse holo",
+          "role": "parallel",
+          "finish": "reverse_holo",
+          "differsFromStandard": {
+            "finish": "reverse_holo"
+          },
+          "tell": {
+            "text": "Everything but the picture shines."
+          },
+          "picture": {
+            "front": {
+              "image": "f20ff39611cc6ea7b1c1aeb927714600"
+            }
+          }
+        }
+      ],
+      "defaultVariant": "non-holo",
+      "painting": {
+        "$kind": "painting",
+        "id": "snorlax-zhaz"
+      }
+    }
+  ]
+}
