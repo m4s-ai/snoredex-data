@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every relative link in the documents and page templates resolves to a file in the repository.
+"""Every relative link (and every repository blob link) in the documents and page templates resolves to a file in the repository.
 
 Markdown outside verification/archive and evidence and the dated readiness audit, plus
 templates/index.html and site/gallery.html (both rendered at the repository root). A `#fragment` on
@@ -19,6 +19,9 @@ EXEMPT = ("verification/archive/", "verification/evidence/", "verification/histo
 PAGES = ("templates/index.html", "site/gallery.html")
 MARKDOWN_LINK = re.compile(r"\]\(([^)\s]+)\)")
 HTML_LINK = re.compile(r'(?:href|src)="([^"]+)"')
+# The site links documentation to its rendered GitHub view (Pages serves Markdown raw); those
+# links still name repository files and headings, so they are checked as repository paths.
+REPO_BLOB = "https://github.com/m4s-ai/snoredex-data/blob/main/"
 
 
 def anchors(text: str) -> set[str]:
@@ -37,9 +40,11 @@ def problems(files: dict[str, str]) -> list[str]:
     """Broken relative links in `files` (path -> text); targets resolve against the same dict."""
     found = []
     for name, text in sorted(files.items()):
-        base = PurePosixPath("." if name in PAGES else PurePosixPath(name).parent)
         for target in targets(name, text):
-            if re.match(r"[a-z]+:|//|\{\{", target):
+            base = PurePosixPath("." if name in PAGES else PurePosixPath(name).parent)
+            if target.startswith(REPO_BLOB):
+                base, target = PurePosixPath("."), target[len(REPO_BLOB):]
+            elif re.match(r"[a-z]+:|//|\{\{", target):
                 continue
             path, _, fragment = target.partition("#")
             resolved = posixpath.normpath(str(base / path)) if path else name
@@ -60,6 +65,8 @@ def tracked() -> dict[str, str]:
 def main() -> int:
     seeded = problems({"a.md": "[x](missing.md) [y](b.md#nowhere) [z](b.md#real-heading)", "b.md": "# Real heading\n"})
     assert seeded == ["a.md: missing.md -> missing missing.md", "a.md: b.md#nowhere -> no heading #nowhere"], seeded
+    assert problems({"templates/index.html": f'<a href="{REPO_BLOB}b.md#gone">x</a>', "b.md": "# Real\n"}) == [
+        "templates/index.html: b.md#gone -> no heading #gone"]
     assert problems({"nested/template.html": '<a href="../../outside.html">example</a>'}) == [
         "nested/template.html: ../../outside.html -> missing ../outside.html"]
     files = tracked()

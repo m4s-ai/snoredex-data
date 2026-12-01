@@ -41,8 +41,6 @@ FILES = [
     "card.html",
     "404.html",
     "favicon.svg",
-    "comparison.html",
-    "site/cardcorpus-snorlax.json",
     SOCIAL_FILE,
     "README.md",
     "DATA-GUIDE.md",
@@ -86,6 +84,18 @@ TREES = [
 # minutes. Fail the verified artifact first, with headroom.
 MAX_ARTIFACT_BYTES = 900 * 1024 * 1024
 
+# The CardCorpus comparison is a local maintainer tool, not public site content (owner decision,
+# 2026-12-01): its page, scripts and snapshot are skipped by the tree walk and forbidden below.
+# Exact paths, so an image that merely carries "cardcorpus-" in its name is still published.
+UNPUBLISHED_FILES = {
+    "comparison.html",
+    "site/comparison.css",
+    "site/comparison.js",
+    "site/cardcorpus-match.js",
+    "site/cardcorpus-snorlax.json",
+}
+UNPUBLISHED = re.compile("^(" + "|".join(map(re.escape, sorted(UNPUBLISHED_FILES))) + ")$")
+
 # Anything matching these must never appear in the artifact, even if a rule above would admit it.
 FORBIDDEN = [
     re.compile(r"(^|/)cache(/|$)"),
@@ -94,6 +104,7 @@ FORBIDDEN = [
     re.compile(r"(^|/)\.git(/|$)"),
     re.compile(r"(^|/)\.github(/|$)"),
     re.compile(r"_evidence_audit"),
+    UNPUBLISHED,
     re.compile(r"\.(ps1|py|pyc|env|key|pem)$"),
 ]
 
@@ -118,8 +129,9 @@ def collect() -> list[str]:
         if not base.is_dir():
             continue
         for path in sorted(base.rglob("*")):
-            if path.is_file() and path.suffix.lower() in extensions:
-                wanted.append(str(path.relative_to(ROOT)).replace("\\", "/"))
+            relative = str(path.relative_to(ROOT)).replace("\\", "/")
+            if path.is_file() and path.suffix.lower() in extensions and relative not in UNPUBLISHED_FILES:
+                wanted.append(relative)
     return filter_gallery_outputs(wanted)
 
 
