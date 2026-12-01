@@ -1,0 +1,34 @@
+{
+  "schema": "snoredex-evidence-sources",
+  "retrievedAt": "2026-12-01",
+  "issue": "https://github.com/m4s-ai/snoredex-data/issues/1200",
+  "subject": "English Snorlax V SSH 141/202, jumbo with the Sword & Shield logo (CardCorpus variant jumbo-sword-shield-stamp)",
+  "sources": [
+    {
+      "providerId": "cardcorpus",
+      "url": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/sword-shield.json",
+      "excerpt": "cardcorpus_english-sword-shield-141.excerpt.json",
+      "excerptSha256": "sha256:c398305c4a90207a826ae7554500c9887ee653ac8b5539446556025526ff26bf",
+      "establishes": "An English record of card 141/202 with variant jumbo-sword-shield-stamp: material jumbo, stamp sword_shield_stamp, role oversized, distribution 'Gift with purchase (various countries)'; card credit Masakazu Fukuda.",
+      "limits": "The variant's tell text describes Korean '포켓몬 카드게임 소드 / 실드' logos and Korean promos, which contradicts the English record and its own image; the image shows the English SWORD & SHIELD logo, so the tell text is treated as a copy error and not used. No finish, rarity or release date is stated for the variant."
+    },
+    {
+      "providerId": "cardcorpus",
+      "url": "https://img.cardcorpus.com/s1/960/687910ff8a46204cfdea7c8ae18f54f2.avif",
+      "file": "cardcorpus-687910ff8a46204cfdea7c8ae18f54f2.avif",
+      "sha256": "sha256:bfca8027c0697b6575c788290822fca99a5547b4a375aaf298c4c074350a1512",
+      "establishes": "English face of 141/202 with the SWORD & SHIELD logo over the artwork; filed as SPEC-1285.",
+      "limits": "Catalogue rendering without scale: no finish and no size are read from it."
+    },
+    {
+      "site": "pokecardvalues.co.uk",
+      "url": "https://www.pokecardvalues.co.uk/cards/snorlax-v-141-202-holo-jumbo-jumbo-oversized-promo/jop1-189-1-35/",
+      "establishes": "Context only, not cited: a price page lists a 141/202 jumbo as a Sword & Shield stamp gift with purchase in various countries; its image is the standard card without the logo, so it corroborates nothing about the face."
+    }
+  ],
+  "notUsed": [
+    "Bulbapedia Snorlax V (Sword & Shield 141): Cloudflare challenge, not read.",
+    "eBay listing 175125380840: shows the standard-size card, not the jumbo."
+  ],
+  "result": "New source-first printing: English SSH 141/202, cardSize jumbo, set-logo marking Sword & Shield (distribution-promo), gift with purchase; finish and rarity pending. Only English is established; other languages remain unknown."
+}
