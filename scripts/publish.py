@@ -39,6 +39,8 @@ FILES = [
     "index.html",
     "gallery.html",
     "card.html",
+    "404.html",
+    "favicon.svg",
     SOCIAL_FILE,
     "README.md",
     "DATA-GUIDE.md",
