@@ -45,7 +45,7 @@ a fact.
 | [`snoredex.sqlite`](snoredex.sqlite) | The same facts as an application database; start from the `app_*` views ([DATABASE.md](DATABASE.md)) |
 | [`snoredex-tracker-template.sqlite`](snoredex-tracker-template.sqlite) | A blank personal have/need tracker; manage your copy with `scripts/collection.py` |
 | [`index.html`](index.html), [`gallery.html`](gallery.html) | The table and the artwork gallery |
-| [`comparison.html`](comparison.html) | Every active catalogue item beside the retained [CardCorpus](https://github.com/cardcorpus/pokemon-card-dataset) Snorlax slice (CC BY 4.0), with the variants that match in neither direction; CardCorpus is accepted for that comparison and, by owner decision of 2026-12-01, as the basis of the English Jungle 27/64 highlighter-error and white-border test-print printings |
+| [`comparison.html`](comparison.html) | Local maintainer tool, not on the public site: every active catalogue item beside the retained [CardCorpus](https://github.com/cardcorpus/pokemon-card-dataset) Snorlax slice (CC BY 4.0), with the variants that match in neither direction; CardCorpus is accepted for that comparison and, by owner decision of 2026-12-01, as the basis of the English Jungle 27/64 highlighter-error and white-border test-print printings |
 | [`verification/owner_adjudications.json`](verification/owner_adjudications.json), [`verification/specimens.json`](verification/specimens.json) | Owner decisions and the register of inspected physical specimens; the photographs it names live in [`m4s-ai/snoredex-photos`](https://github.com/m4s-ai/snoredex-photos) under `verification/specimens/` |
 
 The catalogue, both pages, the database and the tracker template are built from `data/` by
@@ -78,7 +78,8 @@ pushes to `main` include the fetched permanent PR heads, and Pages keeps the ful
 L4 gate and artifact approval. The complete selftest suite also runs weekly. The history scanner
 reuses immutable blob results by matching-policy fingerprint, independently of comments and cache code.
 
-`comparison.html` reads a pinned CardCorpus snapshot (`site/cardcorpus-snorlax.json`) and makes no
+`comparison.html` is a local maintainer tool, linked from no page and never published to Pages
+(owner decision, 2026-12-01). It reads a pinned CardCorpus snapshot (`site/cardcorpus-snorlax.json`) and makes no
 external requests; `python scripts/cardcorpus_snapshot.py` refreshes the snapshot over the network.
 
 [`AGENTS.md`](AGENTS.md) has the working rules; the
