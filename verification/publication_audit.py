@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""Publication-scope audit: the tree and history boundary checked before and after every push.
+"""Publication audit of the working tree, final candidate and fetched published history.
 
 L1 and P1-P3: the licence texts and publication documents; P4: the tracked tree carries nothing
-sensitive; P5: the publication decisions are complete; P6 and P7: the full history (both need it: a
-shallow clone fails P6); P8: the site's correction links reach a public tracker; X6 and X7: the
+sensitive; P5: the publication decisions are complete; P6 and P7: the candidate's full ancestry
+(a shallow clone fails P6), plus fetched origin refs and tags with --published; P8: the site's
+correction links reach a public tracker; X6 and X7: the
 tracked tree checks out on Windows and its text writers pin LF. Exit 0 when no FAIL check fires.
 
     python verification/publication_audit.py
+    python verification/publication_audit.py --tree-only  # pre-commit tree checks, no P6/P7 claim
+    python verification/publication_audit.py --published  # also fetched branches, PR heads and tags
 """
 from __future__ import annotations
 
 import ast
+import argparse
 import hashlib
 import json
 import re
@@ -18,7 +22,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from sensitive_scan import scan_history, scan_tree
+from sensitive_scan import history_refs, scan_history, scan_tree
 
 ROOT = Path(__file__).resolve().parent.parent
 WINDOWS_INVALID_NAME = re.compile(r'[<>:"|?*\x00-\x1f]')
@@ -76,45 +80,40 @@ def decisions_valid(decisions: dict) -> bool:
                  or bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(decisions.get("approvedAt"))))))
 
 
-def published_refs() -> list[str]:
-    """Every ref this repository publishes, minus GitHub's synthetic pull-request merge refs.
-
-    A `refs/pull/N/merge` commit exists only to be tested; its identity fields belong to GitHub and
-    to whoever opened the pull request. Branches, tags and remotes are audited in full, because
-    making a repository public publishes every one of them.
-    """
-    refs = subprocess.check_output(["git", "for-each-ref", "--format=%(refname)", "refs/heads", "refs/tags",
-                                    "refs/remotes"], cwd=ROOT, text=True).split()
-    return [ref for ref in refs if "/pull/" not in ref]
-
-
-def commit_emails() -> list[str]:
-    """The personal author and committer emails of every published commit; unreadable history fails P7."""
+def commit_emails(refs: list[str] | None = None) -> list[str]:
+    """The selected commits' author and committer emails; unreadable history fails P7."""
     try:
-        audited = published_refs()
-        fields = subprocess.check_output(["git", "log", "--format=%H%x00%ae%x00%ce"] + audited, cwd=ROOT).decode(
-            "utf-8", errors="replace").splitlines() if audited else []
+        audited = refs if refs is not None else history_refs(ROOT)
+        fields = subprocess.run(["git", "log", "--format=%H%x00%ae%x00%ce", "--stdin"], cwd=ROOT,
+                                input=("\n".join(audited) + "\n").encode(), check=True,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout.decode(
+                                    "utf-8", errors="replace").splitlines()
     except (OSError, subprocess.CalledProcessError):
         return ["commit metadata unavailable"]
     emails = {email.strip() for record in fields for email in record.partition("\0")[2].split("\0")}
     return sorted(email for email in emails if "@" in email and "noreply" not in email.lower())
 
 
-def history(decisions: dict) -> None:
-    shallow, scanned, hits = scan_history(ROOT)
-    check("P5", "Publication decisions are explicit, complete, and well typed", "FAIL", decisions_valid(decisions),
-          "publication-decisions.json must contain every decision with valid value types; the separate "
-          "publication gate enforces approval before deployment")
+def history(decisions: dict, refs: list[str]) -> None:
+    shallow, scanned, hits = scan_history(ROOT, refs)
     check("P6", "Full history was available and public-repository approval accounts for its findings", "FAIL",
           not shallow and (not decisions.get("repositoryPublicationApproved") or not hits),
           f"shallow={shallow}; {len(hits)} sensitive-history hits across {scanned} blobs. Public repository "
           f"approval must remain false unless these are reviewed or history is rewritten. e.g. {hits[:4]}")
-    emails = commit_emails()
+    emails = commit_emails(refs)
     check("P7", "No reachable commit exposes a personal email address", "FAIL", not emails,
           f"personal commit emails: {emails}")
     check("I3", "Full-history publication audit", "INFO", True,
           f"{scanned} reachable blobs scanned; {len(hits)} sensitive-history hits; repository publication "
           f"approved={decisions.get('repositoryPublicationApproved')}; personal commit emails={len(emails)}")
+
+
+def audit_history(decisions: dict, published: bool, candidate: str) -> None:
+    try:
+        refs = history_refs(ROOT, published=published, candidate=candidate)
+    except (OSError, subprocess.CalledProcessError):
+        refs = ["missing-history"]  # both history checks fail closed
+    history(decisions, refs)
 
 
 def tracker_reachability(decisions: dict) -> None:
@@ -195,6 +194,12 @@ def portability() -> None:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--tree-only", action="store_true", help="check the working tree; defer P6/P7 until after commit")
+    scope.add_argument("--published", action="store_true", help="also audit fetched origin branches, PR heads and tags")
+    parser.add_argument("--candidate", default="HEAD", metavar="REF", help="real candidate commit (PR head in CI), default HEAD")
+    args = parser.parse_args()
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace")
     licences()
@@ -202,7 +207,11 @@ def main() -> int:
     check("P4", "No secrets, personal paths, or contact details in the complete tracked tree", "FAIL", not hits,
           f"{len(hits)} hits across {scanned} scanned files: {hits[:5]}")
     decisions = read_decisions()
-    history(decisions)
+    check("P5", "Publication decisions are explicit, complete, and well typed", "FAIL", decisions_valid(decisions),
+          "publication-decisions.json must contain every decision with valid value types; the separate "
+          "publication gate enforces approval before deployment")
+    if not args.tree_only:
+        audit_history(decisions, args.published, args.candidate)
     tracker_reachability(decisions)
     portability()
     failures = 0
@@ -213,7 +222,8 @@ def main() -> int:
         print(f"[ ok ] {check_id} {title}" if ok else f"[FAIL] {check_id} {title}\n       {detail}")
         failures += not ok
     total = sum(severity != "INFO" for _, _, severity, _, _ in RESULTS)
-    print(f"\n{total - failures}/{total} checks passed, {failures} failing (scope=publication).")
+    selected = "tree" if args.tree_only else "published" if args.published else "candidate"
+    print(f"\n{total - failures}/{total} checks passed, {failures} failing (scope={selected}).")
     return 1 if failures else 0
 
 

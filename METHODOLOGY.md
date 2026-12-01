@@ -331,7 +331,8 @@ Portuguese). Before calling a glyph illegible, check the stored image resolution
 
 `data/` is the curated source, validated by `scripts/check.py`; `scripts/build.py` writes the
 catalogue, both pages, the database and the tracker template from it, and
-`python scripts/regen.py` runs the whole gate. The historical Cardmarket harvest and the old
+`python scripts/regen.py` runs the complete pre-commit gate; the final commit's P6/P7 history audit
+is run once afterwards with `python verification/publication_audit.py`. The historical Cardmarket harvest and the old
 pipeline that produced the first data are not reproducible and are preserved only at the tag
 `refactor-reference-20261109`; the candidate universe they established is frozen in
 [`legacy-cardmarket-baseline.json`](legacy-cardmarket-baseline.json).

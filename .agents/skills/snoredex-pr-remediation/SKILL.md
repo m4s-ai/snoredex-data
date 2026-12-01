@@ -35,11 +35,10 @@ against the live head.
    with the reported case and a relevant sibling/boundary case.
 5. Bundle fixes with a shared cause, run focused checks while iterating (`python scripts/check.py`,
    and `python verification/test_site.py` for page code), and run `python scripts/regen.py` once
-   for the completed fix batch. Recheck only changed inputs or new failures. Review the complete
+   with `--base origin/main` for the completed fix batch. Recheck only changed inputs or new failures. Review the complete
    diff before committing.
-6. Commit on the PR branch; push to it only when authorized. Run
-   `python verification/publication_audit.py` after the pushed commit so P6/P7 inspect the real
-   history.
+6. Commit on the PR branch; run `python verification/publication_audit.py` once on that final
+   head before the authorized push. Repeat only for a changed head; CI audits the published refs.
 7. Reply to actionable or newly assessed review threads with the disposition, fix commit and check
    evidence; retain existing adequate replies. Request review of the current exact head (a PR
    comment `@codex review`) and verify the resulting review actually covers that SHA. If the head

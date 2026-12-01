@@ -47,6 +47,52 @@ def verify_findings() -> None:
     assert scan.blob_findings(f"path {HOME}x".encode())
     assert scan.blob_findings(b"\0" + MAIL.encode()) == []
     assert scan.blob_findings(("img/S10a_F" + AT + "4x.png").encode()) == []
+    header = "Author" + "ization: Bearer "
+    placeholder = "`" + header + "<upload code>`"
+    assert scan.blob_findings(placeholder.encode()) == [], "the exact documentation placeholder is safe"
+    assert scan.blob_findings((header + "<upload code>").encode()), "only the quoted example is accepted"
+    assert scan.blob_findings(("`" + header + "realToken12345`").encode()), "a real value still fails"
+    assert scan.blob_findings((placeholder + "\n" + TOKEN).encode()), "a neighbouring credential still fails"
+
+
+def verify_policy_fingerprint() -> None:
+    policy = '"""One docstring."""\nPATTERN = "first"\n\ndef rule(value):\n    """Description."""\n    return value == PATTERN\n'
+    documentation = policy.replace("One docstring.", "A changed explanation.").replace("Description.", "Other words.")
+    assert scan.policy_fingerprint(policy) == scan.policy_fingerprint("# harmless comment\n" + documentation)
+    assert scan.policy_fingerprint(policy) != scan.policy_fingerprint(policy.replace('"first"', '"second"'))
+    assert scan.policy_fingerprint(policy) != scan.policy_fingerprint(policy.replace("==", "!="))
+
+
+def verify_ref_scopes(root: Path) -> None:
+    """Only the candidate is local; published audits include real PR heads and exclude synthetic merges."""
+    import publication_audit
+    original = publication_audit.ROOT
+    base = git(root, "rev-parse", "HEAD").strip()
+    branch = git(root, "symbolic-ref", "HEAD").strip()
+    (root / "private-note.txt").write_text(TOKEN, encoding="utf-8", newline="\n")
+    git(root, "add", "private-note.txt")
+    git(root, "-c", "user.email=" + MAIL, "commit", "-q", "--allow-empty", "-m", "personal PR author")
+    personal = git(root, "rev-parse", "HEAD").strip()
+    for ref in ("refs/heads/private-work", "refs/remotes/origin/pull/42/merge"):
+        git(root, "update-ref", ref, personal)
+    git(root, "update-ref", branch, base)
+    try:
+        publication_audit.ROOT = root
+        git(root, "update-ref", branch, personal)
+        assert publication_audit.commit_emails(scan.history_refs(root, candidate=base)) == [], "explicit real head can omit a synthetic CI merge"
+        git(root, "update-ref", branch, base)
+        assert publication_audit.commit_emails() == [], "unpublished branches do not contaminate the candidate"
+        assert not any(TOKEN in hit for hit in scan.scan_history(root)[2]), "private blob excluded from candidate"
+        assert publication_audit.commit_emails(scan.history_refs(root, published=True)) == [], "synthetic merge excluded"
+        git(root, "update-ref", "refs/remotes/origin/pull/42/head", personal)
+        assert publication_audit.commit_emails(scan.history_refs(root, published=True)) == [MAIL], "real PR head included"
+        assert any(TOKEN in hit for hit in scan.scan_history(root, scan.history_refs(root, published=True))[2])
+        git(root, "update-ref", "refs/remotes/origin/pull/42/head", base)
+        git(root, "update-ref", "refs/pull/43/head", personal)
+        assert publication_audit.commit_emails(scan.history_refs(root, published=True)) == [MAIL], "native pull head included"
+    finally:
+        publication_audit.ROOT = original
+    git(root, "update-ref", branch, base)
 
 
 def counting_reads(counter: list[int]):
@@ -173,6 +219,7 @@ def verify_commit_emails(root: Path) -> None:
 
 def main() -> int:
     verify_findings()
+    verify_policy_fingerprint()
     verify_endpoint_findings()
     verify_unportable_paths()
     verify_crlf_prone_writers()
@@ -184,6 +231,7 @@ def main() -> int:
         verify_tree(root)
         verify_reviewed_history(root)
         verify_shallow(root, Path(folder) / "shallow")
+        verify_ref_scopes(root)
         verify_commit_emails(root)
     print("sensitive scan passed: findings, memo reuse, corrupt memo, size and path limits, "
           "dirty tree files, shallow clone, private endpoints, Windows paths, owner-accepted history blobs, commit emails")

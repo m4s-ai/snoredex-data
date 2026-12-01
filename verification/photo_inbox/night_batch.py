@@ -367,7 +367,7 @@ class Batch:
         self.runner.git(self.runner.data, "clean", "-q", "-fd")
 
     def local_gate(self):
-        self.runner.check_script("scripts/regen.py", "--photos", str(self.runner.photos))
+        self.runner.check_script("scripts/regen.py", "--photos", str(self.runner.photos), "--base", "origin/main")
 
     def gate_refusal(self, base, commits):
         """Diagnose only a failed group gate. The first failing prefix adds one rejectable photo."""
@@ -646,11 +646,10 @@ class Batch:
         if changed:
             path.write_text(json.dumps(list(rows.values()), ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
             self.runner.git(self.runner.data, "switch", "-q", "-C", self.state["branch"])
-            self.runner.check_script("scripts/regen.py")
+            self.runner.check_script("scripts/regen.py", "--base", "origin/main")
             message = "Record the nightly batch's verified short links (#679)"
             self.runner.git(self.runner.data, "add", "-A")
             self.runner.git(self.runner.data, "commit", "-q", "-m", message)
-            self.runner.check_script("verification/publication_audit.py")
             self.runner.publish_branch(self.folder, self.state, "aliasPr", self.state["branch"], message, message)
             self.save()
             self.runner.land(self.state["aliasPr"], self.state.get("aliasPrHead"), self.state.get("pushed", []))

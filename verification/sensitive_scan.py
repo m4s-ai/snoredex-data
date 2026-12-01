@@ -1,12 +1,14 @@
 """Sensitive-expression scanner for the P4 (tree) and P6 (history) publication checks.
 
-The scanner's exact bytes fingerprint a blob memo (#460): a Git blob is immutable, so a blob this
-scanner version has already read never needs reading again. The memo lives in
+The executable matching policy fingerprints a blob memo (#460): immutable blobs this policy has
+already read need no reread. Comments, docstrings and Git/cache implementation changes retain it.
+The memo lives in
 `<git-common-dir>/snoredex-memo/`, outside the working tree (CI caches it); deleting it only costs
 time.
 """
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import os
@@ -15,6 +17,9 @@ import subprocess
 import threading
 from pathlib import Path
 from typing import Iterator
+
+import sensitive_patterns
+from sensitive_patterns import blob_findings
 
 # Files that quote the sensitive-expression patterns themselves, so P4 and P6 would otherwise
 # match on the check's own vocabulary. Both paths of the readiness audit are listed on purpose:
@@ -25,27 +30,7 @@ SENSITIVE_SCAN_EXEMPT = frozenset({
     "verification/history/PUBLIC-READINESS-AUDIT.md",  # current path
     "verification/review_findings.py",
     "verification/sensitive_scan.py",                  # #460: the patterns moved here
-})
-
-# Reviewed 30th campaign HTML embeds public New Relic input-masking code. Its three
-# password literals are a type comparison and two boolean mask settings, not secrets.
-# Pin exact blobs (including the two LF-normalized versions in local commit history).
-# Never exempt paths, changed bytes, or other findings in these same responses.
-PUBLIC_MASKING_RESPONSE_HASHES = frozenset({
-    "48636dd43d1fd020e2744e840bc9b1723f92597b265ac96a251b5d5da67852ab",  # id
-    "baa1867e8814b378e29f6fb19f10a88f2ef8e05fa4482a0fbc983286c78b6e21",  # my
-    "d92677a3eda4616ae93d206f80f0208a3f206b09ec2b12de30bac60d9b66ad74",  # sg
-    "ced799972589624e94060523d73cef76df7cfe8b13d2c5875e2060166a49598a",  # my, LF
-    "13f027aa3714b87e61d08eb0e625cd0e21d38131f4add7dd6002b5ee48ae45bb",  # sg, LF
-    "b0e8cafa960da6a7066f6c2a224bbb0c6a512c9bd945ea861c38b8adec1a6695",  # SG campaign, same masking code
-})
-
-# Official Korean footer contact, reviewed in these exact retained public responses only.
-PUBLIC_CONTACT_RESPONSE_HASHES = frozenset({
-    "4c46c8025c6bb7f6a3b3f0d596c7ca7f39ad3d28e197bf9f735b66846ecdf3a0",  # retained provenance excerpts of the same public footer
-    "698436be2fb952fc23de610391ae2168ce4a31a2f22234dc784eebe096712f83",
-    "8a1e3a4a2834426213924d2342ff8843f9dee8929b243d0ca2559bcea6bde893",
-    "3332426eecddfdf9641675600ae6df045c2e432bbe51a4ee1282265c59ad0432",
+    "verification/sensitive_patterns.py",              # pure matching rules
 })
 
 # Owner decision 2026-11-02 (#467): these exact blobs are old `verification/passes/*.ps1` versions that
@@ -146,109 +131,20 @@ def reviewed_history_finding(sha: str, finding: str) -> bool:
     return finding == REVIEWED_PULL_HEAD_PROFILE_PATH and sha in REVIEWED_PULL_HEAD_BLOBS
 
 
-NON_EMAIL_PATTERN = re.compile(
-    r"(?:api[_-]?key|passwd|password|Bearer\s+[A-Za-z0-9._-]{8,}|Authorization:|Cookie:)"
-    r"|C:\\Users\\|(?<![A-Za-z0-9._-])/(?:Users/[a-z]|home/[a-z]+/)",
-    re.IGNORECASE,
-)
-EMAIL_PATTERN = re.compile(
-    r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}", re.IGNORECASE
-)
-
-# Private network endpoints are infrastructure detail, not documentation: a tracked file that names
-# one tells every reader where the author's lab lives. P4 matched neither addresses nor ports, so a
-# retained evidence README could publish the retrieval setup and still pass the gate.
-_OCTET = r"(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)"
-PRIVATE_ENDPOINT_PATTERN = re.compile(
-    r"(?<![\d.])"
-    r"(?:10(?:\.%s){3}"
-    r"|192\.168(?:\.%s){2}"
-    r"|172\.(?:1[6-9]|2\d|3[01])(?:\.%s){2})" % (_OCTET, _OCTET, _OCTET)
-    + r"(?::\d{2,5})?"
-)
-
-EMAIL_LOCAL_CHARS = frozenset(
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._%+-"
-)
-NON_EMAIL_MARKERS = (
-    b"api_key", b"api-key", b"apikey", b"passwd", b"password", b"bearer",
-    b"authorization:", b"cookie:", b"c:\\users\\", b"/users/", b"/home/",
-)
-PRIVATE_ENDPOINT_MARKERS = (b"10.", b"192.168", b"172.")
-
 MEMO_LIMIT = 5_000_000  # larger blobs are not scanned, as before
-SCANNER_FINGERPRINT = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+def policy_fingerprint(source: str) -> str:
+    """Only executable matching policy invalidates blob results; comments and docstrings do not."""
+    tree = ast.parse(source)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if node.body and isinstance(node.body[0], ast.Expr) and isinstance(node.body[0].value, ast.Constant):
+                if isinstance(node.body[0].value.value, str):
+                    node.body.pop(0)
+    return hashlib.sha256(ast.dump(tree, include_attributes=False).encode()).hexdigest()
+
+
+SCANNER_FINGERPRINT = policy_fingerprint(Path(sensitive_patterns.__file__).read_text(encoding="utf-8"))
 MEMO_SCHEMA = "snoredex-sensitive-scan-memo"
-
-
-def reviewed_public_masking_literal(data: bytes, found: str) -> bool:
-    """Accept only the reviewed masking token in these exact public responses."""
-    return found == "password" and hashlib.sha256(data).hexdigest() in PUBLIC_MASKING_RESPONSE_HASHES
-
-
-def reviewed_public_contact_literal(data: bytes, found: str) -> bool:
-    return (found == "webmaster@pokemonkorea.co.kr"
-            and hashlib.sha256(data).hexdigest() in PUBLIC_CONTACT_RESPONSE_HASHES)
-
-
-def _email_matches(text: str) -> list[re.Match]:
-    matches = []
-    at = text.find("@")
-    while at >= 0:
-        start = at
-        while start and text[start - 1] in EMAIL_LOCAL_CHARS:
-            start -= 1
-        match = EMAIL_PATTERN.match(text, start)
-        if match is not None and match.start() <= at < match.end():
-            matches.append(match)
-        at = text.find("@", at + 1)
-    return matches
-
-
-def _is_source_asset_name(text: str, match: re.Match) -> bool:
-    # Official source assets use names such as `S10a_F@4x.png`. In a URL path the segment
-    # resembles an email syntactically but is an image-density filename, not contact data.
-    # `SV2a F@4x.png` even contains a source-native space, so retain a short URL-context check
-    # as well as the ordinary path-boundary check.
-    found = match.group(0)
-    preceding = text[match.start() - 1:match.start()]
-    recent_url_start = text.rfind("https://", max(0, match.start() - 300), match.start())
-    recent_url_prefix = text[recent_url_start:match.start()] if recent_url_start >= 0 else ""
-    inside_source_url = bool(recent_url_prefix) and not any(
-        delimiter in recent_url_prefix for delimiter in ('"', "'", "\n", "\r")
-    )
-    return ((preceding in {"/", "\\"} or inside_source_url)
-            and found.lower().endswith((".png", ".jpg", ".jpeg", ".webp")))
-
-
-def _candidate_matches(data: bytes) -> tuple[str, list[re.Match]]:
-    if b"\0" in data:
-        return "", []
-    has_email_candidate = b"@" in data
-    has_other_candidate = any(marker in data.lower() for marker in NON_EMAIL_MARKERS)
-    has_endpoint_candidate = any(marker in data for marker in PRIVATE_ENDPOINT_MARKERS)
-    if not has_email_candidate and not has_other_candidate and not has_endpoint_candidate:
-        return "", []
-    text = data.decode("utf-8", errors="ignore")
-    matches = list(NON_EMAIL_PATTERN.finditer(text)) if has_other_candidate else []
-    if has_endpoint_candidate:
-        matches.extend(PRIVATE_ENDPOINT_PATTERN.finditer(text))
-    if has_email_candidate:
-        matches.extend(_email_matches(text))
-    return text, matches
-
-
-def blob_findings(data: bytes) -> list[str]:
-    """Return the sensitive expressions in one blob, in text order, without a location label."""
-    text, matches = _candidate_matches(data)
-    reported = []
-    for match in sorted(matches, key=lambda row: row.start()):
-        found = match.group(0)
-        if reviewed_public_masking_literal(data, found) or reviewed_public_contact_literal(data, found):
-            continue
-        if "noreply" not in found.lower() and not _is_source_asset_name(text, match):
-            reported.append(found[:80])
-    return reported
 
 
 def _git(root: Path, *args: str, data: bytes | None = None) -> bytes:
@@ -338,27 +234,38 @@ def _object_info(root: Path, shas: list[str]) -> dict[str, tuple[str, int]]:
 def fill_memo(root: Path, memo: dict[str, list[str]], shas: list[str]) -> bool:
     """Scan every SHA the memo does not know yet; return whether the memo grew."""
     missing = sorted({sha for sha in shas if sha not in memo})
+    print(f"P6 blob cache: {len(shas) - len(missing)} reused, {len(missing)} to read", flush=True)
     for sha, data in read_blobs(root, missing):
         memo[sha] = blob_findings(data)
     return bool(missing)
 
 
-def _history_candidates(root: Path) -> list[tuple[str, str]]:
+def history_refs(root: Path, published: bool = False, candidate: str = "HEAD") -> list[str]:
+    """The candidate, plus fetched origin refs and tags for a published-repository audit."""
+    if not published:
+        return [candidate]
+    refs = _git(root, "for-each-ref", "--format=%(refname)", "refs/remotes/origin", "refs/tags", "refs/pull").decode().splitlines()
+    synthetic = re.compile(r"^refs/(?:remotes/origin/)?pull/\d+/merge$")
+    return [candidate, *(ref for ref in refs if not synthetic.fullmatch(ref))]
+
+
+def _history_candidates(root: Path, refs: list[str]) -> list[tuple[str, str]]:
     """Reachable blobs up to MEMO_LIMIT outside the exempt paths, typed without reading content."""
     objects = [line.partition(" ") for line in
-               _git(root, "rev-list", "--objects", "--all").decode("utf-8", "surrogateescape").splitlines()]
+               _git(root, "rev-list", "--objects", "--stdin", data=("\n".join(refs) + "\n").encode())
+               .decode("utf-8", "surrogateescape").splitlines()]
     info = _object_info(root, [sha for sha, _, _ in objects])
     return [(sha, path) for sha, _, path in objects
             if info.get(sha, ("", 0))[0] == "blob" and info[sha][1] <= MEMO_LIMIT
             and path not in SENSITIVE_SCAN_EXEMPT]
 
 
-def scan_history(root: Path) -> tuple[bool, int, list[str]]:
-    """P6: scan every reachable blob up to MEMO_LIMIT, reading only blobs not yet in the memo."""
+def scan_history(root: Path, refs: list[str] | None = None) -> tuple[bool, int, list[str]]:
+    """P6: scan the selected refs up to MEMO_LIMIT, reading only blobs not yet in the policy memo."""
     try:
         if _git(root, "rev-parse", "--is-shallow-repository").decode().strip() == "true":
             return True, 0, []  # P6 fails on a shallow clone anyway; do not spend minutes first
-        candidates = _history_candidates(root)
+        candidates = _history_candidates(root, refs if refs is not None else history_refs(root))
         location = memo_path(root)
         memo = load_memo(location)
         if fill_memo(root, memo, [sha for sha, _ in candidates]):
@@ -424,3 +331,7 @@ def scan_tree(root: Path) -> tuple[int, list[str]]:
     if len(memo) != known:
         save_memo(location, memo)
     return scanned, hits
+
+
+if __name__ == "__main__":
+    print(SCANNER_FINGERPRINT)

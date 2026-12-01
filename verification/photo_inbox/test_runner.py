@@ -985,7 +985,30 @@ def names_red_checks():
     assert client.failed_checks("head", []) == "Release gate, UI browser gate"
 
 
+def history_before_push():
+    with TemporaryDirectory() as temp:
+        root, data, photos = setup(temp)
+        run = make(root, StandIn(data), data, photos)
+        run.prepare()
+        checked = []
+
+        def refuse(script, *args):
+            checked.append(script)
+            raise runner.RunError("history refused")
+
+        run.check_script = refuse
+        try:
+            run.push(root / JOB, {}, "intake/history-guard")
+        except runner.RunError as error:
+            assert str(error) == "history refused"
+        else:
+            raise AssertionError("a refused history audit pushed the branch")
+        assert checked == ["verification/publication_audit.py"]
+        assert not run.remote_head("intake/history-guard"), "the audit stops publication before any push"
+
+
 def main():
+    history_before_push()
     names_red_checks()
     permalink_feedback()
     permalink_failure()

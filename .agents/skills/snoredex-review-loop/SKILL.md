@@ -57,17 +57,19 @@ Repeat until a round finds nothing.
    - Exercise the invariant with the reported case and one sibling or boundary case.
    - A new check.py rule needs its own selftest mutation.
 4. **Run the gate.**
-   - `python scripts/regen.py --check`; it runs `check.py` and `check.py --selftest` itself, so they
-     are not run again beside it. While a fix is still being made, `python scripts/check.py`
+   - `python scripts/regen.py --check --base origin/main`; it always checks current data and
+     outputs, and runs unchanged-code selftests only when the diff requires them. Do not duplicate
+     those checks beside it. While a fix is still being made, `python scripts/check.py`
      alone is the quick check.
    - `python verification/test_site.py`, if page code changed
    - the inbox suites the change reaches (`verification/photo_inbox/README.md`, *Check*), if it touches
      the photo inbox, intake or the Instagram exporter
 5. **Commit and push.**
    - The commit message names the root cause.
+   - Run `python verification/publication_audit.py` once on that final commit before pushing.
    - Push fast-forward to the PR branch (see *Authority*).
    - Post a PR comment `@codex review` for the new head.
-   - Then run `python verification/publication_audit.py`.
+   - The same head needs no second local history audit after push; CI audits published refs.
 6. **Reply and resolve.**
    - Answer each inline finding with its disposition and fix commit.
    - Resolve a thread once the pushed fix settles it.
