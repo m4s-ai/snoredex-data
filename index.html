@@ -17,9 +17,11 @@
     <div class="masthead-row">
       <div class="masthead-copy">
         <h1>Snoredex — documented Snorlax TCG printings</h1>
-        <p class="tagline">An auditable catalogue of <strong>physical</strong> Snorlax Pok&eacute;mon TCG
-        printings: variants, editions, languages, finishes, foil patterns, stamps, distribution and card
-        size. This table shows the current confirmed result of the retained research.</p>
+        <p class="tagline">Every physical Snorlax Pok&eacute;mon card, in every language, edition and
+        finish. Each one backed by evidence.</p>
+        <div class="stats headline">
+          <div class="stat"><span class="n">918</span><span class="k">printings</span></div><div class="stat"><span class="n">16</span><span class="k">languages</span></div><div class="stat"><span class="n">194</span><span class="k">owner photos</span></div>
+        </div>
       </div>
     </div>
     <nav class="sections" id="section-nav" aria-label="Sections">
@@ -29,9 +31,9 @@
         <span class="nav-toggle-text">Sections</span>
         </summary>
         <ul id="section-nav-list">
-        <li><a href="#about">About</a></li>
         <li><a href="#collection">Collection</a></li>
         <li><a href="gallery.html">Artwork gallery</a></li>
+        <li><a href="#about">About the data</a></li>
         <li><a href="#methodology">Data exports</a></li>
         <li><a href="#contribute">Help correct this</a></li>
         <li><a href="#sources">Sources</a></li>
@@ -44,43 +46,11 @@
 
 <main class="wrap">
 
-<section id="about">
-  <h2>What this is</h2>
-  <p>This view shows every active confirmed physical printing in
-  <a href="collector_catalogue.json"><code>collector_catalogue.json</code></a>, with its current
-  field values and sources. It combines verified legacy printings with positively documented
-  source-first releases. <strong>It is not a complete all-locality catalogue.</strong>
-  The <a href="legacy-cardmarket-baseline.json">historical Cardmarket baseline</a> remains
-  provenance, not the table's membership boundary.</p>
-  <div class="stats">
-    <div class="stat"><span class="n">918</span><span class="k">current confirmed physical printings</span></div><div class="stat"><span class="n">620</span><span class="k">established legacy language claims</span></div><div class="stat"><span class="n">2</span><span class="k">language claims needing evidence</span></div><div class="stat"><span class="n">97</span><span class="k">adjudicated not printed</span></div><div class="stat"><span class="n">0</span><span class="k">disputed claims</span></div><div class="stat"><span class="n">637</span><span class="k">current-known finish units</span></div><div class="stat"><span class="n">554</span><span class="k">current-known confirmed finishes</span></div><div class="stat"><span class="n">876</span><span class="k">current-known checklist items</span></div><div class="stat"><span class="n">2030</span><span class="k">distinct sources</span></div><div class="stat"><span class="n">620</span><span class="k">confirmed legacy card×language pairs</span></div>
-  </div>
-
-  <div class="callout">
-    <strong>Scope limits — read these before relying on anything here.</strong>
-    <ul>
-      <li><strong>Physical cards only.</strong> Code cards are excluded. Language and finish
-      evidence are separate; a language confirmation never establishes a finish.</li>
-      <li><strong>Pending means unresolved, never absent.</strong> Missing source entries are gaps.
-      Only an explicit collection-owner adjudication settles absence; otherwise contradictions remain disputed.</li>
-      <li><strong>ES is European Spanish; ES-LA is Latin American Spanish.</strong> Localized source-first releases retain their own set codes and numbers.
-      LATAM (<code>es-419</code>) is a separate physical edition in the locality graph, never implied
-      by European Spanish (<code>es-ES</code>) or a Cardmarket filter.</li>
-      <li><strong>Evidence must reach the exact card.</strong> 2 claims remain
-      <code>needs-evidence</code> in the data exports; unresolved candidates are excluded from this table.</li>
-      
-    </ul>
-    <p><a href="https://github.com/m4s-ai/snoredex-data/blob/main/DATA-GUIDE.md#scope-and-caveats--read-before-using">Scope and caveats</a> ·
-      <a href="https://github.com/m4s-ai/snoredex-data/blob/main/METHODOLOGY.md">Evidence grades and methodology</a></p>
-  </div>
-</section>
-
 <section id="collection">
   <h2>Collection</h2>
-  <p>Every meaningful column is sortable and filterable. Filters combine with AND between fields and
-  OR within a field. The default order is release date, artwork, collector number, variant and
-  language, and it stays the ascending tie-break under every column sort. Your filter and sort state
-  is stored in the page URL, so a filtered view can be shared or bookmarked.</p>
+  <p>Every confirmed physical Snorlax printing, oldest first. Sort by any column and combine filters;
+  the page address keeps your view, so it can be bookmarked or shared.
+  <a href="#about">How to read this catalogue</a></p>
 
   <div class="controls">
     <div class="row">
@@ -128,9 +98,7 @@
   </div>
 
   <p class="language-legend" id="collection-table-legend">
-    <span>Select a language name for its provider and evidence tier.</span>
-    <span>A dotted underline marks a single source with no public URL.</span>
-    <span>Ellipsized values can be selected to expand.</span>
+    <span>Language names open their source and evidence tier; a dotted underline marks a single source without a public URL.</span>
     <span id="scroll-hint" hidden>More columns: scroll the table sideways &rarr;</span>
   </p>
 
@@ -143,6 +111,38 @@
         <tbody id="rows"></tbody>
       </table>
     </div>
+  </div>
+</section>
+
+<section id="about">
+  <h2>About the data</h2>
+  <p>This view shows every active confirmed physical printing in
+  <a href="collector_catalogue.json"><code>collector_catalogue.json</code></a>, with its current
+  field values and sources. It combines verified legacy printings with positively documented
+  source-first releases. <strong>It is not a complete all-locality catalogue.</strong>
+  The <a href="legacy-cardmarket-baseline.json">historical Cardmarket baseline</a> remains
+  provenance, not the table's membership boundary.</p>
+  <h3>Research status</h3>
+  <div class="stats">
+    <div class="stat"><span class="n">918</span><span class="k">current confirmed physical printings</span></div><div class="stat"><span class="n">620</span><span class="k">established legacy language claims</span></div><div class="stat"><span class="n">2</span><span class="k">language claims needing evidence</span></div><div class="stat"><span class="n">97</span><span class="k">adjudicated not printed</span></div><div class="stat"><span class="n">0</span><span class="k">disputed claims</span></div><div class="stat"><span class="n">637</span><span class="k">current-known finish units</span></div><div class="stat"><span class="n">554</span><span class="k">current-known confirmed finishes</span></div><div class="stat"><span class="n">876</span><span class="k">current-known checklist items</span></div><div class="stat"><span class="n">2030</span><span class="k">distinct sources</span></div><div class="stat"><span class="n">620</span><span class="k">confirmed legacy card×language pairs</span></div>
+  </div>
+
+  <div class="callout">
+    <strong>Scope limits — read these before relying on anything here.</strong>
+    <ul>
+      <li><strong>Physical cards only.</strong> Code cards are excluded. Language and finish
+      evidence are separate; a language confirmation never establishes a finish.</li>
+      <li><strong>Pending means unresolved, never absent.</strong> Missing source entries are gaps.
+      Only an explicit collection-owner adjudication settles absence; otherwise contradictions remain disputed.</li>
+      <li><strong>ES is European Spanish; ES-LA is Latin American Spanish.</strong> Localized source-first releases retain their own set codes and numbers.
+      LATAM (<code>es-419</code>) is a separate physical edition in the locality graph, never implied
+      by European Spanish (<code>es-ES</code>) or a Cardmarket filter.</li>
+      <li><strong>Evidence must reach the exact card.</strong> 2 claims remain
+      <code>needs-evidence</code> in the data exports; unresolved candidates are excluded from this table.</li>
+      
+    </ul>
+    <p><a href="https://github.com/m4s-ai/snoredex-data/blob/main/DATA-GUIDE.md#scope-and-caveats--read-before-using">Scope and caveats</a> ·
+      <a href="https://github.com/m4s-ai/snoredex-data/blob/main/METHODOLOGY.md">Evidence grades and methodology</a></p>
   </div>
 </section>
 

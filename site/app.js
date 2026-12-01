@@ -16,24 +16,7 @@
   const ROWS = readJSON("data-rows");
   const DETAIL_SPAN = document.querySelectorAll("#collection-table thead th").length;
 
-  const FINISH_LABELS = {
-    "non-holo": "Non-Holo",
-    "holo": "Holo",
-    "reverse-holo": "Reverse Holo",
-    "unresolved": "Unresolved",
-  };
-  const PATTERN_LABELS = {
-    "cosmos": "Cosmos", "crosshatch": "Crosshatch", "poke-ball": "Poké Ball",
-    "master-ball": "Master Ball", "colorless-energy-star": "Colorless energy star",
-    "energy-symbol-artwork-poke-ball": "Energy symbol + Poké Ball artwork",
-    "tiled-type-symbol": "Tiled type symbol",
-    "intricate-tiled-type-symbol": "Intricate tiled type symbol",
-    "type-symbol-background": "Type symbol background",
-    "large-type-symbol-left": "Large type symbol (left)",
-    "plain-foil-background": "Plain foil background",
-    "plain-foil-on-pokemon": "Plain foil on the Pokémon",
-    "flat-foil-card-body": "Flat foil card body", "fireworks": "Fireworks",
-  };
+  // FINISH_LABELS and PATTERN_LABELS live in social.js, shared with the gallery and card pages.
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -215,7 +198,9 @@
         const option = document.createElement("option");
         option.value = value;
         option.textContent = field === "finish" ? finishLabel(value)
-          : field === "pattern" ? patternLabel(value) : value;
+          : field === "pattern" ? patternLabel(value)
+          : field === "edition" && value === "none" ? "No edition mark"
+          : TOKEN_FIELDS.has(field) ? displayValue(value) : value;
         select.appendChild(option);
       });
       select.addEventListener("change", () => {
@@ -308,6 +293,13 @@
   let refreshLanguageEvidence = () => {};
   let refreshCardPreview = () => {};
 
+  // Fields whose values are data-model tokens ("vending-sheet"); they display as words.
+  const TOKEN_FIELDS = new Set(["markingRole", "size", "distribution", "evidence", "dateStatus"]);
+  // The evidence every ordinary row carries; only a departure from it is worth a label (owner, 2026-12-02).
+  const USUAL_EVIDENCE = new Set(["confirmed", "positive-evidence-only", "verified-printing"]);
+  const evidenceDepartures = (row) => row.evidence.filter((token) => !USUAL_EVIDENCE.has(token));
+  const words = (values) => values.map(displayValue).join(", ");
+
   function pill(text, cls) {
     return '<span class="pill ' + escapeHTML(cls) + '">' + escapeHTML(text) + "</span>";
   }
@@ -349,13 +341,13 @@
       ["Language", escapeHTML(row.languageLabel)],
       ["Rarity", escapeHTML(row.rarity || "—")],
       ["Artist", escapeHTML(row.artist || "—")],
-      ["Edition", escapeHTML(row.edition)],
+      ["Edition", escapeHTML(row.edition === "none" ? "No edition mark" : row.edition)],
       ["Pattern", escapeHTML(row.patterns.join(", ") || "—")],
       ["Stamp / marking", escapeHTML(row.markings.join(", ") || "—")],
-      ["Marking role", escapeHTML(row.markingRoles.join(", ") || "—")],
-      ["Size", escapeHTML(row.sizes.join(", ") || "—")],
-      ["Distribution", escapeHTML(row.distributions.join(", ") || "—")],
-      ["Evidence", escapeHTML(row.evidence.join(", ") || "—")],
+      ["Marking role", escapeHTML(words(row.markingRoles) || "—")],
+      ["Size", escapeHTML(words(row.sizes) || "—")],
+      ["Distribution", escapeHTML(words(row.distributions) || "—")],
+      ["Evidence", escapeHTML(words(row.evidence) || "—")],
       ["Sources", siteLinks(row.sourceLinks || []).map(([label, url]) => '<a href="' + escapeHTML(url) +
         '" target="_blank" rel="noopener">' + escapeHTML(label) + '</a>').join('<br>') || "—"],
     ];
@@ -376,7 +368,7 @@
         '" data-evidence="' + escapeHTML(note.text) + '"><span>' + escapeHTML(row.languageLabel) +
         '</span></button>' : escapeHTML(row.languageLabel)) + '</td>';
     const finishPills = row.finishDisplay.map((f) => pill(f.label, f.status)).join("");
-    const evidence = row.evidence.join(", ") || "—";
+    const departures = evidenceDepartures(row);
     const image = row.image
       ? '<button type="button" class="card-preview-trigger" aria-expanded="false" ' +
         'aria-label="Enlarge card image: ' + escapeHTML(row.name) + '" title="Enlarge card image">' +
@@ -404,14 +396,16 @@
       clippedCell(row.setName, "col-expansion") +
       clippedCell(row.rarity || "—", "col-rarity") +
       clippedCell(row.artist || "—", "col-artist") +
-      '<td class="col-edition">' + escapeHTML(row.edition) + "</td>" +
+      '<td class="col-edition"' + (row.edition === "none" ? ' title="No edition mark">—' : ">" +
+        escapeHTML(row.edition)) + "</td>" +
       '<td class="col-finish">' + (finishPills || '<span class="pill pending">no evidence</span>') + "</td>" +
       clippedCell(row.patterns.join(", ") || "—", "col-pattern", patternBadges || "—") +
       clippedCell(row.markings.join(", ") || "—", "col-marking") +
-      clippedCell(row.markingRoles.join(", ") || "—", "col-marking-role") +
-      clippedCell(row.sizes.join(", "), "col-size") +
-      clippedCell(row.distributions.join(", ") || "—", "col-distribution") +
-      clippedCell(evidence, "col-evidence", row.evidence.map((e) => pill(e, e)).join("") || "—") +
+      clippedCell(words(row.markingRoles) || "—", "col-marking-role") +
+      clippedCell(words(row.sizes), "col-size") +
+      clippedCell(words(row.distributions) || "—", "col-distribution") +
+      clippedCell(words(departures), "col-evidence" + (departures.length ? "" : " is-usual"),
+        departures.map((e) => pill(displayValue(e), e)).join("") || "") +
       '<td class="col-more">' +
       '<button type="button" class="rowmore" aria-expanded="false" aria-controls="' + detailId + '" ' +
       'data-row-id="' + escapeHTML(row.rowId) + '" data-detail-id="' + detailId + '" ' +

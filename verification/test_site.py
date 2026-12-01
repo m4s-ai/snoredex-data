@@ -314,7 +314,8 @@ def check_card_pages(browser, origin):
     page = browser.new_page(viewport={"width": 393, "height": 852})
     page.route("**/cards/item-*/", serve_share)
     page.route("**/data/social.json", lambda route: route.fulfill(json=list(rows.values())))
-    for item, foil in [(poke, "poke-ball"), (master, "master-ball")]:
+    # The card page names the pattern in words, as the table does (UI audit 2026-12-01).
+    for item, foil in [(poke, "Poké Ball"), (master, "Master Ball")]:
         page.goto(f"{origin}/cards/{item}/")
         page.wait_for_url(f"**/card.html?item={item}")
         page.get_by_role("heading", name=re.compile(foil)).wait_for()
@@ -462,6 +463,24 @@ def main() -> int:
         page.eval_on_selector_all("details.morefilters", "els => els.forEach(d => d.open = true)")
 
         check("page loads with no console errors", not console_errors, "; ".join(console_errors[:3]))
+
+        # --- UI audit phases 1-2 (#1304): collection first, collector wording ---
+        layout = page.evaluate("""() => ({
+          headline: [...document.querySelectorAll('.masthead .stats.headline .k')].map((k) => k.textContent),
+          collectionFirst: document.querySelector('#collection').compareDocumentPosition(
+            document.querySelector('#about')) === Node.DOCUMENT_POSITION_FOLLOWING,
+          date: displayDate('1997-03-05', 'day', false) + ' | ' + displayDate('2000-02-01', 'month', true),
+          links: siteLinks(['https://www.ebay.de/itm/1', 'https://www.ebay.com/itm/2',
+                            'https://i.ebayimg.com/x.jpg']).map(([label]) => label).join(' | '),
+          edition: document.querySelector('#rows td.col-edition[title="No edition mark"]')?.textContent,
+        })""")
+        check("the header names printings, languages and owner photos, and the collection comes first",
+              layout["headline"] == ["printings", "languages", "owner photos"] and layout["collectionFirst"],
+              str(layout))
+        check("dates, source links and editions read as words, not data tokens",
+              layout["date"] == "5 Mar 1997 | ≈ Feb 2000"
+              and layout["links"] == "eBay listing | eBay listing (2) | eBay image"
+              and layout["edition"] == "—", str(layout))
         for scheme in ("light", "dark"):
             theme_context = browser.new_context(color_scheme=scheme)
             theme_context.add_init_script("""
@@ -1134,7 +1153,8 @@ def main() -> int:
               f"body overflow {body_overflow}px at 390px wide; offenders={mobile_offenders}")
 
         mobile_cards = page.evaluate("""() => {
-          const card = document.querySelector('#rows tr:not(.yearsep)');
+          // A card whose evidence departs from the usual case; usual evidence carries no label.
+          const card = document.querySelector('#rows tr:not(.yearsep):has(.col-evidence:not(.is-usual))');
           const image = card.querySelector('td.img').getBoundingClientRect();
           const name = card.querySelector('.col-card').getBoundingClientRect();
           const finish = card.querySelector('.col-finish').getBoundingClientRect();
@@ -1193,7 +1213,10 @@ def main() -> int:
           };
           return {
             core: ['td.img', '.col-card', '.col-set', '.col-number', '.col-language',
-                   '.col-finish', '.col-evidence'].map(shown),
+                   '.col-finish', '.col-evidence:not(.is-usual)'].map(shown),
+            // Owner, 2026-12-02: evidence shows only where it departs from the usual case.
+            usualHidden: [...document.querySelectorAll('#rows td.col-evidence.is-usual')]
+              .every((cell) => getComputedStyle(cell).display === 'none'),
             withdrawn: ['.col-release', '.col-expansion', '.col-rarity', '.col-artist',
                         '.col-edition', '.col-pattern', '.col-marking', '.col-marking-role',
                         '.col-size', '.col-distribution'].map(shown),
@@ -1202,7 +1225,7 @@ def main() -> int:
           };
         }""")
         check("mobile cards keep only the core identity and evidence cells",
-              all(narrow_columns["core"]) and not any(narrow_columns["withdrawn"])
+              all(narrow_columns["core"]) and narrow_columns["usualHidden"] and not any(narrow_columns["withdrawn"])
               and narrow_columns["more"], str(narrow_columns))
         # Built on demand: a panel per row would double the table's rows for every reader.
         check("row detail panels are not rendered until they are opened",

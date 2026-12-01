@@ -89,6 +89,11 @@ p { max-width: 78ch; }
 .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
 .stat .n { font-size: 22px; font-weight: 650; display: block; }
 .stat .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+/* The three header figures read as one line of facts, not as dashboard tiles. */
+.stats.headline { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 10px 0 2px; }
+.stats.headline .stat { background: none; border: 0; padding: 0; }
+.stats.headline .stat .n { display: inline; font-size: 20px; }
+.stats.headline .stat .k { margin-left: 6px; font-size: 13px; text-transform: none; letter-spacing: 0; }
 
 .callout {
   border-left: 3px solid var(--accent); background: var(--panel);
@@ -414,6 +419,7 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   #rows .col-language { display: block; grid-area: language; margin-top: 4px; }
   #rows .col-finish { display: block; grid-area: finish; }
   #rows .col-evidence { display: block; grid-area: evidence; max-width: none; }
+  #rows .col-evidence.is-usual { display: none; }
   #rows .col-finish::before, #rows .col-evidence::before {
     display: block; margin: 3px 0 1px; color: var(--muted); font-size: 10px;
     font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
