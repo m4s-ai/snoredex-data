@@ -1,0 +1,106 @@
+{
+  "source": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/korean/shiny-treasure-ex.json",
+  "retrievedAt": "2026-12-01",
+  "fileSha256": "fb167793dd39202349ce0d2f8998b9d19beebb7e8247a509c58fd4b0d1700975",
+  "fileBytes": 570965,
+  "license": "CardCorpus Pokémon Card Dataset, CC BY 4.0",
+  "note": "Set header fields and the verbatim card objects named below, from the retained dataset file.",
+  "set": {
+    "id": "korean/shiny-treasure-ex",
+    "catalog": "korean",
+    "name": "샤이니트레저 ex",
+    "englishName": "Shiny Treasure ex",
+    "type": "special_expansion",
+    "language": "ko",
+    "printedTotal": 190,
+    "actualTotal": 360,
+    "code": "SV4a",
+    "printedCode": "SV4a",
+    "released": {
+      "date": "2024-01-26"
+    }
+  },
+  "cards": [
+    {
+      "$kind": "card",
+      "set": "korean/shiny-treasure-ex",
+      "id": "145",
+      "name": "잠만보",
+      "englishName": "Snorlax",
+      "number": {
+        "printed": "145/190",
+        "short": "145"
+      },
+      "cardType": "pokemon",
+      "language": "ko",
+      "credit": "HYOGONOSUKE",
+      "artists": [
+        {
+          "$kind": "artist",
+          "id": "hyogonosuke",
+          "name": "HYOGONOSUKE"
+        }
+      ],
+      "released": {
+        "date": "2024-01-26",
+        "sort": "2024-01-26.00 korean/shiny-treasure-ex 00144"
+      },
+      "species": [
+        {
+          "$kind": "species",
+          "id": 143,
+          "name": "Snorlax"
+        }
+      ],
+      "picture": {
+        "front": {
+          "image": "96ea6aad9a35e74a4c2e6df3941ce726",
+          "of": {
+            "$kind": "variant",
+            "set": "korean/shiny-treasure-ex",
+            "card": "145",
+            "id": "plain"
+          }
+        }
+      },
+      "variants": [
+        {
+          "id": "plain",
+          "name": "Standard",
+          "role": "standard",
+          "finish": "non_holo",
+          "tell": {
+            "text": "No foil anywhere on the card."
+          },
+          "picture": {
+            "front": {
+              "image": "96ea6aad9a35e74a4c2e6df3941ce726"
+            }
+          }
+        },
+        {
+          "id": "reverse-holo",
+          "name": "Reverse holo",
+          "role": "parallel",
+          "finish": "reverse_holo",
+          "differsFromStandard": {
+            "finish": "reverse_holo"
+          },
+          "tell": {
+            "text": "Everything but the picture shines."
+          },
+          "picture": {
+            "front": {
+              "image": "57d2391814d42a03e4b4c1a0a94ba7cc"
+            }
+          }
+        }
+      ],
+      "defaultVariant": "plain",
+      "painting": {
+        "$kind": "painting",
+        "id": "snorlax-8u96"
+      }
+    }
+  ]
+}

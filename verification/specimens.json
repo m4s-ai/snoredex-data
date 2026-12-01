@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1276,
+  "count": 1278,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -27715,6 +27715,52 @@
         "finish": null,
         "foilPattern": null,
         "basis": "The set-code box reads csvH6a C beside 002/023; no rarity mark is legible. Illustrator credit N-DESIGN Inc."
+      }
+    },
+    {
+      "specimenId": "SPEC-1277",
+      "setCode": "RCL",
+      "number": "141/192",
+      "variant": "cosmos-holo",
+      "language": "English",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original AVIF served by img.cardcorpus.com, retained untouched under verification/evidence/cardcorpus-variant-printings-20261201/ and decoded to PNG without cropping, resizing or enhancement (pixel-equal, RGB); visually inspected at native resolution on 2026-12-01. No Exif; no GPS. Listing page URL not established.",
+      "observed": "Complete upright English Snorlax card face (602x827 px catalogue image). Printed name Snorlax, HP 150, Collect, Collapse 120, \"Illus. Eri Yamaki\", regulation mark D, 141/192 with the rarity star and ©2020 Pokémon are legible. Soft round foil dots of different sizes are visible across the card body and the artwork, the cosmos pattern; the face is the CardCorpus picture of its variant cosmos-holo, not of the standard card. The image is a third-party catalogue rendering; no finish is read from it.",
+      "recordedAt": "2026-12-01",
+      "photograph": "SPEC-1277.png",
+      "photographSha256": "sha256:73bb90f5c8f2fff961536335911831b97982fb344499544ee4d7821e7c227fc6",
+      "photographSource": "https://img.cardcorpus.com/s1/960/352e04dbd1c089a1fda0975240356d67.avif",
+      "listingUrl": null,
+      "citedBy": [
+        "WEST:RCL:141/192:cosmos-holo"
+      ],
+      "physicalObservation": {
+        "finish": null,
+        "foilPattern": "cosmos",
+        "basis": "Printed 141/192 and the rarity star on a complete English face; soft round foil dots visible across the card body and artwork; illustrator credit Eri Yamaki."
+      }
+    },
+    {
+      "specimenId": "SPEC-1278",
+      "setCode": "CSV10C",
+      "number": "175/222",
+      "variant": "master-ball",
+      "language": "S-Chinese",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original AVIF served by img.cardcorpus.com, retained untouched under verification/evidence/cardcorpus-variant-printings-20261201/ and decoded to PNG without cropping, resizing or enhancement (pixel-equal, RGB); visually inspected at native resolution on 2026-12-01. No Exif; no GPS. Listing page URL not established.",
+      "observed": "Complete upright Simplified Chinese Hop's Snorlax card face (600x838 px catalogue image). Printed name 赫普的卡比兽, HP 150, ability 慷慨, attack 强劲压制 140, \"illus. GOSSAN\", the set-code box reading csv10C, 175/222 with the R mark and ©2026 Pokémon/Nintendo/Creatures/GAME FREAK are legible. One large foil Master Ball outline fills the text field and the card body outside the artwork; the face is the CardCorpus picture of its variant master-ball. The image is a third-party catalogue rendering; no finish is read from it.",
+      "recordedAt": "2026-12-01",
+      "photograph": "SPEC-1278.png",
+      "photographSha256": "sha256:308ebbebfb7efe2da9b9288c92e773c8dc909b41456c47bd3c454c281d7ed98a",
+      "photographSource": "https://img.cardcorpus.com/s1/960/4ee955c2d742d41e2a768a6fec0cf293.avif",
+      "listingUrl": null,
+      "citedBy": [
+        "CN:CSV10C:175/222:master-ball"
+      ],
+      "physicalObservation": {
+        "finish": null,
+        "foilPattern": "master-ball",
+        "basis": "Printed 175/222 and the R mark on a complete Simplified Chinese face; a large Master Ball outline in the text field below the artwork; illustrator credit GOSSAN."
       }
     }
   ]

@@ -1,0 +1,145 @@
+{
+  "source": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/rebel-clash.json",
+  "retrievedAt": "2026-12-01",
+  "fileSha256": "783a0890812f689acaab275b50aff606b4c87256da922146801ef89419ca5c53",
+  "fileBytes": 447500,
+  "license": "CardCorpus Pokémon Card Dataset, CC BY 4.0",
+  "note": "Set header fields and the verbatim card objects named below, from the retained dataset file.",
+  "set": {
+    "id": "english/rebel-clash",
+    "catalog": "english",
+    "name": "Rebel Clash",
+    "englishName": "Rebel Clash",
+    "type": "expansion",
+    "language": "en",
+    "printedTotal": 192,
+    "actualTotal": 209,
+    "code": "RCL",
+    "printedCode": null,
+    "released": {
+      "date": "2020-05-01"
+    }
+  },
+  "cards": [
+    {
+      "$kind": "card",
+      "set": "english/rebel-clash",
+      "id": "141",
+      "name": "Snorlax",
+      "englishName": "Snorlax",
+      "number": {
+        "printed": "141/192",
+        "short": "141"
+      },
+      "rarity": "Rare",
+      "cardType": "pokemon",
+      "language": "en",
+      "credit": "Eri Yamaki",
+      "artists": [
+        {
+          "$kind": "artist",
+          "id": "eri-yamaki",
+          "name": "Eri Yamaki"
+        }
+      ],
+      "released": {
+        "date": "2020-05-01",
+        "sort": "2020-05-01.00 english/rebel-clash 00140"
+      },
+      "species": [
+        {
+          "$kind": "species",
+          "id": 143,
+          "name": "Snorlax"
+        }
+      ],
+      "picture": {
+        "front": {
+          "image": "5b3b3921f12d5fad3f2ef0cee9304335",
+          "of": {
+            "$kind": "variant",
+            "set": "english/rebel-clash",
+            "card": "141",
+            "id": "non-holo"
+          }
+        }
+      },
+      "variants": [
+        {
+          "id": "non-holo",
+          "name": "Standard",
+          "role": "standard",
+          "finish": "non_holo",
+          "tell": {
+            "text": "No foil anywhere on the card."
+          },
+          "picture": {
+            "front": {
+              "image": "5b3b3921f12d5fad3f2ef0cee9304335"
+            }
+          }
+        },
+        {
+          "id": "reverse-holo",
+          "name": "Reverse holo",
+          "role": "parallel",
+          "finish": "reverse_holo",
+          "differsFromStandard": {
+            "finish": "reverse_holo"
+          },
+          "tell": {
+            "text": "Everything but the picture shines."
+          },
+          "picture": {
+            "front": {
+              "image": "5b3b3921f12d5fad3f2ef0cee9304335",
+              "of": {
+                "$kind": "variant",
+                "set": "english/rebel-clash",
+                "card": "141",
+                "id": "non-holo"
+              }
+            }
+          }
+        },
+        {
+          "id": "cosmos-holo",
+          "name": "Cosmos holo",
+          "role": "special",
+          "finish": "cosmos_holo",
+          "differsFromStandard": {
+            "finish": "cosmos_holo"
+          },
+          "tell": {
+            "text": "Holo foil of dots and circles of different sizes, like a night sky."
+          },
+          "picture": {
+            "front": {
+              "image": "352e04dbd1c089a1fda0975240356d67"
+            }
+          },
+          "distributions": [
+            {
+              "$kind": "distribution",
+              "id": "mighty-mysterious-tin",
+              "name": "Mighty Mysterious Tin",
+              "category": "product_promotion"
+            }
+          ],
+          "description": {
+            "text": "A cosmos holofoil copy from the Snorlax Mighty Mysterious Tin, in US stores from August 2021, which held this card and three booster packs (Rebel Clash, Darkness Ablaze and Vivid Voltage); the Mimikyu and Darkrai tins held their own foil cards. It isn't found in booster packs."
+          }
+        }
+      ],
+      "defaultVariant": "non-holo",
+      "painting": {
+        "$kind": "painting",
+        "id": "snorlax-i42m"
+      },
+      "play": {
+        "$kind": "play",
+        "id": "snorlax-9610"
+      }
+    }
+  ]
+}

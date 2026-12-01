@@ -1,0 +1,175 @@
+{
+  "source": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/start-deck-100.json",
+  "retrievedAt": "2026-12-01",
+  "fileSha256": "00587b9f1fd479c2295d3ca37f5d9ffd31ea6c8c71516ba549fc329aa58ec7f1",
+  "fileBytes": 687380,
+  "license": "CardCorpus Pokémon Card Dataset, CC BY 4.0",
+  "note": "Set header fields and the verbatim card objects named below, from the retained dataset file.",
+  "set": {
+    "id": "zh-hans/start-deck-100",
+    "catalog": "zh-hans",
+    "name": "起始卡组100",
+    "englishName": "Start Deck 100",
+    "type": "deck",
+    "language": "zh-Hans",
+    "printedTotal": 414,
+    "actualTotal": 433,
+    "code": "CS4DaC",
+    "printedCode": "CS4DaC",
+    "released": {
+      "date": "2024-05-17"
+    }
+  },
+  "cards": [
+    {
+      "$kind": "card",
+      "set": "zh-hans/start-deck-100",
+      "id": "341",
+      "name": "卡比兽",
+      "englishName": "Snorlax",
+      "number": {
+        "printed": "341/414",
+        "short": "341"
+      },
+      "rarity": null,
+      "cardType": "pokemon",
+      "language": "zh-Hans",
+      "credit": "Oswaldo KATO",
+      "artists": [
+        {
+          "$kind": "artist",
+          "id": "oswaldo-kato",
+          "name": "Oswaldo KATO"
+        }
+      ],
+      "released": {
+        "date": "2024-05-17",
+        "sort": "2024-05-17.00 zh-hans/start-deck-100 00340"
+      },
+      "species": [
+        {
+          "$kind": "species",
+          "id": 143,
+          "name": "Snorlax"
+        }
+      ],
+      "picture": {
+        "front": {
+          "image": "7eba55a8d192413be2f159ad2e82c487",
+          "of": {
+            "$kind": "variant",
+            "set": "zh-hans/start-deck-100",
+            "card": "341",
+            "id": "non-holo"
+          }
+        }
+      },
+      "variants": [
+        {
+          "id": "non-holo",
+          "name": "Standard",
+          "role": "standard",
+          "finish": "non_holo",
+          "picture": {
+            "front": {
+              "image": "7eba55a8d192413be2f159ad2e82c487"
+            }
+          }
+        }
+      ],
+      "defaultVariant": "non-holo",
+      "painting": {
+        "$kind": "painting",
+        "id": "snorlax-69yr"
+      }
+    },
+    {
+      "$kind": "card",
+      "set": "zh-hans/start-deck-100",
+      "id": "342",
+      "name": "Snorlax",
+      "englishName": "Snorlax",
+      "number": {
+        "printed": "342/414",
+        "short": "342"
+      },
+      "rarity": null,
+      "cardType": "pokemon",
+      "language": "zh-Hans",
+      "credit": "Asako Ito",
+      "artists": [
+        {
+          "$kind": "artist",
+          "id": "asako-ito",
+          "name": "Asako Ito"
+        }
+      ],
+      "released": {
+        "date": "2024-05-17",
+        "sort": "2024-05-17.00 zh-hans/start-deck-100 00341"
+      },
+      "species": [
+        {
+          "$kind": "species",
+          "id": 143,
+          "name": "Snorlax"
+        }
+      ],
+      "picture": {
+        "front": {
+          "image": "34677dc181c6068dc7ac0cc5bf88ebc6",
+          "of": {
+            "$kind": "variant",
+            "set": "zh-hans/start-deck-100",
+            "card": "342",
+            "id": "non-holo"
+          }
+        }
+      },
+      "variants": [
+        {
+          "id": "non-holo",
+          "name": "Standard",
+          "role": "standard",
+          "finish": "non_holo",
+          "tell": {
+            "text": "No foil anywhere on the card."
+          },
+          "picture": {
+            "front": {
+              "image": "34677dc181c6068dc7ac0cc5bf88ebc6"
+            }
+          }
+        },
+        {
+          "id": "holo",
+          "name": "Holo",
+          "role": "parallel",
+          "finish": "holo",
+          "differsFromStandard": {
+            "finish": "holo"
+          },
+          "tell": {
+            "text": "The picture shines; the rest of the card doesn't."
+          },
+          "picture": {
+            "front": {
+              "image": "34677dc181c6068dc7ac0cc5bf88ebc6",
+              "of": {
+                "$kind": "variant",
+                "set": "zh-hans/start-deck-100",
+                "card": "342",
+                "id": "non-holo"
+              }
+            }
+          }
+        }
+      ],
+      "defaultVariant": "non-holo",
+      "painting": {
+        "$kind": "painting",
+        "id": "snorlax-4sbc"
+      }
+    }
+  ]
+}
