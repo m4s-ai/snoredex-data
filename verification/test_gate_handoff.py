@@ -56,13 +56,23 @@ def main() -> int:
     assert "push:" in release and "branches: [main]" in release
     assert "github.event_name != 'pull_request'" in release
     assert "python scripts/regen.py --check" in release
-    # the step memo stays cut (regen.py runs every step); only the scanner's immutable-blob memo is cached
+    # Data PRs keep live-data checks; L4 and the weekly run execute every selftest.
     assert "--memo" not in release and release.count("path: .git/snoredex-memo") == 2, "release gate memo scope"
-    assert "Install browser test dependencies\n        if: runner.os == 'Linux' && github.event_name != 'pull_request'" in release
+    assert "Install browser test dependencies\n        if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'" in release
     assert "matrix:\n        os: [ubuntu-latest, windows-latest]" in release
     assert "runner.os == 'Linux' && github.event_name != 'pull_request'" in release
     assert "post-push" in release and "P6/P7" in release
-    assert "python verification/publication_audit.py 2>&1" in release
+    assert "python verification/publication_audit.py --published 2>&1" in release
+    assert 'python scripts/regen.py --check --base "${PR_BASE}"' in release
+    assert "  schedule:\n" in release
+    assert "steps.scanner.outputs.key" in release and "hashFiles('verification/sensitive_scan.py')" not in release
+    assert "steps.scanner.outputs.key }}-${{ runner.os }}" in release, "a tree-only Windows cache cannot win the Linux history save"
+    history = release.split("      - name: Audit the committed history once on Linux", 1)[1]
+    assert history.startswith("\n        if: runner.os == 'Linux'\n")
+    assert "python verification/publication_audit.py --published" in history
+    assert 'python verification/publication_audit.py --candidate "${PR_HEAD}"' in history
+    assert release.index("Audit the committed history once on Linux") < release.index("Emit successful gate manifest")
+    assert "if: env.GATE_LEVEL == 'L4'" in release
     # #467: the post-push P6 audit covers GitHub's pull-request heads, mapped under `/pull/`.
     post_push = release.split("  post-push:", 1)[1]
     assert "git fetch --no-tags origin '+refs/pull/*/head:refs/remotes/origin/pull/*/head'" in post_push

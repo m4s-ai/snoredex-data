@@ -322,7 +322,8 @@ def write_files(root, files):
 def gate(root, photos, run=subprocess.run):
     """regen.py once (#677): it builds the outputs and checks the model a single time, with the photo
     archive's originals and their SHA-256 (check.py --photos as its first step)."""
-    done = run([sys.executable, "scripts/regen.py", "--photos", str(photos)], cwd=root, capture_output=True, text=True)
+    done = run([sys.executable, "scripts/regen.py", "--photos", str(photos), "--base", "origin/main"],
+               cwd=root, capture_output=True, text=True)
     if done.returncode:
         lines = [line for line in (done.stdout + done.stderr).strip().splitlines() if not line.startswith("===")]
         failed = next((line for line in reversed(lines) if line.startswith("regen.py: FAILED at ")), "")
@@ -339,6 +340,11 @@ def deliver(root, specimen, facts, kept, open_pr, branch=None):
                + (f" The item keeps its owner photograph {kept}." if kept else ""))
     git(root, "commit", "-q", "-m", message)
     if open_pr:
+        audit = subprocess.run([sys.executable, "verification/publication_audit.py"], cwd=root,
+                               capture_output=True, text=True)
+        if audit.returncode:
+            raise Refused("Publikationsprüfung des Commits schlägt fehl: " +
+                          ((audit.stdout + audit.stderr).strip().splitlines() or ["?"])[-1])
         git(root, "push", "-q", "-u", "origin", branch)
         subprocess.run(["gh", "pr", "create", "--base", "main", "--head", branch, "--title",
                         f"File {specimen} from the photo inbox (#656)", "--body",

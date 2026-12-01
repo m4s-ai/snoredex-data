@@ -65,10 +65,18 @@ Python 3.11, standard library only; `requirements.txt` (Playwright) is for the b
 ```console
 python -m pip install -r requirements.txt
 python -m playwright install chromium
-python scripts/regen.py           # build the outputs from data/, then run every check
-python scripts/regen.py --check   # the same, observational (what CI runs)
+python scripts/regen.py           # build outputs; all selftests and publication-tree checks
+python scripts/regen.py --check --base origin/main  # observational; unchanged-code selftests may be skipped
+python verification/publication_audit.py            # once after the final commit, before pushing
 python -m http.server 8000        # serve the site locally at http://localhost:8000/
 ```
+
+The fast path always checks the current data, generated outputs, links and publication tree. Code,
+schema and unknown file changes run the complete selftest suite. CI checks the committed history
+once on Linux against the real PR head (the model/build gate still checks the merge tree);
+pushes to `main` include the fetched permanent PR heads, and Pages keeps the full
+L4 gate and artifact approval. The complete selftest suite also runs weekly. The history scanner
+reuses immutable blob results by matching-policy fingerprint, independently of comments and cache code.
 
 `comparison.html` reads a pinned CardCorpus snapshot (`site/cardcorpus-snorlax.json`) and makes no
 external requests; `python scripts/cardcorpus_snapshot.py` refreshes the snapshot over the network.

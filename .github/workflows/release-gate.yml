@@ -9,6 +9,8 @@ on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
   workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * 1'
 
 permissions:
   contents: read
@@ -25,7 +27,7 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: "1"
       PYTHONUTF8: "1"
-      GATE_LEVEL: ${{ github.event_name == 'pull_request' && 'L3' || 'L4' }}
+      GATE_LEVEL: ${{ (github.event_name == 'pull_request' || github.event_name == 'schedule') && 'L3' || 'L4' }}
     strategy:
       fail-fast: false
       matrix:
@@ -40,21 +42,25 @@ jobs:
         with:
           python-version: "3.11"
 
-      # P6 reads every reachable blob; the scanner memoises each one it has read under .git
-      # (verification/sensitive_scan.py, keyed by the scanner's own fingerprint). Without this
-      # cache every run starts cold and spends minutes rereading immutable blobs. New blobs are
-      # always read, and a changed scanner invalidates the file by fingerprint.
+      - name: Fingerprint the matching policy
+        id: scanner
+        shell: bash
+        run: echo "key=$(python verification/sensitive_scan.py)" >> "$GITHUB_OUTPUT"
+
+      # Only matching-policy changes invalidate immutable blob results.
       - name: Restore the history-scan memo
         uses: actions/cache@v6
         with:
           path: .git/snoredex-memo
           # The memo is plain JSON of blob hashes: the Linux run on main seeds it for Windows too.
           enableCrossOsArchive: true
-          key: snoredex-memo-${{ hashFiles('verification/sensitive_scan.py') }}-${{ github.run_id }}
-          restore-keys: snoredex-memo-${{ hashFiles('verification/sensitive_scan.py') }}-
+          key: snoredex-memo-${{ steps.scanner.outputs.key }}-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            snoredex-memo-${{ steps.scanner.outputs.key }}-Linux-
+            snoredex-memo-${{ steps.scanner.outputs.key }}-Windows-
 
       - name: Install browser test dependencies
-        if: runner.os == 'Linux' && github.event_name != 'pull_request'
+        if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'
         run: python -m pip install -r requirements.txt
 
       # Browser behavior is platform independent. Windows verifies path portability.
@@ -62,7 +68,7 @@ jobs:
       # need, and fetching them made a deploy depend on the Ubuntu package hosts (unreachable from
       # the runners for hours on 2026-11-11).
       - name: Install Chromium
-        if: runner.os == 'Linux' && github.event_name != 'pull_request'
+        if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'
         run: python -m playwright install chromium
 
       - name: Parse every Python file
@@ -84,20 +90,45 @@ jobs:
           PY
 
       - name: Model check, build and publication audit
-        run: python scripts/regen.py --check
+        shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = pull_request ]; then
+            python scripts/regen.py --check --base "${PR_BASE}"
+          else
+            python scripts/regen.py --check
+          fi
+
+      - name: Fetch published pull-request heads
+        if: runner.os == 'Linux' && github.event_name != 'pull_request'
+        run: git fetch --no-tags origin '+refs/pull/*/head:refs/remotes/origin/pull/*/head'
+
+      # The model/build gate above validates the merge tree; identities belong to the real PR head.
+      - name: Audit the committed history once on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = pull_request ]; then
+            python verification/publication_audit.py --candidate "${PR_HEAD}"
+          else
+            python verification/publication_audit.py --published
+          fi
 
       - name: Browser tests
-        if: runner.os == 'Linux' && github.event_name != 'pull_request'
+        if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'
         run: python verification/test_site.py
 
       - name: Public artifact contains only allowlisted files
-        if: github.event_name != 'pull_request'
+        if: env.GATE_LEVEL == 'L4'
         run: |
           python scripts/publish.py --out _site
           python scripts/publish.py --out _site --verify
 
       - name: Bind checked artifact to the commit
-        if: runner.os == 'Linux' && github.event_name != 'pull_request'
+        if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'
         shell: bash
         run: |
           set -euo pipefail
@@ -110,7 +141,7 @@ jobs:
             --published-at "${published_at}"
 
       - name: Verify checked artifact and publication decision
-        if: runner.os == 'Linux' && github.event_name != 'pull_request'
+        if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'
         shell: bash
         run: |
           set -euo pipefail
@@ -142,7 +173,7 @@ jobs:
           retention-days: 7
 
       - name: Upload checked Pages artifact
-        if: runner.os == 'Linux' && github.event_name != 'pull_request'
+        if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'
         uses: actions/upload-artifact@v7
         with:
           name: pages-artifact
@@ -179,22 +210,23 @@ jobs:
         with:
           python-version: "3.11"
 
-      # P6 reads every reachable blob; the scanner memoises each one it has read under .git
-      # (verification/sensitive_scan.py, keyed by the scanner's own fingerprint). Without this
-      # cache every run starts cold and spends minutes rereading immutable blobs. New blobs are
-      # always read, and a changed scanner invalidates the file by fingerprint.
+      - name: Fingerprint the matching policy
+        id: scanner
+        shell: bash
+        run: echo "key=$(python verification/sensitive_scan.py)" >> "$GITHUB_OUTPUT"
+
+      # The same policy key is shared by the Linux history and cross-platform tree checks.
       - name: Restore the history-scan memo
         uses: actions/cache@v6
         with:
           path: .git/snoredex-memo
           # The memo is plain JSON of blob hashes: the Linux run on main seeds it for Windows too.
           enableCrossOsArchive: true
-          key: snoredex-memo-${{ hashFiles('verification/sensitive_scan.py') }}-${{ github.run_id }}
-          restore-keys: snoredex-memo-${{ hashFiles('verification/sensitive_scan.py') }}-
+          key: snoredex-memo-${{ steps.scanner.outputs.key }}-Linux-${{ github.run_id }}
+          restore-keys: snoredex-memo-${{ steps.scanner.outputs.key }}-Linux-
 
       # GitHub serves every pull request's head permanently, so they are published history too
-      # (#467). Mapped under a `/pull/` path: P6 (`--all`) scans them, P7's merge-ref filter skips
-      # them as before.
+      # (#467). Both P6 and P7 include these real heads; only synthetic merge refs are excluded.
       - name: Fetch published pull-request heads
         run: git fetch --no-tags origin '+refs/pull/*/head:refs/remotes/origin/pull/*/head'
 
@@ -205,7 +237,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
           echo "commit=${GITHUB_SHA} gate=P6/P7 result=running"
           set +e
-          python verification/publication_audit.py 2>&1 | tee post-push-findings.log
+          python verification/publication_audit.py --published 2>&1 | tee post-push-findings.log
           status=${PIPESTATUS[0]}
           set -e
           grep -F "[ ok ] P6" post-push-findings.log
