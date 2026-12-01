@@ -55,6 +55,43 @@
       "bytes": 687380,
       "retrievedAt": "2026-12-01",
       "excerpt": "verification/evidence/cardcorpus-variant-printings-20261201/zh-hans_start-deck-100.excerpt.json"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/distributions/mighty-mysterious-tin.json",
+      "sha256": "1cab360e7a84b6e2e6654d0d1035277213390ffc6691ad863d23909f63abb643",
+      "bytes": 3237,
+      "retrievedAt": "2026-12-01",
+      "excerpt": "verification/evidence/cardcorpus-variant-printings-20261201/distribution_mighty-mysterious-tin.excerpt.json"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/rebel-clash.json",
+      "sha256": "579d0c04e2dbbb672250d36adfcb30ec5b74608d8c3bb99f85a417d06f799bef",
+      "bytes": 405103,
+      "retrievedAt": "2026-12-01"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/rebel-clash.json",
+      "sha256": "855e78e4f59aa73864131e73817a81186c988f48c436206dd604350a307d3d9c",
+      "bytes": 404930,
+      "retrievedAt": "2026-12-01"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/rebel-clash.json",
+      "sha256": "60e8de6395841d0b1e0f9d8984653c437bc0be8040992dd93dab36bc8ce576de",
+      "bytes": 405783,
+      "retrievedAt": "2026-12-01"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/portuguese/rebel-clash.json",
+      "sha256": "15af6508d83f30158106344e872a87520dcf5e8d2733ec39f9b497604620af4e",
+      "bytes": 408134,
+      "retrievedAt": "2026-12-01"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/spanish/rebel-clash.json",
+      "sha256": "43aab0bd448b78e371c52b13ea30c7b70cced99d6e424b905863f7d14584ab5b",
+      "bytes": 405782,
+      "retrievedAt": "2026-12-01"
     }
   ],
   "images": [
@@ -196,5 +233,35 @@
     "CS4DaC 341, 342": "CardCorpus zh-hans/start-deck-100/341 and 342 variant non-holo (finish non_holo). The sibling reverse-holo (341) and holo (342) printings stay unchanged."
   },
   "carriedFromSibling": "Rarity, artist, local name, work, release and set edition are carried from the sibling printing of the same card; every one agrees with the CardCorpus record where it states the field (rarity Rare, Rare, Common for RCL 141, CSV10C 175, POR LA 063; the artist credit of all eight). CardCorpus states no rarity for JP and KR sv4a 145 and CS4DaC 341/342, and names the CS4DaC 342 card \"Snorlax\" where the catalogue keeps the sibling's local name 卡比兽 read from its retained listing photograph (SPEC-0156).",
-  "noPicture": "The picture CardCorpus names for each of the other six variants shows no feature that distinguishes the variant (it is the standard variant's picture or a flat catalogue render); none is filed, and a picture could not establish their finish."
+  "noPicture": "The picture CardCorpus names for each of the other six variants shows no feature that distinguishes the variant (it is the standard variant's picture or a flat catalogue render); none is filed, and a picture could not establish their finish.",
+  "localeResearch": {
+    "RCL 141 cosmos-holo": {
+      "question": "In which languages was the Rebel Clash 141 Snorlax cosmos holo printed? (owner request 2026-12-01)",
+      "found": "Evidence found for English (US) only. The CardCorpus distribution record mighty-mysterious-tin places the Snorlax cosmos holo in a tin sold in US stores from August 2021. The localized CardCorpus Rebel Clash files list for card 141 only the variants recorded under cardcorpusVariants141; a web search (2026-12-01) found no localized retail product or listing of a cosmos 141.",
+      "cardcorpusVariants141": {
+        "french/rebel-clash/141": [
+          "non-holo",
+          "reverse-holo"
+        ],
+        "german/rebel-clash/141": [
+          "non-holo",
+          "reverse-holo"
+        ],
+        "italian/rebel-clash/141": [
+          "non-holo",
+          "reverse-holo"
+        ],
+        "portuguese/rebel-clash/141": [
+          "non-holo",
+          "reverse-holo"
+        ],
+        "spanish/rebel-clash/141": [
+          "non-holo",
+          "reverse-holo"
+        ]
+      },
+      "notChecked": "Bulbapedia (Cloudflare check failed in the browser pane, 2026-12-01).",
+      "status": "Source silence is a gap, not an absence: no localized printing is added and none is marked not-printed. The owner accepted English-only as the working conclusion on 2026-12-01 without an adjudication."
+    }
+  }
 }
