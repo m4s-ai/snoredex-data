@@ -1,0 +1,71 @@
+{
+  "source": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/sword-shield-set-b.json",
+  "retrievedAt": "2026-12-01",
+  "fileSha256": "9e509e31fc13c77f71462712e29b10783ff2999e60bfd0ecf94c663982b42c40",
+  "fileBytes": 231481,
+  "license": "CardCorpus Pokémon Card Dataset, CC BY 4.0",
+  "note": "Set header fields and the verbatim card objects named below, from the retained dataset file.",
+  "set": {
+    "id": "thai/sword-shield-set-b",
+    "catalog": "thai",
+    "name": "ซอร์ด แอนด์ ชีลด์ ชุด B",
+    "englishName": "Sword & Shield Set B",
+    "type": "expansion",
+    "language": "th",
+    "printedTotal": 153,
+    "actualTotal": 161,
+    "code": "SC1b",
+    "printedCode": "SC1b T",
+    "released": {
+      "date": "2020-09-08"
+    }
+  },
+  "cards": [
+    {
+      "$kind": "card",
+      "set": "thai/sword-shield-set-b",
+      "id": "165",
+      "name": "คาบิกอนV",
+      "englishName": "Snorlax V",
+      "number": {
+        "printed": "165/153",
+        "short": "165"
+      },
+      "rarity": "Super Rare (SR)",
+      "cardType": "pokemon",
+      "language": "th",
+      "credit": "aky CG Works",
+      "artists": [
+        {
+          "$kind": "artist",
+          "id": "aky-cg-works",
+          "name": "aky CG Works"
+        }
+      ],
+      "released": {
+        "date": "2020-09-08",
+        "sort": "2020-09-08.00 thai/sword-shield-set-b 00157"
+      },
+      "species": [
+        {
+          "$kind": "species",
+          "id": 143,
+          "name": "Snorlax"
+        }
+      ],
+      "variants": [
+        {
+          "id": "plain",
+          "name": "Standard",
+          "role": "standard",
+          "finish": "holo"
+        }
+      ],
+      "defaultVariant": "plain",
+      "painting": {
+        "$kind": "painting",
+        "id": "snorlax-v-4a1h"
+      }
+    }
+  ]
+}

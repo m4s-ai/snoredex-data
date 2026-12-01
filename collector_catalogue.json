@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-12-01",
-    "catalogueFingerprint": "sha256:49178f0b6c2704b2f08f8b9b1628673baedc33c8e048d4df05458e84724737df",
+    "catalogueFingerprint": "sha256:5e0ef23ae47a9ec34bdccaad77a66a0e9fa087e4411096668381151772f4f805",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://m4s-ai.github.io/snoredex-data/",
     "scope": {
@@ -760,6 +760,26 @@
         "LOCALIZATION:CN:zh-Hans"
       ],
       "sortKey": "CN|csvh000000000004c|happy set decidueye & melmetal & koraidon & miraidon|LOCALSET:CN:CSVH4C"
+    },
+    {
+      "localSetId": "LOCALSET:CN:CSVH6aC",
+      "locality": "CN",
+      "localSetCode": "CSVH6aC",
+      "localSetName": "嗨皮组合 训练家的宝可梦 改造包",
+      "productKind": "physical-card-set-or-product",
+      "identityState": "identified",
+      "sourceRefs": [
+        "CLAIM:source-first:CN:CSVH6aC:002/023:base"
+      ],
+      "baseSetCode": null,
+      "cardmarketSetCodes": [],
+      "cardmarketVariantPrefix": null,
+      "variantOfLocalSetId": null,
+      "availabilityGroupId": "LOCALSET:CN:CSVH6aC",
+      "knownLocalizationIds": [
+        "LOCALIZATION:CN:zh-Hans"
+      ],
+      "sortKey": "CN|csvh000000000006ac|嗨皮组合 训练家的宝可梦 改造包|LOCALSET:CN:CSVH6aC"
     },
     {
       "localSetId": "LOCALSET:CN:CSVL1C",
@@ -3804,6 +3824,26 @@
       "sortKey": "TH|as000000000001b|การ์ดชุดเสริม (ชุด b)|LOCALSET:TH:AS1b"
     },
     {
+      "localSetId": "LOCALSET:TH:AS1D",
+      "locality": "TH",
+      "localSetCode": "AS1D",
+      "localSetName": "ซันแอนด์มูน GX Starter Deck เฟิร์สอิมแพ็ค",
+      "productKind": "physical-card-set-or-product",
+      "identityState": "identified",
+      "sourceRefs": [
+        "CLAIM:source-first:TH:AS1D:108/140:base"
+      ],
+      "baseSetCode": null,
+      "cardmarketSetCodes": [],
+      "cardmarketVariantPrefix": null,
+      "variantOfLocalSetId": null,
+      "availabilityGroupId": "LOCALSET:TH:AS1D",
+      "knownLocalizationIds": [
+        "LOCALIZATION:TH:th"
+      ],
+      "sortKey": "TH|as000000000001d|ซันแอนด์มูน gx starter deck เฟิร์สอิมแพ็ค|LOCALSET:TH:AS1D"
+    },
+    {
       "localSetId": "LOCALSET:TH:AS5a",
       "locality": "TH",
       "localSetCode": "AS5a",
@@ -3841,7 +3881,9 @@
       "cardmarketVariantPrefix": null,
       "variantOfLocalSetId": null,
       "availabilityGroupId": "LOCALSET:TH:AS5D",
-      "knownLocalizationIds": [],
+      "knownLocalizationIds": [
+        "LOCALIZATION:TH:th"
+      ],
       "sortKey": "TH|as000000000005d|double burst gx starter deck|LOCALSET:TH:AS5D"
     },
     {
@@ -8999,6 +9041,28 @@
       "sortKey": "2019-02-01|TH|as000000000001b|EDITION:TH:Thai:AS1b"
     },
     {
+      "setEditionId": "EDITION:TH:Thai:AS1D",
+      "localSetId": "LOCALSET:TH:AS1D",
+      "localizationId": "LOCALIZATION:TH:th",
+      "localSetCode": "AS1D",
+      "localSetName": "ซันแอนด์มูน GX Starter Deck เฟิร์สอิมแพ็ค",
+      "identityState": "identified",
+      "releaseDate": "2019-02-01",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:TH:AS1D:launch-2019-02-01",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/gx-starter-deck-first-impact.json",
+        "sourceRef": "verification/evidence/cardcorpus-missing-language-printings-20261201/thai_gx-starter-deck-first-impact.excerpt.json",
+        "checkedAt": "2026-12-01"
+      },
+      "sortKey": "2019-02-01|TH|as000000000001d|EDITION:TH:Thai:AS1D"
+    },
+    {
       "setEditionId": "EDITION:WEST:English:TEU",
       "localSetId": "LOCALSET:WEST:TEU",
       "localizationId": "LOCALIZATION:WEST:en",
@@ -9833,6 +9897,28 @@
         "checkedAt": "2026-11-16"
       },
       "sortKey": "2020-02-27|TH|as000000000005a|EDITION:TH:Thai:AS5a"
+    },
+    {
+      "setEditionId": "EDITION:TH:Thai:AS5D",
+      "localSetId": "LOCALSET:TH:AS5D",
+      "localizationId": "LOCALIZATION:TH:th",
+      "localSetCode": "AS5D",
+      "localSetName": "Double Burst GX Starter Deck",
+      "identityState": "identified",
+      "releaseDate": "2020-02-27",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:TH:AS5D:launch-2020-02-27",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/gx-starter-deck-double-burst.json",
+        "sourceRef": "verification/evidence/cardcorpus-missing-language-printings-20261201/thai_gx-starter-deck-double-burst.excerpt.json",
+        "checkedAt": "2026-12-01"
+      },
+      "sortKey": "2020-02-27|TH|as000000000005d|EDITION:TH:Thai:AS5D"
     },
     {
       "setEditionId": "EDITION:JP:Japanese:s2",
@@ -15883,6 +15969,28 @@
         "checkedAt": null
       },
       "sortKey": "2026-09-16|WEST|000000000030c pt|EDITION:WEST:Portuguese:30C PT"
+    },
+    {
+      "setEditionId": "EDITION:CN:S-Chinese:CSVH6aC",
+      "localSetId": "LOCALSET:CN:CSVH6aC",
+      "localizationId": "LOCALIZATION:CN:zh-Hans",
+      "localSetCode": "CSVH6aC",
+      "localSetName": "嗨皮组合 训练家的宝可梦 改造包",
+      "identityState": "identified",
+      "releaseDate": "2026-10-16",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:CN:CSVH6aC:launch-2026-10-16",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/happy-set-trainer-s-pokemon-modification-pack.json",
+        "sourceRef": "verification/evidence/cardcorpus-missing-language-printings-20261201/zh-hans_happy-set-trainer-s-pokemon-modification-pack.excerpt.json",
+        "checkedAt": "2026-12-01"
+      },
+      "sortKey": "2026-10-16|CN|csvh000000000006ac|EDITION:CN:S-Chinese:CSVH6aC"
     },
     {
       "setEditionId": "EDITION:WEST:English:M26 EN",
@@ -37741,6 +37849,68 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+GX+%E2%80%94+AS1b+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%28%E0%B8%8A%E0%B8%B8%E0%B8%94+B%29+112+%28verified-printing%29&row-id=item-289aec93-d07d-5c42-9d42-267adb52f5ce&card-name=Snorlax+GX&set-code=AS1b+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%28%E0%B8%8A%E0%B8%B8%E0%B8%94+B%29&card-number=112&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-4da27370-738f-436f-a526-dc9203e22e92",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Snorlax-GX-Collapse-Thunderous-Snore-Pulverizing-Pancake-GX",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:TH:Thai:AS1D",
+      "localSetId": "LOCALSET:TH:AS1D",
+      "cardReleaseId": "RELEASE:TH:Thai:AS1D:108/140:Snorlax-GX-Collapse-Thunderous-Snore-Pulverizing-Pancake-GX",
+      "physicalPrintingId": "PHYSICAL:source-first:TH:AS1D:108/140:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:reviewed-positive-evidence:SET-SRC-BP-AS1D-108-140-FINISH-TH-20261201",
+        "CLAIM:source-first:TH:AS1D:108/140:base"
+      ],
+      "localizationId": "LOCALIZATION:TH:th",
+      "cardName": "Snorlax GX",
+      "localCardName": null,
+      "localSetCode": "AS1D",
+      "localSetName": "ซันแอนด์มูน GX Starter Deck เฟิร์สอิมแพ็ค",
+      "collectorNumber": "108",
+      "collectorNumberDenominator": "140",
+      "collectorNumberSortKey": "000000000108",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-c4c848f4-b7f5-4eb2-a434-2157d4395ad7",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "no printed rarity symbol",
+        "normalizedId": "fixed",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:bulbapedia:TH:AS1D:108/140"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2019-02-01",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2019-02-01|LOCALIZATION:TH:th|as000000000001d|000000000108|claim:CLAIM:source-first:TH:AS1D:108/140:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://bulbapedia.bulbagarden.net/wiki/First_Impact_GX_Starter_Deck_(ATCG)",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/gx-starter-deck-first-impact.json"
+      ],
+      "evidenceLinks": [
+        "https://bulbapedia.bulbagarden.net/wiki/First_Impact_GX_Starter_Deck_(ATCG)",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/gx-starter-deck-first-impact.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+GX+%E2%80%94+AS1D+%E2%80%94+%E0%B8%8B%E0%B8%B1%E0%B8%99%E0%B9%81%E0%B8%AD%E0%B8%99%E0%B8%94%E0%B9%8C%E0%B8%A1%E0%B8%B9%E0%B8%99+GX+Starter+Deck+%E0%B9%80%E0%B8%9F%E0%B8%B4%E0%B8%A3%E0%B9%8C%E0%B8%AA%E0%B8%AD%E0%B8%B4%E0%B8%A1%E0%B9%81%E0%B8%9E%E0%B9%87%E0%B8%84+108+%28verified-printing%29&row-id=item-4da27370-738f-436f-a526-dc9203e22e92&card-name=Snorlax+GX&set-code=AS1D+%E2%80%94+%E0%B8%8B%E0%B8%B1%E0%B8%99%E0%B9%81%E0%B8%AD%E0%B8%99%E0%B8%94%E0%B9%8C%E0%B8%A1%E0%B8%B9%E0%B8%99+GX+Starter+Deck+%E0%B9%80%E0%B8%9F%E0%B8%B4%E0%B8%A3%E0%B9%8C%E0%B8%AA%E0%B8%AD%E0%B8%B4%E0%B8%A1%E0%B9%81%E0%B8%9E%E0%B9%87%E0%B8%84&card-number=108&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-ee6611ca-e752-50f0-839b-672db5c3ab08",
       "legacyChecklistIds": [
         "sm-169-german-none-holo"
@@ -47174,6 +47344,70 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+AS5D+%E2%80%94+G%E8%B6%85%E8%B5%B7%E5%A7%8B%E7%89%8C%E7%B5%84%E3%80%8C%E9%9B%99%E5%80%8D%E7%88%86%E6%93%8A%E3%80%8D+118+%28verified-printing%29&row-id=item-1d40f4ba-2764-5a83-b82b-912d2e3a4c33&card-name=Eevee+%26+Snorlax+GX&set-code=AS5D+%E2%80%94+G%E8%B6%85%E8%B5%B7%E5%A7%8B%E7%89%8C%E7%B5%84%E3%80%8C%E9%9B%99%E5%80%8D%E7%88%86%E6%93%8A%E3%80%8D&card-number=118&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-b26abbd5-76fd-4efd-a98c-ac25e620b350",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:TH:Thai:AS5a",
+      "localSetId": "LOCALSET:TH:AS5a",
+      "cardReleaseId": "RELEASE:TH:Thai:AS5a:117/184:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "physicalPrintingId": "PHYSICAL:specimen:SPEC-1273",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:TH:AS5a:117/184:base",
+        "CLAIM:specimen:SPEC-1273"
+      ],
+      "localizationId": "LOCALIZATION:TH:th",
+      "cardName": "Eevee & Snorlax GX",
+      "localCardName": "อีวุย&คาบิกอนGX",
+      "localSetCode": "AS5a",
+      "localSetName": "การ์ดชุดเสริม \"ดับเบิ้ลเบิร์ส\" (ชุด A)",
+      "collectorNumber": "117",
+      "collectorNumberDenominator": "184",
+      "collectorNumberSortKey": "000000000117",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-bbbe8b5a-0dbf-40f3-8287-a7b49b343223",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "RR",
+        "normalizedId": "double-rare",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cardcorpus:TH:AS5a:117/184"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2020-02-27",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2020-02-27|LOCALIZATION:TH:th|as000000000005a|000000000117|claim:CLAIM:specimen:SPEC-1273",
+      "imageAssetId": "asset-6114bb13-6e85-55c4-a841-c00f21317224",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/6dfa6de1ec907f5d73d69a881929cb54.avif",
+        "https://lumatcg.com/en/thai-pokemon-card-sets/as5a",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/double-burst-set-a.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/6dfa6de1ec907f5d73d69a881929cb54.avif",
+        "https://lumatcg.com/en/thai-pokemon-card-sets/as5a",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/double-burst-set-a.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+AS5a+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%94%E0%B8%B1%E0%B8%9A%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B9%89%E0%B8%A5%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B8%A3%E0%B9%8C%E0%B8%AA%22+%28%E0%B8%8A%E0%B8%B8%E0%B8%94+A%29+117+%28verified-printing%29&row-id=item-b26abbd5-76fd-4efd-a98c-ac25e620b350&card-name=Eevee+%26+Snorlax+GX&set-code=AS5a+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%94%E0%B8%B1%E0%B8%9A%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B9%89%E0%B8%A5%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B8%A3%E0%B9%8C%E0%B8%AA%22+%28%E0%B8%8A%E0%B8%B8%E0%B8%94+A%29&card-number=117&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-f81b51bc-5822-5026-8c9d-cc5b2a8b1aa9",
       "legacyChecklistIds": [],
       "active": true,
@@ -47328,6 +47562,257 @@
         "https://www.ebay.com/itm/127969187437"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+AS5a+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%94%E0%B8%B1%E0%B8%9A%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B9%89%E0%B8%A5%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B8%A3%E0%B9%8C%E0%B8%AA%22+%28%E0%B8%8A%E0%B8%B8%E0%B8%94+A%29+142+%28verified-printing%29&row-id=item-8df9a5d6-8803-52c5-a25d-4ab8f911b13f&card-name=Snorlax&set-code=AS5a+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%94%E0%B8%B1%E0%B8%9A%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B9%89%E0%B8%A5%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B8%A3%E0%B9%8C%E0%B8%AA%22+%28%E0%B8%8A%E0%B8%B8%E0%B8%94+A%29&card-number=142&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-ef9baadd-770c-43cc-98b8-6df5d40fa604",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:TH:Thai:AS5a",
+      "localSetId": "LOCALSET:TH:AS5a",
+      "cardReleaseId": "RELEASE:TH:Thai:AS5a:203/184:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "physicalPrintingId": "PHYSICAL:specimen:SPEC-1274",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:TH:AS5a:203/184:base",
+        "CLAIM:specimen:SPEC-1274"
+      ],
+      "localizationId": "LOCALIZATION:TH:th",
+      "cardName": "Eevee & Snorlax GX",
+      "localCardName": "อีวุย&คาบิกอนGX",
+      "localSetCode": "AS5a",
+      "localSetName": "การ์ดชุดเสริม \"ดับเบิ้ลเบิร์ส\" (ชุด A)",
+      "collectorNumber": "203",
+      "collectorNumberDenominator": "184",
+      "collectorNumberSortKey": "000000000203",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-6e6a43be-ccb4-405c-84a6-e19b2fbc771a",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "SR",
+        "normalizedId": null,
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cardcorpus:TH:AS5a:203/184"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2020-02-27",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2020-02-27|LOCALIZATION:TH:th|as000000000005a|000000000203|claim:CLAIM:specimen:SPEC-1274",
+      "imageAssetId": "asset-70124500-5a4a-5367-a22b-530f20c554cd",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/09dc87b0e688445dc2bb44820823df5b.avif",
+        "https://lumatcg.com/en/thai-pokemon-card-sets/as5a",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/double-burst-set-a.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/09dc87b0e688445dc2bb44820823df5b.avif",
+        "https://lumatcg.com/en/thai-pokemon-card-sets/as5a",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/double-burst-set-a.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+AS5a+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%94%E0%B8%B1%E0%B8%9A%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B9%89%E0%B8%A5%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B8%A3%E0%B9%8C%E0%B8%AA%22+%28%E0%B8%8A%E0%B8%B8%E0%B8%94+A%29+203+%28verified-printing%29&row-id=item-ef9baadd-770c-43cc-98b8-6df5d40fa604&card-name=Eevee+%26+Snorlax+GX&set-code=AS5a+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%94%E0%B8%B1%E0%B8%9A%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B9%89%E0%B8%A5%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B8%A3%E0%B9%8C%E0%B8%AA%22+%28%E0%B8%8A%E0%B8%B8%E0%B8%94+A%29&card-number=203&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-3fd4f14f-6810-4c53-bbef-74a13d6b616a",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:TH:Thai:AS5a",
+      "localSetId": "LOCALSET:TH:AS5a",
+      "cardReleaseId": "RELEASE:TH:Thai:AS5a:204/184:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "physicalPrintingId": "PHYSICAL:specimen:SPEC-1275",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:TH:AS5a:204/184:base",
+        "CLAIM:specimen:SPEC-1275"
+      ],
+      "localizationId": "LOCALIZATION:TH:th",
+      "cardName": "Eevee & Snorlax GX",
+      "localCardName": "อีวุย&คาบิกอนGX",
+      "localSetCode": "AS5a",
+      "localSetName": "การ์ดชุดเสริม \"ดับเบิ้ลเบิร์ส\" (ชุด A)",
+      "collectorNumber": "204",
+      "collectorNumberDenominator": "184",
+      "collectorNumberSortKey": "000000000204",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-cde83472-5908-4a3f-a2ef-5c2f2b8d5888",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "SR",
+        "normalizedId": null,
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cardcorpus:TH:AS5a:204/184"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2020-02-27",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2020-02-27|LOCALIZATION:TH:th|as000000000005a|000000000204|claim:CLAIM:specimen:SPEC-1275",
+      "imageAssetId": "asset-4e6e41fe-d5dd-593e-880a-fa6229987e50",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/0eaf3a3eb1fc810220d7387d1928fcb2.avif",
+        "https://lumatcg.com/en/thai-pokemon-card-sets/as5a",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/double-burst-set-a.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/0eaf3a3eb1fc810220d7387d1928fcb2.avif",
+        "https://lumatcg.com/en/thai-pokemon-card-sets/as5a",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/double-burst-set-a.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+AS5a+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%94%E0%B8%B1%E0%B8%9A%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B9%89%E0%B8%A5%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B8%A3%E0%B9%8C%E0%B8%AA%22+%28%E0%B8%8A%E0%B8%B8%E0%B8%94+A%29+204+%28verified-printing%29&row-id=item-3fd4f14f-6810-4c53-bbef-74a13d6b616a&card-name=Eevee+%26+Snorlax+GX&set-code=AS5a+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%94%E0%B8%B1%E0%B8%9A%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B9%89%E0%B8%A5%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B8%A3%E0%B9%8C%E0%B8%AA%22+%28%E0%B8%8A%E0%B8%B8%E0%B8%94+A%29&card-number=204&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-1bf20433-f247-4d11-9af2-2c7a8d5ab0ba",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:TH:Thai:AS5a",
+      "localSetId": "LOCALSET:TH:AS5a",
+      "cardReleaseId": "RELEASE:TH:Thai:AS5a:222/184:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "physicalPrintingId": "PHYSICAL:source-first:TH:AS5a:222/184:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:TH:AS5a:222/184:base"
+      ],
+      "localizationId": "LOCALIZATION:TH:th",
+      "cardName": "Eevee & Snorlax GX",
+      "localCardName": "อีวุย&คาบิกอนGX",
+      "localSetCode": "AS5a",
+      "localSetName": "การ์ดชุดเสริม \"ดับเบิ้ลเบิร์ส\" (ชุด A)",
+      "collectorNumber": "222",
+      "collectorNumberDenominator": "184",
+      "collectorNumberSortKey": "000000000222",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-7baf2b93-24e7-4030-b0c6-d8ea51174baa",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "HR",
+        "normalizedId": null,
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cardcorpus:TH:AS5a:222/184"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2020-02-27",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2020-02-27|LOCALIZATION:TH:th|as000000000005a|000000000222|claim:CLAIM:source-first:TH:AS5a:222/184:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://lumatcg.com/en/thai-pokemon-card-sets/as5a",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/double-burst-set-a.json"
+      ],
+      "evidenceLinks": [
+        "https://lumatcg.com/en/thai-pokemon-card-sets/as5a",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/double-burst-set-a.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+AS5a+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%94%E0%B8%B1%E0%B8%9A%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B9%89%E0%B8%A5%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B8%A3%E0%B9%8C%E0%B8%AA%22+%28%E0%B8%8A%E0%B8%B8%E0%B8%94+A%29+222+%28verified-printing%29&row-id=item-1bf20433-f247-4d11-9af2-2c7a8d5ab0ba&card-name=Eevee+%26+Snorlax+GX&set-code=AS5a+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%94%E0%B8%B1%E0%B8%9A%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B9%89%E0%B8%A5%E0%B9%80%E0%B8%9A%E0%B8%B4%E0%B8%A3%E0%B9%8C%E0%B8%AA%22+%28%E0%B8%8A%E0%B8%B8%E0%B8%94+A%29&card-number=222&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-83bda242-5fb8-4f3b-b3e6-1c0eccf8a6c8",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:TH:Thai:AS5D",
+      "localSetId": "LOCALSET:TH:AS5D",
+      "cardReleaseId": "RELEASE:TH:Thai:AS5D:118/169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "physicalPrintingId": "PHYSICAL:source-first:TH:AS5D:118/169:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:reviewed-positive-evidence:SET-SRC-BP-AS5D-FINISH-TH-20261001",
+        "CLAIM:source-first:TH:AS5D:118/169:base"
+      ],
+      "localizationId": "LOCALIZATION:TH:th",
+      "cardName": "Eevee & Snorlax GX",
+      "localCardName": "อีวุย&คาบิกอนGX",
+      "localSetCode": "AS5D",
+      "localSetName": "Double Burst GX Starter Deck",
+      "collectorNumber": "118",
+      "collectorNumberDenominator": "169",
+      "collectorNumberSortKey": "000000000118",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-27886d68-0ce3-429b-a652-fad0be5ba07d",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "no printed rarity symbol",
+        "normalizedId": "fixed",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:bulbapedia:TH:AS5D:118/169"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2020-02-27",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2020-02-27|LOCALIZATION:TH:th|as000000000005d|000000000118|claim:CLAIM:source-first:TH:AS5D:118/169:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://bulbapedia.bulbagarden.net/wiki/Double_Burst_GX_Starter_Deck_(ATCG)",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/gx-starter-deck-double-burst.json"
+      ],
+      "evidenceLinks": [
+        "https://bulbapedia.bulbagarden.net/wiki/Double_Burst_GX_Starter_Deck_(ATCG)",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/gx-starter-deck-double-burst.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+AS5D+%E2%80%94+Double+Burst+GX+Starter+Deck+118+%28verified-printing%29&row-id=item-83bda242-5fb8-4f3b-b3e6-1c0eccf8a6c8&card-name=Eevee+%26+Snorlax+GX&set-code=AS5D+%E2%80%94+Double+Burst+GX+Starter+Deck&card-number=118&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-3153044d-0650-5892-9319-1035e2a5f27f",
@@ -49654,6 +50139,65 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+AC3b+%E2%80%94+Booster+Pack+Koleksi+TAG+TEAM+Set+B+239+%28verified-printing%29&row-id=item-12870274-15bf-53eb-a3c1-2f54e50b7249&card-name=Eevee+%26+Snorlax+GX&set-code=AC3b+%E2%80%94+Booster+Pack+Koleksi+TAG+TEAM+Set+B&card-number=239&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-2c772a4b-83a7-46d9-8053-8eaff66c2a9d",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:ID:Indonesian:AC3b",
+      "localSetId": "LOCALSET:ID:AC3b",
+      "cardReleaseId": "RELEASE:ID:Indonesian:AC3b:283/204:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "physicalPrintingId": "PHYSICAL:source-first:ID:AC3b:283/204:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:ID:AC3b:283/204:base"
+      ],
+      "localizationId": "LOCALIZATION:ID:id",
+      "cardName": "Eevee & Snorlax GX",
+      "localCardName": "Eevee & Snorlax GX",
+      "localSetCode": "AC3b",
+      "localSetName": "Booster Pack Koleksi TAG TEAM Set B",
+      "collectorNumber": "283",
+      "collectorNumberDenominator": "204",
+      "collectorNumberSortKey": "000000000283",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-fb676657-1a06-45ef-92a9-77ee28e3ff63",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "HR",
+        "normalizedId": null,
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cardcorpus:ID:AC3b:283/204"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2020-07-10",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2020-07-10|LOCALIZATION:ID:id|ac000000000003b|000000000283|claim:CLAIM:source-first:ID:AC3b:283/204:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/indonesian/tag-team-collection-set-b.json"
+      ],
+      "evidenceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/indonesian/tag-team-collection-set-b.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+AC3b+%E2%80%94+Booster+Pack+Koleksi+TAG+TEAM+Set+B+283+%28verified-printing%29&row-id=item-2c772a4b-83a7-46d9-8053-8eaff66c2a9d&card-name=Eevee+%26+Snorlax+GX&set-code=AC3b+%E2%80%94+Booster+Pack+Koleksi+TAG+TEAM+Set+B&card-number=283&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-dd7f0ea4-8706-5abb-af99-b0bb54a709da",
       "legacyChecklistIds": [],
       "active": true,
@@ -50081,6 +50625,65 @@
         "https://www.instagram.com/p/DLKJu7Mvpap/?img_index=2"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+VMAX+%E2%80%94+sc1b+T+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94+%E0%B9%81%E0%B8%AD%E0%B8%99%E0%B8%94%E0%B9%8C+%E0%B8%8A%E0%B8%B5%E0%B8%A5%E0%B8%94%E0%B9%8C%22+%E0%B8%8A%E0%B8%B8%E0%B8%94+B+120+%28verified-printing%29&row-id=item-2976c164-294d-549f-bc77-5190054405ea&card-name=Snorlax+VMAX&set-code=sc1b+T+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94+%E0%B9%81%E0%B8%AD%E0%B8%99%E0%B8%94%E0%B9%8C+%E0%B8%8A%E0%B8%B5%E0%B8%A5%E0%B8%94%E0%B9%8C%22+%E0%B8%8A%E0%B8%B8%E0%B8%94+B&card-number=120&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-3d6b21d5-73d1-431e-8b1b-8ea3377576b4",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Snorlax-V-Swallow-Falling-Down",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:TH:Thai:sc1b T",
+      "localSetId": "LOCALSET:TH:sc1b%20T",
+      "cardReleaseId": "RELEASE:TH:Thai:sc1b T:165/153:Snorlax-V-Swallow-Falling-Down",
+      "physicalPrintingId": "PHYSICAL:source-first:TH:sc1b T:165/153:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:TH:sc1b T:165/153:base"
+      ],
+      "localizationId": "LOCALIZATION:TH:th",
+      "cardName": "Snorlax V",
+      "localCardName": "คาบิกอนV",
+      "localSetCode": "sc1b T",
+      "localSetName": "การ์ดเสริม \"ซอร์ด แอนด์ ชีลด์\" ชุด B",
+      "collectorNumber": "165",
+      "collectorNumberDenominator": "153",
+      "collectorNumberSortKey": "000000000165",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-a462b8d9-c018-4f8d-81fd-ec988e8b6541",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "SR",
+        "normalizedId": null,
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cardcorpus:TH:sc1b T:165/153"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2020-09-08",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2020-09-08|LOCALIZATION:TH:th|sc000000000001b t|000000000165|claim:CLAIM:source-first:TH:sc1b T:165/153:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/sword-shield-set-b.json"
+      ],
+      "evidenceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/sword-shield-set-b.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+V+%E2%80%94+sc1b+T+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94+%E0%B9%81%E0%B8%AD%E0%B8%99%E0%B8%94%E0%B9%8C+%E0%B8%8A%E0%B8%B5%E0%B8%A5%E0%B8%94%E0%B9%8C%22+%E0%B8%8A%E0%B8%B8%E0%B8%94+B+165+%28verified-printing%29&row-id=item-3d6b21d5-73d1-431e-8b1b-8ea3377576b4&card-name=Snorlax+V&set-code=sc1b+T+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94+%E0%B9%81%E0%B8%AD%E0%B8%99%E0%B8%94%E0%B9%8C+%E0%B8%8A%E0%B8%B5%E0%B8%A5%E0%B8%94%E0%B9%8C%22+%E0%B8%8A%E0%B8%B8%E0%B8%94+B&card-number=165&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-efdbc7ae-79fa-5aca-974a-b4dc6f0cbe24",
@@ -52903,6 +53506,124 @@
         "https://www.instagram.com/p/DLKJu7Mvpap/?img_index=3"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+VMAX+%E2%80%94+sc1b+I+%E2%80%94+Booster+Pack+Pedang+%26+Perisai+Set+B+120+%28verified-printing%29&row-id=item-ed5a44f9-c630-5e1c-b797-0eb7945c24eb&card-name=Snorlax+VMAX&set-code=sc1b+I+%E2%80%94+Booster+Pack+Pedang+%26+Perisai+Set+B&card-number=120&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-9ec3afca-f9c2-41da-98fa-f5fbe54c14fa",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Snorlax-V-Swallow-Falling-Down",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:ID:Indonesian:sc1b I",
+      "localSetId": "LOCALSET:ID:sc1b%20I",
+      "cardReleaseId": "RELEASE:ID:Indonesian:sc1b I:165/153:Snorlax-V-Swallow-Falling-Down",
+      "physicalPrintingId": "PHYSICAL:source-first:ID:sc1b I:165/153:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:ID:sc1b I:165/153:base"
+      ],
+      "localizationId": "LOCALIZATION:ID:id",
+      "cardName": "Snorlax V",
+      "localCardName": "Snorlax V",
+      "localSetCode": "sc1b I",
+      "localSetName": "Booster Pack Pedang & Perisai Set B",
+      "collectorNumber": "165",
+      "collectorNumberDenominator": "153",
+      "collectorNumberSortKey": "000000000165",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-a2b4a3bc-8da5-4e53-89ee-7c77317aef10",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "SR",
+        "normalizedId": null,
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cardcorpus:ID:sc1b I:165/153"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2020-11-21",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2020-11-21|LOCALIZATION:ID:id|sc000000000001b i|000000000165|claim:CLAIM:source-first:ID:sc1b I:165/153:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/indonesian/sword-shield-set-b.json"
+      ],
+      "evidenceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/indonesian/sword-shield-set-b.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+V+%E2%80%94+sc1b+I+%E2%80%94+Booster+Pack+Pedang+%26+Perisai+Set+B+165+%28verified-printing%29&row-id=item-9ec3afca-f9c2-41da-98fa-f5fbe54c14fa&card-name=Snorlax+V&set-code=sc1b+I+%E2%80%94+Booster+Pack+Pedang+%26+Perisai+Set+B&card-number=165&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-b75d48f9-c5e8-4c46-b226-18744b9aeb74",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Snorlax-VMAX-G-Max-Fall",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:ID:Indonesian:sc1b I",
+      "localSetId": "LOCALSET:ID:sc1b%20I",
+      "cardReleaseId": "RELEASE:ID:Indonesian:sc1b I:177/153:Snorlax-VMAX-G-Max-Fall",
+      "physicalPrintingId": "PHYSICAL:source-first:ID:sc1b I:177/153:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:ID:sc1b I:177/153:base"
+      ],
+      "localizationId": "LOCALIZATION:ID:id",
+      "cardName": "Snorlax VMAX",
+      "localCardName": "Snorlax VMAX",
+      "localSetCode": "sc1b I",
+      "localSetName": "Booster Pack Pedang & Perisai Set B",
+      "collectorNumber": "177",
+      "collectorNumberDenominator": "153",
+      "collectorNumberSortKey": "000000000177",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-73d6ce0f-0d32-4cd0-a064-3ad04b1eb13e",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "HR",
+        "normalizedId": null,
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cardcorpus:ID:sc1b I:177/153"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2020-11-21",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2020-11-21|LOCALIZATION:ID:id|sc000000000001b i|000000000177|claim:CLAIM:source-first:ID:sc1b I:177/153:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/indonesian/sword-shield-set-b.json"
+      ],
+      "evidenceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/indonesian/sword-shield-set-b.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+VMAX+%E2%80%94+sc1b+I+%E2%80%94+Booster+Pack+Pedang+%26+Perisai+Set+B+177+%28verified-printing%29&row-id=item-b75d48f9-c5e8-4c46-b226-18744b9aeb74&card-name=Snorlax+VMAX&set-code=sc1b+I+%E2%80%94+Booster+Pack+Pedang+%26+Perisai+Set+B&card-number=177&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-d8c9acef-e5ba-5f55-b9a9-6804f64471e5",
@@ -87987,6 +88708,66 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+30C+PT+%E2%80%94+Celebra%C3%A7%C3%A3o+de+30+Anos+119+%28verified-printing%29&row-id=item-e4672ee4-b28d-5b2b-833a-bd14b05127ac&card-name=Snorlax&set-code=30C+PT+%E2%80%94+Celebra%C3%A7%C3%A3o+de+30+Anos&card-number=119&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-f219547f-2e92-45f4-917f-026cfdce3afc",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Snorlax-ex-Strength-Toss-and-Turn-Press",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:CN:S-Chinese:CSVH6aC",
+      "localSetId": "LOCALSET:CN:CSVH6aC",
+      "cardReleaseId": "RELEASE:CN:S-Chinese:CSVH6aC:002/023:Snorlax-ex-Strength-Toss-and-Turn-Press",
+      "physicalPrintingId": "PHYSICAL:specimen:SPEC-1276",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:CN:CSVH6aC:002/023:base",
+        "CLAIM:specimen:SPEC-1276"
+      ],
+      "localizationId": "LOCALIZATION:CN:zh-Hans",
+      "cardName": "Snorlax ex",
+      "localCardName": "卡比兽ex",
+      "localSetCode": "CSVH6aC",
+      "localSetName": "嗨皮组合 训练家的宝可梦 改造包",
+      "collectorNumber": "002",
+      "collectorNumberDenominator": "023",
+      "collectorNumberSortKey": "000000000002",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "pending",
+      "finish": null,
+      "finishFamily": null,
+      "finishGroupId": "finish-group-af778ba9-fa70-4951-a585-fe4dc86901af",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": null,
+        "normalizedId": null,
+        "evidenceStatus": "unknown",
+        "claimRefs": []
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-10-16",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-10-16|LOCALIZATION:CN:zh-Hans|csvh000000000006ac|000000000002|claim:CLAIM:specimen:SPEC-1276",
+      "imageAssetId": "asset-30276a69-36c6-5ec1-a199-ff26491beba9",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/39bcc55c5e155d0c8cfc56f64b741d53.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/happy-set-trainer-s-pokemon-modification-pack.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/39bcc55c5e155d0c8cfc56f64b741d53.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/happy-set-trainer-s-pokemon-modification-pack.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+ex+%E2%80%94+CSVH6aC+%E2%80%94+%E5%97%A8%E7%9A%AE%E7%BB%84%E5%90%88+%E8%AE%AD%E7%BB%83%E5%AE%B6%E7%9A%84%E5%AE%9D%E5%8F%AF%E6%A2%A6+%E6%94%B9%E9%80%A0%E5%8C%85+002+%28verified-printing%29&row-id=item-f219547f-2e92-45f4-917f-026cfdce3afc&card-name=Snorlax+ex&set-code=CSVH6aC+%E2%80%94+%E5%97%A8%E7%9A%AE%E7%BB%84%E5%90%88+%E8%AE%AD%E7%BB%83%E5%AE%B6%E7%9A%84%E5%AE%9D%E5%8F%AF%E6%A2%A6+%E6%94%B9%E9%80%A0%E5%8C%85&card-number=002&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-1b3d77a2-838f-5ce3-b6d2-0cbc5c754832",
       "legacyChecklistIds": [],
       "active": true,
@@ -90532,6 +91313,20 @@
       }
     },
     {
+      "assetId": "asset-30276a69-36c6-5ec1-a199-ff26491beba9",
+      "path": "verification/specimens/SPEC-1276.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1276.png",
+      "sha256": "sha256:5f60d4c60b749fff9488a74b14858a518e3b0e6bf9005b8c61ef78682527da3c",
+      "mimeType": "image/png",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Snorlax ex — 嗨皮组合 训练家的宝可梦 改造包; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-3093fd0a-7203-5232-98a3-73c6b488f481",
       "path": "verification/specimens/SPEC-1072.png",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1072.png",
@@ -92184,6 +92979,20 @@
       }
     },
     {
+      "assetId": "asset-4e6e41fe-d5dd-593e-880a-fa6229987e50",
+      "path": "verification/specimens/SPEC-1275.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1275.png",
+      "sha256": "sha256:bb52ec9a6d643dab7fdce1c6f069e925b5297e8459869224d4c7b8ff7bfbad5a",
+      "mimeType": "image/png",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Eevee & Snorlax GX — การ์ดชุดเสริม \"ดับเบิ้ลเบิร์ส\" (ชุด A); exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-4e797a1a-2d48-595d-b763-9f9310f2b290",
       "path": "verification/specimens/SPEC-0622.png",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-0622.png",
@@ -93402,6 +94211,20 @@
       }
     },
     {
+      "assetId": "asset-6114bb13-6e85-55c4-a841-c00f21317224",
+      "path": "verification/specimens/SPEC-1273.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1273.png",
+      "sha256": "sha256:bdb809426e6074f1606b6f6c844b07d6289645e53e07c43fea71a2b269f2b681",
+      "mimeType": "image/png",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Eevee & Snorlax GX — การ์ดชุดเสริม \"ดับเบิ้ลเบิร์ส\" (ชุด A); exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-614c5ac7-6732-5cef-af21-59c8fd52acce",
       "path": "verification/specimens/SPEC-0662.png",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-0662.png",
@@ -94263,6 +95086,20 @@
       "mimeType": "image/jpeg",
       "imageScope": "legacy-product",
       "altTextBasis": "Snorlax Doll — Ancient Roar; legacy-product",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-70124500-5a4a-5367-a22b-530f20c554cd",
+      "path": "verification/specimens/SPEC-1274.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1274.png",
+      "sha256": "sha256:951255e870c8562a127e05fd360bbc4a87156587da51d8d3deb5124273439ff1",
+      "mimeType": "image/png",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Eevee & Snorlax GX — การ์ดชุดเสริม \"ดับเบิ้ลเบิร์ส\" (ชุด A); exact-printing",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -102580,18 +103417,18 @@
     "cardDiscoveryRun": "20261102T084220Z",
     "counts": {
       "localizations": 16,
-      "localSets": 269,
-      "setEditions": 469,
+      "localSets": 271,
+      "setEditions": 472,
       "works": 42,
-      "items": 974,
-      "activeItems": 899,
+      "items": 985,
+      "activeItems": 910,
       "inactiveItems": 75,
-      "verifiedPrintings": 898,
+      "verifiedPrintings": 909,
       "finishCandidates": 1,
       "researchPlaceholders": 0,
-      "currentKnown": 898,
+      "currentKnown": 909,
       "research": 1,
-      "assets": 1037
+      "assets": 1041
     },
     "predecessor": {
       "schema": "snoredex-checklist",
@@ -102599,8 +103436,8 @@
       "rows": 888
     },
     "graphAccounting": {
-      "cardReleases": 632,
-      "physicalPrintings": 898
+      "cardReleases": 643,
+      "physicalPrintings": 909
     },
     "candidateProgressPolicy": {
       "progressClass": "research",
