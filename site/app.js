@@ -92,20 +92,27 @@
   }
 
 
-  // The multi-select filters, each a <select id="f-…"> in templates/index.html.
-  const MULTI = ["dateStatus", "name", "setCode", "setName", "number", "edition",
+  // The checkbox facets, each a <fieldset id="f-…"> in templates/index.html. Card name and collector
+  // number have no facet: the search covers both (owner, 2026-12-02).
+  const MULTI = ["dateStatus", "setCode", "setName", "edition",
     "language", "rarity", "artist", "finish", "pattern", "marking",
     "markingRole", "size", "distribution", "evidence"];
-  const state = { q: "", yearFrom: "", yearTo: "", ...Object.fromEntries(MULTI.map((field) => [field, []])) };
+  // Columns a reader may hide or show; the identity block, language, edition and finish always show.
+  const OPTIONAL_COLUMNS = [["setName", "col-expansion", "Expansion"], ["rarity", "col-rarity", "Rarity"],
+    ["artist", "col-artist", "Artist"], ["pattern", "col-pattern", "Pattern"],
+    ["marking", "col-marking", "Stamp / marking"], ["markingRole", "col-marking-role", "Marking role"],
+    ["size", "col-size", "Size"], ["distribution", "col-distribution", "Distribution"],
+    ["evidence", "col-evidence", "Evidence"]];
+  const DEFAULT_COLUMNS = ["setName", "rarity", "artist", "pattern", "marking"];
+  const state = { q: "", yearFrom: "", yearTo: "", cols: DEFAULT_COLUMNS.slice(),
+    ...Object.fromEntries(MULTI.map((field) => [field, []])) };
 
   const valuesOrNone = (values) => values && values.length ? values : ["—"];
 
   const ROW_FIELD = {
     dateStatus: (r) => [r.dateStatus],
-    name: (r) => [r.name],
     setCode: (r) => [r.setGroup],
     setName: (r) => [r.setName],
-    number: (r) => [r.number || "—"],
     edition: (r) => [r.edition],
     language: (r) => [r.languageLabel],
     rarity: (r) => [r.rarity || "—"],
@@ -119,7 +126,7 @@
     evidence: (r) => valuesOrNone(r.evidence),
   };
 
-  function matches(row) {
+  function matches(row, skipField) {
     if (state.q) {
       const needle = state.q.toLowerCase();
       if (!row.search.includes(needle)) return false;
@@ -127,7 +134,7 @@
     // AND between fields, OR within a field.
     for (const field of MULTI) {
       const chosen = state[field];
-      if (!chosen.length) continue;
+      if (!chosen.length || field === skipField) continue;
       const values = ROW_FIELD[field](row);
       if (!values.some((v) => chosen.includes(v))) return false;
     }
@@ -147,6 +154,7 @@
       if (state[f] !== "") params.set(f, state[f]);
     });
     if (sortKey !== "release" || sortDir !== 1) params.set("sort", `${sortKey}:${sortDir > 0 ? "a" : "d"}`);
+    if (state.cols.join("~") !== DEFAULT_COLUMNS.join("~")) params.set("cols", state.cols.join("~") || "none");
     const query = params.toString();
     const url = window.location.pathname + (query ? "?" + query : "") + window.location.hash;
     window.history.replaceState(null, "", url);
@@ -154,10 +162,12 @@
 
   function readURL() {
     const params = new URLSearchParams(window.location.search);
-    const allowed = new Set(["q", "yearFrom", "yearTo", "sort", ...MULTI]);
+    const allowed = new Set(["q", "yearFrom", "yearTo", "sort", "cols", ...MULTI]);
+    const columnKeys = OPTIONAL_COLUMNS.map(([key]) => key);
     const invalid = [...params].some(([key, value]) => {
       if (!allowed.has(key) || params.getAll(key).length !== 1) return true;
       if (MULTI.includes(key)) return value.split("~").some(v => !distinct(ROW_FIELD[key]).includes(v));
+      if (key === "cols") return value !== "none" && value.split("~").some((v) => !columnKeys.includes(v));
       if (key === "sort") {
         const parts = value.split(":");
         return parts.length !== 2 || !Object.hasOwn(SORTERS, parts[0]) || !["a", "d"].includes(parts[1]);
@@ -175,6 +185,10 @@
     state.q = params.get("q") || "";
     MULTI.forEach(f => { state[f] = (params.get(f) || "").split("~").filter(Boolean); });
     ["yearFrom", "yearTo"].forEach(f => { state[f] = params.get(f) || ""; });
+    if (params.has("cols")) {
+      const shown = params.get("cols").split("~");
+      state.cols = columnKeys.filter((key) => shown.includes(key));
+    }
     if (params.has("sort")) {
       const [key, direction] = params.get("sort").split(":");
       sortKey = key; sortDir = direction === "a" ? 1 : -1;
@@ -188,26 +202,139 @@
     return Array.from(set).sort((a, b) => compareNatural(a, b));
   }
 
-  function buildControls() {
-    const languageOrder = new Map(ROWS.map((r) => [r.languageLabel, r.languageOrder]));
-    MULTI.forEach((field) => {
-      const select = document.getElementById("f-" + field);
-      const values = distinct(ROW_FIELD[field]);
-      if (field === "language") values.sort((a, b) => languageOrder.get(a) - languageOrder.get(b));
-      values.forEach((value) => {
-        const option = document.createElement("option");
-        option.value = value;
-        option.textContent = field === "finish" ? finishLabel(value)
-          : field === "pattern" ? patternLabel(value)
-          : field === "edition" && value === "none" ? "No edition mark"
-          : TOKEN_FIELDS.has(field) ? displayValue(value) : value;
-        select.appendChild(option);
-      });
-      select.addEventListener("change", () => {
-        state[field] = Array.from(select.selectedOptions).map((o) => o.value);
-        render();
+  // A facet option's words: finish and pattern labels, "No edition mark", token words, and for a set
+  // group its most common expansion name beside the code. Values themselves stay raw.
+  let setGroupNames = new Map();
+
+  function optionLabel(field, value) {
+    if (value === "—") return "None recorded";
+    if (field === "setCode") return (setGroupNames.get(value) || [value])[0] + " · " + value;
+    if (field === "finish") return finishLabel(value);
+    if (field === "pattern") return patternLabel(value);
+    if (field === "edition" && value === "none") return "No edition mark";
+    return TOKEN_FIELDS.has(field) ? displayValue(value) : value;
+  }
+
+  // Every expansion name of a set group, most common first: the cross-language set facet shows the
+  // first and searches them all.
+  function groupNames() {
+    const counts = new Map();
+    ROWS.forEach((row) => {
+      const names = counts.get(row.setGroup) || new Map();
+      names.set(row.setName, (names.get(row.setName) || 0) + 1);
+      counts.set(row.setGroup, names);
+    });
+    return new Map([...counts].map(([group, names]) =>
+      [group, [...names].sort((a, b) => b[1] - a[1]).map(([name]) => name)]));
+  }
+
+  // Long facets get a search box that narrows the visible options by their words.
+  function facetSearch(fieldset, label) {
+    const input = document.createElement("input");
+    input.type = "search";
+    input.className = "facet-search";
+    input.placeholder = "Search " + label.toLowerCase() + "…";
+    input.setAttribute("aria-label", "Search " + label + " options");
+    input.addEventListener("input", () => {
+      const needle = input.value.trim().toLowerCase();
+      $$(".facet-option", fieldset).forEach((option) => {
+        option.hidden = Boolean(needle) && !option.dataset.search.includes(needle);
       });
     });
+    return input;
+  }
+
+  function facetOption(field, value) {
+    const option = document.createElement("label");
+    option.className = "facet-option";
+    const words = optionLabel(field, value);
+    option.dataset.search = [words, ...(field === "setCode" ? setGroupNames.get(value) || [] : [])]
+      .join(" ").toLowerCase();
+    option.innerHTML = '<input type="checkbox" value="' + escapeHTML(value) + '"><span class="facet-label">' +
+      escapeHTML(words) + '</span><span class="facet-count"></span>';
+    return option;
+  }
+
+  function buildFacet(field) {
+    const fieldset = document.getElementById("f-" + field);
+    const label = fieldset.querySelector("legend").textContent;
+    const values = distinct(ROW_FIELD[field]);
+    const languageOrder = new Map(ROWS.map((r) => [r.languageLabel, r.languageOrder]));
+    if (field === "language") values.sort((a, b) => languageOrder.get(a) - languageOrder.get(b));
+    if (field === "setCode") values.sort((a, b) => compareNatural(optionLabel(field, a), optionLabel(field, b)));
+    if (values.length > 10) fieldset.appendChild(facetSearch(fieldset, label));
+    const list = document.createElement("div");
+    list.className = "facet-options";
+    values.forEach((value) => list.appendChild(facetOption(field, value)));
+    fieldset.appendChild(list);
+    fieldset.addEventListener("change", (event) => {
+      if (!event.target.matches('input[type="checkbox"]')) return;
+      state[field] = $$('input[type="checkbox"]:checked', fieldset).map((box) => box.value);
+      render();
+    });
+  }
+
+  // How many rows each option would show, given every other active filter.
+  function refreshFacetCounts() {
+    MULTI.forEach((field) => {
+      const counts = new Map();
+      ROWS.filter((row) => matches(row, field)).forEach((row) =>
+        ROW_FIELD[field](row).forEach((value) => counts.set(value, (counts.get(value) || 0) + 1)));
+      $$(".facet-option", document.getElementById("f-" + field)).forEach((option) => {
+        const box = option.querySelector("input");
+        const count = counts.get(box.value) || 0;
+        option.querySelector(".facet-count").textContent = count;
+        option.classList.toggle("is-empty", count === 0 && !box.checked);
+      });
+    });
+  }
+
+  // A menu's summary carries how many of its values are chosen ("Language · 2").
+  function refreshMenuSummaries() {
+    $$(".facet-menu").forEach((menu) => {
+      const chosen = $$('.facet input[type="checkbox"]:checked', menu).length;
+      const summary = menu.querySelector("summary");
+      summary.textContent = summary.dataset.label + (chosen ? " · " + chosen : "");
+      menu.classList.toggle("is-active", chosen > 0);
+    });
+  }
+
+  // One open menu at a time; a click outside closes it.
+  function initMenus() {
+    const menus = $$(".facet-menu, .columns-menu");
+    menus.forEach((menu) => menu.addEventListener("toggle", () => {
+      if (menu.open) menus.forEach((other) => { if (other !== menu) other.open = false; });
+    }));
+    document.addEventListener("click", (event) => {
+      menus.forEach((menu) => { if (menu.open && !menu.contains(event.target)) menu.open = false; });
+    });
+  }
+
+  function buildColumnMenu() {
+    const box = $("#column-choices");
+    OPTIONAL_COLUMNS.forEach(([key, , label]) => {
+      const option = document.createElement("label");
+      option.className = "facet-option";
+      option.innerHTML = '<input type="checkbox" value="' + key + '"><span class="facet-label">' + label + "</span>";
+      box.appendChild(option);
+    });
+    box.addEventListener("change", () => {
+      state.cols = $$("input:checked", box).map((input) => input.value);
+      render();
+    });
+  }
+
+  function applyColumns() {
+    const table = $("#collection-table");
+    OPTIONAL_COLUMNS.forEach(([key, cls]) => table.classList.toggle("hide-" + cls, !state.cols.includes(key)));
+    $$("#column-choices input").forEach((input) => { input.checked = state.cols.includes(input.value); });
+  }
+
+  function buildControls() {
+    setGroupNames = groupNames();
+    MULTI.forEach(buildFacet);
+    buildColumnMenu();
+    initMenus();
 
     $("#mobile-sort-key").addEventListener("change", (event) => {
       sortKey = event.target.value;
@@ -225,6 +352,7 @@
     });
     $("#reset").addEventListener("click", () => {
       MULTI.forEach((f) => { state[f] = []; });
+      state.cols = DEFAULT_COLUMNS.slice();
       state.q = ""; state.yearFrom = ""; state.yearTo = "";
       sortKey = "release"; sortDir = 1;
       syncControls();
@@ -249,8 +377,9 @@
   function syncControls() {
     $("#f-q").value = state.q;
     MULTI.forEach((field) => {
-      const select = document.getElementById("f-" + field);
-      Array.from(select.options).forEach((o) => { o.selected = state[field].includes(o.value); });
+      $$('input[type="checkbox"]', document.getElementById("f-" + field)).forEach((box) => {
+        box.checked = state[field].includes(box.value);
+      });
     });
     ["yearFrom", "yearTo"].forEach((f) => { $("#f-" + f).value = state[f]; });
     syncSortControls();
@@ -281,7 +410,9 @@
     if (state.q) add('search "' + state.q + '"', () => { state.q = ""; });
     MULTI.forEach((field) => {
       state[field].forEach((value) => {
-        add(field + ": " + value, () => { state[field] = state[field].filter((v) => v !== value); });
+        const label = document.querySelector("#f-" + field + " legend").textContent;
+        add(label + ": " + optionLabel(field, value),
+          () => { state[field] = state[field].filter((v) => v !== value); });
       });
     });
     if (state.yearFrom) add("from " + state.yearFrom, () => { state.yearFrom = ""; });
@@ -331,7 +462,10 @@
   function rowDetailHTML(row) {
     const entries = [
       ["Card", '<a href="card.html?item=' + encodeURIComponent(row.rowId) + '">Card detail page</a>'],
-      ["Release", escapeHTML(row.dateDisplay)],
+      ["Release", escapeHTML(row.dateDisplay) + (row.dateSource && row.dateSource.url
+        ? ' · <a class="release-source" href="' + escapeHTML(row.dateSource.url) +
+          '" target="_blank" rel="noopener">' +
+          escapeHTML(row.dateSource.page || row.dateSource.provider || "Reviewed source") + "</a>" : "")],
       ["Expansion", escapeHTML(row.setName || "—")],
       ["Set code", escapeHTML(row.printedSetCode ? row.printedSetCode + " (printed)"
         : row.setCode + " (catalogue code; no printed code recorded)")],
@@ -348,6 +482,8 @@
       ["Size", escapeHTML(words(row.sizes) || "—")],
       ["Distribution", escapeHTML(words(row.distributions) || "—")],
       ["Evidence", escapeHTML(words(row.evidence) || "—")],
+      ["Correction", '<a class="correction-link" href="' + escapeHTML(row.correctionUrl) +
+        '" target="_blank" rel="noopener">Report a correction</a>'],
       ["Sources", siteLinks(row.sourceLinks || []).map(([label, url]) => '<a href="' + escapeHTML(url) +
         '" target="_blank" rel="noopener">' + escapeHTML(label) + '</a>').join('<br>') || "—"],
     ];
@@ -377,12 +513,7 @@
       : "";
     const patternBadges = row.patterns.map((pattern) =>
       '<span class="treatment">' + escapeHTML(patternLabel(pattern)) + "</span>").join("");
-    const release = row.dateSource && row.dateSource.url
-      ? '<a class="release-source" href="' + escapeHTML(row.dateSource.url) +
-        '" target="_blank" rel="noopener" title="' +
-        escapeHTML("Source: " + (row.dateSource.page || row.dateSource.provider || "Reviewed source")) + '">' +
-        escapeHTML(row.dateDisplay) + "</a>"
-      : escapeHTML(row.dateDisplay);
+    const release = escapeHTML(row.dateDisplay);
     return (
       "<tr>" +
       // Identity block, in the order and with the classes templates/index.html declares for the header —
@@ -412,9 +543,6 @@
       'aria-label="More details for ' +
       escapeHTML(row.name + " " + row.setCode + " " + (row.number || "")) + '">Info</button>' +
       "</td>" +
-      '<td class="corr"><a href="' + escapeHTML(row.correctionUrl) + '" target="_blank" rel="noopener" ' +
-      'aria-label="Report a correction for ' + escapeHTML(row.name + " " + row.setCode + " " + (row.number || "")) +
-      '">Correction?</a></td>' +
       "</tr>"
     );
   }
@@ -456,6 +584,9 @@
 
     $("#count").textContent = "Showing " + visibleRows.length + " of " + ROWS.length + " rows";
     renderChips();
+    refreshFacetCounts();
+    refreshMenuSummaries();
+    applyColumns();
     writeURL();
     window.requestAnimationFrame(() => {
       refreshClippedCells();

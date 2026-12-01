@@ -9,7 +9,7 @@ site shows, that is the contribution we want.
 
 ## Report a correction
 
-Open the collection page, find the row that is wrong, and use its **Correction?** link. The link
+Open the collection page, find the row that is wrong, open its **Info** details and use **Report a correction**. The link
 pre-fills the row identity and everything the site currently records, so in most cases you only
 tick the right boxes and describe what is wrong.
 

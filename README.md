@@ -88,7 +88,7 @@ external requests; `python scripts/cardcorpus_snapshot.py` refreshes the snapsho
 ## Report a correction
 
 Wrong row, missing printing, a card in your hand that the data calls `pending`: every row on the
-site carries a **Correction?** link that pre-fills what the data records. No Git, Python or setup is
+site has a **Report a correction** link in its **Info** details that pre-fills what the data records. No Git, Python or setup is
 needed. [`CONTRIBUTING.md`](CONTRIBUTING.md) explains what counts as evidence. The one thing that is
 not a correction: *"it isn't listed on some site, so it does not exist."*
 

@@ -63,8 +63,8 @@ THEME_SURFACES = [
     ("filter label", ".field label", "color", "text", 4.5),
     ("filter input text", "#f-q", "color", "text", 4.5),
     ("filter input border", "#f-q", "borderTopColor", "boundary", 3.0),
-    ("filter select text", ".field select", "color", "text", 4.5),
-    ("filter select border", ".field select", "borderTopColor", "boundary", 3.0),
+    ("filter menu text", ".facet-menu > summary", "color", "text", 4.5),
+    ("filter menu edge", ".facet-menu > summary", "borderTopColor", "boundary", 3.0),
     ("disclosure summary", "details.morefilters > summary", "color", "text", 4.5),
     ("active filter chip", ".chip", "color", "text", 4.5),
     ("ghost button text", "button.ghost", "color", "text", 4.5),
@@ -74,9 +74,8 @@ THEME_SURFACES = [
     ("table cell", "#rows tr td:nth-child(3)", "color", "text", 4.5),
     ("clipped cell", "#rows .cell-clip", "color", "text", 4.5),
     ("year separator", "tr.yearsep td", "color", "text", 4.5),
-    ("frozen column heading", "#collection-table th.corr", "color", "text", 4.5),
-    ("frozen column link", "#rows td.corr a", "color", "text", 4.5),
-    ("frozen column edge", "#rows td.corr", "borderLeftColor", "boundary", 3.0),
+    ("row details button", "#rows .rowmore", "color", "text", 4.5),
+    ("row details button edge", "#rows .rowmore", "borderTopColor", "boundary", 3.0),
     ("card preview edge", ".card-preview", "borderTopColor", "boundary", 3.0),
     ("confirmed pill", ".pill.confirmed", "color", "text", 4.5),
     ("not-applicable pill", ".pill.not-applicable", "color", "text", 4.5),
@@ -155,11 +154,24 @@ def ties_keep_default_order(shown) -> bool:
     return all(a[1] < b[1] for a, b in zip(shown, shown[1:]) if a[0] == b[0])
 
 
+def choose(page, field, values):
+    """Tick exactly `values` in a checkbox facet and let the page re-render, as a click would."""
+    page.evaluate("""([field, values]) => {
+      const boxes = [...document.querySelectorAll('#f-' + field + ' input[type="checkbox"]')];
+      boxes.forEach((box) => { box.checked = values.includes(box.value); });
+      boxes[0].dispatchEvent(new Event('change', {bubbles: true}));
+    }""", [field, values])
+
+
+def facet_values(page, field):
+    return page.eval_on_selector_all(f"#f-{field} input[type=checkbox]", "els => els.map(e => e.value)")
+
+
 def check_default_order(page):
     shown = page.evaluate(SHOWN_ROWS, "setCode")
     orders = [order for _, order in shown]
     check("default view follows the row order", len(orders) == EXPECTED_ROWS and orders == sorted(orders))
-    options = page.eval_on_selector_all("#f-language option", "els => els.map(e => e.value).filter(Boolean)")
+    options = facet_values(page, "language")
     check("language filter options follow the owner order", in_owner_order(options), str(options))
     for direction in ("ascending", "descending"):
         page.click('th[data-key="setCode"] button.sort')
@@ -481,6 +493,28 @@ def main() -> int:
               layout["date"] == "5 Mar 1997 | ≈ Feb 2000"
               and layout["links"] == "eBay listing | eBay listing (2) | eBay image"
               and layout["edition"] == "—", str(layout))
+
+        # --- UI audit phase 3 (#1304): checkbox facets with counts, column menu ---
+        facets = page.evaluate("""() => {
+          const rows = JSON.parse(document.getElementById('data-rows').textContent);
+          const german = document.querySelector('#f-language input[value="German"]').closest('.facet-option');
+          const ju = document.querySelector('#f-setCode input[value="JU"]').closest('.facet-option');
+          return {count: Number(german.querySelector('.facet-count').textContent),
+                  expected: rows.filter((row) => row.languageLabel === 'German').length,
+                  setLabel: ju.querySelector('.facet-label').textContent,
+                  sizeHidden: getComputedStyle(document.querySelector('#rows td.col-size')).display === 'none'};
+        }""")
+        check("facet options count their rows and name a set beside its code",
+              facets["count"] == facets["expected"] > 0 and facets["setLabel"] == "Jungle · JU", str(facets))
+        page.locator("#columns-menu > summary").click()
+        page.locator('#column-choices input[value="size"]').check()
+        page.wait_for_timeout(120)
+        shown_size = page.evaluate("getComputedStyle(document.querySelector('#rows td.col-size')).display")
+        check("the Columns menu shows a hidden column and keeps the choice in the URL",
+              facets["sizeHidden"] and shown_size != "none" and "cols=" in page.url, page.url[-90:])
+        page.click("#reset")
+        page.wait_for_timeout(120)
+        check("reset restores the default columns", "cols=" not in page.url, page.url[-90:])
         for scheme in ("light", "dark"):
             theme_context = browser.new_context(color_scheme=scheme)
             theme_context.add_init_script("""
@@ -552,7 +586,7 @@ def main() -> int:
 
             theme_page.fill("#f-q", "")
             theme_page.wait_for_timeout(150)
-            focus_target = theme_page.locator("#rows td.corr a").nth(20)
+            focus_target = theme_page.locator("#rows .rowmore").nth(20)
             focus_target.focus()
             focus_geometry = focus_target.evaluate("""element => {
               const box = element.getBoundingClientRect();
@@ -720,12 +754,14 @@ def main() -> int:
 
         page.fill("#f-q", "challenge from the darkness")
         page.wait_for_timeout(120)
-        release_link = page.locator("#rows tr:not(.yearsep) .release-source")
-        check("sourced release dates link to the reviewed Bulbapedia page",
-              release_link.count() > 0
-              and release_link.first.text_content() == "1999-06-25"
+        date_cell = page.locator("#rows tr:not(.yearsep) .col-release").first.text_content()
+        page.locator("#rows tr:not(.yearsep) button.rowmore").first.click()
+        release_link = page.locator("#rows .rowdetail .release-source")
+        check("sourced release dates link to the reviewed Bulbapedia page from the row details",
+              date_cell == "1999-06-25" and release_link.count() > 0
               and "Gym_Challenge" in (release_link.first.get_attribute("href") or ""),
-              f"links={release_link.count()}")
+              f"date={date_cell} links={release_link.count()}")
+        page.locator("#rows tr:not(.yearsep) button.rowmore").first.click()
         page.fill("#f-q", "")
         page.wait_for_timeout(120)
 
@@ -754,7 +790,7 @@ def main() -> int:
           const rows = JSON.parse(document.getElementById('data-rows').textContent);
           const cn = rows.find(row => row.setCode === 'CS3DC');
           const ma3 = rows.filter(row => row.setGroup === 'ma3');
-          const options = Array.from(document.querySelectorAll('#f-setCode option')).map(o => o.value);
+          const options = Array.from(document.querySelectorAll('#f-setCode input')).map(o => o.value);
           return {printed: cn && cn.printedSetCode, base: cn && cn.baseSetCode, market: cn && cn.cardmarketSetCodes,
                   ma3Languages: [...new Set(ma3.map(row => row.languageLabel))].length,
                   ma3Codes: [...new Set(ma3.map(row => row.setCode))].sort(),
@@ -797,7 +833,7 @@ def main() -> int:
         page.evaluate("document.querySelector('#collection-table-scroll').scrollLeft = 0")
 
         required_filters = [
-            "dateStatus", "name", "setCode", "setName", "number", "edition", "language", "rarity", "artist", "finish", "pattern", "marking",
+            "dateStatus", "setCode", "setName", "edition", "language", "rarity", "artist", "finish", "pattern", "marking",
             "markingRole", "size", "distribution", "evidence",
         ]
         missing_filters = [
@@ -807,7 +843,8 @@ def main() -> int:
               f"missing controls: {missing_filters}")
 
         finish_options = page.eval_on_selector_all(
-            "#f-finish option", "els => els.map(e => [e.value, e.textContent])")
+            "#f-finish .facet-option",
+            "els => els.map(e => [e.querySelector('input').value, e.querySelector('.facet-label').textContent])")
         check("public finish filter exposes one Reverse Holo family",
               ["reverse-holo", "Reverse Holo"] in finish_options
               and not any(value == "mirror-holo" or label == "Mirror Holo"
@@ -831,46 +868,44 @@ def main() -> int:
               f"missing={sorted(known_mirror_rows - mirror_row_ids)}; "
               f"technical mirror rows: {[(r['rowId'], r['finishes']) for r in technical_mirror_rows]}")
 
-        page.select_option("#f-finish", ["reverse-holo"])
+        choose(page, "finish", ["reverse-holo"])
         page.wait_for_timeout(120)
         visible_mirrors = page.eval_on_selector_all(
             "#rows .rowmore", "els => els.map(e => e.dataset.rowId)")
         check("Reverse Holo filter includes every canonical mirror printing",
               known_mirror_rows <= set(visible_mirrors),
               f"missing={sorted(known_mirror_rows - set(visible_mirrors))}")
-        page.select_option("#f-finish", [])
+        choose(page, "finish", [])
         page.wait_for_timeout(120)
 
-        page.select_option("#f-dateStatus", ["approximate"])
+        choose(page, "dateStatus", ["approximate"])
         page.wait_for_timeout(120)
         approximate = page.eval_on_selector_all("#rows tr:not(.yearsep)", "els => els.length")
         check("exact/approximate release status is filterable", 0 < approximate < EXPECTED_ROWS,
               f"{approximate} approximate rows")
-        page.select_option("#f-dateStatus", ["month"])
+        choose(page, "dateStatus", ["month"])
         page.wait_for_timeout(120)
         month_rows = page.eval_on_selector_all(
             "#rows tr:not(.yearsep)", r"els => els.map(e => /\d{4}-\d{2}-01/.test(e.textContent))")
         check("month release status lists only month-precision dates, never a stated day",
               bool(month_rows) and all(month_rows), f"{len(month_rows)} rows, {month_rows.count(False)} without a 1st")
-        page.select_option("#f-dateStatus", [])
+        choose(page, "dateStatus", [])
         page.wait_for_timeout(120)
 
-        first_name = page.evaluate(
-            "JSON.parse(document.getElementById('data-rows').textContent)[0].name"
-        )
-        page.select_option("#f-name", [first_name])
+        page.fill("#f-q", "hungry snorlax")
         page.wait_for_timeout(120)
         named = page.eval_on_selector_all("#rows tr:not(.yearsep)", "els => els.length")
-        check("card name has an exact field filter", 0 < named < EXPECTED_ROWS,
-              f"{named} rows for {first_name}")
-        page.select_option("#f-name", [])
+        check("card names are found by search; Card and Collector number have no facet",
+              0 < named < EXPECTED_ROWS and page.locator("#f-name, #f-number").count() == 0,
+              f"{named} rows for 'hungry snorlax'")
+        page.fill("#f-q", "")
         page.wait_for_timeout(120)
 
-        page.select_option("#f-language", ["Japanese"])
+        choose(page, "language", ["Japanese"])
         page.wait_for_timeout(120)
         check("language filter selects exact language", page.locator("#rows .col-language").count() > 0
               and all(t == "Japanese" for t in page.locator("#rows .col-language").all_text_contents()))
-        page.select_option("#f-language", [])
+        choose(page, "language", [])
         for query in ("lang=JA:1", "langMin=1", "variantName=WEST", "unknown=1", "language=Unknown",
                       "sort=language:wrong", "language=Japanese&unknown=1", "yearFrom=0000"):
             page.goto(url.split("?", 1)[0].split("#", 1)[0] + "?" + query)
@@ -946,7 +981,7 @@ def main() -> int:
 
         page.eval_on_selector_all("details", "els => els.forEach(d => d.open = true)")
         # --- URL round-trip ---
-        page.select_option("#f-edition", ["1st Edition"])
+        choose(page, "edition", ["1st Edition"])
         page.click('th[data-key="name"] button.sort')
         page.wait_for_timeout(150)
         identity_mismatches = page.evaluate("""() => {
@@ -956,7 +991,6 @@ def main() -> int:
             const row = rows.get(element.querySelector('.rowmore').dataset.rowId);
             return !row || element.querySelector('.col-card').textContent !== row.name
               || element.querySelector('.col-number').textContent !== (row.number || '—')
-              || element.querySelector('td.corr a').getAttribute('href') !== row.correctionUrl
               || element.querySelector('.col-language').textContent !== row.languageLabel;
           }).length;
         }""")
@@ -984,9 +1018,19 @@ def main() -> int:
               f"{reset_rows} rows after reset")
 
         # --- correction links are stable, one per row ---
-        links = page.eval_on_selector_all(
-            "#rows td.corr a", "els => els.map(e => e.getAttribute('href'))")
+        links = page.evaluate("""() => JSON.parse(document.getElementById('data-rows').textContent)
+          .map((row) => row.correctionUrl).filter(Boolean)""")
         check("exactly one correction link per row", len(links) == EXPECTED_ROWS, f"{len(links)} links")
+        page.locator("#rows tr:not(.yearsep) button.rowmore").first.click()
+        detail_link = page.evaluate("""() => {
+          const button = document.querySelector('#rows .rowmore');
+          const row = JSON.parse(document.getElementById('data-rows').textContent)
+            .find((entry) => entry.rowId === button.dataset.rowId);
+          const link = document.querySelector('#rows .rowdetail .correction-link');
+          return link && link.getAttribute('href') === row.correctionUrl;
+        }""")
+        page.locator("#rows tr:not(.yearsep) button.rowmore").first.click()
+        check("the row details carry that row's correction link", detail_link, "missing or mismatched")
         # Links now deep-link into the generated issue form (#20) with the row identity in
         # query parameters, rather than pasting a prose body. Identity must still be the stable
         # rowId, never the rendered position.
@@ -1109,7 +1153,8 @@ def main() -> int:
         check("the reduced table remains active above the 480px card breakpoint",
               breakpoint_edge["rowDisplay"] == "table-row"
               and breakpoint_edge["sortDisplay"] == "none"
-              and breakpoint_edge["overflow"] > 0, str(breakpoint_edge))
+              # Without the frozen correction column the reduced table fits at 481px (#1304).
+              and breakpoint_edge["overflow"] <= 0, str(breakpoint_edge))
 
         page.set_viewport_size({"width": 320, "height": 700})
         page.wait_for_timeout(120)
