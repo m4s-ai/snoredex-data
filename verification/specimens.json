@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1278,
+  "count": 1279,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -27762,6 +27762,23 @@
         "foilPattern": "master-ball",
         "basis": "Printed 175/222 and the R mark on a complete Simplified Chinese face; a large Master Ball outline in the text field below the artwork; illustrator credit GOSSAN."
       }
+    },
+    {
+      "specimenId": "SPEC-1279",
+      "setCode": "xPRE",
+      "number": "076",
+      "variant": "V2",
+      "language": "German",
+      "heldBy": "publisher or retailer",
+      "inspectedFrom": "product image",
+      "photograph": "SPEC-1279.jpg",
+      "photographSource": "https://pokezentrum.de/wp-content/uploads/Pokemon-Relaxo-ex-Heiteira-ex-Spezial-Kollektion-Box-TCG-Sammelkartenspiel-2025-Deutsch.jpg",
+      "observed": "Publisher product render of the German \"Relaxo ex & Heiteira ex Spezial-Kollektion\" (1500x1090 px, studio-lit, no background), published with the product announcement of 2025-10-31. The window shows the oversized Relaxo ex (KP 260, \"Stärke\", \"Herumwälzende Presse\") carrying the \"Karmesin & Purpur PRISMATISCHE ENTWICKLUNGEN\" stamp to the right of the artwork, the standard Relaxo ex promo with the same stamp, and Heiteira ex with the \"Maskerade im Zwielicht\" stamp. Box text: \"ENTHÄLT: 2 Promokarten / 1 überdimensionale Karte / 8 Boosterpacks\". German throughout. A marketing render, not a photograph of a card: it makes the German jumbo's stamp checkable; no finish is read from it. No Exif; no GPS.",
+      "recordedAt": "2026-12-01",
+      "citedBy": [
+        "U0312"
+      ],
+      "photographSha256": "sha256:842b87c4c9f8cc64612941fd23d51749cf4f8f4acd1ae3bb73438e165908093e"
     }
   ]
 }
