@@ -1,0 +1,86 @@
+{
+  "source": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/gx-starter-deck-double-burst.json",
+  "retrievedAt": "2026-12-01",
+  "fileSha256": "83f6b4414bc9304cad5c9eb7603a39546a0ae73ea0d046fe419fecfe727b0381",
+  "fileBytes": 211900,
+  "license": "CardCorpus Pokémon Card Dataset, CC BY 4.0",
+  "note": "Set header fields and the verbatim card objects named below, from the retained dataset file.",
+  "set": {
+    "id": "thai/gx-starter-deck-double-burst",
+    "catalog": "thai",
+    "name": "ซันแอนด์มูน GX Starter Deck ดับเบิ้ลเบิร์ส",
+    "englishName": "GX Starter Deck: Double Burst",
+    "type": "deck",
+    "language": "th",
+    "printedTotal": 169,
+    "actualTotal": 169,
+    "code": "AS5D",
+    "printedCode": null,
+    "released": {
+      "date": "2020-02-27"
+    }
+  },
+  "cards": [
+    {
+      "$kind": "card",
+      "set": "thai/gx-starter-deck-double-burst",
+      "id": "118",
+      "name": "Eevee & Snorlax-GX",
+      "englishName": "Eevee & Snorlax-GX",
+      "number": {
+        "printed": "118/169",
+        "short": "118"
+      },
+      "cardType": "pokemon",
+      "language": "th",
+      "credit": "Mitsuhiro Arita",
+      "artists": [
+        {
+          "$kind": "artist",
+          "id": "mitsuhiro-arita",
+          "name": "Mitsuhiro Arita"
+        }
+      ],
+      "released": {
+        "date": "2020-02-27",
+        "sort": "2020-02-27.00 thai/gx-starter-deck-double-burst 00117"
+      },
+      "species": [
+        {
+          "$kind": "species",
+          "id": 133,
+          "name": "Eevee"
+        },
+        {
+          "$kind": "species",
+          "id": 143,
+          "name": "Snorlax"
+        }
+      ],
+      "picture": {
+        "front": {
+          "image": "6dfa6de1ec907f5d73d69a881929cb54",
+          "of": {
+            "$kind": "variant",
+            "set": "thai/double-burst-set-a",
+            "card": "117",
+            "id": "plain",
+            "relation": "original"
+          }
+        }
+      },
+      "variants": [
+        {
+          "id": "plain",
+          "name": "Standard",
+          "role": "standard"
+        }
+      ],
+      "defaultVariant": "plain",
+      "painting": {
+        "$kind": "painting",
+        "id": "eevee-snorlax-gx-y394"
+      }
+    }
+  ]
+}

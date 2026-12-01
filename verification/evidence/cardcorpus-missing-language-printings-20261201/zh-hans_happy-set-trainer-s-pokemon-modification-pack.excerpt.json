@@ -1,0 +1,86 @@
+{
+  "source": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/happy-set-trainer-s-pokemon-modification-pack.json",
+  "retrievedAt": "2026-12-01",
+  "fileSha256": "741e7ec593fb95279ba001b755460514da2a0f7ea0329144fdbd4d5d2bedb92c",
+  "fileBytes": 34348,
+  "license": "CardCorpus Pokémon Card Dataset, CC BY 4.0",
+  "note": "Set header fields and the verbatim card objects named below, from the retained dataset file.",
+  "set": {
+    "id": "zh-hans/happy-set-trainer-s-pokemon-modification-pack",
+    "catalog": "zh-hans",
+    "name": "嗨皮组合 训练家的宝可梦 改造包",
+    "englishName": "Happy Set: Trainer's Pokémon (Modification Pack)",
+    "type": "deck",
+    "language": "zh-Hans",
+    "printedTotal": 23,
+    "actualTotal": 23,
+    "code": "CSVH6aC",
+    "printedCode": "CSVH6aC",
+    "released": {
+      "date": "2026-10-16"
+    }
+  },
+  "cards": [
+    {
+      "$kind": "card",
+      "set": "zh-hans/happy-set-trainer-s-pokemon-modification-pack",
+      "id": "002",
+      "name": "卡比兽ex",
+      "englishName": "Snorlax ex",
+      "number": {
+        "printed": "002/023",
+        "short": "002"
+      },
+      "rarity": null,
+      "cardType": "pokemon",
+      "language": "zh-Hans",
+      "credit": "N-DESIGN Inc.",
+      "artists": [
+        {
+          "$kind": "artist",
+          "id": "n-design-inc",
+          "name": "N-DESIGN Inc."
+        }
+      ],
+      "released": {
+        "date": "2026-10-16",
+        "sort": "2026-10-16.00 zh-hans/happy-set-trainer-s-pokemon-modification-pack 00001"
+      },
+      "species": [
+        {
+          "$kind": "species",
+          "id": 143,
+          "name": "Snorlax"
+        }
+      ],
+      "picture": {
+        "front": {
+          "image": "39bcc55c5e155d0c8cfc56f64b741d53",
+          "of": {
+            "$kind": "variant",
+            "set": "zh-hans/happy-set-trainer-s-pokemon-modification-pack",
+            "card": "002",
+            "id": "plain"
+          }
+        }
+      },
+      "variants": [
+        {
+          "id": "plain",
+          "name": "Standard",
+          "role": "standard",
+          "picture": {
+            "front": {
+              "image": "39bcc55c5e155d0c8cfc56f64b741d53"
+            }
+          }
+        }
+      ],
+      "defaultVariant": "plain",
+      "painting": {
+        "$kind": "painting",
+        "id": "snorlax-ex-sq98"
+      }
+    }
+  ]
+}

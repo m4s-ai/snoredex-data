@@ -1,0 +1,81 @@
+{
+  "source": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/gx-starter-deck-first-impact.json",
+  "retrievedAt": "2026-12-01",
+  "fileSha256": "78d78bde846a62ed155b9e7ad97b689e8d73c08d881f1f1f97554f6eb9afc0cf",
+  "fileBytes": 176290,
+  "license": "CardCorpus Pokémon Card Dataset, CC BY 4.0",
+  "note": "Set header fields and the verbatim card objects named below, from the retained dataset file.",
+  "set": {
+    "id": "thai/gx-starter-deck-first-impact",
+    "catalog": "thai",
+    "name": "ซันแอนด์มูน GX Starter Deck เฟิร์สอิมแพ็ค",
+    "englishName": "GX Starter Deck: First Impact",
+    "type": "deck",
+    "language": "th",
+    "printedTotal": 140,
+    "actualTotal": 140,
+    "code": "AS1D",
+    "printedCode": null,
+    "released": {
+      "date": "2019-02-01"
+    }
+  },
+  "cards": [
+    {
+      "$kind": "card",
+      "set": "thai/gx-starter-deck-first-impact",
+      "id": "108",
+      "name": "Snorlax-GX",
+      "englishName": "Snorlax-GX",
+      "number": {
+        "printed": "108/140",
+        "short": "108"
+      },
+      "cardType": "pokemon",
+      "language": "th",
+      "credit": "5ban Graphics",
+      "artists": [
+        {
+          "$kind": "artist",
+          "id": "5ban-graphics",
+          "name": "5ban Graphics"
+        }
+      ],
+      "released": {
+        "date": "2019-02-01",
+        "sort": "2019-02-01.00 thai/gx-starter-deck-first-impact 00107"
+      },
+      "species": [
+        {
+          "$kind": "species",
+          "id": 143,
+          "name": "Snorlax"
+        }
+      ],
+      "picture": {
+        "front": {
+          "image": "e164343a2c15c7fe74a1481b6519d91f",
+          "of": {
+            "$kind": "variant",
+            "set": "thai/first-impact-set-b",
+            "card": "112",
+            "id": "plain",
+            "relation": "original"
+          }
+        }
+      },
+      "variants": [
+        {
+          "id": "plain",
+          "name": "Standard",
+          "role": "standard"
+        }
+      ],
+      "defaultVariant": "plain",
+      "painting": {
+        "$kind": "painting",
+        "id": "snorlax-gx-jjhz"
+      }
+    }
+  ]
+}
