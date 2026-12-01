@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1283,
+  "count": 1284,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -27879,6 +27879,33 @@
         ],
         "basis": "Set-logo stamp PRISMATIC EVOLUTIONS legible to the right of the artwork."
       }
+    },
+    {
+      "specimenId": "SPEC-1284",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-01, job e7639954fca04ec584bf102c51718fd1dc5c2e6c6394ff9a230a90a0f84f003b.",
+      "setCode": "sm10",
+      "number": "076/095",
+      "variant": "base",
+      "language": "Korean",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a JPEG, whose image data was filed unchanged; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1284.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:7de9c07eb32243600fb691e90119444fe50896eac61f3a07000de87aa2f2607a",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0403-P01 (Korean sm10 076/095); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-01",
+      "citedBy": [
+        "F0403-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-01",
+        "basis": "The owner assigned this photograph to item-91277dcc-9ca5-5d3d-be62-04168710ec83 (printing F0403-P01) in the private photo inbox on 2026-12-01."
+      },
+      "listingUrl": null
     }
   ]
 }
