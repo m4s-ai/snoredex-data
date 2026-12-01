@@ -84,7 +84,15 @@ MAX_ARTIFACT_BYTES = 900 * 1024 * 1024
 
 # The CardCorpus comparison is a local maintainer tool, not public site content (owner decision,
 # 2026-12-01): its page, scripts and snapshot are skipped by the tree walk and forbidden below.
-UNPUBLISHED = re.compile(r"(^|/)(comparison\.|cardcorpus-)")
+# Exact paths, so an image that merely carries "cardcorpus-" in its name is still published.
+UNPUBLISHED_FILES = {
+    "comparison.html",
+    "site/comparison.css",
+    "site/comparison.js",
+    "site/cardcorpus-match.js",
+    "site/cardcorpus-snorlax.json",
+}
+UNPUBLISHED = re.compile("^(" + "|".join(map(re.escape, sorted(UNPUBLISHED_FILES))) + ")$")
 
 # Anything matching these must never appear in the artifact, even if a rule above would admit it.
 FORBIDDEN = [
@@ -119,8 +127,9 @@ def collect() -> list[str]:
         if not base.is_dir():
             continue
         for path in sorted(base.rglob("*")):
-            if path.is_file() and path.suffix.lower() in extensions and not UNPUBLISHED.search(path.name):
-                wanted.append(str(path.relative_to(ROOT)).replace("\\", "/"))
+            relative = str(path.relative_to(ROOT)).replace("\\", "/")
+            if path.is_file() and path.suffix.lower() in extensions and relative not in UNPUBLISHED_FILES:
+                wanted.append(relative)
     return filter_gallery_outputs(wanted)
 
 
