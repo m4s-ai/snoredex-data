@@ -126,6 +126,10 @@ MEASURE_SURFACES = """(surfaces) => {
 results: list[tuple[str, bool, str]] = []
 
 
+# Documentation renders on GitHub; Pages would serve the Markdown as raw text (UI audit D5).
+BLOB = "https://github.com/m4s-ai/snoredex-data/blob/main/"
+
+
 def check(name: str, ok: bool, detail: str = "") -> None:
     results.append((name, ok, detail))
 
@@ -756,6 +760,23 @@ def main() -> int:
         page.fill("#f-q", "")
         page.wait_for_timeout(120)
 
+        # --- UI audit 2026-12-01 (D1): Info sits past the right edge, so the reader has scrolled
+        # sideways to reach it; the opened details must still start inside the visible table. ---
+        check("a wide table tells the reader more columns are off to the side",
+              page.evaluate("() => !document.querySelector('#scroll-hint').hidden"), "scroll hint hidden")
+        page.evaluate("document.querySelector('#collection-table-scroll').scrollLeft = 99999")
+        page.locator("#rows tr:not(.yearsep) button.rowmore").nth(4).click()
+        page.wait_for_timeout(120)
+        placed = page.evaluate("""() => {
+          const wrap = document.querySelector('#collection-table-scroll').getBoundingClientRect();
+          const list = document.querySelector('#rows tr.rowdetail:not([hidden]) .rowdetail-list').getBoundingClientRect();
+          return {wrapLeft: wrap.left, wrapRight: wrap.right, listLeft: list.left};
+        }""")
+        check("row details opened from a sideways-scrolled table start in view",
+              placed["wrapLeft"] - 1 <= placed["listLeft"] < placed["wrapRight"] - 100, str(placed))
+        page.locator("#rows tr:not(.yearsep) button.rowmore").nth(4).click()
+        page.evaluate("document.querySelector('#collection-table-scroll').scrollLeft = 0")
+
         required_filters = [
             "dateStatus", "name", "setCode", "setName", "number", "edition", "language", "rarity", "artist", "finish", "pattern", "marking",
             "markingRole", "size", "distribution", "evidence",
@@ -964,7 +985,7 @@ def main() -> int:
         check("correction guidance retains the positive-evidence boundary and domain links",
               "positive evidence" in contribute_text and "not proof of absence" in contribute_text
               and "never unavailable" in contribute_text
-              and {"CONTRIBUTING.md", "METHODOLOGY.md#how-a-claim-becomes-a-fact",
+              and {BLOB + "CONTRIBUTING.md", BLOB + "METHODOLOGY.md#how-a-claim-becomes-a-fact",
                    "https://github.com/m4s-ai/snoredex-data/issues"} <= set(contribute_links), contribute_text)
         check("entries outside the confirmed table have a visible general correction route",
               page.locator('#contribute a[href="https://github.com/m4s-ai/snoredex-data/issues/new/choose"]').is_visible()
@@ -1234,6 +1255,9 @@ def main() -> int:
         check("narrow viewport stacks the collection filter fields",
               narrow_controls["fields"] > 1 and narrow_controls["sameLeft"]
               and narrow_controls["distinctRows"], str(narrow_controls))
+        # UI audit 2026-12-01 (D2): a flex-basis meant as width became a 260px height once stacked.
+        search_height = page.evaluate("document.querySelector('#f-q').closest('.field').getBoundingClientRect().height")
+        check("the stacked search field keeps its natural height", search_height < 90, f"{search_height}px")
         # --- #123: section navigation collapses behind a disclosure on a phone ---
         nav_collapsed = page.evaluate("""() => ({
           toggleShown: getComputedStyle(document.querySelector('#nav-toggle')).display !== 'none',
