@@ -682,10 +682,23 @@ def page_counts(document: dict, sets: dict, claims: dict, evidence: dict) -> dic
     }
 
 
-def stats_html(row_count: int, counts: dict) -> str:
-    stats = [(row_count, "current confirmed physical printings")] + [(counts[key], label) for key, label in STAT_LABELS]
+def stats_html(stats: list) -> str:
     return "".join(f'<div class="stat"><span class="n">{n}</span><span class="k">{html.escape(k)}</span></div>'
                    for n, k in stats)
+
+
+def owner_photo_items(document: dict, images: dict) -> set:
+    """Items whose shown image is a photograph of a card the collection owner holds."""
+    specimens = json.loads(SPECIMENS.read_text(encoding="utf-8"))["specimens"]
+    owned = {SPECIMEN_DIR + row["photograph"] for row in specimens if row["heldBy"] == "collection owner" and row["photograph"]}
+    shown = {asset["assetId"] for asset in images["assets"] if asset["path"] in owned}
+    return {item["itemId"] for item in document["items"] if item["imageAssetId"] in shown}
+
+
+def headline_stats(rows: list, owner_items: set) -> list:
+    """The three figures in the page header (owner, 2026-12-02): printings, languages, owner photos."""
+    return [(len(rows), "printings"), (len({row["languageLabel"] for row in rows}), "languages"),
+            (sum(row["rowId"] in owner_items for row in rows), "owner photos")]
 
 
 def licence_slots() -> dict:
@@ -705,10 +718,12 @@ def open_claims_note(count: int) -> str:
             f"universe, not a count of undiscovered local printings.</li>" if count else "")
 
 
-def index_page(rows: list, generated: str, counts: dict) -> str:
+def index_page(rows: list, generated: str, counts: dict, owner_items: set) -> str:
     languages = [{"code": code, "name": name} for name, code in LANG_CODE.items()]
+    research = [(len(rows), "current confirmed physical printings")] + [(counts[key], label) for key, label in STAT_LABELS]
     return render(INDEX_TEMPLATE.read_text(encoding="utf-8"), {
-        "header": INDEX_HEADER, "stats": stats_html(len(rows), counts),
+        "header": INDEX_HEADER, "headline": stats_html(headline_stats(rows, owner_items)),
+        "stats": stats_html(research),
         "needs_evidence": counts["languageClaimsNeedingEvidence"],
         "open_claims_note": open_claims_note(counts["openLegacyClaims"]),
         "claims_attributed": counts["claimsAttributed"], "evidence_records": counts["evidenceRecords"],
@@ -909,7 +924,7 @@ def write_outputs(out: Path) -> str:
     texts = {
         "collector_catalogue.json": json.dumps(document, ensure_ascii=False, indent=2) + "\n",
         "index.html": index_page(rows, printings_doc["meta"]["siteGenerated"],
-                                 page_counts(document, sets, claims, evidence)),
+                                 page_counts(document, sets, claims, evidence), owner_photo_items(document, images)),
         "gallery.html": gallery_page(cards),
     }
     out.mkdir(parents=True, exist_ok=True)

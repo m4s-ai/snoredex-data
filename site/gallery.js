@@ -86,15 +86,14 @@ function openCard(card, button) {
   }
   const facts = document.querySelector("#card-facts");
   facts.replaceChildren();
-  const release = card.date
-    ? [card.date, card.datePrecision, card.approximate ? "approximate" : ""].filter(Boolean).join(" · ")
-    : "Undated";
+  const release = displayDate(card.date, card.datePrecision, card.approximate);
   for (const [label, value] of Object.entries({
     Set: card.set, "Set code / number": [card.printedSetCode || card.setCode, card.number].filter(Boolean).join(" "),
-    Artist: card.artist, Language: card.language, Edition: card.edition, Finish: card.finish,
-    "Foil pattern": card.foilPattern, Markings: card.markings.join(", "), Distribution: card.distribution,
-    "Card size": card.cardSize, Release: release, "Artwork group": `#${card.artworkNumber}`,
-    "Evidence status": card.kind === "verified-printing" ? card.status : `Open research · ${card.status}`,
+    Artist: card.artist, Language: card.language, Edition: card.edition, Finish: displayValue(card.finish),
+    "Foil pattern": displayValue(card.foilPattern), Markings: card.markings.join(", "), Distribution: card.distribution,
+    "Card size": displayValue(card.cardSize), Release: release, "Artwork group": `#${card.artworkNumber}`,
+    "Evidence status": card.kind === "verified-printing" ? displayValue(card.status)
+      : `Open research · ${displayValue(card.status)}`,
   })) {
     facts.append(element("dt", label), element("dd", value || "—"));
   }
@@ -124,7 +123,7 @@ function tile(card) {
   button.type = "button";
   button.dataset.cardId = card.id;
   button.setAttribute("aria-label", [card.name, card.set, card.number, card.language,
-    card.edition, card.finish, card.foilPattern, card.distribution,
+    card.edition, displayValue(card.finish), displayValue(card.foilPattern), card.distribution,
     card.kind === "verified-printing" ? "" : "Open research"].filter(Boolean).join(", "));
   const caption = element("span", "", "gallery-caption");
   caption.append(element("strong", card.set || "Unknown set"),

@@ -27,27 +27,85 @@ const SITE_NAMES = {
   yimg: "Yahoo! Auctions",
 };
 
-function siteName(url) {
+// What a link on a marketplace or social site points at; an image file always reads "image".
+const SITE_KINDS = {
+  "auctions.yahoo.co.jp": "auction", "paypayfleamarket.yahoo.co.jp": "listing", "web.archive.org": "snapshot",
+  bunjang: "listing", cardmarket: "product page", ebay: "listing", globalbunjang: "listing", instagram: "post",
+  shopee: "listing", snkrdunk: "listing", vinted: "listing",
+};
+
+function siteKey(url) {
   let host;
   try {
     host = new URL(url).hostname.replace(/^www\./, "");
   } catch {
-    return url;
+    return null;
   }
   const labels = host.split(".");
   const cut = labels.length > 2 && /^(?:co|com|or|ne|go|ac)$/.test(labels.at(-2)) ? 3 : 2;
-  return SITE_NAMES[host] || SITE_NAMES[labels.at(-cut)] || labels.slice(-cut).join(".");
+  return {host, key: labels.at(-cut), fallback: labels.slice(-cut).join(".")};
 }
 
-// [label, url] pairs; a second link to the same site reads "eBay 2".
+function siteName(url) {
+  const site = siteKey(url);
+  if (!site) return url;
+  return SITE_NAMES[site.host] || SITE_NAMES[site.key] || site.fallback;
+}
+
+// Site name plus what the link is ("eBay listing", "Cardmarket image"); a repeat reads "eBay listing (2)"
+// (owner, 2026-12-02). The site name always leads, never the URL (owner, 2026-11-28).
 function siteLinks(urls) {
   const seen = new Map();
   return urls.map((url) => {
-    const name = siteName(url);
+    const site = siteKey(url);
+    const kind = /\.(?:jpe?g|png|webp|gif)(?:[?#]|$)/i.test(url) ? "image"
+      : site && (SITE_KINDS[site.host] || SITE_KINDS[site.key]);
+    const name = [siteName(url), kind].filter(Boolean).join(" ");
     const count = (seen.get(name) || 0) + 1;
     seen.set(name, count);
-    return [count > 1 ? `${name} ${count}` : name, url];
+    return [count > 1 ? `${name} (${count})` : name, url];
   });
+}
+
+const FINISH_LABELS = {
+  "non-holo": "Non-Holo",
+  "holo": "Holo",
+  "reverse-holo": "Reverse Holo",
+  "unresolved": "Unresolved",
+};
+const PATTERN_LABELS = {
+  "cosmos": "Cosmos", "crosshatch": "Crosshatch", "poke-ball": "Poké Ball",
+  "master-ball": "Master Ball", "colorless-energy-star": "Colorless energy star",
+  "energy-symbol-artwork-poke-ball": "Energy symbol + Poké Ball artwork",
+  "tiled-type-symbol": "Tiled type symbol",
+  "intricate-tiled-type-symbol": "Intricate tiled type symbol",
+  "type-symbol-background": "Type symbol background",
+  "large-type-symbol-left": "Large type symbol (left)",
+  "plain-foil-background": "Plain foil background",
+  "plain-foil-on-pokemon": "Plain foil on the Pokémon",
+  "flat-foil-card-body": "Flat foil card body", "fireworks": "Fireworks",
+};
+
+// Display words for catalogue tokens. Filters, URLs and exports keep the raw values.
+const VALUE_LABELS = {
+  "mirror-holo": "Mirror Holo", none: "—", "positive-evidence-only": "Positive evidence only", "owner-adjudicated": "Owner adjudicated",
+};
+
+function displayValue(value) {
+  if (!value) return value;
+  return VALUE_LABELS[value] || FINISH_LABELS[value] || PATTERN_LABELS[value] || (/^[a-z0-9-]+$/.test(value)
+    ? value[0].toUpperCase() + value.slice(1).replace(/-/g, " ") : value);
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// "5 Mar 1997", "Mar 1997" or "1997" by recorded precision; "≈" marks an approximate date.
+function displayDate(date, precision, approximate) {
+  if (!date) return "Undated";
+  const [year, month, day] = date.split("-");
+  const parts = precision === "year" ? [year]
+    : precision === "month" ? [MONTHS[month - 1], year] : [Number(day), MONTHS[month - 1], year];
+  return (approximate ? "≈ " : "") + parts.join(" ");
 }
 
 // Keep the accepted permalink forms aligned with scripts/card_pages.py.

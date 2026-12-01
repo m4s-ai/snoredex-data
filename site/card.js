@@ -73,13 +73,17 @@ function showCard(item, sets, images, social, evidence) {
   const language = sets.localizations.find((entry) => entry.localizationId === edition?.localizationId);
   const name = item.localCardName || item.cardName;
   const number = [item.collectorNumber, item.collectorNumberDenominator].filter(Boolean).join("/");
-  title.textContent = [name, number, language?.displayName, item.finish, item.foilPattern].filter(Boolean).join(" · ");
+  title.textContent = [name, number, language?.displayName, displayValue(item.finish), displayValue(item.foilPattern)]
+    .filter(Boolean).join(" · ");
   document.title = `${title.textContent} · Snoredex`;
   showImage(imageFor(item, images, social), name);
   showFacts({Set: set?.localSetName, "Set code": code?.printedSetCode || set?.localSetCode,
-    "Card number": number, Language: language?.displayName, Edition: item.edition, Finish: item.finish,
-    "Foil pattern": item.foilPattern, Artist: item.artist, Markings: item.markings.map((mark) => mark.text).join(", "),
-    "Evidence status": item.itemKind === "verified-printing" ? item.finishVerificationStatus : "Open research"});
+    "Card number": number, Language: language?.displayName,
+    Release: item.releaseDate && displayDate(item.releaseDate, item.releaseDatePrecision, item.releaseApproximate),
+    Edition: item.edition, Finish: displayValue(item.finish), "Foil pattern": displayValue(item.foilPattern),
+    Rarity: item.rarity?.display, Artist: item.artist, Markings: item.markings.map((mark) => mark.text).join(", "),
+    "Evidence status": item.itemKind === "verified-printing" ? displayValue(item.finishVerificationStatus)
+      : "Open research"});
   showLinks("#card-posts", socialPosts(social));
   showLinks("#card-evidence", siteLinks((evidence?.sourceLinks || []).filter((url) => /^https?:\/\//i.test(url))));
   status.hidden = true;
