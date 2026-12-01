@@ -928,8 +928,8 @@ def inherited_date_sources(model: dict) -> list:
     found = []
     for row in rows(model, "evidence.printings"):
         printing = printings.get(row["itemId"])
-        if printing is None or printing.get("releaseDate"):
-            continue  # an unknown item is the reference rule's; an own date brings its own source
+        if printing is None or "releaseDate" in printing:
+            continue  # an unknown item is the reference rule's; an own date, or an own null, brings its own source
         event = events.get((editions.get(printing["setEditionId"]) or {}).get("releaseEventId")) or {}
         found.append((row["itemId"], row.get("dateSource"), event.get("sourceUrl")))
     return found

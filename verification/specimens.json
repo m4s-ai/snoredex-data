@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1284,
+  "count": 1285,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -27906,6 +27906,32 @@
         "basis": "The owner assigned this photograph to item-91277dcc-9ca5-5d3d-be62-04168710ec83 (printing F0403-P01) in the private photo inbox on 2026-12-01."
       },
       "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1285",
+      "setCode": "SSH",
+      "number": "141/202",
+      "variant": "jumbo-sword-shield-stamp",
+      "language": "English",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original AVIF served by img.cardcorpus.com for the CardCorpus variant english/sword-shield/141 jumbo-sword-shield-stamp, retained untouched under verification/evidence/ssh141-jumbo-20261201/ and decoded to PNG without cropping, resizing or enhancement (pixel-equal, RGB); visually inspected at native resolution on 2026-12-01. No Exif; no GPS. Listing page URL not established.",
+      "observed": "Complete upright English Snorlax V card face (281x394 px catalogue image). Printed name Snorlax V, HP 220, Swallow 60, Falling Down 170, V rule and, at this low resolution, 141/202 are legible; the illustrator credit is too small to read and rests on the CardCorpus record (Masakazu Fukuda); the SWORD & SHIELD logo is printed over the artwork to the right of Snorlax, above the attack text. The image shows no scale, so the card size rests on the CardCorpus record (material jumbo), not on the image. The image is a third-party catalogue rendering; no finish is read from it.",
+      "recordedAt": "2026-12-01",
+      "photograph": "SPEC-1285.png",
+      "photographSha256": "sha256:bbb91b0c0d23b7bd824ae14266a23ad3d8f835c66ebd0bffaedbc9950943c2c9",
+      "photographSource": "https://img.cardcorpus.com/s1/960/687910ff8a46204cfdea7c8ae18f54f2.avif",
+      "listingUrl": null,
+      "citedBy": [
+        "WEST:SSH:141/202:jumbo-sword-shield-stamp"
+      ],
+      "physicalObservation": {
+        "finish": null,
+        "foilPattern": null,
+        "markings": [
+          "Sword & Shield"
+        ],
+        "basis": "SWORD & SHIELD logo legible over the artwork on a complete English 141/202 face."
+      }
     }
   ]
 }

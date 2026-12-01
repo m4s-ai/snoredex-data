@@ -1,0 +1,96 @@
+{
+  "$kind": "card",
+  "set": "english/sword-shield",
+  "id": "141",
+  "name": "Snorlax V",
+  "englishName": "Snorlax V",
+  "number": {
+    "printed": "141/202",
+    "short": "141"
+  },
+  "rarity": "Ultra Rare",
+  "cardType": "pokemon",
+  "language": "en",
+  "credit": "Masakazu Fukuda",
+  "artists": [
+    {
+      "$kind": "artist",
+      "id": "masakazu-fukuda",
+      "name": "Masakazu Fukuda"
+    }
+  ],
+  "released": {
+    "date": "2020-02-07",
+    "sort": "2020-02-07.00 english/sword-shield 00140"
+  },
+  "species": [
+    {
+      "$kind": "species",
+      "id": 143,
+      "name": "Snorlax"
+    }
+  ],
+  "picture": {
+    "front": {
+      "image": "fa2481fd12dd3ab30c4a3ef930596e08",
+      "of": {
+        "$kind": "variant",
+        "set": "english/sword-shield",
+        "card": "141",
+        "id": "holo"
+      }
+    }
+  },
+  "variants": [
+    {
+      "id": "holo",
+      "name": "Standard",
+      "role": "standard",
+      "finish": "holo",
+      "tell": {
+        "text": "The picture shines; the rest of the card doesn't."
+      },
+      "picture": {
+        "front": {
+          "image": "fa2481fd12dd3ab30c4a3ef930596e08"
+        }
+      }
+    },
+    {
+      "id": "jumbo-sword-shield-stamp",
+      "name": "Sword shield stamp",
+      "role": "oversized",
+      "material": "jumbo",
+      "stamp": "sword_shield_stamp",
+      "differsFromStandard": {
+        "material": "jumbo",
+        "stamp": "sword_shield_stamp"
+      },
+      "tell": {
+        "text": "The \"포켓몬 카드게임 소드 / 실드\" logos printed on the card (Korean promos)."
+      },
+      "picture": {
+        "front": {
+          "image": "687910ff8a46204cfdea7c8ae18f54f2"
+        }
+      },
+      "distributions": [
+        {
+          "$kind": "distribution",
+          "id": "gift-with-purchase-various-countries",
+          "name": "Gift with purchase (various countries)",
+          "category": "retailer_promotion"
+        }
+      ]
+    }
+  ],
+  "defaultVariant": "holo",
+  "painting": {
+    "$kind": "painting",
+    "id": "snorlax-v-ytn8"
+  },
+  "play": {
+    "$kind": "play",
+    "id": "snorlax-v-7ba9"
+  }
+}
