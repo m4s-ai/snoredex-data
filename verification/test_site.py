@@ -585,6 +585,11 @@ def main() -> int:
         check("editing a sparse binder keeps keyboard focus in its controls", kept == "binder-cols", str(kept))
         views.goto(base + "?view=grid")
         views.wait_for_selector(".view-group")
+        # Codex finding on #1309: without table headers the views keep a sort control at every width.
+        views.select_option("#mobile-sort-key", "name")
+        views.wait_for_timeout(150)
+        check("grid, binder and matrix keep a sort control above the phone breakpoint",
+              views.locator("#collection-mobile-sort").is_visible() and "sort=name" in views.url, views.url[-60:])
         views.emulate_media(media="print")
         printed = views.evaluate("getComputedStyle(document.querySelector('#collection-table-frame')).display")
         views.emulate_media(media="screen")

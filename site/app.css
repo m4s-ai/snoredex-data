@@ -450,6 +450,7 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
 .rowdetail-list dt { color: var(--muted); font-weight: 600; }
 .rowdetail-list dd { margin: 0; white-space: normal; overflow-wrap: anywhere; }
 .mobile-sort { display: none; }
+.mobile-sort.is-shown { display: flex; align-items: flex-end; gap: 8px; margin-top: 10px; }
 
 @media (max-width: 720px) {
   .wrap { padding: 0 10px 48px; }

@@ -757,6 +757,8 @@
     const list = state.view === "list";
     $("#collection-table-frame").hidden = !list;
     $("#collection-table-legend").hidden = !list;
+    // Grid, binder and matrix have no column headers to sort by; the standalone sort control stands in.
+    $("#collection-mobile-sort").classList.toggle("is-shown", !list);
     $$(".view-switch button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.view === state.view)));
     const box = $("#collection-view");
     box.hidden = list;
