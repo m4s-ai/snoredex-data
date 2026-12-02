@@ -5,6 +5,8 @@ Priorities and task requirements live in the issue tracker. This workflow connec
 implementation and periodically checks where development repeatedly needs repair. The authority
 table in [AGENTS.md](../AGENTS.md#authority-and-task-input) applies throughout.
 
+[Build and local checks](../AGENTS.md#commands) · [Photo inbox operations and tests](photo_inbox/OPERATIONS.md#check)
+
 ## Before implementation
 
 Use the [engineering task template](../.github/ISSUE_TEMPLATE/engineering-task.md) for a new

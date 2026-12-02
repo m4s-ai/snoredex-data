@@ -102,7 +102,9 @@ The five model files are UTF-8 JSON with one record per line, sorted by id; `dat
 indented JSON. `scripts/check.py` validates format, schema, references and the domain rules; the
 catalogue, pages and database are built from these files and add only derived fields.
 
-**`data/printings.json`** — `printings`: one record per catalogue item.
+### data/printings.json
+
+`printings`: one record per catalogue item.
 `itemId` (stable), `legacyChecklistIds` (old tracker keys, unique), `identityAnchor`, `active`,
 `itemKind`, `progressClass`, `workId` and `workMappingState`, `setEditionId` (the set edition the
 item belongs to), `cardReleaseId`, `physicalPrintingId`, `sourcePrintingId` and `finishUnitId` (its
@@ -122,7 +124,9 @@ day, `month` and `year` carry a placeholder day or none, `approximate` is a flag
 (`siteGenerated`), both bumped by hand with a data change, and frozen fields of the previous
 pipeline.
 
-**`data/sets.json`** — `localizations` (locality-qualified languages: `WEST/es-ES` and
+### data/sets.json
+
+`localizations` (locality-qualified languages: `WEST/es-ES` and
 `LATAM/es-419` are distinct; their `displayOrder` is the language order of the table and
 gallery), `languages` (the legacy claim language codes), `localSets` (a set or
 product of one locality, with its source references; never one resting on a claim the owner
@@ -214,7 +218,9 @@ set fields from two others (`setEditionCodes`, `releaseEvents`, see the catalogu
   the smallest id); a different numbering of the same cards stays `identical-list` with a `note`. A
   similar code, a shared Cardmarket set or a run match is only a candidate, never a relation.
 
-**`data/images.json`** — `assets` (retained images with path, hash, scope and alt text, keyed by
+### data/images.json
+
+`assets` (retained images with path, hash, scope and alt text, keyed by
 `asset-` plus the UUIDv5 of `https://github.com/m4s-ai/snoredex-data/asset/v1/<path>` in the URL
 namespace; a specimen original, kept in the photo repository `m4s-ai/snoredex-photos` under its
 `path`, records the `preview` derivative the table shows), `galleryImages` (the prepared gallery
@@ -223,13 +229,17 @@ image of an item: recipe, scope, source and the responsive sizes, content-addres
 group a card release belongs to) and `placeholders` (open gallery research hypotheses beside the
 printing they vary).
 
-**`data/evidence.json`** — `providers` (every source with display name, category, `authorityTier`,
+### data/evidence.json
+
+`providers` (every source with display name, category, `authorityTier`,
 coverage, usage, attribution, notes and hosts) and `printings` (per item: its `sourceLinks`, and for
 a verified printing the `languageEvidence` provider, `corroborated` and `checkable`, plus the
 `dateSource` of its release date). An item dated by its set edition cites that edition's release
 event URL there (rule D3), so correcting an edition date means correcting its items' `dateSource`.
 
-**`data/claims.json`** — the evidence layer behind the legacy universe. `legacyProducts` (one
+### data/claims.json
+
+the evidence layer behind the legacy universe. `legacyProducts` (one
 Cardmarket product: set, number, variant token and name, rarity, artist and its source, image,
 product URL, `isCodeCard`, axes), `languageClaims` (one claim per product and language: verdict,
 application status, adjudication, provider, corroboration, source URL and reference, source type,
@@ -239,7 +249,9 @@ completeness, mapping and pattern statuses, available finishes, per-finish statu
 it names) and `finishPrintings` (every finish-store printing with its sources verbatim; the facts an
 item already carries are not repeated). `meta` keeps the metadata of the previous database.
 
-**`data/social.json`** — one row per printing shared on social media, keyed by `itemId`, with the
+### data/social.json
+
+one row per printing shared on social media, keyed by `itemId`, with the
 owner photograph its posts show (`specimenId`). `shortAlias` is the printing's verified YOURLS
 keyword: recorded only from a verified result, kept on the same item, never reused for another.
 `postCorners` holds the approved cover's card corners (four `[x, y]` pairs, clockwise from top left
@@ -248,3 +260,45 @@ of the same printing in post order, one to nineteen, each with its `specimenId`,
 when approved, its `postCorners`. `instagramPosts`, `facebookPosts` and `threadsPosts` hold the
 permalinks of published posts, each at most once. `scripts/card_pages.py` validates the file; the
 card pages and the photo inbox read it.
+
+## Editing invariants
+
+### Identity and reconciliation
+
+Keep the stored `itemId`, `physicalPrintingId`, `finishGroupId` and `legacyChecklistIds` stable.
+A new printing receives a fresh ID. If evidence requires removing or re-keying a record, describe
+the change in the commit. Compare all compatible candidates before refining an unknown field.
+Refine it only when one value remains. Reordering candidates must preserve identity, provenance
+and the catalogue. Apply established set rules to all items of the set, regardless of origin.
+
+### Language, finish and markings
+
+A legacy language unit refers to one product and language. A finish unit groups a set code,
+collector number and language across V-tokens. Read the [status fields](#the-status-vocabularies)
+and [finish rules](METHODOLOGY.md#finishes-foil-patterns-and-stamps) before editing either.
+
+- Read a V-token alongside its own `variantName`. In xsv2a, V1/V2 mean Poké Ball/Master Ball.
+  In xm2a they mean Colorless Energy star/Poké Ball. In PPS8 they mean Non-Holo/Holo.
+  The xJTG variants distinguish stamps.
+- Preserve the technical `finish` and individual printing IDs when grouping mirror-holo and
+  reverse-holo under the displayed `finishFamily` of Reverse Holo.
+- Determine run membership from the denominator for the printed set and locality. A distribution
+  reprint may reuse the run number. Promo, Prize Pack Series, Oversized, World Championship Deck
+  and Online Code Card rarities need separate treatment. Bulbapedia's Japanese
+  `{{Setlist/entry}}` and English `{{Setlist/nmentry}}` can occur in the same article.
+- Inspect the edition-mark position for that era. On a complete legible face, a visibly empty
+  position distinguishes Unlimited in a set printed in both editions. On DF 1–12, the set logo
+  distinguishes the reverse finish. A retailer or Staff stamp identifies distribution.
+  See [source techniques](METHODOLOGY.md#source-techniques).
+- A language verdict, finish, artwork identity and artist credit each need their own supporting
+  observation. The `cardKey` groups card text. Compare the images before carrying an artist credit
+  between printings.
+
+### Specimen records
+
+Cite `specimen:SPEC-nnnn` in the relevant field. Register the source, photograph path and SHA-256
+in [the specimen register](verification/specimens.json). Keep the original with GPS removed
+losslessly in the [photo archive](https://github.com/m4s-ai/snoredex-photos) before landing the
+record. Retain WebP originals. The original issue or listing URL records provenance. Preserve
+each registered photograph’s name and bytes. Check the archive with `python scripts/check.py --photos DIR`. The [intake procedure](.agents/skills/snoredex-specimen-intake/SKILL.md) covers
+derivatives and distinguishes photographic authorship from custody.

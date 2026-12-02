@@ -38,6 +38,13 @@ not the strongest source standing near it. A specimen-backed claim cites its sta
 specimen may claim specimen authority. Owner attestations and absence adjudications keep their own
 evidence and do not imply a photographed card.
 
+**Source-backed is a field-level claim.** Preserve the exact source-native value and qualified
+identity the evidence states. A normalized id must exist in its registry; when no reviewed
+mapping exists, keep the native value and leave the normalized id null. Source silence creates
+no positive field, and a legacy marketplace value is only a fallback when no source-backed value
+exists. Retrieval and assertion dates come from the supporting observation, never from a reused
+default.
+
 **Granularity decides what a confirmation reaches.** `evidenceGranularity` records whether the
 evidence names the exact card (`specimen-or-card`), only its product or set (`product-or-set`), its
 market or era, or a sibling. A confirmed claim is `exists` only when the evidence reaches the exact
@@ -329,10 +336,8 @@ Portuguese). Before calling a glyph illegible, check the stored image resolution
 
 ## How the repository is built
 
-`data/` is the curated source, validated by `scripts/check.py`; `scripts/build.py` writes the
-catalogue, both pages, the database and the tracker template from it, and
-`python scripts/regen.py` runs the complete pre-commit gate; the final commit's P6/P7 history audit
-is run once afterwards with `python verification/publication_audit.py`. The historical Cardmarket harvest and the old
-pipeline that produced the first data are not reproducible and are preserved only at the tag
-`refactor-reference-20261109`; the candidate universe they established is frozen in
-[`legacy-cardmarket-baseline.json`](legacy-cardmarket-baseline.json).
+The historical Cardmarket harvest and its original pipeline are preserved at the tag
+`refactor-reference-20261109`. The [legacy baseline](legacy-cardmarket-baseline.json) freezes
+its candidate universe. Current records and their sources live in `data/`.
+See the [data guide](DATA-GUIDE.md) for field definitions and the
+[build and check instructions](README.md#build-and-check) for reproducing the current outputs.

@@ -35,7 +35,7 @@ STARTS = [
 SKIPS = [
     "README.md",
     "verification/photo_inbox/README.md",            # documentation alone
-    "verification/INSTAGRAM-PILOT.md",
+    "verification/photo_inbox/PUBLISHING.md",
     "data/social.json",                              # data: the release gate checks it
     ".github/workflows/release-gate.yml",
 ]

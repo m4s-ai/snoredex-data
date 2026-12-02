@@ -103,7 +103,7 @@ session and say so in the report.
    that PR is merged, without asking again (AGENTS.md authority table): run `Publish site`, check
    the deployed card page and its preview, run **Provision Snoredex short links** with the item ids,
    record each verified `shortAlias` in a data PR merged on green CI, and build the Instagram draft
-   ([INSTAGRAM-PILOT.md](../../../verification/INSTAGRAM-PILOT.md)).
+   ([publishing guide](../../../verification/photo_inbox/PUBLISHING.md)).
 
 ### WebP source photographs
 

@@ -6,6 +6,8 @@ group. Both began as [#481](https://github.com/m4s-ai/snoredex-data/issues/481) 
 own issue. Run from an isolated data checkout with a current, independent checkout of the photo
 archive. Image preparation uses Pillow. Browser checks require Pillow, Playwright and Chromium.
 
+For the dated decisions and source packets, see the [gallery research index](evidence/issue-481-completion-20261116/README.md#round-records).
+
 ## Run or resume a round
 
 1. Use the next frozen round directory or create its target list with
