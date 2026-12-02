@@ -525,6 +525,16 @@ def main() -> int:
           latest: document.querySelector('.masthead a.latest')?.getAttribute('href'),
           photo: document.querySelector('.masthead a.latest img')?.getAttribute('src'),
         })""")
+        page.locator('#section-nav-list a[href="gallery.html"]').focus()
+        page.keyboard.press("Shift+Tab")  # keyboard modality, so :focus-visible applies as for a reader
+        focus_ring = page.evaluate("""() => ({
+          visible: document.activeElement.matches(':focus-visible'),
+          ring: getComputedStyle(document.activeElement).outlineColor,
+          band: getComputedStyle(document.querySelector('header.masthead')).backgroundColor,
+        })""")
+        page.evaluate("document.activeElement.blur()")
+        check("keyboard focus in the petrol masthead stands out (WCAG 2.2 non-text contrast 3:1)",
+              focus_ring["visible"] and contrast_ratio(focus_ring["ring"], focus_ring["band"]) >= 3, str(focus_ring))
         check("the masthead carries the wordmark and links the newest owner photo to its card page",
               (identity["word"] or "").startswith("ZzSnoredex") and (identity["latest"] or "").startswith("card.html?item=")
               and (identity["photo"] or "").startswith("images/previews/SPEC-"), str(identity))

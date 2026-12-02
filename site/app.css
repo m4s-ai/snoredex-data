@@ -68,6 +68,8 @@ header.masthead { border-bottom: 1px solid var(--line); background: var(--brand)
 header.masthead .wrap { padding-top: 20px; padding-bottom: 0; }
 .masthead-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 header.masthead a { color: inherit; }
+/* The focus colour is chosen for light surfaces; on the petrol band it would vanish (about 1.1:1). */
+header.masthead :focus-visible { outline-color: var(--cream); }
 header.masthead .tagline { color: inherit; opacity: .92; }
 header.masthead .stat .k { color: inherit; opacity: .85; }
 .wordmark { display: flex; align-items: center; gap: 10px; text-transform: uppercase; letter-spacing: .05em;
