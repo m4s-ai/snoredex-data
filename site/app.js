@@ -104,7 +104,7 @@
     ["size", "col-size", "Size"], ["distribution", "col-distribution", "Distribution"],
     ["evidence", "col-evidence", "Evidence"]];
   const DEFAULT_COLUMNS = ["setName", "rarity", "artist", "pattern", "marking"];
-  const state = { q: "", yearFrom: "", yearTo: "", cols: DEFAULT_COLUMNS.slice(), view: "list",
+  const state = { q: "", yearFrom: "", yearTo: "", cols: DEFAULT_COLUMNS.slice(), view: "list", card: "",
     ...Object.fromEntries(MULTI.map((field) => [field, []])) };
 
   const valuesOrNone = (values) => values && values.length ? values : ["—"];
@@ -127,6 +127,7 @@
   };
 
   function matches(row, skipField) {
+    if (state.card && cardKey(row) !== state.card) return false;
     if (state.q) {
       const needle = state.q.toLowerCase();
       if (!row.search.includes(needle)) return false;
@@ -156,6 +157,7 @@
     if (sortKey !== "release" || sortDir !== 1) params.set("sort", `${sortKey}:${sortDir > 0 ? "a" : "d"}`);
     if (state.cols.join("~") !== DEFAULT_COLUMNS.join("~")) params.set("cols", state.cols.join("~") || "none");
     if (state.view !== "list") params.set("view", state.view);
+    if (state.card) params.set("card", state.card);
     const query = params.toString();
     const url = window.location.pathname + (query ? "?" + query : "") + window.location.hash;
     window.history.replaceState(null, "", url);
@@ -163,12 +165,13 @@
 
   function readURL() {
     const params = new URLSearchParams(window.location.search);
-    const allowed = new Set(["q", "yearFrom", "yearTo", "sort", "cols", "view", ...MULTI]);
+    const allowed = new Set(["q", "yearFrom", "yearTo", "sort", "cols", "view", "card", ...MULTI]);
     const columnKeys = OPTIONAL_COLUMNS.map(([key]) => key);
     const invalid = [...params].some(([key, value]) => {
       if (!allowed.has(key) || params.getAll(key).length !== 1) return true;
       if (MULTI.includes(key)) return value.split("~").some(v => !distinct(ROW_FIELD[key]).includes(v));
       if (key === "view") return !VIEWS.includes(value);
+      if (key === "card") return !ROWS.some((row) => cardKey(row) === value);
       if (key === "cols") return value !== "none" && value.split("~").some((v) => !columnKeys.includes(v));
       if (key === "sort") {
         const parts = value.split(":");
@@ -188,6 +191,7 @@
     MULTI.forEach(f => { state[f] = (params.get(f) || "").split("~").filter(Boolean); });
     ["yearFrom", "yearTo"].forEach(f => { state[f] = params.get(f) || ""; });
     state.view = params.get("view") || "list";
+    state.card = params.get("card") || "";
     if (params.has("cols")) {
       const shown = params.get("cols").split("~");
       state.cols = columnKeys.filter((key) => shown.includes(key));
@@ -358,6 +362,7 @@
       MULTI.forEach((f) => { state[f] = []; });
       state.cols = DEFAULT_COLUMNS.slice();
       state.view = "list";
+      state.card = "";
       state.q = ""; state.yearFrom = ""; state.yearTo = "";
       sortKey = "release"; sortDir = 1;
       syncControls();
@@ -422,6 +427,8 @@
     });
     if (state.yearFrom) add("from " + state.yearFrom, () => { state.yearFrom = ""; });
     if (state.yearTo) add("to " + state.yearTo, () => { state.yearTo = ""; });
+    const card = state.card && ROWS.find((row) => cardKey(row) === state.card);
+    if (card) add("card: " + groupTitle(card), () => { state.card = ""; });
   }
 
 
@@ -612,6 +619,8 @@
   const CATEGORY_RANK = { "1st Edition": 0, Unlimited: 1, Error: 2 };
   const category = (row) => row.errorClass ? "Error" : (row.edition === "none" ? "" : row.edition);
   const categoryRank = (row) => CATEGORY_RANK[category(row)] ?? 3;
+  // One card in one category: the identity of a grid group, a matrix row and a matrix drill-down.
+  const cardKey = (row) => [row.setGroup, row.number, row.name, category(row)].join("|");
   // The owner's language order first, then the category, then the catalogue order.
   const byLanguage = (a, b) => a.languageOrder - b.languageOrder || categoryRank(a) - categoryRank(b) || a.order - b.order;
   const binder = { rows: 3, cols: 3, fill: "page", spread: 0 };
@@ -620,7 +629,7 @@
   function cardGroups(rows) {
     const groups = new Map();
     rows.forEach((row) => {
-      const key = [row.setGroup, row.number, row.name, category(row)].join("|");
+      const key = cardKey(row);
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(row);
     });
@@ -757,7 +766,7 @@
     if (!visibleRows.length) {
       box.innerHTML = '<p class="empty">No rows match these filters. Use <strong>Reset all</strong> to start over.</p>';
     } else if (state.view === "binder") {
-      if (box.querySelector(".empty")) box.innerHTML = "";
+      if (box.querySelector(":scope > p.empty")) box.innerHTML = "";
       renderBinder(box);
     } else {
       box.innerHTML = (state.view === "grid" ? gridHTML : matrixHTML)(visibleRows);
@@ -769,9 +778,8 @@
     const row = ROWS.find((entry) => entry.rowId === button.dataset.row);
     MULTI.forEach((field) => { state[field] = []; });
     state.language = [button.dataset.language];
-    state.setCode = [row.setGroup];
-    state.edition = [row.errorClass ? "Error" : row.edition];
-    state.q = row.number || row.name;
+    state.card = cardKey(row);
+    state.q = "";
     state.view = "list";
     syncControls();
   }

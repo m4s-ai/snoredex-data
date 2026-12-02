@@ -541,8 +541,12 @@ def main() -> int:
               all(in_owner_order(group["languages"]) for group in grid), str(grid[:3]))
         views.click('.view-switch button[data-view="matrix"]')
         header = views.locator(".matrix thead th").all_inner_texts()[1:]
+        # Codex finding on #1309: SM-P 1 also matched no. 297 by substring; a cell lists exactly its own count.
+        views.goto(base + "?q=sm-p&view=matrix")
+        views.wait_for_selector(".matrix-hit")
         hit = views.locator(".matrix-hit").first
         hit_language = hit.get_attribute("data-language")
+        hit_count = int(hit.inner_text())
         hit.click()
         views.wait_for_timeout(150)
         listed = views.evaluate("""() => [...document.querySelectorAll('#rows tr:not(.yearsep) .col-language')]
@@ -550,7 +554,7 @@ def main() -> int:
         code_order = ["JA", "EN", "DE", "IT", "FR", "ES", "ES-LA", "PT", "KO", "ZH-T", "ZH-S", "TH", "ID", "RU", "PL", "NL"]
         check("matrix columns follow the owner language order and a number lists exactly its printings",
               [c for c in code_order if c in header] == header and "view=" not in views.url
-              and listed and set(listed) == {hit_language}, f"{header} {listed} {views.url[-80:]}")
+              and len(listed) == hit_count and set(listed) == {hit_language}, f"{header} {listed} {views.url[-80:]}")
         views.goto(base + "?view=binder")
         views.wait_for_selector(".binder-page")
         views.click('button[data-preset="4"]')
@@ -562,6 +566,19 @@ def main() -> int:
         free = views.evaluate("document.querySelectorAll('.binder-page')[0].children.length")
         check("the binder offers 3×3 to 5×5 presets, free rows and columns and a fill order",
               slots == 16 and free == 12 and "view=binder" in views.url, f"preset={slots} free={free}")
+        # Codex finding on #1309: a spread with empty slots must keep its controls while they are edited.
+        views.goto(base + "?q=hungry&view=binder")
+        views.wait_for_selector(".binder-page")
+        views.fill("#binder-rows", "2")
+        views.locator("#binder-cols").focus()
+        kept = views.evaluate("document.activeElement && document.activeElement.id")
+        check("editing a sparse binder keeps keyboard focus in its controls", kept == "binder-cols", str(kept))
+        views.goto(base + "?view=grid")
+        views.wait_for_selector(".view-group")
+        views.emulate_media(media="print")
+        printed = views.evaluate("getComputedStyle(document.querySelector('#collection-table-frame')).display")
+        views.emulate_media(media="screen")
+        check("printing from another view still prints the list", printed != "none", printed)
         views.close()
 
         # --- UI audit phase 6 (#1304): identity, latest owner photo, designed placeholders ---

@@ -560,6 +560,7 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
 
 @media print {
   @page { size: A4; margin: 12mm; }
+  .tableframe[hidden] { display: block !important; }
 
   :root {
     color-scheme: light;
