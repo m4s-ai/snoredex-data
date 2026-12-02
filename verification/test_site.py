@@ -492,6 +492,10 @@ def main() -> int:
         check("the header names printings, languages and owner photos, and the collection comes first",
               layout["headline"] == ["printings", "languages", "owner photos"] and layout["collectionFirst"],
               str(layout))
+        version_line = page.text_content("#site-version") or ""
+        check("the footer names the site, contract and data versions",
+              version_line.startswith("Snoredex site v") and "catalogue contract" in version_line
+              and "data as of" in version_line, version_line)
         check("dates, source links and editions read as words, not data tokens",
               layout["date"] == "5 Mar 1997 | ≈ Feb 2000"
               and layout["links"] == "eBay listing | eBay listing (2) | eBay image"
