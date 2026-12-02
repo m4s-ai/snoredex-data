@@ -520,6 +520,7 @@ def gallery_card(item: dict, language: str, group: str, artist, image: dict | No
         "number": printed_number(item),
         "artist": artist, "language": language, "edition": item["edition"], "finish": item["finish"],
         "foilPattern": item["foilPattern"], "markings": mark_values(item, "text"),
+        "rarity": (item.get("rarity") or {}).get("display"),
         "distribution": (item["distribution"] or {}).get("name"), "cardSize": item["cardSize"],
         "date": item["releaseDate"], "datePrecision": item["releaseDatePrecision"],
         "approximate": item["releaseApproximate"], "kind": item["itemKind"],

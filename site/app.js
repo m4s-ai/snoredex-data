@@ -520,7 +520,8 @@
       // app.css pins exactly these five columns, so the two must not drift apart (#124).
       '<td class="img">' + image + "</td>" +
       '<td class="col-release">' + release + "</td>" +
-      '<td class="col-card">' + escapeHTML(row.name) + "</td>" +
+      '<td class="col-card"><a class="card-link" href="card.html?item=' + encodeURIComponent(row.rowId) + '">' +
+        escapeHTML(row.name) + "</a></td>" +
       '<td class="col-set">' + escapeHTML(shownCode) + "</td>" +
       '<td class="col-number">' + escapeHTML(row.number || "—") + "</td>" +
       languageCell +

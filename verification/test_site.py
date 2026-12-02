@@ -311,7 +311,8 @@ def check_card_pages(browser, origin):
     crawler = browser.new_page(java_script_enabled=False)
     crawler.route("**/cards/item-*/", serve_share)
     previews = []
-    for item, name in [(poke, "poke-ball"), (master, "master-ball")]:
+    # Share previews name the pattern in words (UI audit phase 4, #1304).
+    for item, name in [(poke, "Poké Ball"), (master, "Master Ball")]:
         crawler.goto(f"{origin}/cards/{item}/")
         assert name in crawler.title()
         assert crawler.get_by_role("link", name="Open card details").get_attribute("href").endswith(item)
@@ -388,7 +389,9 @@ def check_gallery(browser, origin):
     assert first_data["language"] in first.locator(".gallery-caption").inner_text()
     first.press("Enter")
     assert page.locator("#card-dialog").is_visible()
-    assert page.get_by_text("#1", exact=True).is_visible()
+    # The dialog shows the shared fact list (UI audit phase 4); the bare artwork-group number is gone.
+    dialog_terms = page.locator("#card-dialog #card-facts dt").all_inner_texts()
+    assert dialog_terms[:3] == ["Set", "Set code / number", "Language"] and "Artwork group" not in dialog_terms
     representative = bool(first_data.get("preview") and first_data.get("imageScope") == "representative")
     assert page.get_by_text("Representative card image", exact=True).count() == int(representative)
     page.keyboard.press("Escape")
@@ -515,6 +518,30 @@ def main() -> int:
         page.click("#reset")
         page.wait_for_timeout(120)
         check("reset restores the default columns", "cols=" not in page.url, page.url[-90:])
+
+        # --- UI audit phase 4 (#1304): one card detail view ---
+        card_href = page.locator("#rows tr:not(.yearsep) .col-card a.card-link").first.get_attribute("href")
+        detail = browser.new_page()
+        detail.goto(url.split("?", 1)[0].split("#", 1)[0].rsplit("/", 1)[0]
+                    + "/card.html?item=item-b1542cca-9f6c-5862-be65-b18d4e791919")
+        detail.wait_for_selector("#card-siblings:not([hidden]) li")
+        card_view = detail.evaluate("""() => ({
+          terms: [...document.querySelectorAll('#card-facts dt')].map((dt) => dt.textContent),
+          siblings: [...document.querySelectorAll('#card-siblings li')].map((li) => li.textContent),
+          current: document.querySelector('#card-siblings li[aria-current="page"]')?.textContent,
+          links: document.querySelectorAll('#card-siblings a[href^="card.html?item="]').length,
+        })""")
+        detail.close()
+        order = ["Set", "Set code / number", "Language", "Release", "Edition", "Finish", "Foil pattern",
+                 "Rarity", "Artist", "Stamp / marking", "Distribution", "Card size", "Evidence status"]
+        check("the table's card name opens the card page",
+              (card_href or "").startswith("card.html?item=item-"), str(card_href))
+        check("the card page lists its facts in the shared order and links the other printings of the card",
+              card_view["terms"] == [t for t in order if t in card_view["terms"]]
+              and {"Release", "Rarity", "Evidence status"} <= set(card_view["terms"])
+              and card_view["current"] == "English · Unlimited · Holo"
+              and any(label.startswith("German") for label in card_view["siblings"])
+              and card_view["links"] == len(card_view["siblings"]) - 1, str(card_view))
         for scheme in ("light", "dark"):
             theme_context = browser.new_context(color_scheme=scheme)
             theme_context.add_init_script("""

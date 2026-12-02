@@ -86,16 +86,14 @@ function openCard(card, button) {
   }
   const facts = document.querySelector("#card-facts");
   facts.replaceChildren();
-  const release = displayDate(card.date, card.datePrecision, card.approximate);
-  for (const [label, value] of Object.entries({
-    Set: card.set, "Set code / number": [card.printedSetCode || card.setCode, card.number].filter(Boolean).join(" "),
-    Artist: card.artist, Language: card.language, Edition: card.edition, Finish: displayValue(card.finish),
-    "Foil pattern": displayValue(card.foilPattern), Markings: card.markings.join(", "), Distribution: card.distribution,
-    "Card size": displayValue(card.cardSize), Release: release, "Artwork group": `#${card.artworkNumber}`,
-    "Evidence status": card.kind === "verified-printing" ? displayValue(card.status)
-      : `Open research · ${displayValue(card.status)}`,
+  for (const [label, value] of cardFacts({
+    set: card.set, code: [card.printedSetCode || card.setCode, card.number].filter(Boolean).join(" "),
+    language: card.language, release: card.date && displayDate(card.date, card.datePrecision, card.approximate),
+    edition: card.edition, finish: card.finish, foilPattern: card.foilPattern, rarity: card.rarity,
+    artist: card.artist, markings: card.markings.join(", "), distribution: card.distribution, cardSize: card.cardSize,
+    status: card.kind === "verified-printing" ? displayValue(card.status) : `Open research · ${displayValue(card.status)}`,
   })) {
-    facts.append(element("dt", label), element("dd", value || "—"));
+    facts.append(element("dt", label), element("dd", value));
   }
   const note = document.querySelector("#card-note");
   note.textContent = card.note || "";

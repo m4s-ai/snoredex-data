@@ -172,6 +172,10 @@
 }
 
 .printing-detail { overflow-wrap: anywhere; }
+.sibling-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; }
+.sibling-list li { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 14px; }
+.sibling-list li[aria-current="page"] { border-color: var(--fg); font-weight: 650; }
+.sibling-list a { text-decoration: none; }
 .printing-detail [hidden] { display: none; }
 .printing-detail figure { margin: 0; }
 #card-photo { max-width: 100%; height: auto; }

@@ -83,13 +83,20 @@ def read_social(root: Path) -> dict:
     return items
 
 
+def words(token: str | None) -> str | None:
+    """A catalogue token as title words for share previews: "poke-ball" -> "Poké Ball"."""
+    if not token:
+        return token
+    return " ".join(part.capitalize() for part in token.split("-")).replace("Poke ", "Poké ")
+
+
 def share_page(template: Template, item_id: str, card: dict | None, preview: str = "") -> str:
     title = "Retired printing"
     description = "This printing is no longer in the active collection."
     image_meta = ""
     if card:
         title = " · ".join(filter(None, (card["name"], card["number"], card["language"],
-                                        card["finish"], card["foilPattern"])))
+                                        words(card["finish"]), words(card["foilPattern"]))))
         description = f"{card['set']} · {title}"
     if card and preview:
         image_meta = (f'<meta property="og:image" content="{escape(ASSET_BASE_URL + preview)}">\n'
