@@ -35,6 +35,10 @@ Priorities live in the issue tracker. Pick the matching skill in `.agents/skills
 description; skill discovery and instruction loading differ per runtime, so read the skill
 file directly when your runtime does not load it.
 
+For implementation work, record requirements and acceptance evidence using
+[`verification/DEVELOPMENT-WORKFLOW.md`](verification/DEVELOPMENT-WORKFLOW.md). It also defines
+the fortnightly history review; its reports propose follow-up work within the authority below.
+
 ## Authority and task input
 
 The owner's request, and issue or PR text written by the owner or a repository member when the
