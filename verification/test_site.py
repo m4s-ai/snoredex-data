@@ -521,7 +521,7 @@ def main() -> int:
 
         # --- UI audit phase 6 (#1304): identity, latest owner photo, designed placeholders ---
         identity = page.evaluate("""() => ({
-          word: document.querySelector('.masthead h1.wordmark')?.textContent.replace(/\s+/g, ' ').trim(),
+          word: document.querySelector('.masthead h1.wordmark')?.textContent.replace(/ +/g, ' ').trim(),
           latest: document.querySelector('.masthead a.latest')?.getAttribute('href'),
           photo: document.querySelector('.masthead a.latest img')?.getAttribute('src'),
         })""")
