@@ -650,17 +650,22 @@
       escapeHTML(row.languageLabel) + "</span><span>No image yet</span></span>";
   }
 
+  // What tells printings of one card and language apart: finish, foil pattern and markings. Two
+  // printings can share a reference image and finish family (sv2a 143 Master Ball / Poké Ball).
+  const printingWords = (row) => [row.finishes.map(finishLabel).join(" / ") || "Finish pending",
+    ...row.patterns.map(patternLabel), ...row.markings];
+
   function tileHTML(row) {
     const badge = BADGES[row.imageKind];
     const kind = row.errorClass ? displayValue(row.errorClass) : "";
     const label = [row.name, row.setName, row.number, row.languageLabel, category(row), kind,
-      row.finishes.map(finishLabel).join(" / ")].filter(Boolean).join(", ");
+      ...printingWords(row)].filter(Boolean).join(", ");
     return '<a class="view-tile" href="card.html?item=' + encodeURIComponent(row.rowId) + '" aria-label="' +
       escapeHTML(label) + '"><span class="view-picture">' + pictureHTML(row) +
       (badge ? '<span class="view-badge ' + badge[0] + '">' + badge[1] + "</span>" : "") +
       '</span><span class="view-caption"><b>' + escapeHTML([row.langCodes[0] || row.languageLabel, kind]
         .filter(Boolean).join(" · ")) + "</b>" + escapeHTML([row.errorClass ? row.edition : "",
-        row.finishes.map(finishLabel).join(" / ") || "Finish pending"].filter((v) => v && v !== "none").join(" · ")) +
+        ...printingWords(row)].filter((v) => v && v !== "none").join(" · ")) +
       "</span></a>";
   }
 
@@ -700,7 +705,7 @@
     const page = (cells, n) => '<div class="binder-page" style="grid-template-columns:repeat(' + binder.cols +
       ',minmax(0,1fr))" aria-label="Page ' + n + '">' + cells.map((row) => row
         ? '<a class="binder-slot" href="card.html?item=' + encodeURIComponent(row.rowId) + '" title="' +
-          escapeHTML(groupTitle(row) + " · " + row.languageLabel) + '">' + pictureHTML(row) + "</a>"
+          escapeHTML([groupTitle(row), row.languageLabel, ...printingWords(row)].join(" · ")) + '">' + pictureHTML(row) + "</a>"
         : '<span class="binder-slot empty"></span>').join("") + "</div>";
     const [left, right] = binderPages(rows);
     return '<div class="binder-spread" data-spreads="' + spreads + '">' + page(left, binder.spread * 2 + 1) +

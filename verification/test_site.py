@@ -537,6 +537,17 @@ def main() -> int:
         check("the grid groups each card by 1st Edition, Unlimited and Error, in that order",
               jungle == ["Snorlax · Jungle 11/64 · 1st Edition", "Snorlax · Jungle 11/64 · Unlimited",
                          "Snorlax · Jungle 11/64 · Error"], str(titles))
+        # Codex finding on #1309: printings sharing image and finish must still read apart (sv2a 143 ZH-T).
+        views.goto(base + "?q=143%2F165&view=grid")
+        views.wait_for_selector(".view-tile")
+        twins = views.evaluate("""() => [...document.querySelectorAll('.view-tile')]
+          .filter((tile) => tile.getAttribute('aria-label').includes('Chinese (Traditional)'))
+          .map((tile) => [tile.getAttribute('aria-label'), tile.querySelector('.view-caption').textContent])""")
+        check("grid tiles of one card and language read apart by pattern and marking",
+              len(twins) >= 2 and len({label for label, _ in twins}) == len(twins)
+              and len({caption for _, caption in twins}) == len(twins), str(twins))
+        views.goto(base + "?q=jungle&view=grid")
+        views.wait_for_selector(".view-group")
         check("every grid group lists its languages in the owner order",
               all(in_owner_order(group["languages"]) for group in grid), str(grid[:3]))
         views.click('.view-switch button[data-view="matrix"]')
