@@ -13,11 +13,14 @@ class AssetVersionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             (out / "site").mkdir()
-            (out / "site/app.css").write_text("body{}", encoding="utf-8")
-            (out / "site/app.js").write_text("1", encoding="utf-8")
+            (out / "site/app.css").write_text("body{}", encoding="utf-8", newline="
+")
+            (out / "site/app.js").write_text("1", encoding="utf-8", newline="
+")
             page = out / "index.html"
             page.write_text('<link href="site/app.css"><script src="site/app.js?v=0123abcd"></script>'
-                            '<a href="https://example.org/site/x.css">x</a>', encoding="utf-8")
+                            '<a href="https://example.org/site/x.css">x</a>', encoding="utf-8", newline="
+")
             self.assertEqual(len(stale_asset_links(out)), 2)
             version_assets(out)
             text = page.read_text(encoding="utf-8")
@@ -25,7 +28,8 @@ class AssetVersionTests(unittest.TestCase):
             self.assertIn(f'site/app.js?v={asset_version(out, "site/app.js")}"', text)
             self.assertIn('href="https://example.org/site/x.css"', text)
             self.assertEqual(stale_asset_links(out), [])
-            (out / "site/app.css").write_text("body{color:red}", encoding="utf-8")
+            (out / "site/app.css").write_text("body{color:red}", encoding="utf-8", newline="
+")
             self.assertEqual(stale_asset_links(out), ["index.html links site/app.css without its current content digest"])
 
 
