@@ -555,6 +555,16 @@ def main() -> int:
         check("matrix columns follow the owner language order and a number lists exactly its printings",
               [c for c in code_order if c in header] == header and "view=" not in views.url
               and len(listed) == hit_count and set(listed) == {hit_language}, f"{header} {listed} {views.url[-80:]}")
+        # Codex finding on #1309: other active filters stay; LC 64/110 EN non-holo counts 1, not 2.
+        views.goto(base + "?setCode=LC&finish=non-holo&view=matrix")
+        views.wait_for_selector(".matrix-hit")
+        kept_hit = views.locator('.matrix-hit[data-language="English"]').first
+        kept_count = int(kept_hit.inner_text())
+        kept_hit.click()
+        views.wait_for_timeout(150)
+        kept_rows = views.locator("#rows tr:not(.yearsep) .col-language").count()
+        check("a matrix drill-down keeps the other active filters",
+              kept_rows == kept_count == 1 and "finish=non-holo" in views.url, f"{kept_rows} vs {kept_count}")
         views.goto(base + "?view=binder")
         views.wait_for_selector(".binder-page")
         views.click('button[data-preset="4"]')

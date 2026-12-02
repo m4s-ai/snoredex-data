@@ -773,13 +773,12 @@
     }
   }
 
-  // A matrix number lists exactly that card, category and language: the matching facets plus the number.
+  // A matrix number lists exactly the printings it counted: every active filter stays, narrowed to the
+  // cell's card and category and its language.
   function showMatrixCell(button) {
     const row = ROWS.find((entry) => entry.rowId === button.dataset.row);
-    MULTI.forEach((field) => { state[field] = []; });
     state.language = [button.dataset.language];
     state.card = cardKey(row);
-    state.q = "";
     state.view = "list";
     syncControls();
   }
