@@ -8,10 +8,42 @@ from unittest.mock import patch
 
 from gallery_apply import face_width, item_citations, merge, merge_asset, specimen_matches, validate_targets
 from gallery_prepare import coefficients
-from gallery_workflow import IMAGES, REGISTER, confirmed_associations, local_path, sign_off, verification_basis, write
+from gallery_workflow import (IMAGES, REGISTER, ROOT, confirmed_associations, file_artifact, gallery_cards,
+                              gallery_inventory, local_path, sign_off, verification_basis, write)
 
 
 class GalleryWorkflowTests(unittest.TestCase):
+    def test_artifact_accepts_stamped_assets_and_share_pages_but_rejects_other_changes(self):
+        from publish import versioned_asset_links
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            artifact = root / "_site"
+            (artifact / "site").mkdir(parents=True)
+            (root / "index.html").write_text('<script src="site/app.js"></script>', encoding="utf-8", newline="\n")
+            (root / "site").mkdir()
+            for base in (root, artifact):
+                (base / "site/app.js").write_bytes(b"1")
+            page = artifact / "index.html"
+            page.write_text(versioned_asset_links((root / "index.html").read_text(encoding="utf-8"), artifact),
+                            encoding="utf-8", newline="\n")
+            (artifact / "cards").mkdir()
+            (artifact / "cards/one.html").write_bytes(b"share page")
+            with patch("gallery_workflow.check_command"), patch("publish.render_pages", return_value={"cards/one.html": "share page"}):
+                file_artifact(root, artifact)
+                page.write_bytes(b"modified page")
+                with self.assertRaisesRegex(ValueError, "Artifact differs"):
+                    file_artifact(root, artifact)
+
+    def test_inventory_uses_canonical_data_without_a_generated_gallery(self):
+        # A redirect (or a missing generated page) must not hide research from internal review.
+        with patch.object(Path, "read_text", autospec=True, side_effect=Path.read_text) as reading:
+            cards = gallery_inventory(ROOT)
+        self.assertTrue(cards)
+        self.assertIn("research-cl-33-fr-prerelease", cards)
+        self.assertTrue(all(call.args[0].suffix == ".json" for call in reading.call_args_list))
+        self.assertEqual(list(cards.values()), gallery_cards(ROOT))
+
     def test_retained_registry_supports_legacy_and_source_first_citations(self):
         legacy = {"sourcePrintingId": "F0074-P03", "finishUnitId": "F0074",
                   "sourceClaimRefs": ["CLAIM:legacy:U0761"]}
@@ -49,7 +81,7 @@ class GalleryWorkflowTests(unittest.TestCase):
     def test_signoff_rejects_replaced_jpeg_or_png_preview(self):
         with TemporaryDirectory() as directory, patch("gallery_workflow.git", return_value=b"head"):
             root = Path(directory).resolve()
-            for name in ("gallery.html", "index.html", "collector_catalogue.json", "snoredex.sqlite",
+            for name in ("gallery.html", "index.html", "card.html", "collector_catalogue.json", "snoredex.sqlite",
                          "snoredex-tracker-template.sqlite", REGISTER, IMAGES):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)

@@ -4,6 +4,8 @@ const select = (selector) => document.querySelector(selector);
 const itemId = new URLSearchParams(location.search).get("item");
 const title = select("main h1");
 const status = select("#card-status");
+const back = select("#back-to-collection");
+back.href = collectionReturnURL(new URLSearchParams(location.search).get("return"));
 
 async function readJSON(path) {
   const response = await fetch(path);
@@ -116,7 +118,7 @@ function showSiblings(item, printings, sets) {
       row.setAttribute("aria-current", "page");
     } else {
       row.append(Object.assign(document.createElement("a"),
-        {href: `card.html?item=${encodeURIComponent(entry.itemId)}`, textContent: label}));
+        {href: cardDetailURL(entry.itemId, back.href), textContent: label}));
     }
     list.append(row);
   }

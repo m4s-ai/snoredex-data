@@ -6,6 +6,11 @@ group. Both began as [#481](https://github.com/m4s-ai/snoredex-data/issues/481) 
 own issue. Run from an isolated data checkout with a current, independent checkout of the photo
 archive. Image preparation uses Pillow. Browser checks require Pillow, Playwright and Chromium.
 
+The public gallery is integrated into the collection's grid and binder; `gallery.html` redirects
+to that grid. The internal inventory comes directly from canonical data and shared card records.
+It retains finish candidates and research hypotheses for contact-sheet review. Those entries do
+not appear as confirmed printings in the public collection.
+
 For the dated decisions and source packets, see the [gallery research index](evidence/issue-481-completion-20261116/README.md#round-records).
 
 ## Run or resume a round
@@ -50,7 +55,9 @@ For the dated decisions and source packets, see the [gallery research index](evi
 6. Regenerate with `python scripts/regen.py`. Then run
    `python verification/gallery_workflow.py verify DIR --photos PHOTO_CHECKOUT --report REPORT`.
    This checks the current release gate, originals, local artifact and all round targets
-   on desktop and mobile in the grid, lightbox and eight binder layouts. The report pins
+   on desktop and mobile in the collection grid, card details and eight binder layouts. A contact
+   sheet retains the full internal inventory; `internalOnlyIds` names sampled entries that have
+   no public collection tile. The report pins
    the verified checkout. Reverify after changing the inputs. Check publication history after
    committing and follow the usual authorization rules for PRs and pushes.
 
@@ -63,8 +70,9 @@ separate checkout.
 1. Run `python verification/gallery_workflow.py audit --photos PHOTO_CHECKOUT --report REVIEW/technical.json`.
    It checks the current active inventory, separates research hypotheses, checks the release gate
    and archive, and builds and verifies the local publication artifact. It checks full grid
-   membership and one card per available image scope in each group on desktop and mobile
-   in the grid, lightbox and eight binder layouts. It also runs the complete browser suite.
+   membership of verified printings and samples every artwork group and available image scope.
+   Public samples are checked on desktop and mobile in the grid, card details and eight binder
+   layouts; research entries remain in the contact sheets. It also runs the complete browser suite.
    The report includes the exact sample IDs and leaves visual acceptance pending.
 2. Review all groups in `REVIEW/contact-sheets.html` for orientation, framing, colour, sharpness,
    identity, source priority and the representative label. Keep the generated packet in

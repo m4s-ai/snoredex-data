@@ -16,7 +16,7 @@
   const ROWS = readJSON("data-rows");
   const DETAIL_SPAN = document.querySelectorAll("#collection-table thead th").length;
 
-  // FINISH_LABELS and PATTERN_LABELS live in social.js, shared with the gallery and card pages.
+  // FINISH_LABELS and PATTERN_LABELS live in social.js, shared with the card pages.
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -473,7 +473,7 @@
   // Details use the same structured identity and evidence as the visible row.
   function rowDetailHTML(row) {
     const entries = [
-      ["Card", '<a href="card.html?item=' + encodeURIComponent(row.rowId) + '">Card detail page</a>'],
+      ["Card", '<a href="' + escapeHTML(cardDetailURL(row.rowId, location.href)) + '">Card detail page</a>'],
       ["Release", escapeHTML(row.dateDisplay) + (row.dateSource && row.dateSource.url
         ? ' · <a class="release-source" href="' + escapeHTML(row.dateSource.url) +
           '" target="_blank" rel="noopener">' +
@@ -532,7 +532,7 @@
       // app.css pins exactly these five columns, so the two must not drift apart (#124).
       '<td class="img">' + image + "</td>" +
       '<td class="col-release">' + release + "</td>" +
-      '<td class="col-card"><a class="card-link" href="card.html?item=' + encodeURIComponent(row.rowId) + '">' +
+      '<td class="col-card"><a class="card-link" href="' + escapeHTML(cardDetailURL(row.rowId, location.href)) + '">' +
         escapeHTML(row.name) + "</a></td>" +
       '<td class="col-set">' + escapeHTML(shownCode) + "</td>" +
       '<td class="col-number">' + escapeHTML(row.number || "—") + "</td>" +
@@ -561,6 +561,7 @@
   }
 
   function render() {
+    writeURL();
     visibleRows = sortRows(ROWS.filter(matches));
 
     syncSortControls();
@@ -601,7 +602,8 @@
     refreshMenuSummaries();
     applyColumns();
     renderView();
-    writeURL();
+    const latest = $("a.latest");
+    if (latest) latest.href = cardDetailURL(new URL(latest.href).searchParams.get("item"), location.href);
     window.requestAnimationFrame(() => {
       refreshClippedCells();
       refreshLanguageEvidence();
@@ -660,7 +662,7 @@
     const kind = row.errorClass ? displayValue(row.errorClass) : "";
     const label = [row.name, row.setName, row.number, row.languageLabel, category(row), kind,
       ...printingWords(row)].filter(Boolean).join(", ");
-    return '<a class="view-tile" href="card.html?item=' + encodeURIComponent(row.rowId) + '" aria-label="' +
+    return '<a class="view-tile" href="' + escapeHTML(cardDetailURL(row.rowId, location.href)) + '" aria-label="' +
       escapeHTML(label) + '"><span class="view-picture">' + pictureHTML(row) +
       (badge ? '<span class="view-badge ' + badge[0] + '">' + badge[1] + "</span>" : "") +
       '</span><span class="view-caption"><b>' + escapeHTML([row.langCodes[0] || row.languageLabel, kind]
@@ -704,7 +706,7 @@
     binder.spread = Math.min(binder.spread, spreads - 1);
     const page = (cells, n) => '<div class="binder-page" style="grid-template-columns:repeat(' + binder.cols +
       ',minmax(0,1fr))" aria-label="Page ' + n + '">' + cells.map((row) => row
-        ? '<a class="binder-slot" href="card.html?item=' + encodeURIComponent(row.rowId) + '" title="' +
+        ? '<a class="binder-slot" href="' + escapeHTML(cardDetailURL(row.rowId, location.href)) + '" title="' +
           escapeHTML([groupTitle(row), row.languageLabel, ...printingWords(row)].join(" · ")) + '">' + pictureHTML(row) + "</a>"
         : '<span class="binder-slot empty"></span>').join("") + "</div>";
     const [left, right] = binderPages(rows);

@@ -76,7 +76,7 @@ and report the run. Publishing cannot be undone.
   reconciliation. File exact seller and catalogue photographs as numbered specimens with provenance
   and a hash. Illustrator credits read from a retained image alone need no specimen record.
 - Edit `data/`, `templates/` or `site/`. The builder writes `collector_catalogue.json`, `index.html`,
-  `gallery.html`, `snoredex.sqlite` and `snoredex-tracker-template.sqlite`. Change the retained
+  `gallery.html` (legacy redirect), `snoredex.sqlite` and `snoredex-tracker-template.sqlite`. Change the retained
   schema only for a contract change. Owner-only records are listed above.
 - Use the [gallery workflow](verification/GALLERY-WORKFLOW.md) for reviewed image batches. Validate
   data with `python scripts/check.py` and a new rule's negative case with `--selftest`. Run regeneration

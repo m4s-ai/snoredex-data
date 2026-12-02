@@ -3,10 +3,9 @@ from __future__ import annotations
 
 from collections import defaultdict
 from html import escape
-from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urlencode, urlsplit
 
-from gallery_workflow import local_path, require, save, write
+from gallery_workflow import local_path, read, require, save, write
 from test_site import serve_site
 
 VIEWPORTS = {
@@ -17,56 +16,84 @@ VIEWPORTS = {
 
 
 def key_selector(key):
-    require(all(c.isalnum() or c in "-_" for c in key), f"Invalid gallery ID: {key}")
-    return f'[data-card-id="{key}"]'
+    require(all(c.isalnum() or c in "-_" for c in key), f"Invalid card ID: {key}")
+    return f'[href^="card.html?item={key}&"]'
 
 
-def check_image(node, card, artifact):
+def check_image(node, expected, artifact):
     from PIL import Image
 
-    if not card["preview"]:
-        require(node.locator(".gallery-placeholder").count() == 1, f"Missing placeholder: {card['id']}")
+    if not expected:
+        require(node.locator("img:visible").count() == 0, "Unexpected image instead of an image gap.")
         return
     image = node.locator("img")
     image.scroll_into_view_if_needed()
-    source, width, dpr = image.evaluate(
+    source, natural = image.evaluate(
         "async img => { await img.decode(); return "
-        "[img.currentSrc, img.getBoundingClientRect().width, devicePixelRatio]; }")
+        "[img.currentSrc, img.naturalWidth]; }")
     path = unquote(urlsplit(source).path).lstrip("/")
-    declared = {row["path"]: row["width"] for row in card["imageSizes"]}
-    require(path in declared, f"Wrong image shown: {card['id']}")
-    with Image.open(local_path(artifact, path, "images/gallery/")) as decoded:
-        require(decoded.width == declared[path] and decoded.width >= min(card["imageWidth"], width * dpr) - 2,
-                f"Browser selected a low resolution image: {card['id']}")
+    require(path == expected, f"Wrong image shown: {path}, expected {expected}")
+    with Image.open(local_path(artifact, path, "images/")) as decoded:
+        require(natural == decoded.width, f"Browser decoded the wrong image size: {path}")
 
 
-def check_grid(page, cards, keys, artifact):
+def owner_preview(images, posts, prepared):
+    owners = {asset["path"].rsplit("/", 1)[-1].split(".")[0]: asset for asset in images["assets"]
+              if asset["path"].startswith("verification/specimens/") and asset["imageScope"] == "exact-printing"}
+    owner = owners.get((posts or {}).get("specimenId"))
+    if owner and owner.get("preview") and (prepared.get("source"), prepared.get("scope")) != (
+            owner["path"], "exact-printing"):
+        return owner["preview"]
+    return None
+
+
+def detail_image(key, artifact):
+    images = read(artifact / "data/images.json")
+    item = next(row for row in read(artifact / "data/printings.json")["printings"] if row["itemId"] == key)
+    prepared = next((row for row in images["galleryImages"] if row["itemId"] == key), {})
+    posts = next((row for row in read(artifact / "data/social.json") if row["itemId"] == key), None)
+    owner = owner_preview(images, posts, prepared)
+    if owner:
+        return owner, True
+    if prepared.get("images"):
+        return prepared["images"][-1]["path"], prepared["scope"] == "exact-printing"
+    asset = next((row for row in images["assets"] if row["assetId"] == item["imageAssetId"]), {})
+    path = asset.get("preview") or asset.get("path", "")
+    return path if path.startswith("images/") else None, asset.get("imageScope") == "exact-printing"
+
+
+def check_grid(page, origin, cards, rows, keys, artifact):
     for key in keys:
-        card = cards[key]
-        node = page.locator(key_selector(key))
-        check_image(node, card, artifact)
+        page.goto(origin + "/index.html?view=grid")
+        node = page.locator(".view-tile" + key_selector(key))
+        check_image(node, rows[key]["image"], artifact)
+        if not rows[key]["image"]:
+            require(node.locator(".view-placeholder").count() == 1, f"Missing placeholder: {key}")
         node.click()
-        check_image(page.locator("#card-picture"), card, artifact)
-        require(card["number"] in page.locator("#card-facts").inner_text(), f"Wrong details for {key}")
-        note = page.get_by_text("Representative card image", exact=True).count()
-        require(note == int(card["imageScope"] == "representative"), f"Wrong scope label for {key}")
-        page.get_by_role("button", name="Close", exact=True).click()
+        page.wait_for_selector("#card-content:not([hidden])")
+        expected, exact = detail_image(key, artifact)
+        check_image(page.locator("#card-content figure"), expected, artifact)
+        require(cards[key]["number"] in page.locator("#card-facts").inner_text(), f"Wrong details for {key}")
+        require(page.get_by_text("Representative card image", exact=True).count() == int(bool(expected) and not exact),
+                f"Wrong scope label for {key}")
 
 
-def check_binder(page, cards, keys, artifact):
-    page.locator("#binder-toggle").click()
-    for size in (2, 3, 4, 5):
-        for order in ("page", "row"):
-            page.locator("input[name=rows]").fill(str(size))
-            page.locator("input[name=columns]").fill(str(size))
-            page.locator("select[name=order]").select_option(order)
-            page.get_by_role("button", name="Apply layout", exact=True).click()
-            for key in keys:
-                # The main browser suite separately tests the actual paging controls.
-                page.evaluate("(id) => { spread=Math.floor(orderedCards.findIndex(c=>c.id===id)"
-                              "/(2*rows*columns)); render(); }", key)
-                check_image(page.locator(key_selector(key)), cards[key], artifact)
-            require(page.evaluate("document.documentElement.scrollWidth === innerWidth"), "Binder page overflows.")
+def check_binder(page, origin, rows, keys, artifact):
+    for key in keys:
+        row = rows[key]
+        category = "Error" if row["errorClass"] else ("" if row["edition"] == "none" else row["edition"])
+        card = "|".join((row["setGroup"], row["number"], row["name"], category))
+        page.goto(origin + "/index.html?" + urlencode({"view": "binder", "card": card, "language": row["languageLabel"]}))
+        for size in (2, 3, 4, 5):
+            for order in ("page", "row"):
+                page.locator("#binder-rows").fill(str(size))
+                page.locator("#binder-cols").fill(str(size))
+                page.locator("#binder-fill").select_option(order)
+                node = page.locator(".binder-slot" + key_selector(key))
+                while not node.count() and page.locator('[data-spread="1"]').is_enabled():
+                    page.locator('[data-spread="1"]').click()
+                check_image(node, row["image"], artifact)
+                require(page.evaluate("document.documentElement.scrollWidth === innerWidth"), "Binder page overflows.")
 
 
 def by_group(cards):
@@ -89,15 +116,19 @@ def check_page(page, origin, cards, keys, artifact, all_groups):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("response", lambda response: errors.append(f"{response.status}: {response.url}")
             if response.url.startswith(origin + "/") and response.status >= 400 else None)
-    page.goto(origin + "/gallery.html")
-    displayed = page.locator("#gallery-data").evaluate("node => JSON.parse(node.textContent)")
-    require(displayed == list(cards.values()), "Artifact embeds different card data.")
+    page.goto(origin + "/index.html?view=grid")
+    page.wait_for_selector(".view-tile")
+    rows = {row["rowId"]: row for row in page.locator("#data-rows").evaluate("node => JSON.parse(node.textContent)")}
+    expected = {key for key, card in cards.items() if card["kind"] == "verified-printing"}
+    require(set(rows) == expected, "Collection inventory differs from the verified printings.")
     if all_groups:
-        keys_in_dom = page.locator("[data-card-id]").evaluate_all("nodes => nodes.map(node => node.dataset.cardId)")
-        require(set(keys_in_dom) == set(cards) and len(keys_in_dom) == len(cards), "Grid omits or repeats cards.")
-    check_grid(page, cards, keys, artifact)
-    check_binder(page, cards, keys, artifact)
+        shown = page.locator(".view-tile").evaluate_all("nodes => nodes.map(n => new URL(n.href).searchParams.get('item'))")
+        require(set(shown) == expected and len(shown) == len(expected), "Grid omits or repeats printings.")
+    visible = [key for key in keys if key in rows]
+    check_grid(page, origin, cards, rows, visible, artifact)
+    check_binder(page, origin, rows, visible, artifact)
     require(not errors, "Browser errors: " + ", ".join(errors[:5]))
+    return visible
 
 
 def run(artifact, cards, targets, all_groups=False):
@@ -108,10 +139,11 @@ def run(artifact, cards, targets, all_groups=False):
         browser = playwright.chromium.launch()
         for viewport in VIEWPORTS.values():
             page = browser.new_page(**viewport, reduced_motion="reduce")
-            check_page(page, origin, cards, keys, artifact, all_groups)
+            visible = check_page(page, origin, cards, keys, artifact, all_groups)
             page.close()
         browser.close()
-    return {"viewports": list(VIEWPORTS), "cardsCheckedInGridLightboxAndBinder": keys,
+    return {"viewports": list(VIEWPORTS), "cardsCheckedInGridDetailAndBinder": visible,
+            "internalOnlyIds": [key for key in keys if key not in visible],
             "binderLayoutsPerViewport": 8, "fullGridMembershipChecked": all_groups}
 
 

@@ -6,7 +6,6 @@ import argparse
 from collections import Counter
 import hashlib
 import json
-import re
 import sqlite3
 import subprocess
 import sys
@@ -15,6 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from check import carries_location
+from build import card_records, catalogue
 
 ROOT = Path(__file__).resolve().parents[1]
 PHOTO = "verification/specimens/"
@@ -74,15 +74,19 @@ def read_optional(path, default):
 
 
 def gallery_cards(root):
-    html = (root / "gallery.html").read_text(encoding="utf-8")
-    return json.loads(re.search(r'<script\b[^>]*\bid="gallery-data"[^>]*>(.*?)</script>', html, re.S)[1])
+    documents = [read(root / "data" / f"{name}.json")
+                 for name in ("printings", "sets", "images", "evidence", "claims")]
+    document = catalogue(*documents)
+    printings = index(documents[0]["printings"], "itemId")
+    cards, _ = card_records(document, printings, documents[2])
+    return cards
 
 
 def gallery_inventory(root):
     cards = index(gallery_cards(root), "id")
     active = {row["itemId"] for row in read(root / "data/printings.json")["printings"] if row["active"]}
     hypotheses = set(index(read(root / IMAGES)["placeholders"], "id"))
-    require(set(cards) == active | hypotheses, "Generated gallery is stale. Regenerate before inventory.")
+    require(set(cards) == active | hypotheses, "Card inventory differs from the active model.")
     require(not active & hypotheses, "A hypothesis overlaps an active printing.")
     return cards
 
@@ -234,11 +238,18 @@ def check_command(root, *args):
 
 
 def file_artifact(root, artifact):
+    from publish import render_pages, versioned_asset_links
+
     check_command(root, "scripts/publish.py", "--out", artifact)
     check_command(root, "scripts/publish.py", "--out", artifact, "--verify")
+    pages = render_pages(root)
     for path in artifact.rglob("*"):
         if path.is_file() and path.suffix != ".md" and path.name != ".nojekyll":
-            require(path.read_bytes() == (root / path.relative_to(artifact)).read_bytes(),
+            name = path.relative_to(artifact).as_posix()
+            expected = pages[name].encode("utf-8") if name in pages else (root / name).read_bytes()
+            if path.suffix == ".html":
+                expected = versioned_asset_links(expected.decode("utf-8"), artifact).encode("utf-8")
+            require(path.read_bytes() == expected,
                     f"Artifact differs from checkout: {path.name}")
     for db in artifact.glob("*.sqlite"):
         with sqlite3.connect(db.as_uri() + "?mode=ro", uri=True) as connection:
@@ -272,7 +283,8 @@ def gallery_files(root, cards):
 def verification_basis(root):
     paths = sorted((root / "data").glob("*.json"))
     paths += [root / name for name in ("gallery.html", "index.html", "collector_catalogue.json",
-                                       "snoredex.sqlite", "snoredex-tracker-template.sqlite", REGISTER)]
+                                       "card.html", "snoredex.sqlite", "snoredex-tracker-template.sqlite", REGISTER)]
+    paths += sorted((root / "scripts").glob("*.py"))
     paths += sorted(p for p in (root / "site").rglob("*") if p.is_file())
     paths += preview_paths(root)
     return {"head": git(root, "rev-parse", "HEAD").decode().strip(),
@@ -315,6 +327,7 @@ def verify_site(args):
     artifact = root / "_site-gallery-review"
     file_artifact(root, artifact)
     browser = run(artifact, cards, keys, all_groups=args.command == "audit")
+    review_packet(args.report.parent, cards, artifact)
     result = {"basis": before, "roundState": state, "browser": browser, "files": files,
               "photoArchive": git(args.photos, "rev-parse", "refs/remotes/origin/main").decode().strip(),
               "checks": ["regeneration", "original-sha256-and-gps", "artifact-allowlist-and-bytes", "sqlite-quick-check"]}
@@ -323,7 +336,6 @@ def verify_site(args):
         result["roundFiles"] = round_files
     else:
         check_command(root, "verification/test_site.py")
-        review_packet(args.report.parent, cards, artifact)
         result.update(visualAcceptance="pending", physical=sum(c["kind"] != "research-placeholder" for c in cards.values()),
                       hypotheses=[c["id"] for c in cards.values() if c["kind"] == "research-placeholder"],
                       imageNeeds=[c["id"] for c in cards.values() if not c["preview"]])
