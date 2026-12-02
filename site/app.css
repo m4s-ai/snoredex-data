@@ -331,6 +331,52 @@ tr.yearsep td {
   overflow: hidden; padding: 6px 3px 1px; color: var(--muted);
   font-size: 12px; line-height: 1.3; text-align: center; text-overflow: ellipsis; white-space: nowrap;
 }
+/* Collection views (UI audit phase 5, #1304) */
+.language-legend[hidden], .tableframe[hidden], .collection-view[hidden] { display: none; }
+.view-switch { display: inline-flex; margin-top: 10px; border: 1.5px solid var(--accent); border-radius: 8px; overflow: hidden; }
+.view-switch button { border: 0; background: var(--bg); color: var(--accent); padding: 6px 14px; font: inherit; font-weight: 650; cursor: pointer; }
+.view-switch button + button { border-left: 1.5px solid var(--accent); }
+.view-switch button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
+.collection-view { margin-top: 10px; }
+.view-group { margin-bottom: 22px; }
+.view-group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding-bottom: 4px; margin-bottom: 10px; border-bottom: 2px solid var(--brand); }
+.view-group-head h3 { margin: 0; font-size: 17px; }
+.view-group-head span { color: var(--muted); font-size: 13px; }
+.view-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.view-tile { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none; background: var(--bg); }
+.view-tile:hover { border-color: var(--accent); }
+.view-picture { position: relative; display: block; }
+.view-picture img, .view-placeholder, .binder-slot img { display: block; width: 100%; aspect-ratio: 63 / 88; object-fit: contain; border-radius: 5px; }
+.view-placeholder { display: grid; place-content: center; gap: 2px; text-align: center; font-size: 12px; color: var(--muted);
+  border: 1px dashed var(--line); background: repeating-linear-gradient(135deg, var(--brand-soft) 0 10px, var(--bg) 10px 20px); }
+.view-placeholder strong { color: var(--fg); }
+.view-badge { position: absolute; left: 6px; bottom: 6px; padding: 1px 7px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+.view-badge.owner { background: var(--brand); color: var(--brand-ink); }
+.view-badge.reference { background: var(--cream); color: #3d3417; border: 1px solid rgba(0, 0, 0, .15); }
+.view-caption { font-size: 12.5px; line-height: 1.35; }
+.view-caption b { display: block; font-size: 13px; }
+.binder-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 12px; font-size: 14px; }
+.binder-bar input { width: 56px; }
+.binder-bar input, .binder-bar select, .binder-bar button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--control-line); border-radius: 6px; padding: 4px 8px; }
+.binder-bar button { cursor: pointer; }
+.binder-presets { display: inline-flex; gap: 4px; }
+.binder-presets button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.binder-spread { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.binder-page { display: grid; gap: 8px; align-content: start; padding: 12px; border-radius: 12px; background: var(--brand-soft); }
+.binder-slot { display: block; }
+.binder-slot.empty { aspect-ratio: 63 / 88; border: 1.5px dashed var(--line); border-radius: 5px; }
+.matrix-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+.matrix { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+.matrix th, .matrix td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: center; }
+.matrix thead th { position: sticky; top: 0; background: var(--panel); font-size: 12px; }
+.matrix th[scope="row"] { text-align: left; font-weight: 500; white-space: nowrap; }
+.matrix th[scope="row"] small { margin-left: 6px; color: var(--muted); }
+.matrix-hit { min-width: 30px; padding: 2px 6px; border: 1.5px solid var(--confirmed); border-radius: 6px; background: var(--bg);
+  color: var(--confirmed); font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+.matrix-gap { color: var(--muted); }
+.matrix-legend { color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) { .binder-spread { grid-template-columns: 1fr; } }
+
 /* Columns the reader switched off in the Columns menu. The phone card layout picks its own cells. */
 @media (min-width: 481px) {
   .hide-col-expansion .col-expansion, .hide-col-rarity .col-rarity, .hide-col-artist .col-artist,
@@ -404,6 +450,7 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
 .rowdetail-list dt { color: var(--muted); font-weight: 600; }
 .rowdetail-list dd { margin: 0; white-space: normal; overflow-wrap: anywhere; }
 .mobile-sort { display: none; }
+.mobile-sort.is-shown { display: flex; align-items: flex-end; gap: 8px; margin-top: 10px; }
 
 @media (max-width: 720px) {
   .wrap { padding: 0 10px 48px; }
@@ -514,6 +561,7 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
 
 @media print {
   @page { size: A4; margin: 12mm; }
+  .tableframe[hidden] { display: block !important; }
 
   :root {
     color-scheme: light;
@@ -525,7 +573,7 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
 
   /* ponytail: print is a seven-column summary; use TSV for the full matrix.
    * Add a dedicated print layout only if a full paper audit is needed. */
-  header.masthead, main > section:not(#collection), .controls, details,
+  header.masthead, main > section:not(#collection), .controls, details, .collection-view, .view-switch,
   .card-preview, .lang-evidence-popover, .language-legend,
   .secondary, td.img, th.img,
   .col-more, tr.rowdetail { display: none !important; }

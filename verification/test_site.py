@@ -519,6 +519,94 @@ def main() -> int:
         page.wait_for_timeout(120)
         check("reset restores the default columns", "cols=" not in page.url, page.url[-90:])
 
+        # --- UI audit phase 5 (#1304): list, grid, binder and matrix share one filtered row set ---
+        views = browser.new_page(viewport={"width": 1440, "height": 900})
+        base = url.split("?", 1)[0].split("#", 1)[0]
+        views.goto(base + "?q=jungle&view=grid")
+        views.wait_for_selector(".view-group")
+        grid = views.evaluate("""() => {
+          const rows = new Map(JSON.parse(document.getElementById('data-rows').textContent).map((r) => [r.rowId, r]));
+          return [...document.querySelectorAll('.view-group')].map((group) => ({
+            title: group.querySelector('h3').textContent,
+            languages: [...group.querySelectorAll('.view-tile')].map((tile) =>
+              rows.get(decodeURIComponent(tile.getAttribute('href').split('item=')[1])).languageLabel),
+          }));
+        }""")
+        titles = [group["title"] for group in grid]
+        jungle = [t for t in titles if "Jungle 11/64" in t]
+        check("the grid groups each card by 1st Edition, Unlimited and Error, in that order",
+              jungle == ["Snorlax · Jungle 11/64 · 1st Edition", "Snorlax · Jungle 11/64 · Unlimited",
+                         "Snorlax · Jungle 11/64 · Error"], str(titles))
+        # Codex finding on #1309: printings sharing image and finish must still read apart (sv2a 143 ZH-T).
+        views.goto(base + "?q=143%2F165&view=grid")
+        views.wait_for_selector(".view-tile")
+        twins = views.evaluate("""() => [...document.querySelectorAll('.view-tile')]
+          .filter((tile) => tile.getAttribute('aria-label').includes('Chinese (Traditional)'))
+          .map((tile) => [tile.getAttribute('aria-label'), tile.querySelector('.view-caption').textContent])""")
+        check("grid tiles of one card and language read apart by pattern and marking",
+              len(twins) >= 2 and len({label for label, _ in twins}) == len(twins)
+              and len({caption for _, caption in twins}) == len(twins), str(twins))
+        views.goto(base + "?q=jungle&view=grid")
+        views.wait_for_selector(".view-group")
+        check("every grid group lists its languages in the owner order",
+              all(in_owner_order(group["languages"]) for group in grid), str(grid[:3]))
+        views.click('.view-switch button[data-view="matrix"]')
+        header = views.locator(".matrix thead th").all_inner_texts()[1:]
+        # Codex finding on #1309: SM-P 1 also matched no. 297 by substring; a cell lists exactly its own count.
+        views.goto(base + "?q=sm-p&view=matrix")
+        views.wait_for_selector(".matrix-hit")
+        hit = views.locator(".matrix-hit").first
+        hit_language = hit.get_attribute("data-language")
+        hit_count = int(hit.inner_text())
+        hit.click()
+        views.wait_for_timeout(150)
+        listed = views.evaluate("""() => [...document.querySelectorAll('#rows tr:not(.yearsep) .col-language')]
+          .map((cell) => cell.textContent)""")
+        code_order = ["JA", "EN", "DE", "IT", "FR", "ES", "ES-LA", "PT", "KO", "ZH-T", "ZH-S", "TH", "ID", "RU", "PL", "NL"]
+        check("matrix columns follow the owner language order and a number lists exactly its printings",
+              [c for c in code_order if c in header] == header and "view=" not in views.url
+              and len(listed) == hit_count and set(listed) == {hit_language}, f"{header} {listed} {views.url[-80:]}")
+        # Codex finding on #1309: other active filters stay; LC 64/110 EN non-holo counts 1, not 2.
+        views.goto(base + "?setCode=LC&finish=non-holo&view=matrix")
+        views.wait_for_selector(".matrix-hit")
+        kept_hit = views.locator('.matrix-hit[data-language="English"]').first
+        kept_count = int(kept_hit.inner_text())
+        kept_hit.click()
+        views.wait_for_timeout(150)
+        kept_rows = views.locator("#rows tr:not(.yearsep) .col-language").count()
+        check("a matrix drill-down keeps the other active filters",
+              kept_rows == kept_count == 1 and "finish=non-holo" in views.url, f"{kept_rows} vs {kept_count}")
+        views.goto(base + "?view=binder")
+        views.wait_for_selector(".binder-page")
+        views.click('button[data-preset="4"]')
+        slots = views.evaluate("document.querySelectorAll('.binder-page')[0].children.length")
+        views.fill("#binder-rows", "2")
+        views.fill("#binder-cols", "6")
+        views.select_option("#binder-fill", "row")
+        views.wait_for_timeout(150)
+        free = views.evaluate("document.querySelectorAll('.binder-page')[0].children.length")
+        check("the binder offers 3×3 to 5×5 presets, free rows and columns and a fill order",
+              slots == 16 and free == 12 and "view=binder" in views.url, f"preset={slots} free={free}")
+        # Codex finding on #1309: a spread with empty slots must keep its controls while they are edited.
+        views.goto(base + "?q=hungry&view=binder")
+        views.wait_for_selector(".binder-page")
+        views.fill("#binder-rows", "2")
+        views.locator("#binder-cols").focus()
+        kept = views.evaluate("document.activeElement && document.activeElement.id")
+        check("editing a sparse binder keeps keyboard focus in its controls", kept == "binder-cols", str(kept))
+        views.goto(base + "?view=grid")
+        views.wait_for_selector(".view-group")
+        # Codex finding on #1309: without table headers the views keep a sort control at every width.
+        views.select_option("#mobile-sort-key", "name")
+        views.wait_for_timeout(150)
+        check("grid, binder and matrix keep a sort control above the phone breakpoint",
+              views.locator("#collection-mobile-sort").is_visible() and "sort=name" in views.url, views.url[-60:])
+        views.emulate_media(media="print")
+        printed = views.evaluate("getComputedStyle(document.querySelector('#collection-table-frame')).display")
+        views.emulate_media(media="screen")
+        check("printing from another view still prints the list", printed != "none", printed)
+        views.close()
+
         # --- UI audit phase 6 (#1304): identity, latest owner photo, designed placeholders ---
         identity = page.evaluate("""() => ({
           word: document.querySelector('.masthead h1.wordmark')?.textContent.replace(/ +/g, ' ').trim(),
@@ -964,7 +1052,7 @@ def main() -> int:
               and all(t == "Japanese" for t in page.locator("#rows .col-language").all_text_contents()))
         choose(page, "language", [])
         for query in ("lang=JA:1", "langMin=1", "variantName=WEST", "unknown=1", "language=Unknown",
-                      "sort=language:wrong", "language=Japanese&unknown=1", "yearFrom=0000"):
+                      "sort=language:wrong", "language=Japanese&unknown=1", "yearFrom=0000", "view=carousel"):
             page.goto(url.split("?", 1)[0].split("#", 1)[0] + "?" + query)
             page.wait_for_selector("#rows .col-language")
             check("invalid link resets: " + query, "?" not in page.url

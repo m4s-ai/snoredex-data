@@ -104,7 +104,7 @@
     ["size", "col-size", "Size"], ["distribution", "col-distribution", "Distribution"],
     ["evidence", "col-evidence", "Evidence"]];
   const DEFAULT_COLUMNS = ["setName", "rarity", "artist", "pattern", "marking"];
-  const state = { q: "", yearFrom: "", yearTo: "", cols: DEFAULT_COLUMNS.slice(),
+  const state = { q: "", yearFrom: "", yearTo: "", cols: DEFAULT_COLUMNS.slice(), view: "list", card: "",
     ...Object.fromEntries(MULTI.map((field) => [field, []])) };
 
   const valuesOrNone = (values) => values && values.length ? values : ["—"];
@@ -113,7 +113,7 @@
     dateStatus: (r) => [r.dateStatus],
     setCode: (r) => [r.setGroup],
     setName: (r) => [r.setName],
-    edition: (r) => [r.edition],
+    edition: (r) => [r.errorClass ? "Error" : r.edition],
     language: (r) => [r.languageLabel],
     rarity: (r) => [r.rarity || "—"],
     artist: (r) => [r.artist || "—"],
@@ -127,6 +127,7 @@
   };
 
   function matches(row, skipField) {
+    if (state.card && cardKey(row) !== state.card) return false;
     if (state.q) {
       const needle = state.q.toLowerCase();
       if (!row.search.includes(needle)) return false;
@@ -155,6 +156,8 @@
     });
     if (sortKey !== "release" || sortDir !== 1) params.set("sort", `${sortKey}:${sortDir > 0 ? "a" : "d"}`);
     if (state.cols.join("~") !== DEFAULT_COLUMNS.join("~")) params.set("cols", state.cols.join("~") || "none");
+    if (state.view !== "list") params.set("view", state.view);
+    if (state.card) params.set("card", state.card);
     const query = params.toString();
     const url = window.location.pathname + (query ? "?" + query : "") + window.location.hash;
     window.history.replaceState(null, "", url);
@@ -162,11 +165,13 @@
 
   function readURL() {
     const params = new URLSearchParams(window.location.search);
-    const allowed = new Set(["q", "yearFrom", "yearTo", "sort", "cols", ...MULTI]);
+    const allowed = new Set(["q", "yearFrom", "yearTo", "sort", "cols", "view", "card", ...MULTI]);
     const columnKeys = OPTIONAL_COLUMNS.map(([key]) => key);
     const invalid = [...params].some(([key, value]) => {
       if (!allowed.has(key) || params.getAll(key).length !== 1) return true;
       if (MULTI.includes(key)) return value.split("~").some(v => !distinct(ROW_FIELD[key]).includes(v));
+      if (key === "view") return !VIEWS.includes(value);
+      if (key === "card") return !ROWS.some((row) => cardKey(row) === value);
       if (key === "cols") return value !== "none" && value.split("~").some((v) => !columnKeys.includes(v));
       if (key === "sort") {
         const parts = value.split(":");
@@ -185,6 +190,8 @@
     state.q = params.get("q") || "";
     MULTI.forEach(f => { state[f] = (params.get(f) || "").split("~").filter(Boolean); });
     ["yearFrom", "yearTo"].forEach(f => { state[f] = params.get(f) || ""; });
+    state.view = params.get("view") || "list";
+    state.card = params.get("card") || "";
     if (params.has("cols")) {
       const shown = params.get("cols").split("~");
       state.cols = columnKeys.filter((key) => shown.includes(key));
@@ -212,6 +219,7 @@
     if (field === "finish") return finishLabel(value);
     if (field === "pattern") return patternLabel(value);
     if (field === "edition" && value === "none") return "No edition mark";
+    if (field === "edition" && value === "Error") return "Error and test prints";
     return TOKEN_FIELDS.has(field) ? displayValue(value) : value;
   }
 
@@ -353,6 +361,8 @@
     $("#reset").addEventListener("click", () => {
       MULTI.forEach((f) => { state[f] = []; });
       state.cols = DEFAULT_COLUMNS.slice();
+      state.view = "list";
+      state.card = "";
       state.q = ""; state.yearFrom = ""; state.yearTo = "";
       sortKey = "release"; sortDir = 1;
       syncControls();
@@ -417,6 +427,8 @@
     });
     if (state.yearFrom) add("from " + state.yearFrom, () => { state.yearFrom = ""; });
     if (state.yearTo) add("to " + state.yearTo, () => { state.yearTo = ""; });
+    const card = state.card && ROWS.find((row) => cardKey(row) === state.card);
+    if (card) add("card: " + groupTitle(card), () => { state.card = ""; });
   }
 
 
@@ -588,6 +600,7 @@
     refreshFacetCounts();
     refreshMenuSummaries();
     applyColumns();
+    renderView();
     writeURL();
     window.requestAnimationFrame(() => {
       refreshClippedCells();
@@ -596,6 +609,211 @@
     });
   }
 
+
+
+  // --- Collection views (UI audit phase 5, #1304): the one filtered, sorted row set as a list, a
+  // grid grouped by card, a binder or a card × language matrix. ---
+  const VIEWS = ["list", "grid", "binder", "matrix"];
+  // An error or test print is its own collecting category beside 1st Edition and Unlimited, whatever
+  // edition mark it carries (owner, 2026-12-02).
+  const CATEGORY_RANK = { "1st Edition": 0, Unlimited: 1, Error: 2 };
+  const category = (row) => row.errorClass ? "Error" : (row.edition === "none" ? "" : row.edition);
+  const categoryRank = (row) => CATEGORY_RANK[category(row)] ?? 3;
+  // One card in one category: the identity of a grid group, a matrix row and a matrix drill-down.
+  const cardKey = (row) => [row.setGroup, row.number, row.name, category(row)].join("|");
+  // The owner's language order first, then the category, then the catalogue order.
+  const byLanguage = (a, b) => a.languageOrder - b.languageOrder || categoryRank(a) - categoryRank(b) || a.order - b.order;
+  const binder = { rows: 3, cols: 3, fill: "page", spread: 0 };
+
+  // One group per card and category; a card's categories stay together where the card first appears.
+  function cardGroups(rows) {
+    const groups = new Map();
+    rows.forEach((row) => {
+      const key = cardKey(row);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(row);
+    });
+    const first = new Map();
+    const card = (key) => key.split("|").slice(0, 3).join("|");
+    [...groups.keys()].forEach((key, index) => { if (!first.has(card(key))) first.set(card(key), index); });
+    return [...groups.entries()]
+      .sort(([a, x], [b, y]) => first.get(card(a)) - first.get(card(b)) || categoryRank(x[0]) - categoryRank(y[0]))
+      .map(([, members]) => members.slice().sort(byLanguage));
+  }
+
+  const BADGES = { owner: ["owner", "Owner photo"], reference: ["reference", "Reference image"] };
+  const codeAndNumber = (row) => [row.printedSetCode || row.setCode, row.number].filter(Boolean).join(" ");
+
+  function pictureHTML(row) {
+    if (row.image) return '<img loading="lazy" src="' + escapeHTML(row.image) + '" alt="">';
+    return '<span class="view-placeholder"><strong>' + escapeHTML(codeAndNumber(row)) + "</strong><span>" +
+      escapeHTML(row.languageLabel) + "</span><span>No image yet</span></span>";
+  }
+
+  // What tells printings of one card and language apart: finish, foil pattern and markings. Two
+  // printings can share a reference image and finish family (sv2a 143 Master Ball / Poké Ball).
+  const printingWords = (row) => [row.finishes.map(finishLabel).join(" / ") || "Finish pending",
+    ...row.patterns.map(patternLabel), ...row.markings];
+
+  function tileHTML(row) {
+    const badge = BADGES[row.imageKind];
+    const kind = row.errorClass ? displayValue(row.errorClass) : "";
+    const label = [row.name, row.setName, row.number, row.languageLabel, category(row), kind,
+      ...printingWords(row)].filter(Boolean).join(", ");
+    return '<a class="view-tile" href="card.html?item=' + encodeURIComponent(row.rowId) + '" aria-label="' +
+      escapeHTML(label) + '"><span class="view-picture">' + pictureHTML(row) +
+      (badge ? '<span class="view-badge ' + badge[0] + '">' + badge[1] + "</span>" : "") +
+      '</span><span class="view-caption"><b>' + escapeHTML([row.langCodes[0] || row.languageLabel, kind]
+        .filter(Boolean).join(" · ")) + "</b>" + escapeHTML([row.errorClass ? row.edition : "",
+        ...printingWords(row)].filter((v) => v && v !== "none").join(" · ")) +
+      "</span></a>";
+  }
+
+  function groupTitle(row) {
+    return [row.name, [row.setName, row.number].filter(Boolean).join(" "), category(row)].filter(Boolean).join(" · ");
+  }
+
+  function gridHTML(rows) {
+    return cardGroups(rows).map((members) => {
+      const row = members[0];
+      const meta = [codeAndNumber(row), row.artist, row.dateSort.slice(0, 4),
+        members.length + (members.length === 1 ? " printing" : " printings")].filter(Boolean).join(" · ");
+      return '<section class="view-group"><div class="view-group-head"><h3>' + escapeHTML(groupTitle(row)) +
+        "</h3><span>" + escapeHTML(meta) + '</span></div><div class="view-tiles">' +
+        members.map(tileHTML).join("") + "</div></section>";
+    }).join("");
+  }
+
+  // "Page by page" fills the left page, then the right; "Across both pages" fills each row over both.
+  function binderPages(rows) {
+    const per = binder.rows * binder.cols;
+    const chunk = rows.slice(binder.spread * per * 2, (binder.spread + 1) * per * 2);
+    const side = (n) => binder.fill === "page" ? chunk.slice(n * per, (n + 1) * per)
+      : Array.from({ length: binder.rows }, (_, r) => {
+        const start = r * binder.cols * 2 + n * binder.cols;
+        const cells = chunk.slice(start, start + binder.cols);
+        return cells.concat(Array(binder.cols - cells.length).fill(null));
+      }).flat();
+    return [side(0), side(1)].map((cells) => Array.from({ length: per }, (_, i) => cells[i] || null));
+  }
+
+  // A binder fills in the grid's order: card by card, each card's printings in the owner's language order.
+  function binderHTML(ordered) {
+    const rows = cardGroups(ordered).flat();
+    const spreads = Math.max(1, Math.ceil(rows.length / (binder.rows * binder.cols * 2)));
+    binder.spread = Math.min(binder.spread, spreads - 1);
+    const page = (cells, n) => '<div class="binder-page" style="grid-template-columns:repeat(' + binder.cols +
+      ',minmax(0,1fr))" aria-label="Page ' + n + '">' + cells.map((row) => row
+        ? '<a class="binder-slot" href="card.html?item=' + encodeURIComponent(row.rowId) + '" title="' +
+          escapeHTML([groupTitle(row), row.languageLabel, ...printingWords(row)].join(" · ")) + '">' + pictureHTML(row) + "</a>"
+        : '<span class="binder-slot empty"></span>').join("") + "</div>";
+    const [left, right] = binderPages(rows);
+    return '<div class="binder-spread" data-spreads="' + spreads + '">' + page(left, binder.spread * 2 + 1) +
+      page(right, binder.spread * 2 + 2) + "</div>";
+  }
+
+  // The binder's controls are drawn once and kept, so typing rows then columns never loses focus;
+  // only the pages and the position redraw.
+  function binderBarHTML() {
+    const preset = (n) => '<button type="button" data-preset="' + n + '">' + n + "×" + n + "</button>";
+    return '<div class="binder-bar"><span class="binder-presets">' + [3, 4, 5].map(preset).join("") + "</span>" +
+      '<label>Rows <input id="binder-rows" type="number" min="1" max="8" value="' + binder.rows + '"></label>' +
+      '<label>Columns <input id="binder-cols" type="number" min="1" max="8" value="' + binder.cols + '"></label>' +
+      '<label>Fill order <select id="binder-fill"><option value="page"' + (binder.fill === "page" ? " selected" : "") +
+      '>Page by page</option><option value="row"' + (binder.fill === "row" ? " selected" : "") +
+      ">Across both pages</option></select></label>" +
+      '<button type="button" data-spread="-1">Previous</button><output id="binder-where" aria-live="polite"></output>' +
+      '<button type="button" data-spread="1">Next</button></div><div class="binder-pages"></div>';
+  }
+
+  function renderBinder(box) {
+    if (!box.querySelector(".binder-bar")) box.innerHTML = binderBarHTML();
+    $(".binder-pages", box).innerHTML = binderHTML(visibleRows);
+    $$("[data-preset]", box).forEach((button) => button.setAttribute("aria-pressed",
+      String(binder.rows === Number(button.dataset.preset) && binder.cols === binder.rows)));
+    $("#binder-rows").value = binder.rows;
+    $("#binder-cols").value = binder.cols;
+    $("#binder-fill").value = binder.fill;
+    $("#binder-where").textContent = "Spread " + (binder.spread + 1) + " of " + $(".binder-spread", box).dataset.spreads;
+  }
+
+  function matrixHTML(rows) {
+    const languages = [...new Map(rows.slice().sort(byLanguage).map((row) => [row.languageLabel, row])).values()];
+    const head = '<tr><th scope="col">Card</th>' + languages.map((row) => '<th scope="col" title="' +
+      escapeHTML(row.languageLabel) + '">' + escapeHTML(row.langCodes[0] || row.languageLabel) + "</th>").join("") + "</tr>";
+    const body = cardGroups(rows).map((members) => {
+      const row = members[0];
+      return '<tr><th scope="row">' + escapeHTML(groupTitle(row)) + "<small>" + escapeHTML(row.dateSort.slice(0, 4)) +
+        "</small></th>" + languages.map((language) => {
+          const hits = members.filter((member) => member.languageLabel === language.languageLabel);
+          return hits.length ? '<td><button type="button" class="matrix-hit" data-row="' + escapeHTML(row.rowId) +
+            '" data-language="' + escapeHTML(language.languageLabel) + '" aria-label="' + escapeHTML(groupTitle(row) +
+            ", " + language.languageLabel + ": " + hits.length) + '">' + hits.length + "</button></td>"
+            : '<td class="matrix-gap" title="No evidence yet">·</td>';
+        }).join("") + "</tr>";
+    }).join("");
+    return '<div class="matrix-wrap" tabindex="0"><table class="matrix"><thead>' + head + "</thead><tbody>" + body +
+      '</tbody></table></div><p class="matrix-legend">One row per card and category (1st Edition, Unlimited, Error). ' +
+      "A number counts documented printings; select it to list them. · means no evidence yet, never that a " +
+      "printing does not exist.</p>";
+  }
+
+  function renderView() {
+    const list = state.view === "list";
+    $("#collection-table-frame").hidden = !list;
+    $("#collection-table-legend").hidden = !list;
+    // Grid, binder and matrix have no column headers to sort by; the standalone sort control stands in.
+    $("#collection-mobile-sort").classList.toggle("is-shown", !list);
+    $$(".view-switch button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.view === state.view)));
+    const box = $("#collection-view");
+    box.hidden = list;
+    if (box.dataset.view !== state.view) box.innerHTML = "";
+    box.dataset.view = state.view;
+    if (list) return;
+    if (!visibleRows.length) {
+      box.innerHTML = '<p class="empty">No rows match these filters. Use <strong>Reset all</strong> to start over.</p>';
+    } else if (state.view === "binder") {
+      if (box.querySelector(":scope > p.empty")) box.innerHTML = "";
+      renderBinder(box);
+    } else {
+      box.innerHTML = (state.view === "grid" ? gridHTML : matrixHTML)(visibleRows);
+    }
+  }
+
+  // A matrix number lists exactly the printings it counted: every active filter stays, narrowed to the
+  // cell's card and category and its language.
+  function showMatrixCell(button) {
+    const row = ROWS.find((entry) => entry.rowId === button.dataset.row);
+    state.language = [button.dataset.language];
+    state.card = cardKey(row);
+    state.view = "list";
+    syncControls();
+  }
+
+  function initViews() {
+    $(".view-switch").addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-view]");
+      if (!button) return;
+      state.view = button.dataset.view;
+      render();
+    });
+    const box = $("#collection-view");
+    box.addEventListener("click", (event) => {
+      const target = event.target.closest("button[data-preset], button[data-spread], button.matrix-hit");
+      if (!target) return;
+      if (target.dataset.preset) Object.assign(binder, { rows: Number(target.dataset.preset), cols: Number(target.dataset.preset), spread: 0 });
+      else if (target.dataset.spread) binder.spread = Math.max(0, binder.spread + Number(target.dataset.spread));
+      else showMatrixCell(target);
+      render();
+    });
+    box.addEventListener("change", (event) => {
+      if (!event.target.closest(".binder-bar")) return;
+      const clamp = (value) => Math.min(8, Math.max(1, Math.round(Number(value)) || 1));
+      Object.assign(binder, { rows: clamp($("#binder-rows").value), cols: clamp($("#binder-cols").value),
+        fill: $("#binder-fill").value, spread: 0 });
+      render();
+    });
+  }
 
   let refreshClippedCells = () => {};
 
@@ -961,6 +1179,7 @@
 
   initSectionNav();
   initRowDetails();
+  initViews();
   initExport();
   readURL();
   buildControls();
