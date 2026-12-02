@@ -69,6 +69,9 @@
         <fieldset id="column-choices"><legend>Show columns</legend></fieldset>
       </details>
     </div>
+    <div class="view-switch" role="group" aria-label="View">
+      <button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="grid" aria-pressed="false">Grid</button><button type="button" data-view="binder" aria-pressed="false">Binder</button><button type="button" data-view="matrix" aria-pressed="false">Matrix</button>
+    </div>
     <div class="facet-bar">
       <details class="facet-menu"><summary data-label="Language">Language</summary><fieldset class="facet" id="f-language"><legend class="sr">Language</legend></fieldset></details>
       <details class="facet-menu"><summary data-label="Set">Set</summary><fieldset class="facet" id="f-setCode"><legend class="sr">Set</legend></fieldset></details>
@@ -116,6 +119,7 @@
       </table>
     </div>
   </div>
+  <div class="collection-view" id="collection-view" hidden></div>
 </section>
 
 <section id="about">

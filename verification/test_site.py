@@ -519,6 +519,51 @@ def main() -> int:
         page.wait_for_timeout(120)
         check("reset restores the default columns", "cols=" not in page.url, page.url[-90:])
 
+        # --- UI audit phase 5 (#1304): list, grid, binder and matrix share one filtered row set ---
+        views = browser.new_page(viewport={"width": 1440, "height": 900})
+        base = url.split("?", 1)[0].split("#", 1)[0]
+        views.goto(base + "?q=jungle&view=grid")
+        views.wait_for_selector(".view-group")
+        grid = views.evaluate("""() => {
+          const rows = new Map(JSON.parse(document.getElementById('data-rows').textContent).map((r) => [r.rowId, r]));
+          return [...document.querySelectorAll('.view-group')].map((group) => ({
+            title: group.querySelector('h3').textContent,
+            languages: [...group.querySelectorAll('.view-tile')].map((tile) =>
+              rows.get(decodeURIComponent(tile.getAttribute('href').split('item=')[1])).languageLabel),
+          }));
+        }""")
+        titles = [group["title"] for group in grid]
+        jungle = [t for t in titles if "Jungle 11/64" in t]
+        check("the grid groups each card by 1st Edition, Unlimited and Error, in that order",
+              jungle == ["Snorlax · Jungle 11/64 · 1st Edition", "Snorlax · Jungle 11/64 · Unlimited",
+                         "Snorlax · Jungle 11/64 · Error"], str(titles))
+        check("every grid group lists its languages in the owner order",
+              all(in_owner_order(group["languages"]) for group in grid), str(grid[:3]))
+        views.click('.view-switch button[data-view="matrix"]')
+        header = views.locator(".matrix thead th").all_inner_texts()[1:]
+        hit = views.locator(".matrix-hit").first
+        hit_language = hit.get_attribute("data-language")
+        hit.click()
+        views.wait_for_timeout(150)
+        listed = views.evaluate("""() => [...document.querySelectorAll('#rows tr:not(.yearsep) .col-language')]
+          .map((cell) => cell.textContent)""")
+        code_order = ["JA", "EN", "DE", "IT", "FR", "ES", "ES-LA", "PT", "KO", "ZH-T", "ZH-S", "TH", "ID", "RU", "PL", "NL"]
+        check("matrix columns follow the owner language order and a number lists exactly its printings",
+              [c for c in code_order if c in header] == header and "view=" not in views.url
+              and listed and set(listed) == {hit_language}, f"{header} {listed} {views.url[-80:]}")
+        views.goto(base + "?view=binder")
+        views.wait_for_selector(".binder-page")
+        views.click('button[data-preset="4"]')
+        slots = views.evaluate("document.querySelectorAll('.binder-page')[0].children.length")
+        views.fill("#binder-rows", "2")
+        views.fill("#binder-cols", "6")
+        views.select_option("#binder-fill", "row")
+        views.wait_for_timeout(150)
+        free = views.evaluate("document.querySelectorAll('.binder-page')[0].children.length")
+        check("the binder offers 3×3 to 5×5 presets, free rows and columns and a fill order",
+              slots == 16 and free == 12 and "view=binder" in views.url, f"preset={slots} free={free}")
+        views.close()
+
         # --- UI audit phase 6 (#1304): identity, latest owner photo, designed placeholders ---
         identity = page.evaluate("""() => ({
           word: document.querySelector('.masthead h1.wordmark')?.textContent.replace(/ +/g, ' ').trim(),
@@ -964,7 +1009,7 @@ def main() -> int:
               and all(t == "Japanese" for t in page.locator("#rows .col-language").all_text_contents()))
         choose(page, "language", [])
         for query in ("lang=JA:1", "langMin=1", "variantName=WEST", "unknown=1", "language=Unknown",
-                      "sort=language:wrong", "language=Japanese&unknown=1", "yearFrom=0000"):
+                      "sort=language:wrong", "language=Japanese&unknown=1", "yearFrom=0000", "view=carousel"):
             page.goto(url.split("?", 1)[0].split("#", 1)[0] + "?" + query)
             page.wait_for_selector("#rows .col-language")
             check("invalid link resets: " + query, "?" not in page.url

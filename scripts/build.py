@@ -449,6 +449,14 @@ def set_fields(item: dict, edition: dict, local_set: dict, related: dict) -> dic
             "relatedSets": related.get(item["localSetId"], [])}
 
 
+def image_kind(item: dict, asset: dict) -> str:
+    """What a row's image shows, for the grid's badges: the exact printing or only a reference picture.
+    index_page() upgrades an owner's own photograph to "owner"."""
+    if item["imageScope"] == "exact-printing":
+        return "exact"
+    return "reference" if row_image(asset) else "none"
+
+
 def table_row(item: dict, localization: dict, printing: dict, asset: dict, grades: dict, providers: dict,
               order: int, sets: dict) -> dict:
     language = {"LATAM": "Spanish (Latin America)"}.get(localization["locality"], localization["language"])
@@ -471,6 +479,9 @@ def table_row(item: dict, localization: dict, printing: dict, asset: dict, grade
         "edition": edition_label(item),
         "dateSort": date_sort, "dateDisplay": display, "dateStatus": date_status,
         "dateSource": grades["dateSource"], "image": row_image(asset),
+        "imageKind": image_kind(item, asset),
+        # An error or test print is its own collecting category beside 1st Edition and Unlimited (owner, 2026-12-02).
+        "errorClass": item.get("errorClass"),
         "finishes": finishes, "technicalFinishes": technical,
         "finishDisplay": [{"label": FINISH_LABEL[f], "status": shown.get(f, "pending")}
                           for f in ("non-holo", "holo", "reverse-holo") if f in finishes],
@@ -738,6 +749,9 @@ def open_claims_note(count: int) -> str:
 def index_page(rows: list, generated: str, counts: dict, owner_items: dict) -> str:
     languages = [{"code": code, "name": name} for name, code in LANG_CODE.items()]
     research = [(len(rows), "current confirmed physical printings")] + [(counts[key], label) for key, label in STAT_LABELS]
+    for row in rows:
+        if row["rowId"] in owner_items:
+            row["imageKind"] = "owner"
     return render(INDEX_TEMPLATE.read_text(encoding="utf-8"), {
         "header": INDEX_HEADER, "headline": stats_html(headline_stats(rows, owner_items)),
         "latest": latest_photo_html(rows, owner_items),
