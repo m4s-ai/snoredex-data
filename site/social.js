@@ -97,6 +97,18 @@ function displayValue(value) {
     ? value[0].toUpperCase() + value.slice(1).replace(/-/g, " ") : value);
 }
 
+// The facts of one printing as [label, value] pairs, in the order every detail view shows them.
+// Empty values are left out rather than shown as a dash.
+function cardFacts(card) {
+  return [
+    ["Set", card.set], ["Set code / number", card.code], ["Language", card.language],
+    ["Release", card.release], ["Edition", card.edition], ["Finish", displayValue(card.finish)],
+    ["Foil pattern", displayValue(card.foilPattern)], ["Rarity", card.rarity], ["Artist", card.artist],
+    ["Stamp / marking", card.markings], ["Distribution", card.distribution],
+    ["Card size", displayValue(card.cardSize)], ["Evidence status", card.status],
+  ].filter(([, value]) => value && value !== "unknown");
+}
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 // "5 Mar 1997", "Mar 1997" or "1997" by recorded precision; "≈" marks an approximate date.
