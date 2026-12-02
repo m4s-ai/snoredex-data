@@ -519,6 +519,36 @@ def main() -> int:
         page.wait_for_timeout(120)
         check("reset restores the default columns", "cols=" not in page.url, page.url[-90:])
 
+        # --- UI audit phase 6 (#1304): identity, latest owner photo, designed placeholders ---
+        identity = page.evaluate("""() => ({
+          word: document.querySelector('.masthead h1.wordmark')?.textContent.replace(/ +/g, ' ').trim(),
+          latest: document.querySelector('.masthead a.latest')?.getAttribute('href'),
+          photo: document.querySelector('.masthead a.latest img')?.getAttribute('src'),
+        })""")
+        page.locator('#section-nav-list a[href="gallery.html"]').focus()
+        page.keyboard.press("Shift+Tab")  # keyboard modality, so :focus-visible applies as for a reader
+        focus_ring = page.evaluate("""() => ({
+          visible: document.activeElement.matches(':focus-visible'),
+          ring: getComputedStyle(document.activeElement).outlineColor,
+          band: getComputedStyle(document.querySelector('header.masthead')).backgroundColor,
+        })""")
+        page.evaluate("document.activeElement.blur()")
+        check("keyboard focus in the petrol masthead stands out (WCAG 2.2 non-text contrast 3:1)",
+              focus_ring["visible"] and contrast_ratio(focus_ring["ring"], focus_ring["band"]) >= 3, str(focus_ring))
+        check("the masthead carries the wordmark and links the newest owner photo to its card page",
+              (identity["word"] or "").startswith("ZzSnoredex") and (identity["latest"] or "").startswith("card.html?item=")
+              and (identity["photo"] or "").startswith("images/previews/SPEC-"), str(identity))
+        gallery_view = browser.new_page()
+        gallery_view.goto(url.split("?", 1)[0].split("#", 1)[0].rsplit("/", 1)[0] + "/gallery.html")
+        gallery_view.wait_for_selector(".gallery-card")
+        stand_in = gallery_view.evaluate("""() => {
+          const box = document.querySelector('.gallery-card .gallery-placeholder');
+          return box ? [...box.children].map((child) => child.textContent) : null;
+        }""")
+        gallery_view.close()
+        check("a gallery card without an image names its code, number and language",
+              bool(stand_in) and len(stand_in) == 3 and stand_in[0] and stand_in[2] == "No image yet", str(stand_in))
+
         # --- UI audit phase 4 (#1304): one card detail view ---
         card_href = page.locator("#rows tr:not(.yearsep) .col-card a.card-link").first.get_attribute("href")
         detail = browser.new_page()
@@ -1284,18 +1314,27 @@ def main() -> int:
             return cell ? getComputedStyle(cell).display !== 'none' : null;
           };
           return {
-            core: ['td.img', '.col-card', '.col-set', '.col-number', '.col-language',
-                   '.col-finish', '.col-evidence:not(.is-usual)'].map(shown),
+            // Phase 6 (#1304): the card names its expansion and edition beside the code.
+            core: ['td.img', '.col-card', '.col-set', '.col-number', '.col-language', '.col-expansion',
+                   '.col-edition', '.col-finish', '.col-evidence:not(.is-usual)'].map(shown),
             // Owner, 2026-12-02: evidence shows only where it departs from the usual case.
             usualHidden: [...document.querySelectorAll('#rows td.col-evidence.is-usual')]
               .every((cell) => getComputedStyle(cell).display === 'none'),
-            withdrawn: ['.col-release', '.col-expansion', '.col-rarity', '.col-artist',
-                        '.col-edition', '.col-pattern', '.col-marking', '.col-marking-role',
+            withdrawn: ['.col-release', '.col-rarity', '.col-artist',
+                        '.col-pattern', '.col-marking', '.col-marking-role',
                         '.col-size', '.col-distribution'].map(shown),
             more: shown('.col-more'),
             detailRows: document.querySelectorAll('#rows tr.rowdetail').length,
           };
         }""")
+        tap_target = page.evaluate("""() => {
+          const card = document.querySelector('#rows tr:not(.yearsep):not(.rowdetail)');
+          const box = card.getBoundingClientRect();
+          const hit = document.elementFromPoint(box.right - 12, box.top + box.height / 2);
+          return hit && hit.closest('a.card-link') ? hit.closest('a.card-link').getAttribute('href') : null;
+        }""")
+        check("a mobile card opens its card page from anywhere on the card",
+              (tap_target or "").startswith("card.html?item="), str(tap_target))
         check("mobile cards keep only the core identity and evidence cells",
               all(narrow_columns["core"]) and narrow_columns["usualHidden"] and not any(narrow_columns["withdrawn"])
               and narrow_columns["more"], str(narrow_columns))

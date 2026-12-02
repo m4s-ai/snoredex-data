@@ -87,13 +87,19 @@
 
 .gallery-placeholder {
   display: grid;
-  place-items: center;
+  place-content: center;
+  gap: .2rem;
   padding: .35rem;
   height: 100%;
+  aspect-ratio: 63 / 88;
   color: var(--muted);
   font-size: .8rem;
   text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: .45rem;
+  background: repeating-linear-gradient(135deg, var(--brand-soft) 0 10px, var(--bg) 10px 20px);
 }
+.gallery-placeholder strong { color: var(--fg); }
 
 .gallery-caption {
   position: absolute;

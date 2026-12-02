@@ -9,13 +9,18 @@
   --line: #c5ccd4;
   --control-line: #7a8491;
   --panel: #f4f6f8;
-  --accent: #1856a3;
+  --accent: #1d5a65;
   --confirmed: #137044;
   --marketplace: #765100;
   --pending: #59636f;
   --contradicted: #9f2222;
   --chip: #e3e8ee;
   --focus: #0b57b5;
+  /* Identity: petrol from Snorlax's body, cream from its belly. Chrome only; status keeps its colours. */
+  --brand: #1d5a65;
+  --brand-ink: #ffffff;
+  --brand-soft: #e3eef0;
+  --cream: #f2e6c8;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -27,13 +32,17 @@
     --line: #3d4652;
     --control-line: #6e7886;
     --panel: #191f27;
-    --accent: #8ab4ff;
+    --accent: #9fd3dc;
     --confirmed: #6ee7a8;
     --marketplace: #ffd166;
     --pending: #c4cbd4;
     --contradicted: #ff8b8e;
     --chip: #29313c;
     --focus: #8ab4ff;
+    --brand: #133f47;
+    --brand-ink: #f2e6c8;
+    --brand-soft: #1b3036;
+    --cream: #f2e6c8;
   }
 }
 
@@ -55,9 +64,25 @@ summary:focus-visible {
 
 .wrap { max-width: 192rem; margin: 0 auto; padding: 0 clamp(10px, 1.35vw, 26px) 64px; }
 
-header.masthead { border-bottom: 1px solid var(--line); background: var(--panel); }
+header.masthead { border-bottom: 1px solid var(--line); background: var(--brand); color: var(--brand-ink); }
 header.masthead .wrap { padding-top: 20px; padding-bottom: 0; }
-.masthead-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.masthead-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+header.masthead a { color: inherit; }
+/* The focus colour is chosen for light surfaces; on the petrol band it would vanish (about 1.1:1). */
+header.masthead :focus-visible { outline-color: var(--cream); }
+header.masthead .tagline { color: inherit; opacity: .92; }
+header.masthead .stat .k { color: inherit; opacity: .85; }
+.wordmark { display: flex; align-items: center; gap: 10px; text-transform: uppercase; letter-spacing: .05em;
+  font-stretch: condensed; font-weight: 800; font-size: 28px; }
+.mark { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 9px; flex: none;
+  background: var(--cream); color: #1d5a65; font-size: 18px; letter-spacing: 0; text-transform: none; }
+.latest { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center; flex: 0 1 320px;
+  padding: 10px 14px 10px 10px; border-radius: 12px; background: rgba(0, 0, 0, .18); text-decoration: none; }
+.latest img { width: 84px; border-radius: 6px; display: block; }
+.latest small { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.latest strong { display: block; }
+.latest:hover strong { text-decoration: underline; }
+@media (max-width: 720px) { .masthead-row { flex-direction: column; align-items: stretch; } .latest { flex-basis: auto; } }
 .masthead-copy { min-width: 0; }
 h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
 .tagline { color: var(--muted); margin: 0 0 14px; max-width: 68ch; }
@@ -65,10 +90,10 @@ nav.sections details > ul { display: flex; flex-wrap: wrap; gap: 4px; list-style
 nav.sections summary { list-style: none; }
 nav.sections summary::-webkit-details-marker { display: none; }
 nav.sections a {
-  display: block; padding: 8px 12px; text-decoration: none; color: var(--fg);
+  display: block; padding: 8px 12px; text-decoration: none; color: inherit;
   border-bottom: 2px solid transparent; font-weight: 500;
 }
-nav.sections a:hover { border-bottom-color: var(--accent); }
+nav.sections a:hover { border-bottom-color: var(--cream); }
 
 /* Overflow navigation (#123). Native details keeps the links available without JavaScript and
  * supplies the compact disclosure on narrow screens. */
@@ -431,15 +456,22 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
     grid-template-columns: 50px minmax(0, auto) minmax(0, 1fr);
     grid-template-areas:
       "image card card"
+      "image expansion expansion"
       "image set number"
-      "language language language"
+      "language language edition"
       "finish finish finish"
       "evidence evidence evidence"
       "more more more";
     gap: 3px 8px; margin: 0 0 10px; padding: 10px;
-    border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; background: var(--bg); position: relative;
   }
   #rows > tr:not(.yearsep):not(.rowdetail):hover { background: var(--panel); }
+  #rows .col-expansion { display: block; grid-area: expansion; color: var(--muted); }
+  #rows .col-edition { display: block; grid-area: edition; margin-top: 4px; text-align: right; color: var(--muted); }
+  #rows .col-edition[title="No edition mark"] { visibility: hidden; }
+  /* The card name's link covers the card; the image, language, Info controls stay above it. */
+  #rows .card-link::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
+  #rows .card-preview-trigger, #rows .lang-evidence-trigger, #rows .rowmore { position: relative; z-index: 1; }
   #rows > tr:not(.yearsep):not(.rowdetail) > td {
     padding: 0; border: 0; white-space: normal; background: transparent;
   }

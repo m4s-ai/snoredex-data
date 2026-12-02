@@ -54,9 +54,17 @@ function linkItem(label, href) {
   return item;
 }
 
+// A card-shaped stand-in that still says which printing this is.
+function placeholder(card) {
+  const box = element("span", "", "gallery-placeholder");
+  box.append(element("strong", [card.printedSetCode || card.setCode, card.number].filter(Boolean).join(" ")),
+    element("span", card.language), element("span", "No image yet"));
+  return box;
+}
+
 function picture(card, detail = false) {
   const path = detail ? card.preview : card.thumbnail;
-  if (!path) return element("span", "Image unavailable", "gallery-placeholder");
+  if (!path) return placeholder(card);
   const image = element("img");
   image.alt = detail ? card.name : "";
   image.decoding = "async";
@@ -71,7 +79,7 @@ function picture(card, detail = false) {
   }
   if (!detail) image.loading = "lazy";
   image.addEventListener("error", () => {
-    image.replaceWith(element("span", "Image unavailable", "gallery-placeholder"));
+    image.replaceWith(placeholder(card));
   });
   image.src = path;
   return image;

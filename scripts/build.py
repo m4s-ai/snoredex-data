@@ -688,15 +688,31 @@ def stats_html(stats: list) -> str:
                    for n, k in stats)
 
 
-def owner_photo_items(document: dict, images: dict) -> set:
-    """Items whose shown image is a photograph of a card the collection owner holds."""
+def owner_photo_items(document: dict, images: dict) -> dict:
+    """Items whose shown image is a photograph of a card the collection owner holds, each with the
+    (recordedAt, specimenId) of that photograph, so the newest one can head the page."""
     specimens = json.loads(SPECIMENS.read_text(encoding="utf-8"))["specimens"]
-    owned = {SPECIMEN_DIR + row["photograph"] for row in specimens if row["heldBy"] == "collection owner" and row["photograph"]}
-    shown = {asset["assetId"] for asset in images["assets"] if asset["path"] in owned}
-    return {item["itemId"] for item in document["items"] if item["imageAssetId"] in shown}
+    owned = {SPECIMEN_DIR + row["photograph"]: (row["recordedAt"], row["specimenId"])
+             for row in specimens if row["heldBy"] == "collection owner" and row["photograph"]}
+    shown = {asset["assetId"]: owned[asset["path"]] for asset in images["assets"] if asset["path"] in owned}
+    return {item["itemId"]: shown[item["imageAssetId"]] for item in document["items"]
+            if item["imageAssetId"] in shown}
 
 
-def headline_stats(rows: list, owner_items: set) -> list:
+def latest_photo_html(rows: list, owner_items: dict) -> str:
+    """The newest owner photograph among the table's printings, linked to its card page."""
+    photographed = [row for row in rows if row["rowId"] in owner_items and row.get("image")]
+    if not photographed:
+        return ""
+    row = max(photographed, key=lambda row: owner_items[row["rowId"]])
+    where = " · ".join(filter(None, (row["setName"], row["number"], row["languageLabel"])))
+    return (f'<a class="latest" href="card.html?item={html.escape(row["rowId"])}">'
+            f'<img src="{html.escape(row["image"])}" alt="{html.escape("Owner photo: " + row["name"] + ", " + where)}">'
+            f'<span><small>Latest owner photo</small><strong>{html.escape(row["name"])}</strong>'
+            f'{html.escape(where)}</span></a>')
+
+
+def headline_stats(rows: list, owner_items: dict) -> list:
     """The three figures in the page header (owner, 2026-12-02): printings, languages, owner photos."""
     return [(len(rows), "printings"), (len({row["languageLabel"] for row in rows}), "languages"),
             (sum(row["rowId"] in owner_items for row in rows), "owner photos")]
@@ -719,11 +735,12 @@ def open_claims_note(count: int) -> str:
             f"universe, not a count of undiscovered local printings.</li>" if count else "")
 
 
-def index_page(rows: list, generated: str, counts: dict, owner_items: set) -> str:
+def index_page(rows: list, generated: str, counts: dict, owner_items: dict) -> str:
     languages = [{"code": code, "name": name} for name, code in LANG_CODE.items()]
     research = [(len(rows), "current confirmed physical printings")] + [(counts[key], label) for key, label in STAT_LABELS]
     return render(INDEX_TEMPLATE.read_text(encoding="utf-8"), {
         "header": INDEX_HEADER, "headline": stats_html(headline_stats(rows, owner_items)),
+        "latest": latest_photo_html(rows, owner_items),
         "stats": stats_html(research),
         "needs_evidence": counts["languageClaimsNeedingEvidence"],
         "open_claims_note": open_claims_note(counts["openLegacyClaims"]),
