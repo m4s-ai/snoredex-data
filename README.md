@@ -78,6 +78,14 @@ pushes to `main` include the fetched permanent PR heads, and Pages keeps the ful
 L4 gate and artifact approval. The complete selftest suite also runs weekly. The history scanner
 reuses immutable blob results by matching-policy fingerprint, independently of comments and cache code.
 
+Three versions stay apart. The catalogue contract (`collector_catalogue.json` `schemaVersion`)
+changes only with an incompatible field or identity change. The site's major version
+(`SITE_VERSION` in `scripts/build.py`, shown in the footer) is raised by hand for a redesign of the
+public site, and that publish is tagged `v<N>`. Each deploy itself is identified by
+`collector_deployment.json` (commit and time, shown in the footer on Pages). `scripts/publish.py`
+stamps every `site/` stylesheet and script link with its content digest, so a browser never pairs a
+new page with a cached asset from the previous deploy.
+
 `comparison.html` is a local maintainer tool, linked from no page and never published to Pages
 (owner decision, 2026-12-01). It reads a pinned CardCorpus snapshot (`site/cardcorpus-snorlax.json`) and makes no
 external requests; `python scripts/cardcorpus_snapshot.py` refreshes the snapshot over the network.

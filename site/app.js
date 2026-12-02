@@ -1177,6 +1177,14 @@
   }
 
 
+  // The deploy manifest exists only on the published Pages site (a local copy would log a 404); it
+  // names the published commit and time.
+  if (location.hostname.endsWith(".github.io")) fetch("collector_deployment.json").then((response) => response.ok ? response.json() : null).then((deploy) => {
+    if (!deploy) return;
+    $("#deployed").textContent = " · published " + String(deploy.publishedAt).slice(0, 10) +
+      " from commit " + String(deploy.artifactCommit).slice(0, 7);
+  }).catch(() => {});
+
   initSectionNav();
   initRowDetails();
   initViews();

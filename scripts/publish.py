@@ -13,6 +13,7 @@ public site by omission.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import posixpath
 import re
@@ -33,6 +34,11 @@ GALLERY_DIR = "images/gallery/"
 # the repository itself. Anything present in the artifact keeps its relative link and stays
 # browsable offline.
 MARKDOWN_LINK = re.compile(r'(\]\()([^)\s]+)(\))')
+# Pages lets browsers keep a file for ten minutes. Without a per-content name a browser pairs a
+# freshly deployed page with the previous deploy's stylesheet or script (seen after #1309), so each
+# site/ asset link carries the first characters of its file's SHA-256.
+ASSET_LINK = re.compile(r'((?:href|src)=")(site/[\w.-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?(")')
+ASSET_DIGEST = 10
 
 # Exact files. Each is here because the site links to it or a reader needs it.
 FILES = [
@@ -178,6 +184,30 @@ def relink_markdown(text: str, source: str, published: set[str]) -> str:
     return MARKDOWN_LINK.sub(replace, text)
 
 
+def asset_version(out: Path, asset: str) -> str:
+    return hashlib.sha256((out / asset).read_bytes()).hexdigest()[:ASSET_DIGEST]
+
+
+def version_assets(out: Path) -> None:
+    """Stamp every site/ stylesheet and script link in the published pages with its content digest."""
+    for page in out.glob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        stamped = ASSET_LINK.sub(lambda m: f"{m.group(1)}{m.group(2)}?v={asset_version(out, m.group(2))}{m.group(3)}", text)
+        if stamped != text:
+            page.write_text(stamped, encoding="utf-8", newline="\n")
+
+
+def stale_asset_links(out: Path) -> list[str]:
+    """A site/ asset link without the digest of the published file would let browsers mix deploys."""
+    problems = []
+    for page in sorted(out.glob("*.html")):
+        for match in re.finditer(r'(?:href|src)="(site/[\w.-]+\.(?:css|js))(?:\?v=([0-9a-f]+))?"', page.read_text(encoding="utf-8")):
+            asset, digest = match.groups()
+            if (out / asset).is_file() and digest != asset_version(out, asset):
+                problems.append(f"{page.name} links {asset} without its current content digest")
+    return problems
+
+
 def build(out: Path) -> None:
     out = validate_output(out)
     pages = render_pages(ROOT)
@@ -199,6 +229,7 @@ def build(out: Path) -> None:
         target = out / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8", newline="\n")
+    version_assets(out)
     # Pages serves Jekyll by default, which would skip files beginning with an underscore.
     (out / ".nojekyll").write_text("", encoding="utf-8", newline="\n")
 
@@ -270,7 +301,7 @@ def verify(out: Path) -> int:
     allowed = set(collect()) | pages.keys() | {".nojekyll"}
     allowed.update(name for name in RUNTIME_FILES if (out / name).is_file())
     present, problems = allowlist_problems(out, allowed)
-    problems += link_problems(out) + verify_card_outputs(out, pages)
+    problems += link_problems(out) + verify_card_outputs(out, pages) + stale_asset_links(out)
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     problems += size_problems(size)
 
