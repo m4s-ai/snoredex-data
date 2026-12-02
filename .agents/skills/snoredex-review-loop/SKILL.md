@@ -62,7 +62,7 @@ Repeat until a round finds nothing.
      those checks beside it. While a fix is still being made, `python scripts/check.py`
      alone is the quick check.
    - `python verification/test_site.py`, if page code changed
-   - the inbox suites the change reaches (`verification/photo_inbox/README.md`, *Check*), if it touches
+   - the inbox suites the change reaches ([inbox checks](../../../verification/photo_inbox/OPERATIONS.md#check)), if it touches
      the photo inbox, intake or the Instagram exporter
 5. **Commit and push.**
    - The commit message names the root cause.

@@ -1,6 +1,8 @@
 <!-- doc: role=bounded follow-up research for Thai issue 262; stage=reference -->
 # Issue #262: further web research, 2026-09-15
 
+[Efour thread 48232](#efour-thread-48232) · [Thai MA4: rarity versus physical properties](#thai-ma4-rarity-versus-physical-properties) · [TCG Collector source assessment](#tcg-collector-source-assessment)
+
 Research supplement to draft PR #383. No canonical claims or candidate statuses are changed by this packet. The draft remains at 13/28 gap-free releases; 15 releases still have unresolved fields. Search results are leads, not proof of physical finish. Failed access and unsuccessful searches are not evidence of absence.
 
 ## Most useful leads
@@ -67,3 +69,64 @@ The owner-requested [survey beyond Thai](../multilang-setlists-20260915/README.m
 ## Further Thai search
 
 The [next Thai pass](../issue-262-thai-further-20260915/README.md) adds the overlooked official-PDF candidate **AS5a 117/184 RR**, bringing the Thai PDF candidate queue to five. AS5D 118/169 and AS5a 222/184 remain text-only leads. Both official name-search pages and all 26 detail records were read; seven inspected image artifacts retain the new candidate, exact Shiny/MA6/MA3 depictions and the online s8b number discrepancy. Physical-finish gaps remain unchanged.
+
+
+## Efour thread 48232
+
+Reviewed 2026-09-15: https://www.elitefourum.com/t/48232
+
+The May 2024 discussion supplies a historical regional set-mapping chart (retained with capture metadata), a community assertion about Thai/Indonesian 151 lacking ReverseHolo, and a VMAX Climax packaging caveat. These are research leads, not admitted finish confirmations. It predates MA4 and cannot resolve its finish rules.
+
+Jihuanshe was already documented as app-only in `verification/FINISH_SOURCES.md`; its current homepage still offers app downloads, not an inspectable card list. No new canonical data or gap closure.
+
+## Thai MA4: rarity versus physical properties
+
+Research date: 2026-09-15. Manual web search and page reading only. No new canonical confirmation, specimen admission or set-wide finish rule.
+
+### Findings
+
+The official Thai MA4 announcement specifies 123 base designs plus special cards, five randomly assorted cards per booster and the 2026-03-20 release. It does not provide a rarity-to-finish specification:
+https://asia.pokemon-card.com/th/archives/7073/
+
+The Thai set checklist distinguishes C, U, R, RR, AR, SR, SAR and MUR. Its entries identify rarity, not a physical finish:
+https://thaipkmn.shop/en/catalogue/?pct_set_id=1328
+
+| Rarity | MA4-specific information found | Evidential limit |
+|---|---|---|
+| C / U | Checklist explicitly labels Common and Uncommon. Snorlax 091 is C. | No applicable statement found establishing all C/U as NonHolo. This unsuccessful search is not evidence that foil variants do not exist. |
+| R | Thai retailer explicitly groups MA4 cards as R (Foil); another seller identifies 123/123 as R-Foil. | Positive seller descriptions, not an inspected specimen or exhaustive print specification. Exact foil pattern remains unresolved. |
+| RR | Thai Mega Emboar ex 028/123 listing explicitly states Double Rare and Holo. | Applies to the offered card; not proof of every RR's exact surface or texture. |
+| AR | Thai Probopass 139/123 and Raticate 146/123 offers explicitly state Full Art Holo. | Seller evidence for examples; no set-wide claim that every AR is untextured. |
+| SR | Thai checklist includes 148–168/123 as SR. | No sufficiently clear Thai MA4-specific texture specification found. Do not import Japanese properties automatically. |
+| SAR | Thai checklist includes 169–179/123 as SAR. | Special Art classification established at checklist level; physical texture not independently established in this pass. |
+| MUR | Thai 180/123 listing explicitly describes Gold; checklist places 180–181/123 in MUR. | Gold description for 180 only; exact material, foil pattern and embossing not verified. |
+
+Direct seller sources (titles and item details read through the web search/page tool; original photographs not inspected in this pass):
+
+- R selection: https://shopee.co.th/product/700293252/53757696784
+- Rocky F Energy 123/123 R-Foil: https://shopee.co.th/product/136710401/54508293636
+- Boss's Orders 117/123 R-Foil/SD: https://shopee.co.th/product/136710401/55657750901 — mixed product options; do not conflate deck and booster prints.
+- RR Mega Emboar ex 028/123 Holo: https://www.ebay.com.au/itm/287428809670
+- AR Probopass 139/123 Full Art Holo: https://www.ebay.com/itm/287464763179
+- AR Raticate 146/123 Full Art Holo: https://www.ebay.com/itm/278186651439
+- MUR Mega Charizard Y ex 180/123 Gold: https://shopee.co.th/product/72518048/26744416914
+- SR/SAR/MUR numbering checklist: https://krystalkollectz.com/blogs/news/void-blast-pokemon-card-list-thai
+
+Excluded as internally conflicting: https://www.ebay.com/itm/298277035603 . Title identifies Thai MA4 Mightyena 142/123 AR, but structured fields instead identify Japanese Start Deck 100, 753/742 and Common. Its Holofoil field cannot establish an AR or C rule for Thai MA4.
+
+Additional primary observation lead: https://www.manypocket.net/articles/pokemon-tcg-void-blast-24-packs/ reports a personal opening of 24 Thai boosters (73 C, 36 U, 4 R, 4 RR, 2 AR, 1 SR). This is one sample, not guaranteed pull rates or a finish matrix. The indexed article names video qS1FnphK6YE; its video frames were not inspected. Direct page opening failed, but its indexed article text was readable.
+
+### Consequence for issue #262
+
+The set research strengthens R/RR/AR foil leads but does not supply the missing positive evidence for Snorlax MA4 091/123 NonHolo. Keep C rarity and physical finish separate. Do not assert that MA4 lacks reverse, mirror, Poké Ball or Master Ball variants merely because no qualifying result was found.
+
+## TCG Collector source assessment
+
+Reviewed 2026-09-15 through its public documentation. Useful as a secondary discovery and corroboration source, not an automatic physical-finish confirmation for Thai MA4. No canonical claims changed.
+
+- Published source overview: https://tcgcollector.notion.site/Card-data-sources-1684eff5c17f8066935dc7ade438a6cb . It names official Pokemon sources, Bulbapedia, Pokumon and others, but does not identify a dedicated Thai source scope. This does not prove Thai cards are absent.
+- Contribution workflow: https://tcgcollector.notion.site/Contribute-to-the-card-database-1684eff5c17f80d9899ec0e38100f043 . Contributors coordinate work and use documented resource formats.
+- Mapping limitations: https://cli.docs.tcgcollector.com/pokemon-tcg/applying-a-mapping/issues-and-limitations/ . The mapping command can copy generic standard/parallel variants and defaults to Standard Set when no variants can be assigned. This documents a tool behavior, not proof that a specific live entry was generated incorrectly.
+- Pricing limitations: https://tcgcollector.notion.site/Frequently-asked-questions-1684eff5c17f80dd8bf4c86edde0a6fe . Its stated collection valuation excludes card language and condition, and can substitute the most common variant price when a variant price is unavailable.
+
+For #262, require an exact Thai set/number and check what supports the claimed physical finish. A language selector or generic Standard Set field alone does not establish MA4 091/123 NonHolo. Do not treat sources shared with our existing evidence as independent corroboration without checking provenance.

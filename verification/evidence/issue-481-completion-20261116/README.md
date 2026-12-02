@@ -11,4 +11,19 @@ The merged rounds05–20 checkpoint recorded source decisions and canonical inte
 
 `language-metadata-audit.json` records correction of26 new intake records whose helper selected the set-code segment instead of the language segment. All83 intake sources in rounds12–20 now pass an independent language/target/asset-prefix check. Original bytes and finish/ownership assertions are unchanged. All88 prepared source instances retain native face width up to1200px; the round preparation records carry reproducible pixel and encoding proof.
 
-The checkpoint through round 20 was merged as PR593 (147a388d). Work resumed on a new branch from main 28c6e3f1. Rounds 21 through 42 add 314 gallery associations (26 exact, 288 representative) and document 120 image needs. The gallery now has images for 724 of 940 active physical items. All 42 fixed rounds have been reviewed. See progress.json for current counts and [image-needs.json](image-needs.json) for the remaining card photographs, the research hypotheses and the artwork groups covered by #482.
+The checkpoint through round 20 was merged as PR593 (147a388d). Work resumed on a new branch from main 28c6e3f1. Rounds 21 through 42 add 314 gallery associations (26 exact, 288 representative) and document 120 image needs. At that checkpoint the gallery had images for 724 of 940 active physical items. All 42 fixed rounds have been reviewed. See [progress.json](progress.json) for the frozen counts and [image-needs.json](image-needs.json) for the remaining card photographs, the research hypotheses and the artwork groups covered by #482.
+
+## Round records
+
+Use the range links for the original round narratives. The later packets record their decisions and validation as JSON.
+
+| Rounds | Decisions and evidence |
+|---|---|
+| 01–04 | [Round notes and source packets](rounds-01-04.md) |
+| 05–10 | [Round notes and source packets](rounds-05-10.md) |
+| 11–16 | [Round notes and source packets](rounds-11-16.md) |
+| 17–26 | [Round notes and source packets](rounds-17-26.md) |
+| 27–30 | [27](../issue-481-gallery-gap-27-20261116/source-review.json) · [28](../issue-481-gallery-gap-28-20261116/source-review.json) · [29](../issue-481-gallery-gap-29-20261116/source-review.json) · [30](../issue-481-gallery-gap-30-20261116/source-review.json) |
+| 31–34 | [31](../issue-481-gallery-gap-31-20261116/source-review.json) · [32](../issue-481-gallery-gap-32-20261116/source-review.json) · [33](../issue-481-gallery-gap-33-20261116/source-review.json) · [34](../issue-481-gallery-gap-34-20261116/source-review.json) |
+| 35–38 | [35](../issue-481-gallery-gap-35-20261116/source-review.json) · [36](../issue-481-gallery-gap-36-20261116/source-review.json) · [37](../issue-481-gallery-gap-37-20261116/source-review.json) · [38](../issue-481-gallery-gap-38-20261116/source-review.json) |
+| 39–42 | [39](../issue-481-gallery-gap-39-20261116/source-review.json) · [40](../issue-481-gallery-gap-40-20261116/source-review.json) · [41](../issue-481-gallery-gap-41-20261116/source-review.json) · [42](../issue-481-gallery-gap-42-20261116/source-review.json) |

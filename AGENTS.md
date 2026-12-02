@@ -5,21 +5,11 @@ shim (`@AGENTS.md`) for Claude Code; other runtimes read this file directly. Nev
 into the shim. This file is loaded on every task: keep it short, and put task detail into the
 skill or document that owns it.
 
-## What this project is
+## Project scope
 
-A catalogue of physical Snorlax Pokémon TCG printings, each confirmed by positive evidence. It
-started from a **legacy Cardmarket-derived candidate universe** captured on 2026-07-21; that
-immutable boundary is recorded in [`legacy-cardmarket-baseline.json`](legacy-cardmarket-baseline.json).
-Source-first admissions sit beside it with explicit source and locality gaps. Neither claims
-all-locality completeness.
-
-The verification layer exists because Cardmarket's language filter reports **marketplace
-availability, not a print manifest**, and it over-claims. The worked example is `KSS 26`:
-advertised in 17 languages, physically confirmed in far fewer; its Spanish version is digital-only.
-Every language claim therefore needs positive evidence beyond the marketplace filter.
-
-The owner (`Scarrty` in git, `M4S.Collection` as licensor) directs scope and supplies physical
-specimens. Owner statements are authoritative but are still graded explicitly as evidence.
+Snoredex records physical Snorlax printings supported by positive evidence. The 2026-07-21 legacy
+Cardmarket baseline is frozen. Source-first records extend coverage. The owner directs scope and
+supplies specimens. Read the [catalogue overview](README.md) before changing any part of it.
 
 ## Read before you act
 
@@ -29,7 +19,7 @@ specimens. Owner statements are authoritative but are still graded explicitly as
 | [`METHODOLOGY.md`](METHODOLOGY.md) | adding or changing any confirmation, contradiction, finish or source; it holds the evidence ladder and the source techniques |
 | [`DATA-GUIDE.md`](DATA-GUIDE.md) | reading or changing a field in `data/` |
 | [`DATABASE.md`](DATABASE.md) | touching `snoredex.sqlite`, `templates/schema.sql` or the tracker |
-| [`verification/photo_inbox/README.md`](verification/photo_inbox/README.md) | touching the photo inbox, its image (`docker/`) or the intake |
+| [`verification/photo_inbox/README.md`](verification/photo_inbox/README.md) | changing the owner workflow; read [Operations](verification/photo_inbox/OPERATIONS.md) for `docker/`, intake and tests |
 
 Priorities live in the issue tracker. Pick the matching skill in `.agents/skills/` by its
 description; skill discovery and instruction loading differ per runtime, so read the skill
@@ -72,159 +62,25 @@ needs no second local history audit after the push; CI audits the published refs
 `verification/publication_gate.py` and the recorded approvals; afterwards check the deployed page
 and report the run. Publishing cannot be undone.
 
-## Non-negotiable rules
+## Evidence and generated files
 
-1. **A Cardmarket catalogue claim is not evidence; a retained card image can be.** Language
-   filters, offers and counts are tier-5 `cardmarket` context, never localized-card verification.
-   An exact product image or seller photo is tier 2 (`cardmarket-product-image`,
-   `cardmarket-listing-photo`) only when the inspected card face itself establishes the claimed
-   property — not tier 1, because the card cannot be re-examined and metadata may be wrong. File it
-   as a `SPEC-nnnn` record in `verification/specimens.json` with provenance and the image's SHA-256,
-   the image itself in the photo repository, never a bare link: listings change. An illustrator
-   credit read from a retained product image attests the artwork and needs no SPEC record. There is
-   no open Cardmarket API; the rolling ~55-request quota returns HTTP 429.
-2. **Grade every source.** `providerId` names it, `corroborated` says whether a second provider
-   agreed, and `data/evidence.json` `providers` ranks each provider by `authorityTier`. Tiers 1-3
-   grade external evidence, strongest first; tier 5 marks what is **not** external evidence. There
-   is deliberately no tier 4. A single non-URL source may confirm a unit: an owner attestation or an
-   inspected specimen alone, because the owner holds those cards and no database records them.
-
-   **"E3" enforces *checkable or strong*, not tier alone.** It fails only when an uncorroborated
-   resolved claim has no `sourceUrl` *and* its provider is below tier 2. A tier-3 page with a URL
-   may carry a claim by itself; never report a lone tier-3 source as a violation, and never state
-   the tiers more strictly than the check enforces. Prefer corroboration where it exists; it
-   usually does not.
-
-   **Grade a claim by what it rests on, never by the strongest thing beside it.** `providerId` is
-   the source the claim would fall over without; corroboration from a neighbouring unit belongs in
-   `evidence`, and `corroborated` means a second provider agreed about *this* unit. The check.py
-   rules "S13: sourceRef holds a reference or nothing" and "S14: specimen authority cites a
-   specimen" hold that line.
-
-   **Source-backed is a field-level claim.** Preserve the exact source-native value and qualified
-   identity the evidence states. A normalized id must exist in its registry; when no reviewed
-   mapping exists, keep the native value and leave the normalized id null. Source silence creates
-   no positive field, and a legacy marketplace value is only a fallback when no source-backed value
-   exists. Retrieval and assertion dates come from the supporting observation, never from a reused
-   default.
-3. **Never contradict on bare absence.** A source that fails to list a printing has a gap; it has
-   not proved the printing does not exist. Official Pokémon sources confirm only the releases they
-   name for the matching language and region. An exact positive card row remains evidence for that
-   card even when the archive is not historically complete; missing rows, fields, pages and results
-   stay unknown. An absence argument once produced a false contradiction (`XY-P 149`) that had to
-   be reverted.
-4. **Only a collection-owner adjudication settles an absence.** No external source can. Converging
-   evidence from dependable sources is *Indizien*: the material the owner weighs. Adjudications live
-   in `verification/owner_adjudications.json` and are never attributed to a single provider. No
-   provider record may set `supportsAbsence` to anything but false or list `absenceScopes` (check.py
-   rule "E9"), and `not-printed` exists only where a claim cites an owner adjudication (rule
-   "rule 4").
-
-   **The finish layer has the same mechanism.** An owner `finishDecisions` entry **closes a list
-   and never asserts a finish**: it names exactly the finishes the evidence already found and never
-   applies to a unit with no printings (check.py rule "E13"). TCGdex `true` confirms a printing;
-   `false` does not refute one. Only the owner overrules a positive flag, through
-   `rejectedFinishes`. **`not-printed` means no regular release**; a proof or error card does not
-   falsify it.
-5. **`pending` means not yet established, never proven absent.** In the data, the site copy and
-   anything you write.
-6. **Evidence is entered as records in `data/`** (and, for a physical specimen, in
-   `verification/specimens.json`, with its photograph under `verification/specimens/` in the photo
-   repository `m4s-ai/snoredex-photos`). Evidence decisions are entered by hand. The [gallery workflow](verification/GALLERY-WORKFLOW.md)
-   can apply a reviewed batch of image records and derivatives. For all entries,
-   `python scripts/check.py` and its `--selftest` are the guard; a new rule goes into check.py
-   with its negative case. Never write a prose description of a specimen into a claim; cite its
-   `SPEC-nnnn`.
-7. **Never hand-edit a generated file.** `scripts/build.py` writes five outputs:
-   `collector_catalogue.json`, `index.html`, `gallery.html`, `snoredex.sqlite` and
-   `snoredex-tracker-template.sqlite`. Change their sources instead: `data/`, `templates/`,
-   `site/`, and the owner files read in place (`verification/owner_adjudications.json`,
-   `verification/specimens.json`, `publication-decisions.json`). `collector_catalogue.schema.json`
-   is a retained contract file, edited only for a contract change.
-8. **Validate at the matching boundary.** Run `python scripts/check.py` while editing `data/`, and
-   `python scripts/regen.py` once before delivery. Silent data corruption must fail the gate.
-
-## Data-model traps
-
-- **Unit** = one legacy language claim, `claims.languageClaims` keyed by `unitId`: a Cardmarket
-  product (`productId` → `claims.legacyProducts`: `setCode`, `collectorNumber`, `variantToken`) in
-  one `languageCode`. `repositoryVerdict` is the raw verdict (`confirmed | contradicted |
-  needs-manual-review | pending | out-of-scope`); `applicationStatus` is what an application may
-  conclude, and check.py derives it from the verdict, `evidenceGranularity` and
-  `evidenceInference`. A resolved claim carries a provider, an evidence text of at least 20
-  characters, a `sourceType` and its granularity; `sourceType` is display text and never changes a
-  status.
-- **Finish unit** = `(setCode, collectorNumber, languageCode)` in `claims.finishUnits` — deliberately
-  **not** keyed by V-token, because TCGdex's positive `normal`/`holo`/`reverse` flags apply at that
-  level. Language truth lives in the language claims, finish truth in the finish units and the
-  printings' `finish`. **Never infer a physical finish from a confirmed language claim.**
-- **V-tokens are opaque and set-specific** (`legacyProducts.variantToken`, read with
-  `variantName`). `xsv2a` V1 = Poké Ball mirror / V2 = Master Ball mirror; `xm2a` V1 = Colorless
-  Energy star mirror / V2 = Poké Ball mirror; `PPS8` V1 = Non-Holo / V2 = Holo; `xJTG` V1/V2/V3
-  are stamps. Never assume a V-token means the same thing across sets; inferring one set's order
-  from another has been right by luck, which is not evidence.
-- **Run membership is decided by the printed set size — except for a distribution rarity.** A
-  set's release in language L reaches a card only inside the numbered run its printed denominator
-  (`printings.collectorNumberDenominator`) states. A `Promo`, `Prize Pack Series`, `Oversized`,
-  `World Championship Deck` or `Online Code Card` row carries the number of the run card it
-  reprints and is not a run member. Read the numbering that belongs to the set code: a shared
-  Bulbapedia article carries `{{Setlist/entry}}` (Japanese) and `{{Setlist/nmentry}}` (English)
-  side by side.
-- **Technical `finish` vs collector `finishFamily`.** `printings.finish` is the auditable
-  non-holo/holo/reverse-holo/mirror-holo value; `finishFamily` is derived by build.py, where
-  reverse-holo and mirror-holo both appear as "Reverse Holo". Never collapse the technical value or
-  the printing ids to group the UI.
-- **`markings[].role` is a trichotomy.** `print-identity` (rarity symbols, contest credits),
-  `reverse-holo-treatment` (EX-era set logos that are part of the reverse design; `DF 10` is the
-  worked example, and only a reverse-holo may carry it), `distribution-promo` (prerelease, Staff,
-  retailer, Pokémon Center marks — these do **not** imply a reverse holo).
-- **`contradicted` is a disagreement; `not-printed` is a decision.** A contradicted claim means an
-  outside source disagrees with Cardmarket. Without an owner adjudication its application status is
-  `disputed`, which an application must never read as "does not exist". The page computes the
-  settled and disputed counts; never type them into a document.
-- **`cardKey` = same card text, not same artwork.** It is Cardmarket's own grouping by name plus
-  attack names (`legacyProducts.cardKey`, `sets.works`). An illustrator belongs to the artwork: a
-  credit may be carried to another print only after comparing the images.
-- **"Spanish" is one language across two localities.** European Spanish (`WEST`, `es-ES`) and
-  LATAM Spanish (`LATAM`, `es-419`) are physically distinct editions and both are in scope.
-  Cardmarket collapses them into one filter and does not carry LATAM, so every legacy "Spanish"
-  claim means the European print. Never read a European confirmation as covering LATAM, or the
-  retained LATAM slice as historically exhaustive.
-- **A legible face establishes its edition, and its finish when two documented versions differ by a
-  visible mark** (DF 1–12: the reverse holo carries the set-logo stamp). For a set printed in both
-  editions, a visible 1st Edition mark is 1st Edition and a visibly empty mark position on a
-  complete, legible face is Unlimited — an observation of that copy, not an absence argument. Check
-  the era's mark position (METHODOLOGY.md); never give a third-party photo owner attribution the
-  owner did not make.
-- **Set facts are origin-independent.** A rule about a set (edition system, era, printed size)
-  applies to every item of that set (`sets.setEditions`, `sets.localSets`), not only to items that
-  came from the Cardmarket harvest.
-- **A set has five codes; keep them apart.** `localSetCode` is the frozen legacy value (Cardmarket
-  bookkeeping, marker and printed code mixed); `baseSetCode` is the language-independent code of a
-  local set; `localityMarker` and `printedSetCode` (`setEditionCodes`) are what an edition prints,
-  read from a card image by letter height and glyph style; a Cardmarket code (`legacyProducts.setCode`,
-  the `x` of `cardmarketVariantSets`) is tier-5 bookkeeping. An x-set is never a local set, edition
-  or release event: its cards belong to the base set (rule V2). Sorting stays on `localSetCode`; a set
-  relation is never inferred from similar codes (DATA-GUIDE.md).
-- **Code cards are excluded**: `legacyProducts.isCodeCard`; their claims are `out-of-scope`.
-- **Physical specimens are cited, not described.** A photographed card has a stable id in
-  `verification/specimens.json`, cited as `sourceRef: "specimen:SPEC-nnnn"`. Its bytes go to the
-  public photo repository `m4s-ai/snoredex-photos` under the path the record names
-  (`verification/specimens/SPEC-nnnn.<ext>`, hash in `photographSha256`), with GPS removed
-  losslessly, before the record lands here, and are never changed or renamed; the issue URL a
-  photograph came from is provenance, not storage. check.py proves every specimen path in `data/`
-  is a registered photograph; `python scripts/check.py --photos DIR` proves the bytes exist with
-  their SHA-256 and carry no GPS. WebP originals are retained and losslessly converted, never
-  rejected.
-- **Item identity is frozen.** `itemId`, `physicalPrintingId`, `finishGroupId`, `legacyChecklistIds`
-  and the other contract ids in `data/printings.json` are stored verbatim and never recomputed; an
-  external app keys user state by `itemId`. No migration routes are kept: removing or re-keying an
-  item is a deliberate catalogue change that shows in the catalogue diff and is named in the
-  commit, and nothing is re-keyed without a reason in the evidence. A new printing gets a new id;
-  it never reuses a neighbour's.
-- **Reconciliation is order-independent.** Collect every candidate before refining an unknown
-  dimension. Refine only when one compatible value remains; ambiguity stays `unknown`. Reordering
-  equivalent inputs may not change identity, provenance or the catalogue.
+- Use the [evidence ladder and granularity rules](METHODOLOGY.md#how-a-claim-becomes-a-fact).
+  Record the provider that supports the exact field and date. A confirmed language leaves the
+  finish open. An owner attestation, a physical inspection and a seller photo have distinct grades.
+  E3 accepts an independently checkable URL or strong evidence. S13 and S14 enforce source references.
+- Only a recorded owner adjudication settles an absence. An omitted entry remains unknown.
+  `pending` stays unresolved. E9 and rule 4 guard absence claims. E13 permits closing only an
+  evidenced finish list. See [absence](METHODOLOGY.md#how-absence-is-handled) and
+  [finish decisions](METHODOLOGY.md#finishes-foil-patterns-and-stamps).
+- Read the [editing invariants](DATA-GUIDE.md#editing-invariants) before updating fields, ids or
+  reconciliation. File exact seller and catalogue photographs as numbered specimens with provenance
+  and a hash. Illustrator credits read from a retained image alone need no specimen record.
+- Edit `data/`, `templates/` or `site/`. The builder writes `collector_catalogue.json`, `index.html`,
+  `gallery.html`, `snoredex.sqlite` and `snoredex-tracker-template.sqlite`. Change the retained
+  schema only for a contract change. Owner-only records are listed above.
+- Use the [gallery workflow](verification/GALLERY-WORKFLOW.md) for reviewed image batches. Validate
+  data with `python scripts/check.py` and a new rule's negative case with `--selftest`. Run regeneration
+  before delivery. Record evidence as structured records and cite the specimen ID.
 
 ## Commands
 
