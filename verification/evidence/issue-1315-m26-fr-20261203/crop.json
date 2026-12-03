@@ -1,0 +1,78 @@
+{
+  "specimenId": "SPEC-1286",
+  "source": "verification/specimens/SPEC-1286.jpg",
+  "sourceRepository": "https://github.com/m4s-ai/snoredex-photos",
+  "sourceSha256": "cfcf0c8b7d27a97b5cb89930e8d9ac0598b8f0c3f4ea4678e518450e82f3e090",
+  "crop": {
+    "cornersClockwiseTLTRBRBL": [
+      [
+        171,
+        309
+      ],
+      [
+        945,
+        309
+      ],
+      [
+        1043,
+        1489
+      ],
+      [
+        96,
+        1486
+      ]
+    ],
+    "outputDimensions": [
+      774,
+      1081
+    ],
+    "cardProportion": "63:88 standard card-face proportions",
+    "transform": "Pillow Image.Transform.PERSPECTIVE; Image.Resampling.BICUBIC",
+    "outputToSourceHomographyCoefficients": [
+      0.998752706959883,
+      -0.08566373902058123,
+      171.0,
+      -0.0008308516583958211,
+      0.8387536508550307,
+      309.0,
+      -2.688840318432898e-06,
+      -0.00016895098516809157
+    ],
+    "nativeWidthLimits": [
+      774.0,
+      947.0047518360191,
+      844.3339673368354,
+      847.6811067736452
+    ],
+    "faceRGBPixelSha256": "61d35bff20091698246b0ae4a12b81f9d2fb8beedb6b0ab8bf230bc1d01c0ee6"
+  },
+  "preview": {
+    "path": "images/previews/SPEC-1286.png",
+    "width": 360,
+    "height": 503,
+    "sha256": "550258271a2a7bd693b06d6c0667484f1a516765ca019ab81fa2da9a917673a7",
+    "encoder": "verification/gallery_prepare.py png_preview; palette PNG"
+  },
+  "galleryRenditions": [
+    {
+      "width": 240,
+      "height": 335,
+      "path": "images/gallery/f531e201dcc4d2551e7127d660f07cf7fb85c1994fc1766f14c1d13c6158955f.webp",
+      "sha256": "f531e201dcc4d2551e7127d660f07cf7fb85c1994fc1766f14c1d13c6158955f"
+    },
+    {
+      "width": 480,
+      "height": 670,
+      "path": "images/gallery/b99882ddaca18243151ca87c20104cd8c134158be82e829b32fa12267997fe36.webp",
+      "sha256": "b99882ddaca18243151ca87c20104cd8c134158be82e829b32fa12267997fe36"
+    },
+    {
+      "width": 774,
+      "height": 1081,
+      "path": "images/gallery/ca85eaa0c62adbe6618ac7c8e964784d720cdface13406f84152f0597b67ac64.webp",
+      "sha256": "ca85eaa0c62adbe6618ac7c8e964784d720cdface13406f84152f0597b67ac64"
+    }
+  ],
+  "sourcePlacard": "Excluded outside the card face; original retained unmodified.",
+  "note": "Output width is bounded by the shortest native face edge and height-equivalent widths; no upscaling. The complete card face and printed margins are retained."
+}
