@@ -51,7 +51,10 @@ For the dated decisions and source packets, see the [gallery research index](evi
    `python verification/gallery_workflow.py apply DIR --photos PHOTO_CHECKOUT`.
    Replaying apply with the same inputs reuses identical rows and files. Conflicts stop the
    command. Apply manages gallery associations, derivatives, gallery assets and the specimen
-   register. Use the established specimen/evidence process for any primary image or claim change.
+   register. Existing specimen records and their order are preserved; new records are appended.
+   Preparation writes only under `verification/cache/`; apply copies the reviewed files without
+   cleaning existing image directories. Use the established specimen/evidence process for any
+   primary image or claim change.
 6. Regenerate with `python scripts/regen.py`. Then run
    `python verification/gallery_workflow.py verify DIR --photos PHOTO_CHECKOUT --report REPORT`.
    This checks the current release gate, originals, local artifact and all round targets

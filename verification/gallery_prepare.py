@@ -42,6 +42,7 @@ def extract(image, corners):
 
 
 def resize(face, width):
+    require(0 < width <= face.width, "Never enlarge a card face.")
     from PIL import Image
 
     return face.resize((width, round(face.height * width / face.width)), Image.Resampling.LANCZOS)
@@ -62,23 +63,26 @@ def encode(image, fmt, **options):
 def webp_renditions(face):
     """The gallery's WebP renditions of an upright card face: 240 and 480 px wide and the face's own width
     up to 1200 px, each as (bytes, size)."""
+    require(face.width >= 600, "A gallery face must be at least 600 pixels wide.")
     return [encode(resize(face, width), "WEBP", **WEBP_OPTIONS) for width in (240, 480, min(1200, face.width))]
 
 
 def png_preview(face, icc):
-    """The 360 px PNG preview of an upright card face: 256 colours by median cut with Floyd-Steinberg
+    """The PNG preview up to 360 px wide: 256 colours by median cut with Floyd-Steinberg
     dithering, optimised, carrying the source's ICC profile; as (bytes, size)."""
     from PIL import Image
 
-    thumb = resize(face, PREVIEW_WIDTH).quantize(colors=256, method=Image.Quantize.MEDIANCUT,
+    thumb = resize(face, min(PREVIEW_WIDTH, face.width)).quantize(colors=256, method=Image.Quantize.MEDIANCUT,
                                                  dither=Image.Dither.FLOYDSTEINBERG)
     return encode(thumb, "PNG", optimize=True, icc_profile=icc)
 
 
 def output(root, stage, name, data, size):
+    require(stage.resolve().is_relative_to((root / "verification/cache").resolve()),
+            "Prepare images only in verification/cache/.")
     sha = digest(data)
     target = name or f"images/gallery/{sha}.webp"
-    path = stage / target
+    path = local_path(stage, target, "images/")
     save(path, data)
     return {"canonicalPath": target, "stagingPath": path.relative_to(root).as_posix(), "sha256": sha,
             "width": size[0], "height": size[1], "dimensions": list(size)}

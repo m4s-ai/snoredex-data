@@ -351,6 +351,10 @@ def encoder_checks():
     assert list(renditions) == [240, 480, min(1200, face.width)], list(renditions)
     with Image.open(BytesIO(preview)) as image:
         assert (image.format, image.width, image.mode) == ("PNG", 360, "P") and image.info["icc_profile"] == icc
+    tiny = Image.new("RGB", (200, 280), "white")
+    preview, dimensions = gallery_prepare.png_preview(tiny, None)
+    with Image.open(BytesIO(preview)) as image:
+        assert image.size == dimensions == (200, 280), "a preview must never enlarge a small original"
 
 
 def reproduction_checks(photos):
