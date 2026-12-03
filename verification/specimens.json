@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1285,
+  "count": 1286,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -27931,6 +27931,37 @@
           "Sword & Shield"
         ],
         "basis": "SWORD & SHIELD logo legible over the artwork on a complete English 141/202 face."
+      }
+    },
+    {
+      "specimenId": "SPEC-1286",
+      "setCode": "M26 FR",
+      "number": "014/015",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG from the eBay seller image URL, visually inspected at 1199×1600 on 2026-12-03. No Exif metadata or GPS block was present; downloaded bytes retained unchanged.",
+      "observed": "Complete French Ronflex card face. Printed name “Ronflex”, 160 PV, attacks “Manger d’Abord” and “Gros Impact”, set code “M26 FR” (M26 full-height with smaller FR glyphs), collector number 014/015, Illus. Souichirou Gunjima, regulation mark H and ©2026. No printed rarity symbol is visible. No edition mark is printed on the complete card face. The photograph is from a third-party seller listing; the image does not identify the photographer or collection owner.",
+      "recordedAt": "2026-12-03",
+      "photograph": "SPEC-1286.jpg",
+      "photographSha256": "sha256:cfcf0c8b7d27a97b5cb89930e8d9ac0598b8f0c3f4ea4678e518450e82f3e090",
+      "photographSource": "https://i.ebayimg.com/images/g/PUYAAeSw8l9q-Tj1/s-l1600.jpg",
+      "listingUrl": "https://www.cafr.ebay.ca/itm/137932181448",
+      "citedBy": [
+        "WEST:M26 FR:014/015:base"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "foilPattern": null,
+        "markings": null,
+        "markingRole": null,
+        "cardSize": "standard",
+        "edition": null,
+        "ownerAttestedFields": [
+          "finish"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The complete card face shows printed set code “M26 FR” (with “FR” in smaller glyphs), regulation mark H, and no printed rarity symbol. Its face proportions match a standard Pokémon card. The collection owner explicitly determined Non-Holo from this seller photograph on 2026-12-03; this does not assert a complete finish list."
       }
     }
   ]
