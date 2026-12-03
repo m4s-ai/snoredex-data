@@ -4,15 +4,62 @@ import unittest
 from argparse import Namespace
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 
-from gallery_apply import face_width, item_citations, merge, merge_asset, specimen_matches, validate_targets
-from gallery_prepare import coefficients
+from gallery_apply import (face_width, item_citations, merge, merge_asset, specimen_matches,
+                           validate_targets, write_round_outputs)
+from gallery_prepare import coefficients, output, resize, webp_renditions
 from gallery_workflow import (IMAGES, REGISTER, ROOT, confirmed_associations, file_artifact, gallery_cards,
-                              gallery_inventory, local_path, sign_off, verification_basis, write)
+                              gallery_inventory, local_path, read, sign_off, verification_basis, write)
 
 
 class GalleryWorkflowTests(unittest.TestCase):
+    def test_preparation_is_confined_to_cache_and_preserves_canonical_images(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            retained = root / "images/gallery/retained.webp"
+            retained.parent.mkdir(parents=True)
+            retained.write_bytes(b"retained")
+            stage = root / "verification/cache/intake/SPEC-9999"
+            prepared = output(root, stage, None, b"new", (600, 840))
+            self.assertEqual((root / prepared["stagingPath"]).read_bytes(), b"new")
+            self.assertEqual(list(retained.parent.iterdir()), [retained])
+            self.assertEqual(retained.read_bytes(), b"retained")
+            with self.assertRaisesRegex(ValueError, "cache"):
+                output(root, root, None, b"new", (600, 840))
+            with self.assertRaisesRegex(ValueError, "Unsafe path"):
+                output(root, stage, "images/../../escaped.png", b"new", (360, 500))
+
+    def test_encoders_refuse_upscaling_and_undersized_gallery_faces(self):
+        face = SimpleNamespace(width=300)
+        with self.assertRaisesRegex(ValueError, "enlarge"):
+            resize(face, 360)
+        with self.assertRaisesRegex(ValueError, "600"):
+            webp_renditions(face)
+
+    def test_apply_appends_specimens_without_reordering_or_changing_prior_records(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            prior = [{"specimenId": "SPEC-0002"}, {"specimenId": "SPEC-0001"}]
+            register = {"count": 2, "specimens": prior}
+            registry = {row["specimenId"]: row for row in reversed(prior)}
+            registry["SPEC-0003"] = {"specimenId": "SPEC-0003"}
+            write_round_outputs(root, root / "review", 1, [], register, registry, {}, {}, {}, {})
+            self.assertEqual(read(root / REGISTER)["specimens"], prior + [registry["SPEC-0003"]])
+            self.assertEqual(read(root / REGISTER)["count"], 3)
+            for damaged in (None, {"specimenId": "SPEC-0002", "changed": True}):
+                with self.subTest(damaged=damaged):
+                    invalid = dict(registry)
+                    del invalid["SPEC-0002"]
+                    if damaged is not None:
+                        invalid["SPEC-0002"] = damaged
+                    target = root / "images/gallery/must-not-be-written.webp"
+                    with self.assertRaisesRegex(ValueError, "Existing specimen"):
+                        write_round_outputs(root, root / "review", 1, [(target, b"new")],
+                                            register, invalid, {}, {}, {}, {})
+                    self.assertFalse(target.exists())
+
     def test_artifact_accepts_stamped_assets_and_share_pages_but_rejects_other_changes(self):
         from publish import versioned_asset_links
 

@@ -213,9 +213,13 @@ def ensure_unique_original(registry, sid, specimen):
 
 
 def write_round_outputs(root, folder, number, files, register, registry, images, assets, gallery, accepted):
+    prior = index(register["specimens"], "specimenId")
+    require(all(registry.get(key) == row for key, row in prior.items()),
+            "Existing specimen records must remain unchanged.")
+    specimens = register["specimens"] + [registry[key] for key in sorted(registry.keys() - prior.keys())]
     for path, data in files:
         save(path, data)
-    register.update(count=len(registry), specimens=[registry[key] for key in sorted(registry)])
+    register.update(count=len(registry), specimens=specimens)
     write(root / REGISTER, register)
     images.update(assets=[assets[key] for key in sorted(assets)], galleryImages=[gallery[key] for key in sorted(gallery)])
     save(root / IMAGES, dump(images).encode())

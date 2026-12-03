@@ -29,15 +29,27 @@ request, which is merged on green CI (AGENTS.md). Use the workflow below for eve
 attachments, seller photos, and inbox jobs whose observations (finish, edition, marking) should be
 read and recorded as a separate inspection.
 
-## Specimen-intake delegation
+## Choose the working shape
 
-Filing specimens and preparing preview and gallery images runs in a subagent: Claude Sonnet 5.5
-(`claude-sonnet-5-5`) at medium effort on Claude runtimes, GPT-6 Luna (`gpt-6-luna`) at medium
-reasoning effort on OpenAI runtimes (owner decision, 2026-11-12; model names as of that date).
-The orchestrating session hands over the original paths, their SHA-256, the source addresses and
-the target items, and verifies the result itself: the checks in step 10 and a look at every crop. A
-subagent's report is not proof. Where the runtime cannot start that model, do the work in the
-session and say so in the report.
+The outcome is one traceable original, correctly graded observations and complete, unaltered card
+images, with unrelated catalogue records and files preserved. Keep a single intake in the session
+when a handoff would cost more than it saves. For independent batch work, delegation can reduce
+cost: choose an available lower-cost model that can perform the task, including vision when
+inspection is needed. There is no required model name or effort level (owner clarification,
+2026-12-03). Increase capability or finish in the session when the result is unreliable; repeated
+cheap attempts are not a saving.
+
+One session owns archive reservation, canonical writes and Git. Give a delegated worker original
+paths and hashes, source addresses, target identities, accepted owner determinations, a dedicated
+directory under `verification/cache/`, and known tool/access constraints. Its deliverable is staged
+images and observations with uncertainties. It does not edit `data/`, the register or canonical
+images, run Git mutations, or clean shared directories. The owning session inspects the actual
+original and every derivative before applying; a worker's report is not proof.
+
+Reuse the evidence and context already obtained. For one card, a compact source/crop record is
+enough; do not create a gallery round or parallel tracking documents merely for ceremony. Use the
+gallery workflow for reviewed batches. Record only unresolved decisions as questions; an explicit
+owner determination already supplies the relevant attestation.
 
 ## Specimen-intake workflow
 
@@ -62,13 +74,21 @@ session and say so in the report.
    instead goes through `verification/photo_inbox/derive.py`, which writes the photograph with only
    orientation and colour profile kept (a DNG gives its embedded full-size preview) and proves the
    pixels unchanged; SPEC-1111 is the worked example.
-5. Photograph. Work in a checkout of the photo repository: clone
-   `https://github.com/m4s-ai/snoredex-photos` beside this repository once, and `git pull` there
-   before every intake. Save the original as `verification/specimens/SPEC-nnnn.<png|jpg>`, compute
+5. Prepare and review any needed images in `verification/cache/<task>/`, using the shared helpers
+   in the image section below. Check corners against the original and inspect the complete face,
+   preview and all gallery sizes before canonical writes. A rejected crop is replaced in staging;
+   leave existing images in place. If no acceptable crop is possible, retain the evidence and
+   record the image gap instead of blocking the specimen.
+6. Photograph. Reuse an existing checkout of `https://github.com/m4s-ai/snoredex-photos` from the
+   session or a known shared location; clone beside the data repository only if none is available.
+   Verify its remote, branch and clean status, then update `main` with `git pull --ff-only`.
+   Prefer a persistent checkout over a new multi-gigabyte clone per task. Establish usable access
+   once; after a permissions or network failure, fix that cause before retrying and keep only one
+   clone running. Save the original as `verification/specimens/SPEC-nnnn.<png|jpg>`, compute
    its SHA-256, then commit and push it to that repository's `main` directly: no pull request and no
    separate permission, it is part of intake. The pushed file is what reserves the id. It is never
    changed, renamed or deleted afterwards; a wrong photograph gets a new record, not an overwrite.
-6. Record. Add the register entry to `verification/specimens.json` here, keeping the fields existing
+7. Record. Add the register entry to `verification/specimens.json` here, keeping the fields existing
    records use: `specimenId`, `setCode`, `number`, `variant`, `language`, `heldBy`,
    `inspectedFrom`, `observed`, `recordedAt` (the real inspection date), `photograph` (the file
    name), `photographSha256` (the hash just computed), `photographSource` (the issue or image URL)
@@ -76,26 +96,30 @@ session and say so in the report.
    `photographedByBasis` where the photographer is established (DATA-GUIDE.md), and `citedBy` (the
    exact `unitId` or printing id the image supports). Update the register's `count`. File a seller photograph as a
    third-party-held specimen, never as a bare marketplace link.
-7. Record visible physical properties under `physicalObservation` (`finish`, `foilPattern`,
+   Preserve existing records and their order; append the new entry without sorting or reformatting
+   the whole register. Once the staged evidence is settled and the archive reservation is pushed,
+   apply the register, supported catalogue changes and image associations together, then validate.
+8. Record visible physical properties under `physicalObservation` (`finish`, `foilPattern`,
    `markings`, `markingRole`, `cardSize`, `edition`) with a `basis` that quotes what the image
    shows. Leave a property unset when the image does not establish it. An explicit owner
    determination is recorded as `ownerAttestedFields` with `ownerAttestedAt`. For a set printed in
    both editions, a visible 1st Edition mark is 1st Edition and a visibly empty mark position on a
    complete, legible face is Unlimited.
-8. Cite the specimen where it carries a claim: a language claim's `sourceRef: "specimen:SPEC-nnnn"`
+9. Cite the specimen where it carries a claim: a language claim's `sourceRef: "specimen:SPEC-nnnn"`
    with the matching provider (`inspected-specimen`, `cardmarket-listing-photo` or
    `seller-listing-photo`), or the printing's evidence. Follow
    [claim evidence](../snoredex-claim-evidence/SKILL.md) for the claim change.
-9. Images. Where the item needs them, prepare its table preview and gallery images as
-   [the image section](#specimen-intake-table-and-gallery-images) describes.
-10. Verify. Run `python scripts/check.py`: every `specimen:SPEC-nnnn` in `data/` must resolve, and
-   specimen authority must cite a specimen, and every specimen path in `data/` must be a
-   photograph the register names, with the same SHA-256 on its asset. Run
-   `python scripts/check.py --photos DIR` against the photo-repository checkout: every photograph
-   the register names must be there with its SHA-256 (a photograph no record names yet is only
-   noted: another intake may be in flight). Run
-   `python scripts/regen.py` once at delivery. Report retained, cited and unresolved evidence
-   separately.
+10. Verify. Use `python scripts/check.py` while editing. On the settled delivery state, run
+   `python scripts/regen.py --photos DIR` once against the photo checkout. It checks that specimen
+   citations resolve, registered paths and asset hashes agree, originals match their SHA-256 and
+   carry no GPS, and generated outputs and code checks pass. An archived photograph no record
+   names yet is only noted: another intake may be in flight. Inspect the diff against the task
+   baseline: existing item IDs,
+   unrelated records, gallery files and previews must be preserved. Never use a wildcard deletion
+   to clean canonical image directories. Remove rejected outputs only from this task's staging
+   directory. Follow AGENTS.md for the final commit audit and PR handoff. Repeat checks when a
+   changed input or failure requires it, not to compensate for overlapping writers. Report
+   retained, cited and unresolved evidence separately.
 11. Share an owner photograph. Every printing has a share page `cards/<itemId>/` built from the data;
    its preview is the printing's own exact owner photo, so nothing is added per card. When the
    specimen is the item's image and `photographedBy` is the collection owner, add its
@@ -114,7 +138,7 @@ without cropping, resizing or enhancement, and require exact pixel equality betw
 source and the reopened PNG in the same mode. Record the original URL, retrieval date, MIME type,
 size, dimensions and SHA-256, plus the PNG's path and SHA-256, the decoder and version and the
 equality result, in that folder's `sources.json`. File the PNG as the specimen: it goes to the
-photo repository (step 5), while the untouched WebP stays under `verification/evidence/` here.
+photo repository (step 6), while the untouched WebP stays under `verification/evidence/` here.
 
 ## Specimen-intake table and gallery images
 
@@ -137,20 +161,26 @@ standard site build does not need it. SPEC-0742 is the worked example.
 - **Outputs:** `images/previews/SPEC-nnnn.png`, the crop at 360 px width (narrower when the crop is
   narrower) as a palette PNG; and `images/gallery/<sha256>.webp` at 240 px, 480 px and the full
   size, WebP quality 90 with a Lanczos downscale, each named by the SHA-256 of its own bytes.
-  `verification/gallery_prepare.py` (`webp_renditions`, `png_preview`) is the encoder the gallery
-  workflow and the inbox intake share (#680); use it for a gallery face so the same face gives the
-  same bytes on every path.
+  Use `verification/gallery_prepare.py`: `extract` bounds perspective correction by native edge
+  lengths; `webp_renditions` and `png_preview` are the shared encoders (#680); `output` writes
+  derivatives only into a cache staging directory. Record the original hash, corner coordinates,
+  output dimensions and derivative hashes. These helpers do not establish that the chosen corners
+  include the whole card: that requires visual inspection. A standard card's proportions must
+  also be checked; unusual card sizes retain their own proportions.
 - **Data:** one `images.assets` row (`assetId` = `asset-` + the UUIDv5 in the URL namespace of
   `https://github.com/m4s-ai/snoredex-data/asset/v1/` + its `path`; `sha256` = the register's
   `photographSha256`; `imageScope`; `altTextBasis` as existing rows write it; `preview`), one
   `images.galleryImages` row (`itemId`, `recipe` `intake-spec-nnnn`, `mediaKind`, `scope`, `source`,
   `images` with each size's `width`, `height`, `path` and `sha256`), and the item's `imageAssetId`
-  in `data/printings.json`. Both lists stay sorted by their id. Bump `dataAsOf` and `siteGenerated`
-  in `data/printings.json`. Put the pixel box and parameters in the commit message.
+  in `data/printings.json`. Use `"mediaKind": "photo"` for photographs (`"render"` for renders).
+  Reuse `gallery_apply.asset_row` and `gallery_apply.gallery_row` when their reviewed-input shape
+  fits, and `scripts/check.py`'s `dump` for canonical `data/` serialization; ordinary pretty-printed
+  JSON is not the catalogue format. Both image lists stay sorted by their id. Bump `dataAsOf` and
+  `siteGenerated` in `data/printings.json`. Cite the retained crop parameters in the commit.
 
 ## Specimen-intake image verification
 
-Run local OCR first when its output is readable enough to verify, then inspect the image for
+Use available local OCR when it helps verify text, then inspect the image for
 artwork, layout, finish, stamps and damage. OCR establishes printed text (name, attacks, artist,
 set code, number), never foil or subtle stamps; finish needs a visible feature, a comparison photo
 or an explicit owner determination. Record per field whether it is an observation, OCR extraction,
