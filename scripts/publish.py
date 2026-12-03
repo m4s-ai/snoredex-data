@@ -188,11 +188,15 @@ def asset_version(out: Path, asset: str) -> str:
     return hashlib.sha256((out / asset).read_bytes()).hexdigest()[:ASSET_DIGEST]
 
 
+def versioned_asset_links(text: str, out: Path) -> str:
+    return ASSET_LINK.sub(lambda m: f"{m.group(1)}{m.group(2)}?v={asset_version(out, m.group(2))}{m.group(3)}", text)
+
+
 def version_assets(out: Path) -> None:
     """Stamp every site/ stylesheet and script link in the published pages with its content digest."""
     for page in out.glob("*.html"):
         text = page.read_text(encoding="utf-8")
-        stamped = ASSET_LINK.sub(lambda m: f"{m.group(1)}{m.group(2)}?v={asset_version(out, m.group(2))}{m.group(3)}", text)
+        stamped = versioned_asset_links(text, out)
         if stamped != text:
             page.write_text(stamped, encoding="utf-8", newline="\n")
 

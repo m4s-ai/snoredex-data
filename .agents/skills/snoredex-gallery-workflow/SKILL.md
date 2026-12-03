@@ -9,6 +9,10 @@ Read [the gallery workflow](../../../verification/GALLERY-WORKFLOW.md), which ho
 the round files, and the live issue criteria. Use round status before reopening a gap round or
 reserving another specimen ID, and resume work against the same frozen targets.
 
+The public image views are the homepage grid and binder plus card details. `gallery.html` is a
+legacy redirect. The internal inventory is built directly from canonical data and includes research
+entries; contact sheets retain those entries even though the public collection shows verified printings.
+
 - Image priority is specimen intake's ([table and gallery images](../snoredex-specimen-intake/SKILL.md#specimen-intake-table-and-gallery-images)):
   the owner's own photograph of the printing wins. Inspect retained owner photos first, then
   registered originals, and search for a matching source only when needed. Document exact photos,

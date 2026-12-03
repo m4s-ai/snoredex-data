@@ -5,7 +5,7 @@ from string import Template
 import json
 import re
 
-from build import ASSET_BASE_URL, SPECIMEN_DIR, gallery_cards
+from build import ASSET_BASE_URL, SPECIMEN_DIR, card_records
 from check import load
 from owner_photo import owner_specimen
 
@@ -139,8 +139,8 @@ def render_pages(root: Path = ROOT) -> dict[str, str]:
     printings = {row["itemId"]: row for row in model["printings"]["printings"]}
     if unknown := rows.keys() - printings.keys():
         raise ValueError(f"social rows name unknown printings: {sorted(unknown)}")
-    gallery, _ = gallery_cards(doc, printings, model["images"])
-    cards = {card["id"]: card for card in gallery}
+    records, _ = card_records(doc, printings, model["images"])
+    cards = {card["id"]: card for card in records}
     photos = {asset["path"]: asset for asset in model["images"]["assets"]}
     template = Template((root / "templates/card.html").read_text(encoding="utf-8"))
     pages = {}

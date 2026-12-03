@@ -185,13 +185,14 @@ def gallery_date(card) -> str:
     return (card["date"] + "-01-01"[len(card["date"]) - 4:])[:10] if card["date"] else "9999-99-99"
 
 
-def check_gallery_order(page):
+def check_card_order():
     """Inside an artwork the date never falls, and one variant's languages follow the owner order."""
-    cards = page.locator("#gallery-data").evaluate("(node) => JSON.parse(node.textContent)")
+    from gallery_workflow import gallery_cards
+    cards = gallery_cards(ROOT)
     pairs = list(zip(cards, cards[1:]))
     falling = [b["id"] for a, b in pairs
                if a["artworkNumber"] == b["artworkNumber"] and gallery_date(a) > gallery_date(b)]
-    check("gallery dates never fall inside an artwork", not falling, str(falling[:3]))
+    check("artwork dates never fall inside an artwork", not falling, str(falling[:3]))
     variants = {}
     for card in cards:
         signature = tuple(card[key] for key in ("artworkNumber", "date", "setCode", "number", "finish", "edition",
@@ -199,7 +200,7 @@ def check_gallery_order(page):
         signature += tuple(card["markings"])
         variants.setdefault(signature, []).append(card["language"])
     scrambled = [key for key, labels in variants.items() if not in_owner_order(labels)]
-    check("gallery languages of one variant follow the owner order", not scrambled, str(scrambled[:3]))
+    check("artwork languages of one variant follow the owner order", not scrambled, str(scrambled[:3]))
     viv = [n for n, card in enumerate(cards)
            if card["number"] == "131/185" and card["finish"] == "holo" and not card["markings"]]
     languages = [cards[n]["language"] for n in viv]
@@ -260,6 +261,72 @@ def serve_site(directory: Path = ROOT):
         finally:
             server.shutdown()
             thread.join()
+
+
+def check_collection_navigation(browser, origin):
+    page = browser.new_page()
+    page.set_default_timeout(5000)
+    for view, selector in [("list", ".card-link"), ("grid", ".view-tile"), ("binder", "a.binder-slot")]:
+        page.goto(origin + f"/index.html?q=jungle&view={view}&sort=name:d#collection")
+        page.locator(selector).first.wait_for()
+        source = page.url
+        page.locator(selector + '[href*="item-b1542cca-9f6c-5862-be65-b18d4e791919"]').click()
+        page.wait_for_selector("#card-content:not([hidden])")
+        back = page.get_by_role("link", name="Back to collection")
+        assert back.get_attribute("href") == source
+        sibling = page.locator("#card-siblings a").first
+        sibling.click()
+        page.wait_for_selector("#card-content:not([hidden])")
+        assert back.get_attribute("href") == source
+        page.reload()
+        page.wait_for_selector("#card-content:not([hidden])")
+        back.click()
+        page.locator(selector).first.wait_for()
+        assert page.url == source
+        assert page.locator('.view-switch [aria-pressed="true"]').inner_text().lower() == view
+    check("detail and sibling pages return to the same filtered, sorted collection view", True)
+    page.goto(origin + "/index.html?q=jungle&view=matrix")
+    page.locator(".matrix-hit").first.click()
+    page.locator(".card-link").first.wait_for()
+    source = page.url
+    page.locator(".card-link").first.click()
+    page.get_by_role("link", name="Back to collection").click()
+    page.wait_for_selector(".card-link")
+    assert page.url == source and "card=" in source and "language=" in source
+    check("a matrix drill-down retains its card and language on return", True)
+    # Exercise the same URLs under a Pages-style prefix; the test server serves the checkout at /.
+    page.route(origin + "/preview/**", lambda route: route.fulfill(response=page.request.get(
+        route.request.url.replace(origin + "/preview/", origin + "/", 1))))
+    page.goto(origin + "/preview/index.html?q=jungle&view=grid#collection")
+    page.locator(".view-tile").first.wait_for()
+    source = page.url
+    page.locator(".view-tile").first.click()
+    page.wait_for_selector("#card-content:not([hidden])")
+    actual = page.get_by_role("link", name="Back to collection").get_attribute("href")
+    assert actual == source, (actual, source)
+    page.goto(origin + "/preview/card.html?item=unknown&return=" + origin + "/index.html")
+    assert page.get_by_role("link", name="Back to collection").get_attribute("href") == origin + "/preview/index.html#collection"
+    # Finish forwarded image requests before later navigation disposes this page's request context.
+    page.unroute_all(behavior="wait")
+    check("return links stay inside the deployed subdirectory", True)
+    item = CANONICAL_ITEMS[0]["itemId"]
+    for value in ("", "https://example.com/", "javascript:alert(1)", "//example.com/", "card.html?item=bad",
+                  "../outside/index.html", origin + "/index.html/extra", "http://[invalid",
+                  origin.replace("://", "://reader:demo@") + "/index.html"):
+        from urllib.parse import urlencode
+        page.goto(origin + "/card.html?" + urlencode({"item": item, "return": value}))
+        assert page.locator("#back-to-collection").get_attribute("href") == origin + "/index.html#collection", value
+    check("direct card links and invalid return targets fall back to the collection", True)
+    page.goto(origin + "/gallery.html")
+    page.wait_for_url("**/index.html?view=grid#collection")
+    page.wait_for_selector(".view-tile")
+    assert page.get_by_role("link", name="Artwork gallery", exact=True).count() == 0
+    page.close()
+    plain = browser.new_page(java_script_enabled=False)
+    plain.goto(origin + "/gallery.html")
+    assert plain.get_by_role("link", name="Open collection grid").get_attribute("href") == "index.html?view=grid#collection"
+    plain.close()
+    check("old gallery URLs open the collection grid and retain a link without JavaScript", True)
 
 
 def check_card_pages(browser, origin):
@@ -335,116 +402,23 @@ def check_card_pages(browser, origin):
         photo = page.get_by_role("img")
         photo.wait_for()
         page.wait_for_function("document.querySelector('#card-photo').naturalWidth > 0")
+        assert page.locator("#card-content").evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length") == 1
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         check_posts(page, item)
         page.reload()
         page.get_by_role("heading", name=re.compile(foil)).wait_for()
     page.goto(f"{origin}/card.html?item=unknown")
     page.get_by_text("Printing not found.", exact=True).wait_for()
+    assert not page.locator("#card-content").is_visible()
     page.close()
 
     other = next(item for item in CANONICAL_ITEMS if item["itemId"] not in rows)
     page = browser.new_page(viewport={"width": 1280, "height": 900})
     page.route("**/data/social.json", lambda route: route.fulfill(json=list(rows.values())))
-    page.goto(origin + "/gallery.html")
-    for item, posts in [(poke, 2), (master, 1), (other["itemId"], 0)]:
-        page.locator(f'[data-card-id="{item}"]').click()
-        if posts:
-            page.get_by_role("link", name=f"Instagram post {posts}", exact=True).wait_for()
-        check_posts(page, item)
-        if item == other["itemId"]:
-            page.get_by_role("link", name="Card detail page").click()
-            page.wait_for_url(f"**/card.html?item={item}")
-            page.get_by_role("heading", name=re.compile(re.escape(other["localCardName"] or other["cardName"]))).wait_for()
-            check_posts(page, item)
-        else:
-            page.keyboard.press("Escape")
+    page.goto(f"{origin}/card.html?item={other['itemId']}")
+    page.wait_for_selector("#card-content:not([hidden])")
+    check_posts(page, other["itemId"])
     page.close()
-
-    # Opening a card twice while social.json still loads must not show its posts twice.
-    page = browser.new_page(viewport={"width": 1280, "height": 900})
-    held = []
-    page.route("**/data/social.json", lambda route: held.append(route))
-    page.goto(origin + "/gallery.html")
-    for _ in range(2):
-        page.locator(f'[data-card-id="{poke}"]').click()
-        page.keyboard.press("Escape")
-    page.locator(f'[data-card-id="{poke}"]').click()
-    held[0].fulfill(json=list(rows.values()))
-    check_posts(page, poke)
-    page.close()
-
-
-def check_gallery(browser, origin):
-    page = browser.new_page(reduced_motion="reduce")
-    page.goto(origin + "/index.html")
-    page.get_by_role("link", name="Artwork gallery").click()
-    page.wait_for_url("**/gallery.html")
-    assert page.get_by_role("region", name="Cards").is_visible()
-    cards = page.locator(".gallery-card")
-    first = cards.first
-    first.focus()
-    assert first.locator(".gallery-caption").evaluate(
-        "(caption) => getComputedStyle(caption).transitionDuration === '0s'")
-    first_data = page.locator("#gallery-data").evaluate("(node) => JSON.parse(node.textContent)[0]")
-    assert first_data["language"] in first.locator(".gallery-caption").inner_text()
-    first.press("Enter")
-    assert page.locator("#card-dialog").is_visible()
-    # The dialog shows the shared fact list (UI audit phase 4); the bare artwork-group number is gone.
-    dialog_terms = page.locator("#card-dialog #card-facts dt").all_inner_texts()
-    assert dialog_terms[:3] == ["Set", "Set code / number", "Language"] and "Artwork group" not in dialog_terms
-    representative = bool(first_data.get("preview") and first_data.get("imageScope") == "representative")
-    assert page.get_by_text("Representative card image", exact=True).count() == int(representative)
-    page.keyboard.press("Escape")
-    page.wait_for_function("document.activeElement === document.querySelector('.gallery-card')")
-    check_gallery_order(page)
-
-    page.locator("#binder-toggle").click()
-    assert cards.count() == 18
-    initial_card = first.get_attribute("data-card-id")
-    artwork_order = page.locator("#artwork-order")
-    artwork_order.select_option("descending")
-    assert first.get_attribute("data-card-id") != initial_card
-    artwork_order.select_option("ascending")
-    assert first.get_attribute("data-card-id") == initial_card
-    fourth = cards.nth(3)
-    assert fourth.evaluate("(card) => card.style.gridArea") == "2 / 1"
-    page.locator("select[name=order]").select_option("row")
-    page.get_by_role("button", name="Apply layout").click()
-    assert fourth.evaluate("(card) => card.style.gridArea") == "1 / 5"
-    page.locator("input[name=rows]").fill("9")
-    page.get_by_role("button", name="Apply layout").click()
-    assert cards.count() == 18
-    assert not page.locator("input[name=rows]").evaluate("(input) => input.validity.valid")
-    page.locator("input[name=rows]").fill("2")
-    page.locator("input[name=columns]").fill("4")
-    page.get_by_role("button", name="Apply layout").click()
-    assert cards.count() == 16
-    page.get_by_role("button", name="5×5").click()
-    assert cards.count() == 50
-    total = page.locator("#gallery-data").evaluate("(node) => JSON.parse(node.textContent).length")
-    next_spread = page.locator("#binder-next")
-    for _ in range((total - 1) // 50):
-        next_spread.click()
-    assert next_spread.is_disabled()
-    assert cards.count() == (total % 50 or 50)
-    assert page.locator(".binder-empty").count() == 50 - cards.count()
-    page.get_by_role("link", name="Collection table").click()
-    page.wait_for_url("**/index.html")
-    page.close()
-
-    mobile = browser.new_page(viewport={"width": 375, "height": 667}, is_mobile=True, has_touch=True)
-    mobile.goto(origin + "/gallery.html")
-    assert mobile.locator('[data-card-id="research-kss-26-it-wave-holo"]').count() == 0
-    hypothesis = mobile.locator('[data-card-id="research-cl-33-fr-prerelease"]')
-    assert hypothesis.locator(".gallery-placeholder").count() == 1
-    hypothesis.tap()
-    assert mobile.locator("#card-dialog").is_visible()
-    assert mobile.locator('#card-sources a[href="https://github.com/m4s-ai/snoredex-data/issues/440"]').count() == 1
-    mobile.get_by_role("button", name="Close").tap()
-    mobile.locator("#binder-toggle").tap()
-    assert mobile.locator("#gallery-cards").evaluate("(node) => node.scrollWidth > node.clientWidth")
-    assert mobile.evaluate("document.documentElement.scrollWidth === window.innerWidth")
-    mobile.close()
 
 
 def main() -> int:
@@ -533,7 +507,7 @@ def main() -> int:
           return [...document.querySelectorAll('.view-group')].map((group) => ({
             title: group.querySelector('h3').textContent,
             languages: [...group.querySelectorAll('.view-tile')].map((tile) =>
-              rows.get(decodeURIComponent(tile.getAttribute('href').split('item=')[1])).languageLabel),
+              rows.get(new URL(tile.href).searchParams.get('item')).languageLabel),
           }));
         }""")
         titles = [group["title"] for group in grid]
@@ -617,7 +591,7 @@ def main() -> int:
           latest: document.querySelector('.masthead a.latest')?.getAttribute('href'),
           photo: document.querySelector('.masthead a.latest img')?.getAttribute('src'),
         })""")
-        page.locator('#section-nav-list a[href="gallery.html"]').focus()
+        page.locator('#section-nav-list a[href="#about"]').focus()
         page.keyboard.press("Shift+Tab")  # keyboard modality, so :focus-visible applies as for a reader
         focus_ring = page.evaluate("""() => ({
           visible: document.activeElement.matches(':focus-visible'),
@@ -631,14 +605,14 @@ def main() -> int:
               (identity["word"] or "").startswith("ZzSnoredex") and (identity["latest"] or "").startswith("card.html?item=")
               and (identity["photo"] or "").startswith("images/previews/SPEC-"), str(identity))
         gallery_view = browser.new_page()
-        gallery_view.goto(url.split("?", 1)[0].split("#", 1)[0].rsplit("/", 1)[0] + "/gallery.html")
-        gallery_view.wait_for_selector(".gallery-card")
+        gallery_view.goto(origin + "/index.html?view=grid")
+        gallery_view.wait_for_selector(".view-tile")
         stand_in = gallery_view.evaluate("""() => {
-          const box = document.querySelector('.gallery-card .gallery-placeholder');
+          const box = document.querySelector('.view-tile .view-placeholder');
           return box ? [...box.children].map((child) => child.textContent) : null;
         }""")
         gallery_view.close()
-        check("a gallery card without an image names its code, number and language",
+        check("a collection card without an image names its code, number and language",
               bool(stand_in) and len(stand_in) == 3 and stand_in[0] and stand_in[2] == "No image yet", str(stand_in))
 
         # --- UI audit phase 4 (#1304): one card detail view ---
@@ -1524,7 +1498,7 @@ def main() -> int:
         })""")
         check("a wide viewport restores the full section navigation",
               not nav_wide["toggleShown"] and nav_wide["listShown"] and nav_wide["open"]
-              and nav_wide["links"] == 7,
+              and nav_wide["links"] == 6,
               str(nav_wide))
 
         page.locator('#section-nav-list a[href="#about"]').click()
@@ -1570,8 +1544,9 @@ def main() -> int:
               export_path.read_bytes().startswith(b"\xef\xbb\xbf"),
               "no BOM; a double-clicked file falls back to the local codepage")
 
-        check_gallery(browser, origin)
-        print("[ok ] gallery navigation, dialog, binder and mobile")
+        check_card_order()
+        check_collection_navigation(browser, origin)
+        print("[ok ] collection return navigation and legacy gallery redirect")
         check_card_pages(browser, origin)
         print("[ok ] card detail pages, own previews and per-print social links")
         browser.close()

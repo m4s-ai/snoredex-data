@@ -9,6 +9,7 @@ on:
       - templates/index.html
       - templates/card.html
       - card.html
+      - 404.html
       - comparison.html
       - scripts/card_pages.py
       - scripts/publish.py
@@ -17,6 +18,8 @@ on:
       - scripts/build.py
       - verification/test_site.py
       - verification/test_comparison.py
+      - verification/gallery_workflow.py
+      - verification/gallery_browser.py
       - requirements.txt
       - .github/workflows/ui-pr.yml
   workflow_dispatch:

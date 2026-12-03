@@ -6,14 +6,16 @@ Relaxo and Ronflex. Use the catalogue to distinguish languages, editions, finish
 and inspect the evidence for a particular card.
 
 [Browse the collection](https://m4s-ai.github.io/snoredex-data/) ·
-[Browse the artwork gallery](https://m4s-ai.github.io/snoredex-data/gallery.html) ·
+[Open the grid](https://m4s-ai.github.io/snoredex-data/index.html?view=grid#collection) ·
 [Report a correction](CONTRIBUTING.md#report-a-correction)
 
 ## Find a printing
 
 Search by collector number or set, then select a language and finish. The collection's list, grid,
 binder and card × language matrix share the filters. Open **Info** for the sources and correction
-form. The gallery groups cards by artwork. A share link of the form `cards/<itemId>/` opens the
+form. The grid groups the printings of a card by collecting category. Card details return to the
+same collection filters, view and sort order; old gallery links open the collection grid.
+A share link of the form `cards/<itemId>/` opens the
 same printing as `card.html?item=<itemId>`. Its social preview uses an exact owner photograph
 when one is available.
 

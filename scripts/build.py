@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the end product from the canonical model in data/.
 
-Reads data/, the page templates (templates/index.html, and site/gallery.html in place) and, in place,
+Reads data/, the collection template and legacy gallery redirect (site/gallery.html) and, in place,
 the owner's publication-decisions.json, owner adjudications and specimens. Writes
 collector_catalogue.json, index.html, gallery.html, snoredex.sqlite (its contract is
 templates/schema.sql) and snoredex-tracker-template.sqlite. It never reads the committed outputs.
@@ -522,9 +522,9 @@ def table_rows(document: dict, printings: dict, images: dict, evidence: dict, ra
             for item in document["items"] if item["active"] and item["itemKind"] == "verified-printing"]
 
 
-# --- gallery.html cards ---
+# --- Shared card records: collection order, share pages and image review ---
 
-def gallery_card(item: dict, language: str, group: str, artist, image: dict | None, printed: str | None) -> dict:
+def card_record(item: dict, language: str, group: str, artist, image: dict | None, printed: str | None) -> dict:
     card = {
         "id": item["itemId"], "group": group, "name": item["localCardName"] or item["cardName"],
         "set": item["localSetName"], "setCode": item["localSetCode"], "printedSetCode": printed,
@@ -556,7 +556,7 @@ def placeholder_item(base: dict, row: dict) -> dict:
                 sourceLinks=row["sources"], releaseDate=None, releaseDatePrecision=None, releaseApproximate=False)
 
 
-def gallery_artists(items: list, printings: dict) -> tuple[dict, dict]:
+def card_artists(items: list, printings: dict) -> tuple[dict, dict]:
     """Verified-printing artists, and the one artist of a release where its printings agree."""
     artists = {row["itemId"]: printings[row["itemId"]]["artist"] for row in items
                if row["itemKind"] == "verified-printing" and printings[row["itemId"]].get("artist")}
@@ -587,19 +587,19 @@ def chronological(cards: list) -> tuple[list, dict]:
     return cards, ranks
 
 
-def gallery_cards(document: dict, printings: dict, images: dict) -> tuple[list[dict], dict]:
+def card_records(document: dict, printings: dict, images: dict) -> tuple[list[dict], dict]:
     languages = {row["localizationId"]: row["displayName"] for row in document["localizations"]}
     language_order = {row["localizationId"]: row["displayOrder"] for row in document["localizations"]}
     groups = {row["cardReleaseId"]: row["group"] for row in images["artworkGroups"]}
     prepared = {row["itemId"]: row for row in images["galleryImages"]}
     items = [row for row in document["items"] if row["active"]]
     by_id = {row["itemId"]: row for row in items}
-    artists, fallback = gallery_artists(items, printings)
+    artists, fallback = card_artists(items, printings)
     printed = {row["setEditionId"]: row["printedSetCode"] for row in document["setEditions"]}
 
     def card(item, image=None):
         release = item["cardReleaseId"]
-        made = gallery_card(item, languages[item["localizationId"]], groups.get(release, release),
+        made = card_record(item, languages[item["localizationId"]], groups.get(release, release),
                             artists.get(item["itemId"], fallback.get(release)), image,
                             printed[item["setEditionId"]])
         made["_order"] = print_order(item, language_order)
@@ -613,7 +613,7 @@ def gallery_cards(document: dict, printings: dict, images: dict) -> tuple[list[d
 # --- pages ---
 
 INDEX_TEMPLATE = ROOT / "templates" / "index.html"
-GALLERY_TEMPLATE = ROOT / "site" / "gallery.html"  # the gallery page source, used in place
+GALLERY_TEMPLATE = ROOT / "site" / "gallery.html"  # legacy gallery redirect, used in place
 # Owner-only decision record, read in place: the published licence wording must come from the record
 # the publication gate enforces, never from a copy (AGENTS.md: owner files move unchanged).
 DECISIONS = ROOT / "publication-decisions.json"
@@ -772,11 +772,10 @@ def index_page(rows: list, meta: dict, counts: dict, owner_items: dict) -> str:
     })
 
 
-def gallery_page(cards: list) -> str:
+def gallery_page() -> str:
     text = GALLERY_TEMPLATE.read_text(encoding="utf-8")
-    assert text.count("<!-- GALLERY_HEADER -->") == text.count("<!-- GALLERY_DATA -->") == 1
-    return text.replace("<!-- GALLERY_HEADER -->", GALLERY_HEADER).replace(
-        "<!-- GALLERY_DATA -->", json_block("gallery-data", cards))
+    assert text.count("<!-- GALLERY_HEADER -->") == 1
+    return text.replace("<!-- GALLERY_HEADER -->", GALLERY_HEADER)
 
 
 # --- snoredex.sqlite ---
@@ -956,14 +955,14 @@ def write_outputs(out: Path) -> str:
         "printings.json", "sets.json", "images.json", "evidence.json", "claims.json"))
     printings = {row["itemId"]: row for row in printings_doc["printings"]}
     document = catalogue(printings_doc, sets, images, evidence, claims)
-    cards, ranks = gallery_cards(document, printings, images)
+    cards, ranks = card_records(document, printings, images)
     rows = table_rows(document, printings, images, evidence, ranks)
     # dataAsOf and siteGenerated are stored in data/printings.json meta and bumped by hand with a data change.
     texts = {
         "collector_catalogue.json": json.dumps(document, ensure_ascii=False, indent=2) + "\n",
         "index.html": index_page(rows, printings_doc["meta"],
                                  page_counts(document, sets, claims, evidence), owner_photo_items(document, images)),
-        "gallery.html": gallery_page(cards),
+        "gallery.html": gallery_page(),
     }
     out.mkdir(parents=True, exist_ok=True)
     for name, text in texts.items():
@@ -974,7 +973,7 @@ def write_outputs(out: Path) -> str:
         "finishRows": finish_printing_rows(document["items"], {a["assetId"]: a["path"] for a in images["assets"]},
                                            claims["finishPrintings"])})
     seeded = collection.init(out / "snoredex-tracker-template.sqlite", out / "snoredex.sqlite", force=True)
-    return (f"{out}: {len(document['items'])} items, {len(rows)} rows, {len(cards)} gallery cards; "
+    return (f"{out}: {len(document['items'])} items, {len(rows)} rows, {len(cards)} image-review cards; "
             f"{document['meta']['catalogueFingerprint']}; snoredex.sqlite {sum(counts.values())} rows in "
             f"{len(counts)} tables; tracker template {seeded} items")
 

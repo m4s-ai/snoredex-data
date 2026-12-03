@@ -47,6 +47,7 @@ def problems(files: dict[str, str]) -> list[str]:
             elif re.match(r"[a-z]+:|//|\{\{", target):
                 continue
             path, _, fragment = target.partition("#")
+            path = path.split("?", 1)[0]
             resolved = posixpath.normpath(str(base / path)) if path else name
             if resolved not in files:
                 found.append(f"{name}: {target} -> missing {resolved}")
@@ -69,6 +70,11 @@ def main() -> int:
         "templates/index.html: b.md#gone -> no heading #gone"]
     assert problems({"nested/template.html": '<a href="../../outside.html">example</a>'}) == [
         "nested/template.html: ../../outside.html -> missing ../outside.html"]
+    assert problems({"site/gallery.html": '<a href="index.html?view=grid#collection">grid</a>', "index.html": ""}) == []
+    assert problems({"a.md": "[x](missing.html?view=grid)", "index.html": ""}) == [
+        "a.md: missing.html?view=grid -> missing missing.html"]
+    assert problems({"a.md": "[x](b.md?raw=1#gone)", "b.md": "# Real\n"}) == [
+        "a.md: b.md?raw=1#gone -> no heading #gone"]
     files = tracked()
     checked = {name: text for name, text in files.items()
                if (name.endswith(".md") and not name.startswith(EXEMPT)) or name in PAGES}
