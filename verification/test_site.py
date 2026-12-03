@@ -306,6 +306,8 @@ def check_collection_navigation(browser, origin):
     assert actual == source, (actual, source)
     page.goto(origin + "/preview/card.html?item=unknown&return=" + origin + "/index.html")
     assert page.get_by_role("link", name="Back to collection").get_attribute("href") == origin + "/preview/index.html#collection"
+    # Finish forwarded image requests before later navigation disposes this page's request context.
+    page.unroute_all(behavior="wait")
     check("return links stay inside the deployed subdirectory", True)
     item = CANONICAL_ITEMS[0]["itemId"]
     for value in ("", "https://example.com/", "javascript:alert(1)", "//example.com/", "card.html?item=bad",
