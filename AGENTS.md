@@ -62,6 +62,15 @@ needs no second local history audit after the push; CI audits the published refs
 `verification/publication_gate.py` and the recorded approvals; afterwards check the deployed page
 and report the run. Publishing cannot be undone.
 
+### Pull request review
+
+Enabling Auto-fix for a PR or requesting its review-fix loop authorizes in-scope
+fast-forward fixes, review requests, replies and resolution of addressed threads on that PR.
+Request an independent Codex review of each new head. A clean review must cover the current SHA.
+If the reviewer is unavailable, report the pending review. Before merging a PR in this loop,
+verify merge authorization, passing required checks, a clean independent review and zero unresolved
+threads. Bind the merge to the reviewed SHA.
+
 ## Evidence and generated files
 
 - Use the [evidence ladder and granularity rules](METHODOLOGY.md#how-a-claim-becomes-a-fact).

@@ -26,24 +26,8 @@ that owns it. Read [AGENTS.md](../../../AGENTS.md) first.
   exact item ids, source observations and images from `data/images.json` in the site's correction
   issue form; a correction still needs positive evidence and reviewed integration.
 
-## Audit
+## Browser checks
 
-Serve the tree as it is (`python -m http.server 8000`; for a built artifact,
-`python scripts/publish.py --out _site` when artifact preparation is authorized). Run
-`python verification/test_site.py`, or for the inbox `verification/photo_inbox/test_app.py` the way
-CI runs it, and use a real browser for what the suites do not cover: narrow mobile, tablet,
-desktop and wide viewports; overflow, sticky and clipped content; zoom; keyboard navigation and
-visible focus; semantics, accessible names and contrast; reduced motion, dark mode, print; enlarged
-card images.
-
-Report each finding with severity, reproduction steps, viewport or input method, the owning source
-path, the impact, and the smallest repair. Separate data defects from presentation defects, give
-no redesign advice the evidence does not carry, and name any coverage you could not run. Broken
-access, hidden data and misleading presentation outrank cosmetics.
-
-## When the owner also asks for the fixes
-
-Edit only the UI sources and add a focused regression: runtime behaviour in
-`verification/test_site.py` (or `test_app.py` for the inbox), a rule about the data in
-`scripts/check.py`. Run `python scripts/regen.py` and the browser suite; for the static site also
-build `python scripts/publish.py --out _site` and verify it with `--verify`. Review the built diff.
+Use `python verification/test_site.py` for the public collection and
+`python verification/photo_inbox/test_app.py` for the phone inbox. For a published-page defect,
+reproduce it against the output of `scripts/publish.py` so the rendered share pages are covered.

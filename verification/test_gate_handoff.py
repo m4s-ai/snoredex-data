@@ -58,7 +58,14 @@ def main() -> int:
     assert "python scripts/regen.py --check" in release
     # Data PRs keep live-data checks; L4 and the weekly run execute every selftest.
     assert "--memo" not in release and release.count("path: .git/snoredex-memo") == 2, "release gate memo scope"
-    assert "Install browser test dependencies\n        if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'" in release
+    gate, post_push = release.split("\n  post-push:\n", 1)
+    steps = gate.split("\n      - ")
+
+    def step_with(command):
+        step, = (part for part in steps if command in part)
+        return step
+
+    assert "if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'" in step_with("python -m pip install")
     assert "matrix:\n        os: [ubuntu-latest, windows-latest]" in release
     assert "runner.os == 'Linux' && github.event_name != 'pull_request'" in release
     assert "post-push" in release and "P6/P7" in release
@@ -67,18 +74,18 @@ def main() -> int:
     assert "  schedule:\n" in release
     assert "steps.scanner.outputs.key" in release and "hashFiles('verification/sensitive_scan.py')" not in release
     assert "steps.scanner.outputs.key }}-${{ runner.os }}" in release, "a tree-only Windows cache cannot win the Linux history save"
-    history = release.split("      - name: Audit the committed history once on Linux", 1)[1]
-    assert history.startswith("\n        if: runner.os == 'Linux'\n")
+    history = step_with('python verification/publication_audit.py --candidate')
+    assert "if: runner.os == 'Linux'\n" in history
     assert "python verification/publication_audit.py --published" in history
     assert 'python verification/publication_audit.py --candidate "${PR_HEAD}"' in history
-    assert release.index("Audit the committed history once on Linux") < release.index("Emit successful gate manifest")
-    assert "if: env.GATE_LEVEL == 'L4'" in release
-    # #467: the post-push P6 audit covers GitHub's pull-request heads, mapped under `/pull/`.
-    post_push = release.split("  post-push:", 1)[1]
-    assert "git fetch --no-tags origin '+refs/pull/*/head:refs/remotes/origin/pull/*/head'" in post_push
-    assert post_push.index("Fetch published pull-request heads") < post_push.index(
-        "Audit the published commit history")
-    assert "verification/gate_manifest.py" in release
+    manifest = step_with("python verification/gate_manifest.py")
+    upload_manifest = step_with("path: _gate/gate-manifest-")
+    for step in (manifest, upload_manifest):
+        assert "if: env.GATE_LEVEL == 'L4'\n" in step
+    assert steps.index(history) < steps.index(manifest) < steps.index(upload_manifest)
+    # #467: audit GitHub's published PR heads after fetching them.
+    fetch = "git fetch --no-tags origin '+refs/pull/*/head:refs/remotes/origin/pull/*/head'"
+    assert post_push.index(fetch) < post_push.index("python verification/publication_audit.py --published")
     assert "actions/upload-artifact@v7" in release
     assert "name: pages-artifact\n          path: _site\n          include-hidden-files: true" in release
     assert "actions/download-artifact@v8" in pages
@@ -96,12 +103,12 @@ def main() -> int:
     assert "    outputs:\n      artifact_name: ${{ env.PAGES_ARTIFACT }}" in package
     upload = "actions/upload-pages-artifact@v5\n        with:\n          name: ${{ env.PAGES_ARTIFACT }}"
     assert upload + "\n          path: _site\n          include-hidden-files: true" in package
-    assert package.index("Verify checked artifact handoff") < package.index(upload)
+    assert package.index("python verification/gate_manifest.py") < package.index(upload)
     assert "actions/upload-pages-artifact" not in deploy
     assert "actions/deploy-pages@v5\n        with:\n          artifact_name: ${{ needs.package.outputs.artifact_name }}" in deploy
     assert "pages-artifact" in pages
     assert "--check-dir" in pages and "--expected-gate L4" in pages
-    assert "Regenerate site artifacts" not in pages
+    assert "python scripts/build.py" not in package and "python scripts/regen.py" not in package
     assert "collector_deployment.py" in pages and "publication_gate.py" in pages
     # #673: the photo inbox's intake run finds its own dispatched run by the request token in its title
     yourls = (ROOT / ".github" / "workflows" / "yourls-pilot.yml").read_text(encoding="utf-8")
@@ -111,7 +118,6 @@ def main() -> int:
     # #679: a failed neighbour must not discard successful per-item results.
     assert re.search(r"- uses: actions/upload-artifact@v7\n        if: always\(\)", yourls)
     ui = (ROOT / ".github" / "workflows" / "ui-pr.yml").read_text(encoding="utf-8")
-    assert "name: UI browser gate" in ui
     assert "ui-browser (chromium)" in ui
     assert "python verification/test_site.py" in ui
     # the browser suite's own modules start it too (#1276 added test_comparison.py and comparison.html)
