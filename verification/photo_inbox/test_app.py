@@ -874,6 +874,18 @@ def label_checks():
     assert len(set(labels.values())) == len(twins), labels
     assert "poke-ball" in labels["item-a"] and "jumbo" in labels["item-c"] and "Staff" in labels["item-d"]
     assert labels["item-e"].endswith("item-e") and labels["item-f"].endswith("item-f"), "true twins carry their id"
+    prerelease = dict(base, localSetCode="CL", collectorNumber="33", collectorNumberDenominator="95",
+                      edition=None, localCardName="Snorlax",
+                      markings=[{"kind": "set-logo", "text": "Call of Legends", "role": "distribution-promo"}],
+                      distribution={"kind": "prerelease", "name": "Call of Legends Prerelease"})
+    variants = {"english": prerelease,
+                "german": dict(prerelease, localizationId="LOCALIZATION:WEST:de", localCardName="Relaxo", finish="unknown"),
+                "staff": dict(prerelease, distribution={"kind": "prerelease-staff", "name": None})}
+    labels = unique_labels(variants, languages)
+    assert "Call of Legends Prerelease" in labels["english"], "the printed set logo alone does not name Prerelease"
+    assert "German" in labels["german"] and "Prerelease" in labels["german"], labels["german"]
+    assert "prerelease-staff" in labels["staff"], "a missing distribution name retains its kind"
+    assert len(set(labels.values())) == 3 and not labels["english"].endswith("english"), labels
 
 
 def overview_checks(root, temp):

@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1286,
+  "count": 1287,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -27962,6 +27962,32 @@
         ],
         "ownerAttestedAt": "2026-12-03",
         "basis": "The complete card face shows printed set code “M26 FR” (with “FR” in smaller glyphs), regulation mark H, and no printed rarity symbol. Its face proportions match a standard Pokémon card. The collection owner explicitly determined Non-Holo from this seller photograph on 2026-12-03; this does not assert a complete finish list."
+      }
+    },
+    {
+      "specimenId": "SPEC-1287",
+      "setCode": "CL",
+      "number": "33/95",
+      "variant": "prerelease",
+      "language": "German",
+      "heldBy": "third-party collector",
+      "inspectedFrom": "Original JPEG posted by the collector on Elite Fourum on 2024-04-12. Inspected at 1080 × 1920. No Exif or GPS metadata was present; downloaded bytes retained unchanged.",
+      "observed": "The collector photograph shows Relaxo 33/95, the German attacks Faulenzer and Rumpeldipumpel, and an English Call of Legends logo stamp in the artwork. The foil treatment is unresolved.",
+      "recordedAt": "2026-12-04",
+      "photograph": "SPEC-1287.jpg",
+      "photographSha256": "sha256:e39a7ab60fdb6ff3d20956e7c954a7de0716a016b28c32807fe2e0b8fe0dd20d",
+      "photographSource": "https://efour.b-cdn.net/uploads/default/original/3X/a/9/a9978b1e3aae0322a7a600d92d42358a2c1ed87c.jpeg",
+      "listingUrl": null,
+      "citedBy": [
+        "U0470",
+        "F0033-P03"
+      ],
+      "physicalObservation": {
+        "markings": [
+          "Call of Legends"
+        ],
+        "markingRole": "distribution-promo",
+        "basis": "The English Call of Legends logo is visible at the lower right of the artwork on the German 33/95 face."
       }
     }
   ]
