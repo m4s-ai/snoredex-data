@@ -1055,6 +1055,7 @@ def browser_checks(root, files, repo, command, photos):
             corner_page(page, root)
             agent_view(page)
             item_agent_view(page)
+            blocked_view(page)
             posts_page(page, root, uploader)
             assert page.evaluate("document.documentElement.scrollWidth") <= 375, "no sideways scroll on a phone"
             tab_checks(page, url)
@@ -1173,6 +1174,30 @@ def item_agent_view(page):
     card.locator(".item-agent").wait_for(state="hidden")
     listed = page.request.get(base + "jobs").json()["jobs"]
     assert next(row for row in listed if row["id"] == job)["itemId"] == ITEMS["assigned"]
+    page.select_option("#job-view", "all")
+
+
+def blocked_view(page):
+    """A job the intake refuses has its own view: described and assigned, yet refused, it sat in
+    no owner view, so a number mismatch could hide in „Alle Fotos" while the badge stayed silent."""
+    base = page.url.split("#")[0]
+    job = api(page, "uploads", card_photo()).json()["id"]
+    api(page, f"jobs/{job}", {"itemId": ITEMS["none"]})  # described, but the corners are never approved
+    listed = next(row for row in page.request.get(base + "jobs").json()["jobs"] if row["id"] == job)
+    assert listed["intake"]["blocked"], ("a job without approved corners is refused", listed.get("intake"))
+    refused = {row["id"] for row in page.request.get(base + "jobs").json()["jobs"]
+               if row["intake"] and row["intake"]["blocked"]}
+    page.goto(base + "#fotos")
+    page.reload()
+    page.select_option("#job-view", "open")
+    page.locator(f'li.job[data-job="{job}"]').wait_for(state="detached")
+    shown = choose_view(page, "blocked", job)
+    names = {item.get_attribute("data-job") for item in page.locator("#jobs li.job").all()}
+    assert names == refused, ("the view lists exactly the refused jobs", names ^ refused)
+    assert shown == len(refused), ("and counts them", shown, len(refused))
+    status = page.locator(f'li.job[data-job="{job}"] .intake-status').text_content()
+    assert "Noch nicht bereit" in status and "Kartenecken" in status, status
+    assert int(page.locator("#count-fotos").text_content()) >= len(refused), "the badge counts a refused job"
     page.select_option("#job-view", "all")
 
 
