@@ -15,7 +15,7 @@
     1600
   ],
   "archiveUrl": "https://github.com/m4s-ai/snoredex-photos/blob/06f3b7571898d72c1022e96989011f45f7839493/verification/specimens/SPEC-1288.jpg",
-  "observed": "The group photograph shows the complete Relaxo 014/015 at upper right, with German attacks \"Aber erstmal essen\" and \"Schwerer Einschlag\", printed set code \"M26 DE\" (M26 full-height with smaller DE glyphs), regulation mark H, and illustrator Souichirou Gunjima. The foil treatment is unresolved; this photograph does not establish a release date.",
+  "observed": "The group photograph shows the complete Relaxo 014/015 at upper right, with German attacks \"Aber erstmal essen\" and \"Schwerer Einschlag\", printed set code \"M26 DE\" (M26 full-height with smaller DE glyphs), regulation mark H, and illustrator Souichirou Gunjima. The photograph establishes identity and printed code; finish and release date are supplied by the separate determinations below.",
   "providerId": "seller-listing-photo",
   "authorityTier": 2,
   "sourceKey": "WEST:M26 DE:014/015:base",
@@ -24,12 +24,9 @@
   "localityMarker": "DE",
   "localSetName": null,
   "setNameGap": "The photograph supplies the printed code, not a source-native German set name.",
-  "finish": null,
-  "releaseDate": null,
-  "remaining": [
-    "Finish needs its own positive evidence; the French owner attestation is not transferred.",
-    "The German campaign start does not establish first distribution of this card or earliest German-language availability."
-  ],
+  "finish": "non-holo",
+  "releaseDate": "2026-12-03",
+  "remaining": [],
   "cardCrop": {
     "sourceCornersClockwiseTLTRBRBL": [
       [
@@ -81,5 +78,29 @@
     ]
   },
   "scope": "Only the German Snorlax printing is admitted. No other photographed cards, owner-social row or finish-list closure.",
-  "finishUnitId": "F0637"
+  "finishUnitId": "F0637",
+  "finishProviderId": "owner-attestation",
+  "ownerDetermination": {
+    "recordedAt": "2026-12-04",
+    "source": "Collection owner instruction in the task chat",
+    "statement": "Finish ist Non-holo wie in den anderen Sprachen auch, Release wissen wir doch aus den Ankündigungen die du schon recherchiert hast",
+    "acceptedFields": {
+      "finish": "non-holo"
+    },
+    "releaseInterpretation": "Use the announced 3 December 2026 German/Austrian campaign launch for the German M26 edition and its Relaxo printing.",
+    "scope": "Field-specific owner determination for the German printing; no finish-list closure or photographer attribution."
+  },
+  "releaseObservation": {
+    "providerId": "pokezentrum",
+    "sourceUrl": "https://pokezentrum.de/pokemon-karten-news/mcdonalds-pokemon-karten-2026-neue-details-enthuellt/",
+    "publishedAt": "2026-10-29",
+    "checkedAt": "2026-12-04",
+    "excerpt": "Die neuen Karten sind ab dem 3. Dezember 2026 in Österreich und Deutschland verfügbar.",
+    "cardRow": "Relaxo – 014/015",
+    "corroboratingSource": {
+      "url": "https://www.gamepro.de/artikel/pokemon-sammelkarten-mcdonalds,3464323.html",
+      "publishedAt": "2026-12-02",
+      "observation": "GamePro announces the German campaign from 3 December, with two TCG cards per Happy Meal."
+    }
+  }
 }
