@@ -37,6 +37,8 @@ its embedded full-size preview), a link to a large view, its state ("ohne Angabe
 picked from the catalogue (`itemId`), checked as the single upload always checked them. A printing
 is picked by its label, which names everything that tells variants apart (foil pattern, markings, a
 size other than standard) and carries the `itemId` where two printings would still read the same.
+The label also names the distribution (for example Prerelease), separately from the visible stamp
+text, so a set-logo stamp remains identifiable as a Prerelease printing.
 Its views show all jobs, those without details, the unclassified ones (no printing yet) and those
 already filed. Saving writes `job.json` at once; a description can be corrected, the photo never
 changes. Previews are cached beside the job as `preview-400.jpg` and `preview-1600.jpg`, upright and
