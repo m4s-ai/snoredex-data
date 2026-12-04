@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1287,
+  "count": 1288,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -27988,6 +27988,33 @@
         ],
         "markingRole": "distribution-promo",
         "basis": "The English Call of Legends logo is visible at the lower right of the artwork on the German 33/95 face."
+      }
+    },
+    {
+      "specimenId": "SPEC-1288",
+      "setCode": "M26 DE",
+      "number": "014/015",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original 1600 x 1600 JPEG from the larger image variant linked by the Kleinanzeigen listing, visually inspected on 2026-12-04. No Exif or GPS metadata was present; downloaded bytes retained unchanged.",
+      "observed": "The group photograph shows the complete Relaxo 014/015 at upper right, with German attacks \"Aber erstmal essen\" and \"Schwerer Einschlag\", printed set code \"M26 DE\" (M26 full-height with smaller DE glyphs), regulation mark H, and illustrator Souichirou Gunjima. The photograph establishes identity and printed code; finish and release date are supplied by the separate determinations below.",
+      "recordedAt": "2026-12-04",
+      "photograph": "SPEC-1288.jpg",
+      "photographSha256": "sha256:95b315e9aeba087fb4ef8b629b96458adf35efc0dc17783540da518e5d8d2f44",
+      "photographSource": "https://img.kleinanzeigen.de/api/v1/prod-ads/images/77/773243c1-f197-47f9-9ddf-4a1e82efe75f?rule=%24_57.AUTO",
+      "listingUrl": "https://www.kleinanzeigen.de/s-anzeige/mcdonalds-pokemon-karten/3589764858-234-993",
+      "citedBy": [
+        "WEST:M26 DE:014/015:base"
+      ],
+      "physicalObservation": {
+        "cardSize": "standard",
+        "basis": "The complete card face has standard Pokemon card proportions and shows M26 DE and H. The collection owner explicitly determines this German printing as Non-Holo in the task chat on 4 December 2026; the still photograph alone is not being graded as finish proof. This does not close the finish list.",
+        "finish": "non-holo",
+        "ownerAttestedFields": [
+          "finish"
+        ],
+        "ownerAttestedAt": "2026-12-04"
       }
     }
   ]
