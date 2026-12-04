@@ -54,8 +54,10 @@ def label(item, languages):
     number = "/".join(filter(None, (item.get("collectorNumber"), item.get("collectorNumberDenominator"))))
     size = item.get("cardSize") if item.get("cardSize") != "standard" else None
     marks = ", ".join(mark["text"] for mark in item.get("markings") or [])
+    distribution = item.get("distribution") or {}
     parts = (" ".join(filter(None, (item.get("localSetCode"), number))), languages.get(item["localizationId"], ""),
              item.get("finish"), item.get("foilPattern"), item.get("edition"), size, marks,
+             distribution.get("name") or distribution.get("kind"),
              item.get("localCardName") or item["cardName"])
     return " · ".join(str(part) for part in parts if part)
 
