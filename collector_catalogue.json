@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-12-04",
-    "catalogueFingerprint": "sha256:a0a5387ff73c36472540c52ba047e0a9621fe8c1c58c2852d7ba2696ee9399f1",
+    "catalogueFingerprint": "sha256:800b4e14cb00b3236ea4f6967aca014e681205ca835f15002960fbca799189bc",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://m4s-ai.github.io/snoredex-data/",
     "scope": {
@@ -5905,6 +5905,26 @@
         "LOCALIZATION:WEST:pt"
       ],
       "sortKey": "WEST|lor|lost origin|LOCALSET:WEST:LOR"
+    },
+    {
+      "localSetId": "LOCALSET:WEST:M26%20DE",
+      "locality": "WEST",
+      "localSetCode": "M26 DE",
+      "localSetName": null,
+      "productKind": "physical-card-set-or-product",
+      "identityState": "identified",
+      "sourceRefs": [
+        "SET-SRC-ISSUE-1324-M26-DE"
+      ],
+      "baseSetCode": "M26",
+      "cardmarketSetCodes": [],
+      "cardmarketVariantPrefix": null,
+      "variantOfLocalSetId": null,
+      "availabilityGroupId": "LOCALSET:WEST:M26%20DE",
+      "knownLocalizationIds": [
+        "LOCALIZATION:WEST:de"
+      ],
+      "sortKey": "WEST|m000000000026 de||LOCALSET:WEST:M26%20DE"
     },
     {
       "localSetId": "LOCALSET:WEST:M26%20EN",
@@ -16390,6 +16410,23 @@
       "availability": "established",
       "releaseSource": null,
       "sortKey": "9999|TW|sv-p|EDITION:TW:T-Chinese:SV-P"
+    },
+    {
+      "setEditionId": "EDITION:WEST:German:M26 DE",
+      "localSetId": "LOCALSET:WEST:M26%20DE",
+      "localizationId": "LOCALIZATION:WEST:de",
+      "localSetCode": "M26 DE",
+      "localSetName": null,
+      "identityState": "identified",
+      "releaseDate": null,
+      "releaseDatePrecision": null,
+      "releaseApproximate": false,
+      "releaseEventId": null,
+      "printedSetCode": "M26 DE",
+      "localityMarker": "DE",
+      "availability": "established",
+      "releaseSource": null,
+      "sortKey": "9999|WEST|m000000000026 de|EDITION:WEST:German:M26 DE"
     },
     {
       "setEditionId": "EDITION:WEST:French:M26 FR",
@@ -89468,6 +89505,71 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+CL+%E2%80%94+Call+of+Legends+33+%28verified-printing%29&row-id=item-370762b3-59f8-57cd-bb87-072f8b284a85&card-name=Snorlax&set-code=CL+%E2%80%94+Call+of+Legends&card-number=33&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+set-logo%2Fdistribution-promo%2FCall+of+Legends+Distribution%3A+kind%3Dprerelease%2C+name%3DCall+of+Legends+Prerelease+Card+size%3A+standard"
     },
     {
+      "itemId": "item-a2d28513-a0fb-4c40-9620-e6207001be37",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Snorlax-But-First-Food-Heavy-Impact",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:German:M26 DE",
+      "localSetId": "LOCALSET:WEST:M26%20DE",
+      "cardReleaseId": "RELEASE:WEST:German:M26 DE:014/015:Snorlax-But-First-Food-Heavy-Impact",
+      "physicalPrintingId": "PHYSICAL:specimen:SPEC-1288",
+      "sourcePrintingId": null,
+      "finishUnitId": "F0637",
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:M26 DE:014/015:base",
+        "CLAIM:specimen:SPEC-1288"
+      ],
+      "localizationId": "LOCALIZATION:WEST:de",
+      "cardName": "Snorlax",
+      "localCardName": "Relaxo",
+      "localSetCode": "M26 DE",
+      "localSetName": null,
+      "collectorNumber": "014",
+      "collectorNumberDenominator": "015",
+      "collectorNumberSortKey": "000000000014",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "pending",
+      "finish": "unknown",
+      "finishFamily": "unknown",
+      "finishGroupId": "finish-group-8de3430e-523b-4e7d-a149-000dd5938b22",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": {
+        "kind": "purchase-promo",
+        "name": "McDonald's Happy Meal 2026"
+      },
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": null,
+        "normalizedId": null,
+        "evidenceStatus": "unknown",
+        "claimRefs": []
+      },
+      "completenessStatus": "pending",
+      "releaseDate": null,
+      "releaseDatePrecision": null,
+      "releaseApproximate": false,
+      "releaseSortKey": "9999|LOCALIZATION:WEST:de|m000000000026 de|000000000014|claim:CLAIM:specimen:SPEC-1288",
+      "imageAssetId": "asset-0fb26cc1-8fdd-5027-834a-1393c0bdf382",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://github.com/m4s-ai/snoredex-data/issues/1324",
+        "https://www.kleinanzeigen.de/s-anzeige/mcdonalds-pokemon-karten/3589764858-234-993",
+        "https://img.kleinanzeigen.de/api/v1/prod-ads/images/77/773243c1-f197-47f9-9ddf-4a1e82efe75f?rule=%24_57.AUTO"
+      ],
+      "evidenceLinks": [
+        "https://github.com/m4s-ai/snoredex-data/issues/1324",
+        "https://www.kleinanzeigen.de/s-anzeige/mcdonalds-pokemon-karten/3589764858-234-993",
+        "https://img.kleinanzeigen.de/api/v1/prod-ads/images/77/773243c1-f197-47f9-9ddf-4a1e82efe75f?rule=%24_57.AUTO"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+M26+DE+014+%28verified-printing%29&row-id=item-a2d28513-a0fb-4c40-9620-e6207001be37&card-name=Snorlax&set-code=M26+DE&card-number=014&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+pending+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+kind%3Dpurchase-promo%2C+name%3DMcDonald%27s+Happy+Meal+2026+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-ee36f0fc-4af7-46d5-98ba-82d8182e5b1a",
       "legacyChecklistIds": [],
       "active": true,
@@ -90371,6 +90473,20 @@
       "mimeType": "image/jpeg",
       "imageScope": "card-release",
       "altTextBasis": "Japanese Eevee & Snorlax GX — SM-P 297/SM-P; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-0fb26cc1-8fdd-5027-834a-1393c0bdf382",
+      "path": "verification/specimens/SPEC-1288.jpg",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1288.jpg",
+      "sha256": "sha256:95b315e9aeba087fb4ef8b629b96458adf35efc0dc17783540da518e5d8d2f44",
+      "mimeType": "image/jpeg",
+      "imageScope": "exact-printing",
+      "altTextBasis": "German Relaxo M26 DE 014/015 at upper right of the retained seller group photograph; finish unresolved.",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -104260,18 +104376,18 @@
     "cardDiscoveryRun": "20261102T084220Z",
     "counts": {
       "localizations": 16,
-      "localSets": 272,
-      "setEditions": 473,
+      "localSets": 273,
+      "setEditions": 474,
       "works": 42,
-      "items": 996,
-      "activeItems": 921,
+      "items": 997,
+      "activeItems": 922,
       "inactiveItems": 75,
-      "verifiedPrintings": 920,
+      "verifiedPrintings": 921,
       "finishCandidates": 1,
       "researchPlaceholders": 0,
-      "currentKnown": 920,
+      "currentKnown": 921,
       "research": 1,
-      "assets": 1046
+      "assets": 1047
     },
     "predecessor": {
       "schema": "snoredex-checklist",
@@ -104279,8 +104395,8 @@
       "rows": 888
     },
     "graphAccounting": {
-      "cardReleases": 644,
-      "physicalPrintings": 920
+      "cardReleases": 645,
+      "physicalPrintings": 921
     },
     "candidateProgressPolicy": {
       "progressClass": "research",
