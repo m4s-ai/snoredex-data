@@ -1178,27 +1178,33 @@ def item_agent_view(page):
 
 
 def blocked_view(page):
-    """A job the intake refuses has its own view: described and assigned, yet refused, it sat in
-    no owner view, so a number mismatch could hide in „Alle Fotos" while the badge stayed silent."""
+    """The owner sees unfinished jobs once each, even if a filed photo also has a block reason."""
     base = page.url.split("#")[0]
-    job = api(page, "uploads", card_photo()).json()["id"]
-    api(page, f"jobs/{job}", {"itemId": ITEMS["none"]})  # described, but the corners are never approved
-    listed = next(row for row in page.request.get(base + "jobs").json()["jobs"] if row["id"] == job)
-    assert listed["intake"]["blocked"], ("a job without approved corners is refused", listed.get("intake"))
-    refused = {row["id"] for row in page.request.get(base + "jobs").json()["jobs"]
-               if row["intake"] and row["intake"]["blocked"]}
-    page.goto(base + "#fotos")
-    page.reload()
-    page.select_option("#job-view", "open")
-    page.locator(f'li.job[data-job="{job}"]').wait_for(state="detached")
-    shown = choose_view(page, "blocked", job)
-    names = {item.get_attribute("data-job") for item in page.locator("#jobs li.job").all()}
-    assert names == refused, ("the view lists exactly the refused jobs", names ^ refused)
-    assert shown == len(refused), ("and counts them", shown, len(refused))
-    status = page.locator(f'li.job[data-job="{job}"] .intake-status').text_content()
-    assert "Noch nicht bereit" in status and "Kartenecken" in status, status
-    assert int(page.locator("#count-fotos").text_content()) >= len(refused), "the badge counts a refused job"
-    page.select_option("#job-view", "all")
+    job = api(page, "uploads", jpeg((31, 62, 93))).json()["id"]
+    api(page, f"jobs/{job}", {"itemId": ITEMS["none"]})  # assigned, still needs approved corners
+    fresh = api(page, "uploads", jpeg((32, 63, 94))).json()["id"]  # open and blocked
+    reply = page.request.get(base + "jobs").json()
+    filed = next(row for row in reply["jobs"] if row["filedAs"] == "SPEC-0902")
+    assert filed["intake"]["blocked"], "the runner also prevents a second intake for a filed photo"
+
+    # Use these three real server responses so the expected list and badge are independent of
+    # other browser scenarios and of the implementation's filter.
+    ids = {job, fresh, filed["id"]}
+    rows = [row for row in reply["jobs"] if row["id"] in ids]
+    page.route(base + "jobs", lambda route: route.fulfill(json={**reply, "jobs": rows}))
+    try:
+        page.goto(base + "#fotos")
+        page.reload()
+        choose_view(page, "filed", filed["id"])
+        choose_view(page, "blocked", job)
+        shown = page.locator("#jobs li.job").evaluate_all("(items) => items.map(item => item.dataset.job)")
+        assert set(shown) == {job, fresh}, shown
+        assert page.locator("#count-fotos").text_content() == "2", "only the two unfinished jobs need attention"
+        status = page.locator(f'li.job[data-job="{job}"] .intake-status').text_content()
+        assert "Noch nicht bereit" in status and "Kartenecken" in status, status
+    finally:
+        page.unroute(base + "jobs")
+        page.select_option("#job-view", "all")
 
 
 def corner_page(page, root):

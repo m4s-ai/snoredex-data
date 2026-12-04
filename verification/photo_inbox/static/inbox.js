@@ -615,7 +615,7 @@ const JOB_VIEWS = {
   filed: (job) => Boolean(job.filedAs),
   agent: (job) => Boolean(job.cornersBy && !job.corners && !job.filedAs),
   "item-agent": (job) => Boolean(job.itemSuggestion && !job.itemId && !job.filedAs),
-  blocked: (job) => Boolean(job.intake && job.intake.blocked),
+  blocked: (job) => !job.filedAs && Boolean(job.intake && job.intake.blocked),
 };
 const forOwner = (job) => JOB_VIEWS.open(job) || JOB_VIEWS.agent(job) || JOB_VIEWS["item-agent"](job) ||
   JOB_VIEWS.blocked(job);
