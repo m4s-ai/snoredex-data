@@ -1055,6 +1055,7 @@ def browser_checks(root, files, repo, command, photos):
             corner_page(page, root)
             agent_view(page)
             item_agent_view(page)
+            blocked_view(page)
             posts_page(page, root, uploader)
             assert page.evaluate("document.documentElement.scrollWidth") <= 375, "no sideways scroll on a phone"
             tab_checks(page, url)
@@ -1174,6 +1175,36 @@ def item_agent_view(page):
     listed = page.request.get(base + "jobs").json()["jobs"]
     assert next(row for row in listed if row["id"] == job)["itemId"] == ITEMS["assigned"]
     page.select_option("#job-view", "all")
+
+
+def blocked_view(page):
+    """The owner sees unfinished jobs once each, even if a filed photo also has a block reason."""
+    base = page.url.split("#")[0]
+    job = api(page, "uploads", jpeg((31, 62, 93))).json()["id"]
+    api(page, f"jobs/{job}", {"itemId": ITEMS["none"]})  # assigned, still needs approved corners
+    fresh = api(page, "uploads", jpeg((32, 63, 94))).json()["id"]  # open and blocked
+    reply = page.request.get(base + "jobs").json()
+    filed = next(row for row in reply["jobs"] if row["filedAs"] == "SPEC-0902")
+    assert filed["intake"]["blocked"], "the runner also prevents a second intake for a filed photo"
+
+    # Use these three real server responses so the expected list and badge are independent of
+    # other browser scenarios and of the implementation's filter.
+    ids = {job, fresh, filed["id"]}
+    rows = [row for row in reply["jobs"] if row["id"] in ids]
+    page.route(base + "jobs", lambda route: route.fulfill(json={**reply, "jobs": rows}))
+    try:
+        page.goto(base + "#fotos")
+        page.reload()
+        choose_view(page, "filed", filed["id"])
+        choose_view(page, "blocked", job)
+        shown = page.locator("#jobs li.job").evaluate_all("(items) => items.map(item => item.dataset.job)")
+        assert set(shown) == {job, fresh}, shown
+        assert page.locator("#count-fotos").text_content() == "2", "only the two unfinished jobs need attention"
+        status = page.locator(f'li.job[data-job="{job}"] .intake-status').text_content()
+        assert "Noch nicht bereit" in status and "Kartenecken" in status, status
+    finally:
+        page.unroute(base + "jobs")
+        page.select_option("#job-view", "all")
 
 
 def corner_page(page, root):
