@@ -25,9 +25,8 @@ and PR rather than leaving contradictory instructions. A checkbox or requirement
 
 ## Delivery and closure
 
-Follow [issue delivery](../.agents/skills/snoredex-issue-delivery/SKILL.md) and the authorized PR
-workflow. The PR describes the final behavior, links the owning issue when one exists, maps the
-acceptance criteria to actual checks, and states remaining limitations. Put lasting rules in the
+Use the [branch, gate and review rules](../AGENTS.md). In the PR, link the owning issue when one exists,
+describe the final behavior, map acceptance criteria to checks and state remaining limitations. Put lasting rules in the
 document or skill that owns them; keep AGENTS.md as the short entry point.
 
 After merge, update directly connected issues with the PR and merge commit, verified results and
@@ -75,10 +74,5 @@ The recurring review produces concrete issue proposals in chat. It does not auth
 issues, editing existing issues, fixing code, merging or publishing. Those actions need their own
 authorization under AGENTS.md. If no changes arrived, report the unchanged checkpoint briefly.
 
-## Report format
-
-Record `observed at | start SHA | end SHA | checkout HEAD/status | source freshness` first.
-Then use `finding | evidence/path | effect | existing issue/PR | smallest next step` for demonstrated
-defects, followed by open questions, executed checks and coverage limits. Finish with the next
-checkpoint or the retained checkpoint and unfinished scope. Do not copy private host details,
-tokens, personal collection state or photograph metadata into reports or issue proposals.
+Keep private host details, tokens, personal collection state and photo metadata out of reports
+and issue proposals.

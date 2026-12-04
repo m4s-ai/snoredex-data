@@ -105,9 +105,8 @@ configuration. A saved file or bare URL is not integration: the claim cites the 
 
 ## Card-search validation and commits
 
-Follow [issue delivery](../snoredex-issue-delivery/SKILL.md) for the isolated branch, the
-`regen.py --check` baseline, the gate at delivery, commits, the publication audit after a commit and
-the handoff. Stage reviewed captures, images, data and rebuilt outputs together, never unrelated
+Use the [repository branch and delivery rules](../../../AGENTS.md#git-and-publication).
+Stage reviewed captures, images, data and rebuilt outputs together, never unrelated
 research. Respect the session's authorization (for example "always put accepted findings in the
 PR" or draft-only) and never copy publication decisions from another round.
 
