@@ -33,7 +33,7 @@ evidence for the printed code.
 | Card | Image | Read | Recorded |
 |---|---|---|---|
 | Snorlax 001/023 | SPEC-0619 (seller photograph, 1066x1600) | `csvH1a C`, regulation `F`, `001/023` | number `001`; `CSVH1C` prints `csvH1a C` (printed base `csvH1a`), replacing the owner attestation `csvH1 C` of 2026-11-15 |
-| Snorlax 003/023 | SPEC-0630 (Cardmarket product image, 255x361) | `003/023`; code box illegible | number `003`; the printed code stays the owner attestation `csvH4 C` until a sharp image reads it |
+| Snorlax 003/023 | SPEC-0630 (Cardmarket product image, 255x361); SPEC-1334 (CardCorpus rendering, 868x1212, `cardcorpus-zh-hans-003.avif`, see `sources.json`) | SPEC-0630: `003/023`, code box illegible; SPEC-1334: `csvH4a C`, regulation `H`, `003/023`, legible | number `003`; `CSVH4C` prints `csvH4a C` (printed base `csvH4a`), replacing the owner attestation `csvH4 C` of 2026-11-15 |
 | Snorlax ex 006/006 | SPEC-1333 (seller photograph, filed from `ebay-seller-006-006.webp`, see `sources.json`) | `csvH4p C`, regulation `H`, `006/006`, at the limit of the resolution | number `006`; the reward pack is its own local set and edition `CSVH4pC` (base `csvH4p`, same wave release event) |
 
 Item ids, physical-printing ids, card-release ids, legacy checklist ids and the Cardmarket legacy
@@ -41,5 +41,4 @@ claims (`CSVH1C a001`, `CSVH4C a003`, `CSVH4C p006`) are unchanged.
 
 ## Still open
 
-The 003/023 code box: wave 6 and the 001 and 006 reads suggest `csvH4a C`, which is not read from any
-retained image yet.
+Nothing for these three cards: every number and set code is read from a retained image.

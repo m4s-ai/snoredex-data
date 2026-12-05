@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1333,
+  "count": 1334,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -29226,6 +29226,24 @@
         "EDITION:CN:S-Chinese:CSVH4pC"
       ],
       "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1334",
+      "setCode": "CSVH4C",
+      "number": "003/023",
+      "variant": "base",
+      "language": "S-Chinese",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original AVIF served by img.cardcorpus.com (868x1212, retrieved 2026-12-05), retained untouched at verification/evidence/cn-happy-set-printed-codes-20261205/cardcorpus-zh-hans-003.avif and decoded to PNG without cropping, resizing or enhancement (pixel-equal, RGBA, Pillow 13.0.0); visually inspected at native resolution on 2026-12-05. No Exif; no GPS. Located through the CardCorpus record zh-hans/happy-set-decidueye-melmetal-koraidon-miraidon-modification-pack/003.",
+      "observed": "Complete upright Simplified Chinese Snorlax card face (868x1212 px catalogue image). Printed name 卡比兽, \"Illus. Souichirou Gunjima\", regulation mark H, the set-code box reading csvH4a C, number 003/023 (no a prefix) and ©2026 Pokémon/Nintendo are legible. The image is a third-party catalogue rendering; no finish is read from it.",
+      "recordedAt": "2026-12-05",
+      "photograph": "SPEC-1334.png",
+      "photographSha256": "sha256:bfb5fd9bdaab2b10b51183af7e053e4d0ea02671aae48132f03bfe3ba39446f6",
+      "photographSource": "https://img.cardcorpus.com/s1/960/acdf5d89ac680bd40af98c14d9163eba.avif",
+      "listingUrl": null,
+      "citedBy": [
+        "EDITION:CN:S-Chinese:CSVH4C"
+      ]
     }
   ]
 }
