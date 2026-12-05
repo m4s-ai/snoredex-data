@@ -65,7 +65,7 @@ Colorless Colorless Colorless Colorless
 
 Expansion
 
-[Happy Set: Trainer's Pokémon (Modification Pack) CSVH6aC](https://www.tcgcollector.com/sets/111244/happy-set-trainers-pokemon-modification-pack)
+[Happy Set: Trainer's Pokémon (Modification Pack) CSVH6C](https://www.tcgcollector.com/sets/111244/happy-set-trainers-pokemon-modification-pack)
 
 Card number
 

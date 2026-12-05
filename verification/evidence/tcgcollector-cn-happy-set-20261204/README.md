@@ -1,14 +1,14 @@
 <!-- doc: role=retained TCGCollector identity reference and owner finish evidence; stage=task -->
 
-# Simplified Chinese CSVH6aC 002/023 — Non-Holo
+# Simplified Chinese CSVH6C 002/023 — Non-Holo
 
 On 2026-12-04 the collection owner states the Snorlax ex 002/023 is `non holo` and cites
 TCGCollector's page for "Snorlax ex (Happy Set: Trainer's Pokémon (Modification Pack) 002/023)",
-expansion CSVH6aC (issue #1327). In the same message pair the owner states `holo` for the sibling
+expansion CSVH6C (issue #1327). In the same message pair the owner states `holo` for the sibling
 CSVH4pC 006/006, which the store already records as confirmed Holo, so that row is untouched.
 
 `page.md` retains the page's extracted text with its URL and retrieval date. In its anonymous state
-the page carries card identity and the collection indicators only — expansion CSVH6aC, card number
+the page carries card identity and the collection indicators only — expansion CSVH6C, card number
 002/023, HP 260, Strength 80 and Toss-and-Turn Press 120×, Rarity `—`, Illus. N-DESIGN Inc.,
 regulation mark H, card format Standard. The finish labels appear only in the owner's logged-in
 variant view; nothing here claims TCGCollector states a finish, and it is cited as reference and
@@ -28,7 +28,7 @@ mark is visible in the retained Reward Pack scan, but its lettering is not legib
 
 ## Beifund: physisches Verkaufsfoto
 
-`ebay-seller-002-023.webp` (815x977, SHA-256 `64ee73c3c0885f60…`, Quelle https://i.ebayimg.com/images/g/XZwAAeSwZvtq9Xie/s-l1600.webp, abgerufen 2026-12-04) zeigt eine physische Kopie von `CSVH6aC` 002/023: 卡比兽ex, 260 KP, 002/023, Regulation H, Illus. N-DESIGN Inc., Perspektive und Schlagschatten belegen ein Foto und keinen Scan. Die Kartenoberfläche wirkt matt, kein Foilmuster und kein aufgedruckter Stempel. Das Foto **stuetzt** die Owner-Attestation, es **ersetzt** sie nicht: nach METHODOLOGY belegt ein Verkaufsfoto kein Finish, deshalb bleibt der Status `owner-attested`.
+`ebay-seller-002-023.webp` (815x977, SHA-256 `64ee73c3c0885f60…`, Quelle https://i.ebayimg.com/images/g/XZwAAeSwZvtq9Xie/s-l1600.webp, abgerufen 2026-12-04) zeigt eine physische Kopie von `CSVH6C` 002/023: 卡比兽ex, 260 KP, 002/023, Regulation H, Illus. N-DESIGN Inc., Perspektive und Schlagschatten belegen ein Foto und keinen Scan. Die Kartenoberfläche wirkt matt, kein Foilmuster und kein aufgedruckter Stempel. Das Foto **stuetzt** die Owner-Attestation, es **ersetzt** sie nicht: nach METHODOLOGY belegt ein Verkaufsfoto kein Finish, deshalb bleibt der Status `owner-attested`.
 
 ## Beifund: zweites Verkaufsfoto (Reward Pack)
 
