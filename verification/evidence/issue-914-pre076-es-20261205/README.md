@@ -9,3 +9,12 @@ On 2026-12-05 the collection owner stated in the task chat, holding the Spanish 
 has no stamp, and a Spanish stamped PRE promo apparently does not exist. The marking is removed from
 the printing. This records the owner's observation of the box in hand; it is not an absence claim
 about stamped Spanish promos in general.
+
+## Duplicate retired (owner decision, 2026-12-05)
+
+Without the stamp the box promo is physically the regular Spanish PRE 076 holo
+(`item-fe82f14d-1b9c-51a4-9b70-bd92dd581620`): the owner confirmed on 2026-12-05 that the ex in the
+Spanish box is identical to the booster card. `item-cfa2ff16-5c86-5732-bc59-739356ca6aa3` is therefore
+set `active: false`; it stays in the data for traceability, its ids and claims unchanged. The Spanish
+box jumbo (`item-226f7cb1`) is a different card size and stays. English, French, German and Italian
+keep their stamped box promos, which differ physically from the booster card.
