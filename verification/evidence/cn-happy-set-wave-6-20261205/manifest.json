@@ -1,0 +1,48 @@
+{
+  "task": "Happy Set wave 6: model the edition per wave (owner ruling 2026-12-04)",
+  "retainedAt": "2026-12-05",
+  "ownerRuling": {
+    "date": "2026-12-04",
+    "wording": "welle",
+    "content": "Happy Set editions are modelled per wave, not per pack; wave 6 is CSVH6C"
+  },
+  "retention": {
+    "sourceUrls": [
+      "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/happy-set-trainer-s-pokemon.json",
+      "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/happy-set-pikachu-clefairy-turtwig-gimmighoul-modification-pack.json",
+      "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/happy-set-decidueye-melmetal-koraidon-miraidon-modification-pack.json",
+      "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/happy-set-decidueye-melmetal-koraidon-miraidon-reward-pack.json"
+    ],
+    "rawHtmlRetained": false,
+    "files": {
+      "README.md": "ae49cef37158823ba59dda06523adb10b100b8ed9a70104a16b963e7ba26266f"
+    },
+    "note": "Documentation only. The release event cites the already-retained modification-pack excerpt under verification/evidence/cardcorpus-missing-language-printings-20261201/; a wave-deck-set excerpt was dropped because D3 requires the item to cite its edition's source and the wave deck set documents no Snorlax."
+  },
+  "evidenceForTheWaveRule": {
+    "storeAttestations": [
+      "setEditionCodes: EDITION:CN:S-Chinese:CSVH1C prints csvH1 C, read on Snorlax a001/023 (owner, 2026-11-15)",
+      "setEditionCodes: EDITION:CN:S-Chinese:CSVH4C prints csvH4 C, read on Snorlax a003/023 and p006/006 (owner, 2026-11-15)"
+    ]
+  },
+  "packFilesChecked": {
+    "CSVH1aC": {
+      "name": "嗨皮组合 皮卡丘&皮皮&草苗龟&索财灵 改造包",
+      "released": "2025-01-17",
+      "cards": 23,
+      "snorlax": "001/023 卡比兽 non_holo"
+    },
+    "CSVH4aC": {
+      "name": "嗨皮组合 狙射树枭&美录梅塔&故勒顿&密勒顿 改造包",
+      "released": "2026-04-10",
+      "cards": 23,
+      "snorlax": "003/023 卡比兽 non_holo"
+    },
+    "CSVH4pC": {
+      "name": "嗨皮组合 狙射树枭&美录梅塔&故勒顿&密勒顿 奖赏包",
+      "released": "2026-04-10",
+      "cards": 14,
+      "snorlax": "006/006 卡比兽ex holo"
+    }
+  }
+}
