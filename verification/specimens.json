@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1334,
+  "count": 1336,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -29243,6 +29243,55 @@
       "listingUrl": null,
       "citedBy": [
         "EDITION:CN:S-Chinese:CSVH4C"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1335",
+      "setCode": "M26 ES",
+      "number": "014/015",
+      "variant": "base",
+      "language": "Spanish",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG from the Wallapop seller image URL (800x1067), visually inspected on 2026-12-05. No Exif metadata or GPS block was present; downloaded bytes retained unchanged.",
+      "observed": "Complete upright European Spanish Snorlax card face on a wall shelf. Printed name “Snorlax”, PS 160, attacks “Ante Todo, Comer” and “Impacto Pesado” 160, Spanish rule and flavour text, Illus. Souichirou Gunjima, regulation mark H, set code “M26 ES” (M26 full-height with smaller ES glyphs), collector number 014/015 and ©2026. No printed rarity symbol and no edition mark are visible. The photograph is from a third-party seller listing; it does not identify the photographer.",
+      "recordedAt": "2026-12-05",
+      "photograph": "SPEC-1335.jpg",
+      "photographSha256": "sha256:ac26fbcf9b9b42cb44bd3d46650f9b5fb42fe9b8f9e1b5ec43a7a3f527741a7a",
+      "photographSource": "https://cdn.wallapop.com/images/10420/ly/w6/__/c10420p1328398004/i6889124960.jpg?pictureSize=W800",
+      "listingUrl": "https://es.wallapop.com/item/carta-pokemon-snorlax-mcdonald-s-2026-1328398004",
+      "citedBy": [
+        "WEST:M26 ES:014/015:base"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "foilPattern": null,
+        "markings": null,
+        "markingRole": null,
+        "cardSize": "standard",
+        "edition": null,
+        "ownerAttestedFields": [
+          "finish"
+        ],
+        "ownerAttestedAt": "2026-12-05",
+        "basis": "The complete card face shows the printed set code “M26 ES”, regulation mark H and no printed rarity symbol; its proportions match a standard card (face crop 644x901 px). The collection owner explicitly determined M26 ES as Non-Holo on 2026-12-05 (#1318), as for M26 FR and M26 DE; this does not assert a complete finish list."
+      }
+    },
+    {
+      "specimenId": "SPEC-1336",
+      "setCode": "M26 ES",
+      "number": "014/015",
+      "variant": "base",
+      "language": "Spanish",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG from the Wallapop seller image URL (800x1422), visually inspected on 2026-12-05. No Exif metadata or GPS block was present; downloaded bytes retained unchanged.",
+      "observed": "Complete upright European Spanish Snorlax card face in a clear sleeve, from a second, independent Wallapop listing. Printed name “Snorlax”, PS 160, attacks “Ante Todo, Comer” and “Impacto Pesado” 160, Spanish rule and flavour text, Illus. Souichirou Gunjima, regulation mark H, set code “M26 ES” (M26 full-height with smaller ES glyphs), collector number 014/015 and ©2026. No printed rarity symbol and no edition mark are visible. The sleeve's glare covers part of the upper border; the face text is legible.",
+      "recordedAt": "2026-12-05",
+      "photograph": "SPEC-1336.jpg",
+      "photographSha256": "sha256:0b479eff6d1eb55996ca5de5b64cb0dbbe3606ce8cc0e2442195f67c964ac6bd",
+      "photographSource": "https://cdn.wallapop.com/images/10420/ly/q8/__/c10420p1328121246/i6887681945.jpg?pictureSize=W800",
+      "listingUrl": "https://es.wallapop.com/item/carta-pokemon-snorlax-014-015-1328121246",
+      "citedBy": [
+        "WEST:M26 ES:014/015:base"
       ]
     }
   ]
