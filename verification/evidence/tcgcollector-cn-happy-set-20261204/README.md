@@ -25,3 +25,7 @@ Open question, not recorded in data: the owner reports the Reward Pack print (CS
 carries a green in-artwork product stamp that the Modification Pack print lacks. A green in-artwork
 mark is visible in the retained Reward Pack scan, but its lettering is not legible at 300×419 and
 `markings` records no provenance, so no marking is filed. See `markingQuestion` in `manifest.json`.
+
+## Beifund: physisches Verkaufsfoto
+
+`ebay-seller-002-023.webp` (815x977, SHA-256 `64ee73c3c0885f60…`, Quelle https://i.ebayimg.com/images/g/XZwAAeSwZvtq9Xie/s-l1600.webp, abgerufen 2026-12-04) zeigt eine physische Kopie von `CSVH6aC` 002/023: 卡比兽ex, 260 KP, 002/023, Regulation H, Illus. N-DESIGN Inc., Perspektive und Schlagschatten belegen ein Foto und keinen Scan. Die Kartenoberfläche wirkt matt, kein Foilmuster und kein aufgedruckter Stempel. Das Foto **stuetzt** die Owner-Attestation, es **ersetzt** sie nicht: nach METHODOLOGY belegt ein Verkaufsfoto kein Finish, deshalb bleibt der Status `owner-attested`.
