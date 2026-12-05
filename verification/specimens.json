@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1313,
+  "count": 1314,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -28693,6 +28693,33 @@
         ],
         "ownerAttestedAt": "2026-12-04",
         "basis": "The owner assigned this photograph to item-370762b3-59f8-57cd-bb87-072f8b284a85 (printing F0033-P03) in the private photo inbox on 2026-12-04."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1314",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 49d374a178b82f3400e1bc1aabd548176ebc83b34c8f09213742303ba6a78495; the owner noted \"CL 33 englisch prerelease mit stamp\".",
+      "setCode": "CL",
+      "number": "33/95",
+      "variant": "V2",
+      "language": "English",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1314.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:406d609fa1defdde2187037aedc8eaf009912578af8732d0a16f2325270152ad",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0031-P02 (English CL 33/95); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-04",
+      "citedBy": [
+        "F0031-P02"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-04",
+        "basis": "The owner assigned this photograph to item-fd257a1f-7744-55cc-b9dc-4a293c0b06d2 (printing F0031-P02) in the private photo inbox on 2026-12-04."
       },
       "listingUrl": null
     }
