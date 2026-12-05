@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1308,
+  "count": 1309,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -28558,6 +28558,33 @@
         ],
         "ownerAttestedAt": "2026-12-03",
         "basis": "The owner assigned this photograph to item-7cfff03a-de22-5620-8fea-a65d5e79dcae (printing F0012-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1309",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job d07c25ac97e0f7cf59fe2916f06043b17fe3432b2ee702c5626ac9d357f9c321.",
+      "setCode": "BW7",
+      "number": "055/070",
+      "variant": "base",
+      "language": "Korean",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1309.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:177f15de89ade563f3a48591f7fa95ffc07175dc677d56fcd7525ca42fb52802",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0029-P01 (Korean BW7 055/070); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0029-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-c8fa4f5d-4359-54f6-9bb1-d5c17ac4c1c4 (printing F0029-P01) in the private photo inbox on 2026-12-03."
       },
       "listingUrl": null
     }
