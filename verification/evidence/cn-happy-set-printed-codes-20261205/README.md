@@ -24,11 +24,22 @@ already retained, with the SHA-256 below.
 - The owner-attested Non-Holo finish of 002/023 (#1328) is unchanged.
 - The 006/006 reward-pack marking names the legible logo `嗨皮组合` instead of "wording not read".
 
-## Not changed, for the owner
+## Waves 1 and 4: as printed (owner decision, 2026-12-05)
 
-The 006/006 code box is small in the seller photograph. Read as `csvH4p C` + `006/006`, it disagrees
-with the owner attestation of 2026-11-15 (`csvH4 C`, recorded with "no retained image is sharp enough
-to read it") and with the stored number `p006`. Wave 6 shows the pack code printed in the set-code box
-and the number without a pack prefix, so the wave 1 and 4 cards may print `csvH1a C` / `csvH4a C` /
-`csvH4p C` with plain numbers as well. That is not established from these images: it needs a sharp
-read of the cards' code boxes before `CSVH1C`, `CSVH4C`, `a001`, `a003` or `p006` change.
+The owner decided that numbers and set codes are recorded as the card prints them; the `a`/`p` number
+prefixes are Cardmarket's way of keeping pack variants apart, and a legible seller photograph is
+evidence for the printed code.
+
+| Card | Image | Read | Recorded |
+|---|---|---|---|
+| Snorlax 001/023 | SPEC-0619 (seller photograph, 1066x1600) | `csvH1a C`, regulation `F`, `001/023` | number `001`; `CSVH1C` prints `csvH1a C` (printed base `csvH1a`), replacing the owner attestation `csvH1 C` of 2026-11-15 |
+| Snorlax 003/023 | SPEC-0630 (Cardmarket product image, 255x361) | `003/023`; code box illegible | number `003`; the printed code stays the owner attestation `csvH4 C` until a sharp image reads it |
+| Snorlax ex 006/006 | SPEC-1333 (seller photograph, filed from `ebay-seller-006-006.webp`, see `sources.json`) | `csvH4p C`, regulation `H`, `006/006`, at the limit of the resolution | number `006`; the reward pack is its own local set and edition `CSVH4pC` (base `csvH4p`, same wave release event) |
+
+Item ids, physical-printing ids, card-release ids, legacy checklist ids and the Cardmarket legacy
+claims (`CSVH1C a001`, `CSVH4C a003`, `CSVH4C p006`) are unchanged.
+
+## Still open
+
+The 003/023 code box: wave 6 and the 001 and 006 reads suggest `csvH4a C`, which is not read from any
+retained image yet.
