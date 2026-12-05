@@ -12,7 +12,7 @@
       "https://www.tcgcollector.com/cards/63094/"
     ],
     "files": {
-      "README.md": "f89c167b54e21facdd6dbb3cf6f1d54ae07df4e5a27d149f94c47e6e259d6a31",
+      "README.md": "39925460bdc6300de230d6eed0c8d4c900baebb26e8c6593169681aa49e62a11",
       "page.md": "8f8222ab8f25cd391dd275b22b8877ac6ad259cadbff5b8b238a5d3f4a26c4fa",
       "ebay-seller-002-023.webp": "64ee73c3c0885f6019ec4a56ff16b2f88d187cec42e2bed2bcb8d85b8aca4c90",
       "ebay-seller-006-006.webp": "d2e0e9fb7326505c7b2ccb858674405369f7761beeb696ac4375ea46376aeefe"
@@ -102,11 +102,12 @@
     "note": "Already matches the store's confirmed holo row; no data change derived from it."
   },
   "markingQuestion": {
-    "status": "open",
+    "status": "resolved by owner ruling",
     "prints": "EDITION:CN:S-Chinese:CSVH4pC 006/006",
     "observed": "printed product stamp, upper right of the artwork: white glyphs, thick green outline, drop shadow",
-    "textRead": "unresolved - 组合 stable, leading glyphs disagreed across three image-model reads (游戏组合 / 腾飞组合 / 咆哮组合)",
-    "candidate": "the product line name 嗨皮组合, which is NOT read from the image and therefore not recorded",
-    "whyNotRecorded": "markings[] carries kind/role/text only, so an owner- or photo-derived stamp cannot be attributed in the store, and a guessed text would be an invented value; METHODOLOGY requires the visible mark itself"
+    "textRead": "unresolved - only 组合 reads consistently (three image-model reads gave 游戏组合 / 腾飞组合 / 咆哮组合)",
+    "ownerRuling": "2026-12-04: the fact that the card is stamped is what matters, what the stamp says is secondary",
+    "recorded": "markings: [{kind: observed-marking, role: print-identity, text: \"product stamp in artwork (upper right), wording not read\"}] - the mark and its position are recorded, the wording is explicitly not asserted",
+    "whyNotTheText": "markings[] carries kind/role/text only, so a wording the images do not support would be an invented value; the house style for observed marks with a known text ('... stamp in artwork') is followed otherwise"
   }
 }
