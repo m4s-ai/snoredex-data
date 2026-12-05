@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1288,
+  "count": 1332,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -28020,6 +28020,1194 @@
         ],
         "ownerAttestedAt": "2026-12-04"
       }
+    },
+    {
+      "specimenId": "SPEC-1289",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 841b3b635b31ee8dd10ab4063e18be86053865eca4c656cfc53eb9724d4fab13.",
+      "setCode": "KSS",
+      "number": "26/39",
+      "variant": "base",
+      "language": "Russian",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1289.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:915d91eb575682c8df96aed5abb37cd3850600bbe7ff464d34c06aff56e7eac5",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0183-P01 (Russian KSS 26/39); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0183-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-ae1e6cc2-03ea-557b-a677-970cbee300bc (printing F0183-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1290",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 3e4608b992a954d87a4d7f5822d7a255b1870c15fd855eda34dc607bcce42a87.",
+      "setCode": "KSS",
+      "number": "26/39",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1290.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:2e683c2083d5c2e6f0c325da7c60c39e42504da0919f9d62af35d4bb053ab51b",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0178-P01 (Italian KSS 26/39); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-04",
+      "citedBy": [
+        "F0178-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-04",
+        "basis": "The owner assigned this photograph to item-c5efd0d4-a113-5780-9fbb-8a41dfeb9dc5 (printing F0178-P01) in the private photo inbox on 2026-12-04."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1291",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 4eb3150eada0a68860572b4c9126838f8e61a29aff450ba6b1ef68f54a2dba46.",
+      "setCode": "KSS",
+      "number": "26/39",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1291.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:2ba61839aeaa54e1c44f4cbca096bdea2d7e9ee0581953a032d427f2a1dfad2f",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0177-P01 (German KSS 26/39); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0177-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-d28cdce4-81be-519f-8b05-3f62681f20b5 (printing F0177-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1292",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job d912ff9199f618a0dbb327c7e645720bf5f991f7ada332e92d728350f6072a94.",
+      "setCode": "FXY",
+      "number": "026/036",
+      "variant": "base",
+      "language": "Korean",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1292.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:87d9f4783b40ed832a4ebfd43decbdbe484f5e600c9abaf4e0a8df7d951f5b1a",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0153-P01 (Korean FXY 026/036); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0153-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-1bab7467-eade-51bb-9b3a-129b3c28061e (printing F0153-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1293",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 3cde122f5c8b775dba88d23bb7d4b238a3d0384916233ad6329d8adc134a60bf.",
+      "setCode": "HXY",
+      "number": "026/039",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1293.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:d2dceda6dcc1ccf49ec963d0b246b6abd2b2bbd210931e1ffb9f4d30bcedc218",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0152-P01 (Japanese HXY 026/039); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0152-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-bf0292dd-e64a-5f82-9acc-1dcb0c937b79 (printing F0152-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1294",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 16e4939932626b98d8cef1b86755fad36d240482e4e1d93fa1ea18702bb1e517.",
+      "setCode": "XY",
+      "number": "179",
+      "variant": "base",
+      "language": "Portuguese",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1294.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:7bc4fb677d07f4a24523c3577b9fc01c6d3c872eaa50597a2e79d8d0b5d50227",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0636-P01 (Portuguese XY 179); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0636-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-1b4fff85-c062-5236-9a05-2659155287f8 (printing F0636-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1295",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 6edc181b8d5f1ccd554c83b975ac3fea23ebc53d415fc4f7a9ff6d7a0974751c.",
+      "setCode": "XY",
+      "number": "179",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1295.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:94f3751763e83360fd4b8e0679bcbff6be9f971b52c48548a7f81abf89e8f607",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0633-P01 (German XY 179); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0633-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-73a2d023-e82a-58c4-963a-65428f3c91ad (printing F0633-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1296",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job f9b5faffa811c2c46f8a9d667de979d02bf78e6c8382b29cade5994b3403dbe4.",
+      "setCode": "XY-P",
+      "number": "149",
+      "variant": "V1",
+      "language": "Japanese",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1296.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:17e430151b3b140eca149b395bed745c66fb7434d53523249f8aadfb1a4a3c5b",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0619-P01 (Japanese XY-P 149); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0619-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-4320a985-66ec-52e9-8149-bce9099f4c1b (printing F0619-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1297",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job fd6db899808d1e929f41f9a8fedd0274aab36df0182b20c471383b40df8277d4.",
+      "setCode": "XY-P",
+      "number": "261",
+      "variant": "V2",
+      "language": "Japanese",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1297.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:9210e297d2b6fed65ba279a93b6d5c04c384a9c10fc99f1f23017e3639b196c5",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0622-P01 (Japanese XY-P 261); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0622-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-32c2ca74-91ea-51d1-8515-3c0b7ba98e56 (printing F0622-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1298",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 91e5918d381b8978e6aa0bf1673426f7c5e98dcbfa33c2a3a59d603968f00f56.",
+      "setCode": "PLS",
+      "number": "101/135",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1298.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:8a31f192cdd47b99eb4cb21b11b541270f2afdb3c330507f663dcf7a66368f87",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0261-P02 (German PLS 101/135); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0261-P02"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-81ca65e8-793d-5d70-9a69-ab0437da28b9 (printing F0261-P02) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1299",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 50725107ccf1ed5b75ef61125e21fb93e9a24b3353da88e7560388db0bc9b7a6.",
+      "setCode": "PLS",
+      "number": "101/135",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1299.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:66f56bf7c3794e89f7d615c00e55b39bbf4f9703a3bb153853fe2fee59c212f8",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0261-P01 (German PLS 101/135); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0261-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-f3ce7e69-05fd-5eee-8960-0d03ea8f9e75 (printing F0261-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1300",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job bfe803a1e4045d1ca5a142b3ae74ef64e777b7cde2178ceb90377bebb6d6cff8.",
+      "setCode": "BCR",
+      "number": "109/149",
+      "variant": "base",
+      "language": "Spanish (Europe)",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1300.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:ec6dbc7030a02513bb69be9b9890f78302175c8f240c69f7de11d9e58a4cf612",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0016-P02 (Spanish (Europe) BCR 109/149); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0016-P02"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-b24da28b-42c9-5239-a5ae-5a977301ac78 (printing F0016-P02) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1301",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job fb44c67458faf07a4d14ac01f2d694ac435616b259923199c6afec38e2ddfb7c.",
+      "setCode": "BCR",
+      "number": "109/149",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1301.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:7838cc006d1c80119a1830f1242c7134587a88f41368a87432cd04487db6f4f9",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0013-P02 (French BCR 109/149); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0013-P02"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-99ddfa4d-a95c-5334-8d8d-01eadece9feb (printing F0013-P02) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1302",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job c3fdf903d6bfc68cbd0e1ab2767e7b31324c1d57b509fe951dd12ffee3109a93.",
+      "setCode": "BCR",
+      "number": "109/149",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1302.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:8b646081022b0bfdf779dc796d952a718f31c61cf5ef6b34cb6538fedbfc505d",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0015-P02 (Italian BCR 109/149); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0015-P02"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-4b4855c4-1ee2-57b3-a2d7-ba79b7e710a3 (printing F0015-P02) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1303",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job cd5b3c9c5de303f62e5894232c0ce072284ebf205a4636ff03e4190da4386c70.",
+      "setCode": "BCR",
+      "number": "109/149",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1303.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:7b6f8cfd85ed9fb2c2028b895893c7141eccd04eaa618c006385aa59acba442f",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0014-P02 (German BCR 109/149); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0014-P02"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-68a76001-3e2d-52d0-b59d-1a1e167bc390 (printing F0014-P02) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1304",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 275c3eed012f120d35d6ffba28db970539995454f5c429efb40ad397c8829e1c.",
+      "setCode": "BCR",
+      "number": "109/149",
+      "variant": "base",
+      "language": "Spanish (Europe)",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1304.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:471fc269721cc202b291e78f6838fe71dc10dce76f472571d1442bb3118ee95e",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0016-P01 (Spanish (Europe) BCR 109/149); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0016-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-c0a103e7-fe1a-553f-b87b-1008a4e780b2 (printing F0016-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1305",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 4dfc862aa4e4784f26c74e27bc803fa22dd5a0aabdb79d8c3cebcbb4cb63d92b.",
+      "setCode": "BCR",
+      "number": "109/149",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1305.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:347ca5f40009e47ea012ed4c74edb30dc2ce842a2e6e18e341b014c767658f0c",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0013-P01 (French BCR 109/149); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0013-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-eb59efea-f6fe-5f75-a249-edc3b07c28b1 (printing F0013-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1306",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job f3e0d36eafdf2f865a6615d882d8e66753b9da8c13ad8365a725d4ef6e8eedca.",
+      "setCode": "BCR",
+      "number": "109/149",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1306.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:cb531b4501527558e1b50f2f2765b8f7e754a10f7d9d41d34123e5f4b2019d52",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0015-P01 (Italian BCR 109/149); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0015-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-edff5fe4-6deb-5ff9-b96e-dafb0d05dd13 (printing F0015-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1307",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job f361e760c01971d1306b6662464b87e40aade352f8c477d299587991af06734f.",
+      "setCode": "BCR",
+      "number": "109/149",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1307.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:4f2ec7ab9789c698caa5bdebd3a031e03014df6aa8786c25fcb7d8ff3195add7",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0014-P01 (German BCR 109/149); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0014-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-c09a3dbd-fa7d-5321-aad8-05ee69e46476 (printing F0014-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1308",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job f87913fce85f79427baec598de69e851e4e475e7320cdcdd1fbd6b0e6b1cf393.",
+      "setCode": "BCR",
+      "number": "109/149",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1308.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:b268dc67dcd15a51ec693f5f22b9012e280b9599d7e918685f0c41c7117d8523",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0012-P01 (English BCR 109/149); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0012-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-7cfff03a-de22-5620-8fea-a65d5e79dcae (printing F0012-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1309",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job d07c25ac97e0f7cf59fe2916f06043b17fe3432b2ee702c5626ac9d357f9c321.",
+      "setCode": "BW7",
+      "number": "055/070",
+      "variant": "base",
+      "language": "Korean",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1309.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:177f15de89ade563f3a48591f7fa95ffc07175dc677d56fcd7525ca42fb52802",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0029-P01 (Korean BW7 055/070); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0029-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-c8fa4f5d-4359-54f6-9bb1-d5c17ac4c1c4 (printing F0029-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1310",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job f1b8c1de4fb046052c1ea0d9c0b6833fc089c6d6b1b7ef1fa9bbb9c01adf08a6.",
+      "setCode": "BW7",
+      "number": "055/070",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1310.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:661b2b7589ec71d58ab381aba1e89ac1ceccf2afbffd6dcf5e75e1d712e490bc",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0028-P02 (Japanese BW7 055/070); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0028-P02"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-a76f6fa5-b5ed-53a4-848f-681da4508e24 (printing F0028-P02) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1311",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 06518c801ba4e0ff0b0df3fecb54b0dbfb09afba901cffa02d120c05c792792d.",
+      "setCode": "BW7",
+      "number": "055/070",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1311.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:5983062b87e672659a43a31f29efd7ea8714d856e8a21dc2f747ae5696df29e3",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0028-P01 (Japanese BW7 055/070); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0028-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-9040e60d-400f-58da-b6eb-aa793aaa7a3f (printing F0028-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1312",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job afc6e9796ca1cca10bd57ec1ef1923a3d8bb8f00eddf61252238cee8d6edeb87.",
+      "setCode": "HSZ",
+      "number": "027/034",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1312.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:3cfeb5e2b70787ab9e9acdfe2f9e61a1c79b61d42ad7723dde7844387564a6f7",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0149-P01 (Japanese HSZ 027/034); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0149-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-7a87fd98-ba2e-52ce-8be0-c131cfe87db0 (printing F0149-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1313",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job d415911e50a9c8fe572d5615f07e8ebf278b91a7d8a6e37bb11a5ba34de4f8d2; the owner noted \"CL 33 deutsch prerelease mit stamp\".",
+      "setCode": "CL",
+      "number": "33/95",
+      "variant": "V2",
+      "language": "German",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1313.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:1bf272af5ce1723db8366806b7496e91945542b49d620ea38b16fb77c6eb652e",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0033-P03 (German CL 33/95); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-04",
+      "citedBy": [
+        "F0033-P03"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-04",
+        "basis": "The owner assigned this photograph to item-370762b3-59f8-57cd-bb87-072f8b284a85 (printing F0033-P03) in the private photo inbox on 2026-12-04."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1314",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 49d374a178b82f3400e1bc1aabd548176ebc83b34c8f09213742303ba6a78495; the owner noted \"CL 33 englisch prerelease mit stamp\".",
+      "setCode": "CL",
+      "number": "33/95",
+      "variant": "V2",
+      "language": "English",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1314.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:406d609fa1defdde2187037aedc8eaf009912578af8732d0a16f2325270152ad",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0031-P02 (English CL 33/95); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-04",
+      "citedBy": [
+        "F0031-P02"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-04",
+        "basis": "The owner assigned this photograph to item-fd257a1f-7744-55cc-b9dc-4a293c0b06d2 (printing F0031-P02) in the private photo inbox on 2026-12-04."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1315",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job b91f03fa5910216634e33fe41b63b6cc149e06723324059565b0d76afcbd1cba.",
+      "setCode": "CL",
+      "number": "33/95",
+      "variant": "V1",
+      "language": "German",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1315.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:dc1744e1f6f908f8fa36f54629924d8313c163092a3358da40fe7be67106b922",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0033-P02 (German CL 33/95); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0033-P02"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-b34c6fb7-d3b2-5be3-a406-3b02db0014ba (printing F0033-P02) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1316",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job e740c0b5e0fd6854f5c1ae1f385d7e8a8b3694f7cf250e16f7a04af78f0f1a87.",
+      "setCode": "CL",
+      "number": "33/95",
+      "variant": "V1",
+      "language": "English",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1316.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:b0a5f25761977dae03e0e9fbb9f8435dbd7af9debd5cc68c0d62023bbee83e1f",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0031-P04 (English CL 33/95); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0031-P04"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-6601844d-e69b-5eb2-b9db-999596973005 (printing F0031-P04) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1317",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 6ca2db38e8936a82a78844dcc838bcb42b56b11336efd9cb4c9ae6f4b38e0639.",
+      "setCode": "CL",
+      "number": "33/95",
+      "variant": "V1",
+      "language": "French",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1317.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:38e8f71a4b1496513a0e29fa5a735cef7a601e33f5d8d0fd25feb462b541b0d4",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0032-P01 (French CL 33/95); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0032-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-a47340e7-3dcf-55dc-8ad5-b5fa20fb4748 (printing F0032-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1318",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 0c5dca59fa47872ffa377feeeb7aba79a200c7babdbe0b26ff0249a2b40c0bba.",
+      "setCode": "CL",
+      "number": "33/95",
+      "variant": "V1",
+      "language": "German",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1318.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:0a623336c7cc3acc19a443e14a67b6ce47eff70ccfa760db358340b8bc0ae868",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0033-P01 (German CL 33/95); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0033-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-b5fa8d8f-63f9-5b14-a65e-ff717eec4e66 (printing F0033-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1319",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 5fabcb345dc80c47b502a6694470b516e05cb1dc655c73e209bd210d46a6cdc5.",
+      "setCode": "LL",
+      "number": "028/040",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1319.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:cb070c5fc3e9135327618bf9f39993adc867823d44fa5a33ed303a4713871e6a",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0193-P01 (Japanese LL 028/040); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0193-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-fc0421af-6b71-5b29-b89f-0dc0bb4eee5b (printing F0193-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1320",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 8bec0cbc5a6261dea2fab172a76ff5ed64c001e12d4231cfd024dd1fe8405953.",
+      "setCode": "BW-P",
+      "number": "207",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1320.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:89014e8a8ca1261bf4363c49d9c1952ea44a92cb7aa43ab5999666bac2c480bd",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0025-P01 (Japanese BW-P 207); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0025-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-0106f682-b985-523b-8a3a-53fc115c003d (printing F0025-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1321",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job de36432c8d915539612eff78798b03ac933611b47c7a943a1817421d9ed9d288.",
+      "setCode": "CL",
+      "number": "33/95",
+      "variant": "V1",
+      "language": "English",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1321.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:4842d62f01620e7164ad0884c692a711c95592355eef4afdd8863fd0cced27ce",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0031-P01 (English CL 33/95); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0031-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-3ea20ea3-205b-55af-8acc-b10319c5d002 (printing F0031-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1322",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job c43b1494e6996658c4c72c9281a4d42476f67fd9196fa7eba7594be76428c27c.",
+      "setCode": "RR",
+      "number": "81/111",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1322.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:00ad34489f859248a26e461f26483d4124cc09e69b13211b6924a07f336b1458",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0312-P01 (English RR 81/111); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0312-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-c72498d5-0eb0-5e8a-b714-dca5add72951 (printing F0312-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1323",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job b3c7ccd6b365ac943685081291dbb79fd5a81f41a604bf198e7573118ef0bf80.",
+      "setCode": "RR",
+      "number": "81/111",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1323.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:5e90e7da0b5d8f94300c446b94ae25d6c1ba21f807e933b90820a71c474d715b",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0314-P01 (German RR 81/111); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0314-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-b4f67812-9bd3-5d0b-b3e7-a84a89b1c49f (printing F0314-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1324",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 5cbd2b48ac46716cd4d0cc861901adc60378c1ce1d9de5027938ad7ff790fd4c.",
+      "setCode": "RR",
+      "number": "111/111",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1324.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:22515f91973c0e89282e8ae0975e30ebf738058282b04658aeff9b10d46bb1f9",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0318-P01 (German RR 111/111); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0318-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-9e9a513b-c225-512d-9b5d-caccad9d1a6b (printing F0318-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1325",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job c1d8fb4b0af7104b48d731a2c77cce152d4bf8ad4afe35def37d063e64555ecb.",
+      "setCode": "RR",
+      "number": "33/111",
+      "variant": "V2",
+      "language": "English",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a JPEG, whose image data was filed unchanged; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 5712x4284 stored, Exif orientation 6.",
+      "photograph": "SPEC-1325.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:f7aced3b1aa157e28b9a3addd5b14d10ebdc58b0a5a5503b1a38b8443a882e49",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0308-P02 (English RR 33/111); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0308-P02"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-842ef1be-a674-5a37-ba6d-1b2448d2fd42 (printing F0308-P02) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1326",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job 06666f62f9ff3fe8dbecb14ace2b1d01b38ec968794d0e2f30baf1d1cf01b017.",
+      "setCode": "m3",
+      "number": "062/080",
+      "variant": "base",
+      "language": "Korean",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1326.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:ff95eba5ab58f5f13efa932e50f0a8c0dee0ebfbcd6ea89cc1235e7edbd728ee",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0214-P01 (Korean m3 062/080); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0214-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-29716ae3-0746-5311-a34e-d344d758b45b (printing F0214-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1327",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-11-28, job 84929df7999313453cd72762f0e3dede18d9994f1699ec8528b127f522bde049.",
+      "setCode": "TRR",
+      "number": "104/109",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1327.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:35dd903e923f97b4764ab2c6dff5debe57307f6d51f8f792ad7363e6436c2350",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0561-P01 (English TRR 104/109); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-11-28",
+      "citedBy": [
+        "F0561-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-11-28",
+        "basis": "The owner assigned this photograph to item-cf5ebda3-c09a-5e5a-8f99-3d446a453e5d (printing F0561-P01) in the private photo inbox on 2026-11-28."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1328",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-11-28, job 125a62c614435ff8c8bd8b6385c6ada39c451e51ef76e8e69848f60950d9961c.",
+      "setCode": "PCG3",
+      "number": "062/084",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1328.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:1c361ebb83f28bb1c4bd116a9db62917159774c8fcf0ab324a104b317bab6ac8",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0247-P02 (Japanese PCG3 062/084); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-11-28",
+      "citedBy": [
+        "F0247-P02"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-11-28",
+        "basis": "The owner assigned this photograph to item-2575f68f-10cf-5b91-a8cd-2b936a6d1d06 (printing F0247-P02) in the private photo inbox on 2026-11-28."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1329",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-11-28, job b304f4565c1d68f113d8fbfadc324dcd8b8f4d74efae162e8dd2eaa7cdfb80b5.",
+      "setCode": "PCG3",
+      "number": "062/084",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1329.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:b05ff62af36dd04341b8290e49bba23e1b48f4febe50a7c131fcf65c3c94d72b",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0247-P01 (Japanese PCG3 062/084); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-11-28",
+      "citedBy": [
+        "F0247-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-11-28",
+        "basis": "The owner assigned this photograph to item-01feecb0-8efd-5c40-aa86-58805f6f8dba (printing F0247-P01) in the private photo inbox on 2026-11-28."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1330",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-11-28, job e4dd0edfda934e90e2296cbc0e6981f714fc4e8a4d1158c3221f15618462aeb2.",
+      "setCode": "SK",
+      "number": "100/144",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1330.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:302b05d4bdcbb8123fa1a256840070b49d016d28ed9303305f547f26296bf82c",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0383-P01 (English SK 100/144); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-11-28",
+      "citedBy": [
+        "F0383-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-11-28",
+        "basis": "The owner assigned this photograph to item-8b912026-83c2-5f3f-b286-5c0528af4445 (printing F0383-P01) in the private photo inbox on 2026-11-28."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1331",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-11-28, job 8acd762e6ece08149351431b9526f5f6d81315f76e7fd7214443c064a7501a58.",
+      "setCode": "EC5",
+      "number": "062/088",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1331.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:3e717ce4a8f51a5f242a3ab8017b09c3558b6a98d63c2cb0c24716cf6b053ad2",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0104-P01 (Japanese EC5 062/088); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-11-28",
+      "citedBy": [
+        "F0104-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-11-28",
+        "basis": "The owner assigned this photograph to item-13fdeb56-702f-58e3-9af9-a660e7d9986f (printing F0104-P01) in the private photo inbox on 2026-11-28."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1332",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-11-24, job 95c6e89c41f5da08d2c6a214cce30d19bbad3a070f4c6c1a4f479d7bc2955932.",
+      "setCode": "30C IT",
+      "number": "119/128",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1332.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:0709a39f5333fca188f726beb9957dfcb1047d8916ba33a8210cca5fe1ed2624",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing WEST:30C IT:119/128:base (Italian 30C IT 119/128); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-11-28",
+      "citedBy": [
+        "WEST:30C IT:119/128:base"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-11-28",
+        "basis": "The owner assigned this photograph to item-5f25d087-bd55-576f-be72-22510f3824b7 (printing WEST:30C IT:119/128:base) in the private photo inbox on 2026-11-28."
+      },
+      "listingUrl": null
     }
   ]
 }
