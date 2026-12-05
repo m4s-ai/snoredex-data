@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-12-05",
-    "catalogueFingerprint": "sha256:d51d7c0466f40fae14d665995d19257089728b7435d6aec8cd61bb1e3b019b2f",
+    "catalogueFingerprint": "sha256:84ecbcb9e4ec48e45e80fbb3e38f2f8f21b7ffbe1c97eb242ed9069a2756747d",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://m4s-ai.github.io/snoredex-data/",
     "scope": {
@@ -5967,6 +5967,26 @@
         "LOCALIZATION:WEST:en"
       ],
       "sortKey": "WEST|m000000000026 en|mcdonald's collection 000000002026|LOCALSET:WEST:M26%20EN"
+    },
+    {
+      "localSetId": "LOCALSET:WEST:M26%20ES",
+      "locality": "WEST",
+      "localSetCode": "M26 ES",
+      "localSetName": null,
+      "productKind": "physical-card-set-or-product",
+      "identityState": "identified",
+      "sourceRefs": [
+        "SET-SRC-ISSUE-1318-M26-ES"
+      ],
+      "baseSetCode": "M26",
+      "cardmarketSetCodes": [],
+      "cardmarketVariantPrefix": null,
+      "variantOfLocalSetId": null,
+      "availabilityGroupId": "LOCALSET:WEST:M26%20ES",
+      "knownLocalizationIds": [
+        "LOCALIZATION:WEST:es-ES"
+      ],
+      "sortKey": "WEST|m000000000026 es||LOCALSET:WEST:M26%20ES"
     },
     {
       "localSetId": "LOCALSET:WEST:M26%20FR",
@@ -16476,6 +16496,23 @@
       "availability": "established",
       "releaseSource": null,
       "sortKey": "9999|TW|sv-p|EDITION:TW:T-Chinese:SV-P"
+    },
+    {
+      "setEditionId": "EDITION:WEST:Spanish:M26 ES",
+      "localSetId": "LOCALSET:WEST:M26%20ES",
+      "localizationId": "LOCALIZATION:WEST:es-ES",
+      "localSetCode": "M26 ES",
+      "localSetName": null,
+      "identityState": "identified",
+      "releaseDate": null,
+      "releaseDatePrecision": null,
+      "releaseApproximate": false,
+      "releaseEventId": null,
+      "printedSetCode": "M26 ES",
+      "localityMarker": "ES",
+      "availability": "established",
+      "releaseSource": null,
+      "sortKey": "9999|WEST|m000000000026 es|EDITION:WEST:Spanish:M26 ES"
     },
     {
       "setEditionId": "EDITION:WEST:French:M26 FR",
@@ -82742,13 +82779,7 @@
       "finishFamily": "holo",
       "finishGroupId": "finish-group-964a5919-037f-5a68-a631-26e78df06bef",
       "foilPattern": null,
-      "markings": [
-        {
-          "kind": "set-logo",
-          "text": "Prismatic Evolutions",
-          "role": "distribution-promo"
-        }
-      ],
+      "markings": [],
       "distribution": {
         "kind": "special-collection",
         "name": "Snorlax ex & Blissey ex Special Collection"
@@ -82786,7 +82817,7 @@
         "https://www.cardmarket.com/en/Pokemon/Products/Singles/Prismatic-Evolutions-Additionals/Snorlax-ex-V1-xPRE076",
         "https://www.target.com/p/-/A-1007431499"
       ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+ex+%E2%80%94+PRE+%E2%80%94+Prismatic+Evolutions+076+%28verified-printing%29&row-id=item-cfa2ff16-5c86-5732-bc59-739356ca6aa3&card-name=Snorlax+ex&set-code=PRE+%E2%80%94+Prismatic+Evolutions&card-number=076&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+set-logo%2Fdistribution-promo%2FPrismatic+Evolutions+Distribution%3A+kind%3Dspecial-collection%2C+name%3DSnorlax+ex+%26+Blissey+ex+Special+Collection+Card+size%3A+standard"
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+ex+%E2%80%94+PRE+%E2%80%94+Prismatic+Evolutions+076+%28verified-printing%29&row-id=item-cfa2ff16-5c86-5732-bc59-739356ca6aa3&card-name=Snorlax+ex&set-code=PRE+%E2%80%94+Prismatic+Evolutions&card-number=076&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+kind%3Dspecial-collection%2C+name%3DSnorlax+ex+%26+Blissey+ex+Special+Collection+Card+size%3A+standard"
     },
     {
       "itemId": "item-226f7cb1-f045-57e1-a96c-3598cc0278c5",
@@ -89697,6 +89728,75 @@
         "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/sword-shield.json"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+V+%E2%80%94+SSH+%E2%80%94+Sword+%26+Shield+141+%28verified-printing%29&row-id=item-ee36f0fc-4af7-46d5-98ba-82d8182e5b1a&card-name=Snorlax+V&set-code=SSH+%E2%80%94+Sword+%26+Shield&card-number=141&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+set-logo%2Fdistribution-promo%2FSword+%26+Shield+Distribution%3A+kind%3Dgift-with-purchase%2C+name%3DGift+with+purchase+%28various+countries%29+Card+size%3A+jumbo"
+    },
+    {
+      "itemId": "item-b3894ce6-8879-4861-b46d-bd2c83097970",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Snorlax-But-First-Food-Heavy-Impact",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Spanish:M26 ES",
+      "localSetId": "LOCALSET:WEST:M26%20ES",
+      "cardReleaseId": "RELEASE:WEST:Spanish:M26 ES:014/015:Snorlax-But-First-Food-Heavy-Impact",
+      "physicalPrintingId": "PHYSICAL:specimen:SPEC-1335",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:M26 ES:014/015:base",
+        "CLAIM:specimen:SPEC-1335"
+      ],
+      "localizationId": "LOCALIZATION:WEST:es-ES",
+      "cardName": "Snorlax",
+      "localCardName": "Snorlax",
+      "localSetCode": "M26 ES",
+      "localSetName": null,
+      "collectorNumber": "014",
+      "collectorNumberDenominator": "015",
+      "collectorNumberSortKey": "000000000014",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "owner-attested",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-503a9d7d-8af4-4605-a12c-e54b13d85774",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": {
+        "kind": "purchase-promo",
+        "name": "McDonald's Happy Meal 2026"
+      },
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": null,
+        "normalizedId": null,
+        "evidenceStatus": "unknown",
+        "claimRefs": []
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": null,
+      "releaseDatePrecision": null,
+      "releaseApproximate": false,
+      "releaseSortKey": "9999|LOCALIZATION:WEST:es-ES|m000000000026 es|000000000014|claim:CLAIM:specimen:SPEC-1335",
+      "imageAssetId": "asset-979567eb-f022-5644-bcd0-7807c9005107",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://cdn.wallapop.com/images/10420/ly/q8/__/c10420p1328121246/i6887681945.jpg?pictureSize=W800",
+        "https://cdn.wallapop.com/images/10420/ly/w6/__/c10420p1328398004/i6889124960.jpg?pictureSize=W800",
+        "https://es.wallapop.com/item/carta-pokemon-snorlax-014-015-1328121246",
+        "https://es.wallapop.com/item/carta-pokemon-snorlax-mcdonald-s-2026-1328398004",
+        "https://github.com/m4s-ai/snoredex-data/issues/1318"
+      ],
+      "evidenceLinks": [
+        "https://cdn.wallapop.com/images/10420/ly/q8/__/c10420p1328121246/i6887681945.jpg?pictureSize=W800",
+        "https://cdn.wallapop.com/images/10420/ly/w6/__/c10420p1328398004/i6889124960.jpg?pictureSize=W800",
+        "https://es.wallapop.com/item/carta-pokemon-snorlax-014-015-1328121246",
+        "https://es.wallapop.com/item/carta-pokemon-snorlax-mcdonald-s-2026-1328398004",
+        "https://github.com/m4s-ai/snoredex-data/issues/1318"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+M26+ES+014+%28verified-printing%29&row-id=item-b3894ce6-8879-4861-b46d-bd2c83097970&card-name=Snorlax&set-code=M26+ES&card-number=014&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+owner-attested+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+kind%3Dpurchase-promo%2C+name%3DMcDonald%27s+Happy+Meal+2026+Card+size%3A+standard"
     },
     {
       "itemId": "item-95ea662a-0e54-54c2-aaf7-4df21cad2879",
@@ -98548,6 +98648,20 @@
       }
     },
     {
+      "assetId": "asset-979567eb-f022-5644-bcd0-7807c9005107",
+      "path": "verification/specimens/SPEC-1335.jpg",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1335.jpg",
+      "sha256": "sha256:ac26fbcf9b9b42cb44bd3d46650f9b5fb42fe9b8f9e1b5ec43a7a3f527741a7a",
+      "mimeType": "image/jpeg",
+      "imageScope": "exact-printing",
+      "altTextBasis": "European Spanish Snorlax — M26 ES 014/015; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-97bc24b6-5565-5f7e-a990-be749f1ed85c",
       "path": "verification/specimens/SPEC-0113.jpg",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-0113.jpg",
@@ -105024,18 +105138,18 @@
     "cardDiscoveryRun": "20261102T084220Z",
     "counts": {
       "localizations": 16,
-      "localSets": 274,
-      "setEditions": 475,
+      "localSets": 275,
+      "setEditions": 476,
       "works": 42,
-      "items": 997,
-      "activeItems": 922,
+      "items": 998,
+      "activeItems": 923,
       "inactiveItems": 75,
-      "verifiedPrintings": 921,
+      "verifiedPrintings": 922,
       "finishCandidates": 1,
       "researchPlaceholders": 0,
-      "currentKnown": 921,
+      "currentKnown": 922,
       "research": 1,
-      "assets": 1089
+      "assets": 1090
     },
     "predecessor": {
       "schema": "snoredex-checklist",
@@ -105043,8 +105157,8 @@
       "rows": 888
     },
     "graphAccounting": {
-      "cardReleases": 645,
-      "physicalPrintings": 921
+      "cardReleases": 646,
+      "physicalPrintings": 922
     },
     "candidateProgressPolicy": {
       "progressClass": "research",
