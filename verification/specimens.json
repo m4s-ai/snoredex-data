@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1296,
+  "count": 1297,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -28234,6 +28234,33 @@
         ],
         "ownerAttestedAt": "2026-12-03",
         "basis": "The owner assigned this photograph to item-4320a985-66ec-52e9-8149-bce9099f4c1b (printing F0619-P01) in the private photo inbox on 2026-12-03."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1297",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-03, job fd6db899808d1e929f41f9a8fedd0274aab36df0182b20c471383b40df8277d4.",
+      "setCode": "XY-P",
+      "number": "261",
+      "variant": "V2",
+      "language": "Japanese",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1297.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:9210e297d2b6fed65ba279a93b6d5c04c384a9c10fc99f1f23017e3639b196c5",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0622-P01 (Japanese XY-P 261); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-03",
+      "citedBy": [
+        "F0622-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-03",
+        "basis": "The owner assigned this photograph to item-32c2ca74-91ea-51d1-8515-3c0b7ba98e56 (printing F0622-P01) in the private photo inbox on 2026-12-03."
       },
       "listingUrl": null
     }
