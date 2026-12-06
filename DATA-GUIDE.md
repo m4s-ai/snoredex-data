@@ -114,7 +114,8 @@ finish-store printing), `sourceClaimRefs`, `cardName` and `localCardName`, `coll
 `text`), `distribution`, `cardSize`, `errorClass`, `rarity` (display text, normalized id, evidence
 status, claim refs), `completenessStatus` and `completenessEvidence`, `imageAssetId`, and `artist`
 where reviewed. `releaseDate`, `releaseDatePrecision` and `releaseApproximate` appear only where the
-item's date differs from its set edition's. A run card is never dated before its own set edition
+item's date differs from its set edition's (rule D4); a copy of the edition's day would claim a
+precision or exactness the edition does not have. A run card is never dated before its own set edition
 (rule D2): an earlier date is another locality's start carried over; promos, distributions and
 distribution rarities are exempt. A date known only to its month is stored on the 1st with
 `releaseDatePrecision: month` and shown as that day (rule D1, owner decision #581); a year date stays

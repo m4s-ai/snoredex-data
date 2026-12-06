@@ -920,6 +920,24 @@ def early_card(m: dict) -> None:
     item.update(releaseDate="1996-01-09", releaseDatePrecision="day", releaseApproximate=False)
 
 
+def repeated_dates(model: dict) -> tuple[int, list]:
+    """D4: an item carries its own date only where it differs from its set edition's. A copy of the
+    edition's day can claim a precision or exactness the edition does not have, and outlives a
+    corrected edition date (#612: Russian TCGdex placeholders shown as exact)."""
+    editions = {e["setEditionId"]: e for e in rows(model, ED)}
+    return failing(rows(model, P), lambda r: r.get("releaseDate") is not None
+                   and r["releaseDate"] == (editions.get(r["setEditionId"]) or {}).get("releaseDate"),
+                   lambda r: f"{r['itemId']}: repeats {r['releaseDate']} of {r['setEditionId']}")
+
+
+def repeated_date(m: dict) -> None:
+    editions = {e["setEditionId"]: e for e in rows(m, ED)}
+    item = edit(m, P, lambda r: "releaseDate" not in r and (editions.get(r["setEditionId"]) or {}).get("releaseDate"))
+    edition = editions[item["setEditionId"]]
+    item.update(releaseDate=edition["releaseDate"], releaseDatePrecision=edition["releaseDatePrecision"],
+                releaseApproximate=False)
+
+
 def inherited_date_sources(model: dict) -> list:
     """(item, its dateSource, the edition event's source URL) for every item dated by its set edition."""
     printings = {r["itemId"]: r for r in rows(model, P)}
@@ -1141,6 +1159,7 @@ DOMAIN = {
     "D1: a date known only to its month falls on the 1st": (month_dates, mid_month),
     "D2: a run card is not dated before its own set edition": (early_run_cards, early_card),
     "D3: an item dated by its set edition cites that edition's source": (inherited_date_source, stale_date_source),
+    "D4: an item's own date differs from its set edition's": (repeated_dates, repeated_date),
     "RE3: every release event dates a set edition": (unused_events, add_row(
         EV, lambda m: [dict(rows(m, EV)[0], releaseEventId="EVENT:~")])),
     "PC1: a printed set code rests on a card image, a tier 1-2 URL or the owner": (code_sources, weak_code),
