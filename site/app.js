@@ -354,7 +354,14 @@
       render();
     });
 
-    $("#f-q").addEventListener("input", (event) => { state.q = event.target.value; render(); });
+    // A full render costs ~0.3 s at 950 rows. Rendering once per frame lets keystrokes that
+    // arrive while a render runs coalesce into the next one instead of each queuing a render
+    // (#1304 phase 7).
+    let searchFrame = 0;
+    $("#f-q").addEventListener("input", (event) => {
+      state.q = event.target.value;
+      if (!searchFrame) searchFrame = window.requestAnimationFrame(() => { searchFrame = 0; render(); });
+    });
     ["yearFrom", "yearTo"].forEach((field) => {
       $("#f-" + field).addEventListener("input", (event) => { state[field] = event.target.value; render(); });
     });

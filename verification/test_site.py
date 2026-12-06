@@ -1511,6 +1511,28 @@ def main() -> int:
               }"""),
               "the desktop section link closed the always-visible navigation")
 
+        # --- #1304 phase 7: keystrokes inside one frame render once, with the last value ---
+        coalesced = page.evaluate("""async () => {
+          const box = document.querySelector('#rows');
+          let renders = 0;
+          const observer = new MutationObserver(() => { renders += 1; });
+          observer.observe(box, {childList: true});
+          const input = document.querySelector('#f-q');
+          for (const value of ['j', 'ju', 'jun', 'jung', 'jungle']) {
+            input.value = value;
+            input.dispatchEvent(new Event('input', {bubbles: true}));
+          }
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          observer.disconnect();
+          const rows = box.querySelectorAll('tr:not(.yearsep):not(.rowdetail)').length;
+          input.value = '';
+          input.dispatchEvent(new Event('input', {bubbles: true}));
+          return {renders, rows};
+        }""")
+        page.wait_for_timeout(150)
+        check("search keystrokes within one frame coalesce into a single render of the last value",
+              coalesced["renders"] == 1 and 0 < coalesced["rows"] < EXPECTED_ROWS, str(coalesced))
+
         # --- #125: raw export of the current view ---
         page.evaluate("""() => {
           document.querySelector('#f-q').value = 'Jungle';
