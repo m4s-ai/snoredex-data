@@ -69,7 +69,9 @@ def caption_facts(model: dict, item: dict) -> tuple[str, str, str, str]:
     markings = [mark["text"] for mark in item["markings"] if mark.get("text")]
     facts = " · ".join(value for value in (language, item.get("edition"), finish, pattern, *markings)
                        if value and value != "unknown")
-    return card, local_set["localSetName"], facts, release_label(item, edition)
+    # a local set without a source-native name (M26 DE, M26 ES) is named by its code
+    set_name = local_set["localSetName"] or local_set["localSetCode"]
+    return card, set_name, facts, release_label(item, edition)
 
 
 def hashtags(item: dict, set_name: str) -> str:
