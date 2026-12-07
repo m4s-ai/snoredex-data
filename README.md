@@ -5,8 +5,8 @@ Snoredex documents physical Snorlax Pokémon TCG printings, including localized 
 Relaxo and Ronflex. Use the catalogue to distinguish languages, editions, finishes and stamps
 and inspect the evidence for a particular card.
 
-[Browse the collection](https://m4s-ai.github.io/snoredex-data/) ·
-[Open the grid](https://m4s-ai.github.io/snoredex-data/index.html?view=grid#collection) ·
+[Browse the collection](https://snoredex.app/) ·
+[Open the grid](https://snoredex.app/index.html?view=grid#collection) ·
 [Report a correction](CONTRIBUTING.md#report-a-correction)
 
 ## Find a printing
