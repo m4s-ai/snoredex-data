@@ -4,8 +4,8 @@
     "schemaVersion": "1.1.0",
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
-    "dataAsOf": "2026-12-05",
-    "catalogueFingerprint": "sha256:31b621386502b95533e56c3853eff1387117fefbbbdda49c26b55eaae9211060",
+    "dataAsOf": "2026-12-07",
+    "catalogueFingerprint": "sha256:6f0f06a9d9d027319168d257a8d4c2874355653fcc016bc851e2a7b95a6ca167",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://snoredex.app/",
     "scope": {
@@ -50947,7 +50947,8 @@
       "sourcePrintingId": null,
       "finishUnitId": null,
       "sourceClaimRefs": [
-        "CLAIM:source-first:TH:sc1b T:177/153:base"
+        "CLAIM:source-first:TH:sc1b T:177/153:base",
+        "CLAIM:specimen:SPEC-1337"
       ],
       "localizationId": "LOCALIZATION:TH:th",
       "cardName": "Snorlax VMAX",
@@ -50959,9 +50960,9 @@
       "collectorNumberSortKey": "000000000177",
       "edition": null,
       "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "pending",
-      "finish": null,
-      "finishFamily": null,
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
       "finishGroupId": "finish-group-b797daae-4fc0-4d90-9e42-5236ac921e1e",
       "foilPattern": null,
       "markings": [],
@@ -50981,15 +50982,17 @@
       "releaseDatePrecision": "day",
       "releaseApproximate": false,
       "releaseSortKey": "2020-09-08|LOCALIZATION:TH:th|sc000000000001b t|000000000177|claim:CLAIM:source-first:TH:sc1b T:177/153:base",
-      "imageAssetId": null,
-      "imageScope": "unknown",
+      "imageAssetId": "asset-71e458f3-58b8-5634-a380-291790d9fc4f",
+      "imageScope": "exact-printing",
       "sourceLinks": [
+        "https://down-th.img.susercontent.com/file/th-11134207-7rasl-m2zkirffcdlua7",
         "https://lumatcg.com/en/thai-pokemon-card-sets/sc1b"
       ],
       "evidenceLinks": [
+        "https://down-th.img.susercontent.com/file/th-11134207-7rasl-m2zkirffcdlua7",
         "https://lumatcg.com/en/thai-pokemon-card-sets/sc1b"
       ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+VMAX+%E2%80%94+sc1b+T+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94+%E0%B9%81%E0%B8%AD%E0%B8%99%E0%B8%94%E0%B9%8C+%E0%B8%8A%E0%B8%B5%E0%B8%A5%E0%B8%94%E0%B9%8C%22+%E0%B8%8A%E0%B8%B8%E0%B8%94+B+177+%28verified-printing%29&row-id=item-09e7b7f0-0ef6-49a1-b549-f6334193709d&card-name=Snorlax+VMAX&set-code=sc1b+T+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94+%E0%B9%81%E0%B8%AD%E0%B8%99%E0%B8%94%E0%B9%8C+%E0%B8%8A%E0%B8%B5%E0%B8%A5%E0%B8%94%E0%B9%8C%22+%E0%B8%8A%E0%B8%B8%E0%B8%94+B&card-number=177&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+VMAX+%E2%80%94+sc1b+T+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94+%E0%B9%81%E0%B8%AD%E0%B8%99%E0%B8%94%E0%B9%8C+%E0%B8%8A%E0%B8%B5%E0%B8%A5%E0%B8%94%E0%B9%8C%22+%E0%B8%8A%E0%B8%B8%E0%B8%94+B+177+%28verified-printing%29&row-id=item-09e7b7f0-0ef6-49a1-b549-f6334193709d&card-name=Snorlax+VMAX&set-code=sc1b+T+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94+%E0%B9%81%E0%B8%AD%E0%B8%99%E0%B8%94%E0%B9%8C+%E0%B8%8A%E0%B8%B5%E0%B8%A5%E0%B8%94%E0%B9%8C%22+%E0%B8%8A%E0%B8%B8%E0%B8%94+B&card-number=177&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-efdbc7ae-79fa-5aca-974a-b4dc6f0cbe24",
@@ -73027,6 +73030,68 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+sv4a+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1%E0%B9%84%E0%B8%AE%E0%B8%84%E0%B8%A5%E0%B8%B2%E0%B8%AA+%22%E0%B9%84%E0%B8%8A%E0%B8%99%E0%B8%B5%E0%B9%80%E0%B8%97%E0%B8%A3%E0%B9%80%E0%B8%8A%E0%B8%AD%E0%B8%A3%E0%B9%8Cex%22+145+%28verified-printing%29&row-id=item-740b3924-a2bb-58f2-8993-19a6fc58dab9&card-name=Snorlax&set-code=sv4a+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1%E0%B9%84%E0%B8%AE%E0%B8%84%E0%B8%A5%E0%B8%B2%E0%B8%AA+%22%E0%B9%84%E0%B8%8A%E0%B8%99%E0%B8%B5%E0%B9%80%E0%B8%97%E0%B8%A3%E0%B9%80%E0%B8%8A%E0%B8%AD%E0%B8%A3%E0%B9%8Cex%22&card-number=145&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+geometric+sparkle+across+artwork+and+frame+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-1d70bfdf-d795-418e-8b5b-157fc18d95d9",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Snorlax-Voraciousness-Thudding-Press",
+      "workMappingState": "mapped-by-explicit-equivalence",
+      "setEditionId": "EDITION:TH:Thai:sv4a",
+      "localSetId": "LOCALSET:TH:sv4a",
+      "cardReleaseId": "RELEASE:TH:Thai:sv4a:145/190:Snorlax-Voraciousness-Thudding-Press",
+      "physicalPrintingId": "PHYSICAL:specimen:SPEC-1338",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:TH:sv4a:145/190:non-holo",
+        "CLAIM:specimen:SPEC-1338"
+      ],
+      "localizationId": "LOCALIZATION:TH:th",
+      "cardName": "Snorlax",
+      "localCardName": "คาบิกอน",
+      "localSetCode": "sv4a",
+      "localSetName": "การ์ดชุดเสริมไฮคลาส \"ไชนีเทรเชอร์ex\"",
+      "collectorNumber": "145",
+      "collectorNumberDenominator": "190",
+      "collectorNumberSortKey": "000000000145",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "owner-attested",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-803b0b43-e901-4d87-954a-cacf1ffec0de",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "no printed rarity symbol",
+        "normalizedId": null,
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:issue262:sv4a:145/190:Snorlax-Voraciousness-Thudding-Press"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2024-01-26",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2024-01-26|LOCALIZATION:TH:th|sv000000000004a|000000000145|claim:CLAIM:specimen:SPEC-1338",
+      "imageAssetId": "asset-9a7e1318-086e-5f00-9ec6-3b3476164f0d",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://i.ebayimg.com/images/g/4gcAAeSwdyRq0oXO/s-l1600.webp",
+        "https://www.ebay.de/itm/117469929163"
+      ],
+      "evidenceLinks": [
+        "https://i.ebayimg.com/images/g/4gcAAeSwdyRq0oXO/s-l1600.webp",
+        "https://www.ebay.de/itm/117469929163"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+sv4a+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1%E0%B9%84%E0%B8%AE%E0%B8%84%E0%B8%A5%E0%B8%B2%E0%B8%AA+%22%E0%B9%84%E0%B8%8A%E0%B8%99%E0%B8%B5%E0%B9%80%E0%B8%97%E0%B8%A3%E0%B9%80%E0%B8%8A%E0%B8%AD%E0%B8%A3%E0%B9%8Cex%22+145+%28verified-printing%29&row-id=item-1d70bfdf-d795-418e-8b5b-157fc18d95d9&card-name=Snorlax&set-code=sv4a+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1%E0%B9%84%E0%B8%AE%E0%B8%84%E0%B8%A5%E0%B8%B2%E0%B8%AA+%22%E0%B9%84%E0%B8%8A%E0%B8%99%E0%B8%B5%E0%B9%80%E0%B8%97%E0%B8%A3%E0%B9%80%E0%B8%8A%E0%B8%AD%E0%B8%A3%E0%B9%8Cex%22&card-number=145&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+owner-attested+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-7f0b5c93-0e79-57f8-883e-29cfaaf21d73",
       "legacyChecklistIds": [
         "sv4a-310-thai-none-holo"
@@ -82501,6 +82566,68 @@
         "https://www.ebay.com/itm/298727750994"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+Doll+%E2%80%94+CSV5C+%E2%80%94+Dark+Crystal+Blaze+115+%28verified-printing%29&row-id=item-9ed7c5e2-70ca-5170-9d93-cca77c052875&card-name=Snorlax+Doll&set-code=CSV5C+%E2%80%94+Dark+Crystal+Blaze&card-number=115&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-8868ebdc-6d3a-4460-bdd9-851aa5767797",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Snorlax-Doll",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:CN:S-Chinese:CSV5C",
+      "localSetId": "LOCALSET:CN:CSV5C",
+      "cardReleaseId": "RELEASE:CN:S-Chinese:CSV5C:115:Snorlax-Doll",
+      "physicalPrintingId": "PHYSICAL:specimen:SPEC-1339",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:CN:CSV5C:115/129:master-ball",
+        "CLAIM:specimen:SPEC-1339"
+      ],
+      "localizationId": "LOCALIZATION:CN:zh-Hans",
+      "cardName": "Snorlax Doll",
+      "localCardName": "卡比兽娃娃",
+      "localSetCode": "CSV5C",
+      "localSetName": "Dark Crystal Blaze",
+      "collectorNumber": "115",
+      "collectorNumberDenominator": "129",
+      "collectorNumberSortKey": "000000000115",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "reverse-holo",
+      "finishFamily": "reverse-holo",
+      "finishGroupId": "finish-group-c2e86564-e4f0-4968-9319-985409e5a431",
+      "foilPattern": "master-ball",
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:e8567006c554e2d8"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2025-09-12",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2025-09-12|LOCALIZATION:CN:zh-Hans|csv000000000005c|000000000115|claim:CLAIM:specimen:SPEC-1339",
+      "imageAssetId": "asset-5fcef7f1-cd8d-5306-9d70-660c51e9a07f",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/69ce8ce43fe282234d35a5fb9e8b27f3.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/dark-crystal-blaze.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/69ce8ce43fe282234d35a5fb9e8b27f3.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/dark-crystal-blaze.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+Doll+%E2%80%94+CSV5C+%E2%80%94+Dark+Crystal+Blaze+115+%28verified-printing%29&row-id=item-8868ebdc-6d3a-4460-bdd9-851aa5767797&card-name=Snorlax+Doll&set-code=CSV5C+%E2%80%94+Dark+Crystal+Blaze&card-number=115&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+master-ball+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-b6fdf806-2265-5097-b3c1-2614e7bf805a",
@@ -95437,6 +95564,20 @@
       }
     },
     {
+      "assetId": "asset-5fcef7f1-cd8d-5306-9d70-660c51e9a07f",
+      "path": "verification/specimens/SPEC-1339.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1339.png",
+      "sha256": "sha256:a9e7867f4bb8ccfc25899710fe6d516512a0eda7e20a93c9b937a90a13da99bc",
+      "mimeType": "image/png",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Simplified Chinese Snorlax Doll — CSV5C 115/129 Master Ball pattern; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-5ff779ab-2d8d-5fa6-9fe8-60c16e7fba0c",
       "path": "verification/specimens/SPEC-1264.jpg",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1264.jpg",
@@ -96606,6 +96747,20 @@
       "mimeType": "image/jpeg",
       "imageScope": "exact-printing",
       "altTextBasis": "Snorlax — Flashfire; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-71e458f3-58b8-5634-a380-291790d9fc4f",
+      "path": "verification/specimens/SPEC-1337.jpg",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1337.jpg",
+      "sha256": "sha256:c26ea388a0cca6ff67ed95eb1f1d9e109b71604cb96bfed57ee03e22bc5ef934",
+      "mimeType": "image/jpeg",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Thai Snorlax VMAX — sc1b T 177/153; exact-printing",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -98888,6 +99043,20 @@
       "mimeType": "image/jpeg",
       "imageScope": "exact-printing",
       "altTextBasis": "Snorlax — SWSH Black Star Promos; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-9a7e1318-086e-5f00-9ec6-3b3476164f0d",
+      "path": "verification/specimens/SPEC-1338.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1338.png",
+      "sha256": "sha256:ae10bef8c449f5461ededd3c6749f9736534cf2879cb79369345ddeb2e485efd",
+      "mimeType": "image/png",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Thai Snorlax — sv4a T 145/190; exact-printing",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -105220,15 +105389,15 @@
       "localSets": 275,
       "setEditions": 476,
       "works": 42,
-      "items": 999,
-      "activeItems": 923,
+      "items": 1001,
+      "activeItems": 925,
       "inactiveItems": 76,
-      "verifiedPrintings": 922,
+      "verifiedPrintings": 924,
       "finishCandidates": 1,
       "researchPlaceholders": 0,
-      "currentKnown": 922,
+      "currentKnown": 924,
       "research": 1,
-      "assets": 1090
+      "assets": 1093
     },
     "predecessor": {
       "schema": "snoredex-checklist",
@@ -105237,7 +105406,7 @@
     },
     "graphAccounting": {
       "cardReleases": 647,
-      "physicalPrintings": 922
+      "physicalPrintings": 924
     },
     "candidateProgressPolicy": {
       "progressClass": "research",

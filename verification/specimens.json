@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1336,
+  "count": 1339,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -29293,6 +29293,86 @@
       "citedBy": [
         "WEST:M26 ES:014/015:base"
       ]
+    },
+    {
+      "specimenId": "SPEC-1337",
+      "setCode": "sc1b T",
+      "number": "177/153",
+      "variant": "base",
+      "language": "Thai",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG from the Shopee Thailand seller image URL (1024x1365), visually inspected on 2026-12-07; the image was supplied by the collection owner in chat. No Exif metadata or GPS block was present (only JFIF and an ICC profile); downloaded bytes retained unchanged.",
+      "observed": "Complete upright Thai Snorlax VMAX card face in a clear sleeve, held in a hand. Printed name คาบิกอน VMAX, HP 340, evolves from คาบิกอน V, G-Max attack กิกะฟอล 60+, regulation mark D, set code “sc1b T”, collector number 177/153 with rarity HR, Illus. aky CG Works and ©2020. The whole face is a full-art rainbow-coloured, reflective and textured surface. The photograph is from a third-party seller listing; it does not identify the photographer or the listing.",
+      "recordedAt": "2026-12-07",
+      "photograph": "SPEC-1337.jpg",
+      "photographSha256": "sha256:c26ea388a0cca6ff67ed95eb1f1d9e109b71604cb96bfed57ee03e22bc5ef934",
+      "photographSource": "https://down-th.img.susercontent.com/file/th-11134207-7rasl-m2zkirffcdlua7",
+      "citedBy": [
+        "TH:sc1b T:177/153:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "foilPattern": null,
+        "markings": null,
+        "markingRole": null,
+        "cardSize": "standard",
+        "edition": null,
+        "basis": "The complete card face shows the printed set code “sc1b T”, regulation mark D, collector number 177/153 HR and a rainbow-coloured, reflective and textured surface across the whole full-art face, with a hand and sleeve visible; the face's proportions match a standard card (face crop 942x1315 px). The photograph shows no card edition mark; no foil-pattern taxonomy or complete finish inventory is asserted."
+      }
+    },
+    {
+      "specimenId": "SPEC-1338",
+      "setCode": "sv4a T",
+      "number": "145/190",
+      "variant": "non-holo",
+      "language": "Thai",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Front image of an eBay listing by the seller Thai Card Collector UK, retained as the untouched WebP (1200x1600) under verification/evidence/sv4a-t-145-20261207/ and filed as a lossless PNG (pixel-identical decode); visually inspected on 2026-12-07. The source's Exif block carries no GPS and is not carried into the PNG.",
+      "observed": "Complete upright Thai Snorlax card face on a plain surface. Printed name คาบิกอน, HP 150, ability เจริญอาหาร, attack อัดตึงตัง 130, Illus. HYOGONOSUKE, regulation mark G, set code “sv4a T”, collector number 145/190 and ©2024. No rarity symbol is printed beside the number. The face is evenly lit and shows no foil on the artwork, frame or text box. The photograph is from a third-party seller listing; it does not identify the photographer.",
+      "recordedAt": "2026-12-07",
+      "photograph": "SPEC-1338.png",
+      "photographSha256": "sha256:ae10bef8c449f5461ededd3c6749f9736534cf2879cb79369345ddeb2e485efd",
+      "photographSource": "https://i.ebayimg.com/images/g/4gcAAeSwdyRq0oXO/s-l1600.webp",
+      "listingUrl": "https://www.ebay.de/itm/117469929163",
+      "citedBy": [
+        "TH:sv4a:145/190:non-holo"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "foilPattern": null,
+        "markings": null,
+        "markingRole": null,
+        "cardSize": "standard",
+        "edition": null,
+        "ownerAttestedFields": [
+          "finish"
+        ],
+        "ownerAttestedAt": "2026-12-07",
+        "basis": "The complete card face is evenly lit and shows no foil on the artwork, frame or text box, and no rarity symbol is printed beside the number; its proportions match a standard card (face crop 1074x1512 px). The collection owner explicitly determined this card as Non-Holo on 2026-12-07: the photograph shows no holo surface, and every sv4a card has a regular version besides its reverse holo, so the Thai set cannot carry it only as reverse holo. This does not assert a complete finish list."
+      }
+    },
+    {
+      "specimenId": "SPEC-1339",
+      "setCode": "CSV5C",
+      "number": "115/129",
+      "variant": "master-ball",
+      "language": "S-Chinese",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original AVIF served by img.cardcorpus.com, retained untouched under verification/evidence/csv5c-115-master-ball-20261207/ and decoded to PNG without cropping, resizing or enhancement (pixel-equal, RGB); visually inspected at native resolution on 2026-12-07. No Exif; no GPS. Listing page URL not established.",
+      "observed": "Complete upright Simplified Chinese Snorlax Doll card face (600x838 px catalogue image, transparent rounded corners) carrying the CardCorpus watermark 集换社. Printed name 卡比兽娃娃, Item/Trainer card, HP 120, Illus. AYUMI ODASHIMA, regulation mark G, the set-code box csv5C, 115/129 U and ©2025 Pokémon are legible. A large ball outline shows in the lower text box. The image is a third-party catalogue rendering.",
+      "recordedAt": "2026-12-07",
+      "photograph": "SPEC-1339.png",
+      "photographSha256": "sha256:a9e7867f4bb8ccfc25899710fe6d516512a0eda7e20a93c9b937a90a13da99bc",
+      "photographSource": "https://img.cardcorpus.com/s1/960/69ce8ce43fe282234d35a5fb9e8b27f3.avif",
+      "listingUrl": null,
+      "citedBy": [
+        "CN:CSV5C:115/129:master-ball"
+      ],
+      "physicalObservation": {
+        "finish": "reverse-holo",
+        "foilPattern": "master-ball",
+        "basis": "The retained CardCorpus record (tier 3) names this picture as the card's master-ball variant, finish master_ball: reverse foil with Master Balls worked into it. The watermarked database image shows a complete legible face with a large ball outline in the lower text box; a catalogue rendering cannot show the foil itself, so the finish and the pattern rest on the CardCorpus variant record, and the image supplies identity and the visible ball outline."
+      }
     }
   ]
 }
