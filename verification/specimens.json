@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1337,
+  "count": 1338,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -29318,6 +29318,37 @@
         "cardSize": "standard",
         "edition": null,
         "basis": "The complete card face shows the printed set code “sc1b T”, regulation mark D, collector number 177/153 HR and a rainbow-coloured, reflective and textured surface across the whole full-art face, with a hand and sleeve visible; the face's proportions match a standard card (face crop 942x1315 px). The photograph shows no card edition mark; no foil-pattern taxonomy or complete finish inventory is asserted."
+      }
+    },
+    {
+      "specimenId": "SPEC-1338",
+      "setCode": "sv4a T",
+      "number": "145/190",
+      "variant": "non-holo",
+      "language": "Thai",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Front image of an eBay listing by the seller Thai Card Collector UK, retained as the untouched WebP (1200x1600) under verification/evidence/sv4a-t-145-20261207/ and filed as a lossless PNG (pixel-identical decode); visually inspected on 2026-12-07. The source's Exif block carries no GPS and is not carried into the PNG.",
+      "observed": "Complete upright Thai Snorlax card face on a plain surface. Printed name คาบิกอน, HP 150, ability เจริญอาหาร, attack อัดตึงตัง 130, Illus. HYOGONOSUKE, regulation mark G, set code “sv4a T”, collector number 145/190 and ©2024. No rarity symbol is printed beside the number. The face is evenly lit and shows no foil on the artwork, frame or text box. The photograph is from a third-party seller listing; it does not identify the photographer.",
+      "recordedAt": "2026-12-07",
+      "photograph": "SPEC-1338.png",
+      "photographSha256": "sha256:ae10bef8c449f5461ededd3c6749f9736534cf2879cb79369345ddeb2e485efd",
+      "photographSource": "https://i.ebayimg.com/images/g/4gcAAeSwdyRq0oXO/s-l1600.webp",
+      "listingUrl": "https://www.ebay.de/itm/117469929163",
+      "citedBy": [
+        "TH:sv4a:145/190:non-holo"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "foilPattern": null,
+        "markings": null,
+        "markingRole": null,
+        "cardSize": "standard",
+        "edition": null,
+        "ownerAttestedFields": [
+          "finish"
+        ],
+        "ownerAttestedAt": "2026-12-07",
+        "basis": "The complete card face is evenly lit and shows no foil on the artwork, frame or text box, and no rarity symbol is printed beside the number; its proportions match a standard card (face crop 1074x1512 px). The collection owner explicitly determined this card as Non-Holo on 2026-12-07: the photograph shows no holo surface, and every sv4a card has a regular version besides its reverse holo, so the Thai set cannot carry it only as reverse holo. This does not assert a complete finish list."
       }
     }
   ]
