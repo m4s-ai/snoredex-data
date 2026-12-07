@@ -4,8 +4,8 @@
     "schemaVersion": "1.1.0",
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
-    "dataAsOf": "2026-12-05",
-    "catalogueFingerprint": "sha256:31b621386502b95533e56c3853eff1387117fefbbbdda49c26b55eaae9211060",
+    "dataAsOf": "2026-12-07",
+    "catalogueFingerprint": "sha256:37be707eb3b60e702d271110765e01886a53ee33108737532b4442e76ab80591",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://snoredex.app/",
     "scope": {
@@ -50943,11 +50943,12 @@
       "setEditionId": "EDITION:TH:Thai:sc1b T",
       "localSetId": "LOCALSET:TH:sc1b%20T",
       "cardReleaseId": "RELEASE:TH:Thai:sc1b T:177/153:Snorlax-VMAX-G-Max-Fall",
-      "physicalPrintingId": "PHYSICAL:source-first:TH:sc1b T:177/153:base",
+      "physicalPrintingId": "PHYSICAL:specimen:SPEC-1337",
       "sourcePrintingId": null,
       "finishUnitId": null,
       "sourceClaimRefs": [
-        "CLAIM:source-first:TH:sc1b T:177/153:base"
+        "CLAIM:source-first:TH:sc1b T:177/153:base",
+        "CLAIM:specimen:SPEC-1337"
       ],
       "localizationId": "LOCALIZATION:TH:th",
       "cardName": "Snorlax VMAX",
@@ -50959,9 +50960,9 @@
       "collectorNumberSortKey": "000000000177",
       "edition": null,
       "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "pending",
-      "finish": null,
-      "finishFamily": null,
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
       "finishGroupId": "finish-group-b797daae-4fc0-4d90-9e42-5236ac921e1e",
       "foilPattern": null,
       "markings": [],
@@ -50980,16 +50981,18 @@
       "releaseDate": "2020-09-08",
       "releaseDatePrecision": "day",
       "releaseApproximate": false,
-      "releaseSortKey": "2020-09-08|LOCALIZATION:TH:th|sc000000000001b t|000000000177|claim:CLAIM:source-first:TH:sc1b T:177/153:base",
-      "imageAssetId": null,
-      "imageScope": "unknown",
+      "releaseSortKey": "2020-09-08|LOCALIZATION:TH:th|sc000000000001b t|000000000177|claim:CLAIM:specimen:SPEC-1337",
+      "imageAssetId": "asset-71e458f3-58b8-5634-a380-291790d9fc4f",
+      "imageScope": "exact-printing",
       "sourceLinks": [
+        "https://down-th.img.susercontent.com/file/th-11134207-7rasl-m2zkirffcdlua7",
         "https://lumatcg.com/en/thai-pokemon-card-sets/sc1b"
       ],
       "evidenceLinks": [
+        "https://down-th.img.susercontent.com/file/th-11134207-7rasl-m2zkirffcdlua7",
         "https://lumatcg.com/en/thai-pokemon-card-sets/sc1b"
       ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+VMAX+%E2%80%94+sc1b+T+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94+%E0%B9%81%E0%B8%AD%E0%B8%99%E0%B8%94%E0%B9%8C+%E0%B8%8A%E0%B8%B5%E0%B8%A5%E0%B8%94%E0%B9%8C%22+%E0%B8%8A%E0%B8%B8%E0%B8%94+B+177+%28verified-printing%29&row-id=item-09e7b7f0-0ef6-49a1-b549-f6334193709d&card-name=Snorlax+VMAX&set-code=sc1b+T+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94+%E0%B9%81%E0%B8%AD%E0%B8%99%E0%B8%94%E0%B9%8C+%E0%B8%8A%E0%B8%B5%E0%B8%A5%E0%B8%94%E0%B9%8C%22+%E0%B8%8A%E0%B8%B8%E0%B8%94+B&card-number=177&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+VMAX+%E2%80%94+sc1b+T+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94+%E0%B9%81%E0%B8%AD%E0%B8%99%E0%B8%94%E0%B9%8C+%E0%B8%8A%E0%B8%B5%E0%B8%A5%E0%B8%94%E0%B9%8C%22+%E0%B8%8A%E0%B8%B8%E0%B8%94+B+177+%28verified-printing%29&row-id=item-09e7b7f0-0ef6-49a1-b549-f6334193709d&card-name=Snorlax+VMAX&set-code=sc1b+T+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94+%E0%B9%81%E0%B8%AD%E0%B8%99%E0%B8%94%E0%B9%8C+%E0%B8%8A%E0%B8%B5%E0%B8%A5%E0%B8%94%E0%B9%8C%22+%E0%B8%8A%E0%B8%B8%E0%B8%94+B&card-number=177&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-efdbc7ae-79fa-5aca-974a-b4dc6f0cbe24",
@@ -96613,6 +96616,20 @@
       }
     },
     {
+      "assetId": "asset-71e458f3-58b8-5634-a380-291790d9fc4f",
+      "path": "verification/specimens/SPEC-1337.jpg",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1337.jpg",
+      "sha256": "sha256:c26ea388a0cca6ff67ed95eb1f1d9e109b71604cb96bfed57ee03e22bc5ef934",
+      "mimeType": "image/jpeg",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Thai Snorlax VMAX — sc1b T 177/153; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-720e8797-8ddf-5fda-a5f1-783417f7805d",
       "path": "images/CSAC_009_Snorlax_V_882263.png",
       "url": "https://snoredex.app/images/CSAC_009_Snorlax_V_882263.png",
@@ -105228,7 +105245,7 @@
       "researchPlaceholders": 0,
       "currentKnown": 922,
       "research": 1,
-      "assets": 1090
+      "assets": 1091
     },
     "predecessor": {
       "schema": "snoredex-checklist",

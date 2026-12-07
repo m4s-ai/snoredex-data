@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1336,
+  "count": 1337,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -29293,6 +29293,32 @@
       "citedBy": [
         "WEST:M26 ES:014/015:base"
       ]
+    },
+    {
+      "specimenId": "SPEC-1337",
+      "setCode": "sc1b T",
+      "number": "177/153",
+      "variant": "base",
+      "language": "Thai",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG from the Shopee Thailand seller image URL (1024x1365), visually inspected on 2026-12-07; the image was supplied by the collection owner in chat. No Exif metadata or GPS block was present (only JFIF and an ICC profile); downloaded bytes retained unchanged.",
+      "observed": "Complete upright Thai Snorlax VMAX card face in a clear sleeve, held in a hand. Printed name คาบิกอน VMAX, HP 340, evolves from คาบิกอน V, G-Max attack กิกะฟอล 60+, regulation mark D, set code “sc1b T”, collector number 177/153 with rarity HR, Illus. aky CG Works and ©2020. The whole face is a full-art rainbow-coloured, reflective and textured surface. The photograph is from a third-party seller listing; it does not identify the photographer or the listing.",
+      "recordedAt": "2026-12-07",
+      "photograph": "SPEC-1337.jpg",
+      "photographSha256": "sha256:c26ea388a0cca6ff67ed95eb1f1d9e109b71604cb96bfed57ee03e22bc5ef934",
+      "photographSource": "https://down-th.img.susercontent.com/file/th-11134207-7rasl-m2zkirffcdlua7",
+      "citedBy": [
+        "TH:sc1b T:177/153:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "foilPattern": null,
+        "markings": null,
+        "markingRole": null,
+        "cardSize": "standard",
+        "edition": null,
+        "basis": "The complete card face shows the printed set code “sc1b T”, regulation mark D, collector number 177/153 HR and a rainbow-coloured, reflective and textured surface across the whole full-art face, with a hand and sleeve visible; the face's proportions match a standard card (face crop 942x1315 px). The photograph shows no card edition mark; no foil-pattern taxonomy or complete finish inventory is asserted."
+      }
     }
   ]
 }

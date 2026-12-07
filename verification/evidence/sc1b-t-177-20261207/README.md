@@ -14,13 +14,28 @@ Owner-directed admission (2026-12-07): the owner's collection list carries a Tha
 
 The item is carried by this tier-3 page with its URL alone (rule E3). Its rarity, HR, is
 source-backed by the same row.
+- **Seller photograph, `SPEC-1337`** (`seller-listing-photo`, tier 2): a Shopee Thailand seller image of a
+  complete Thai card in a clear sleeve, supplied by the collection owner in chat on 2026-12-07 and
+  retrieved the same day with curl: <https://down-th.img.susercontent.com/file/th-11134207-7rasl-m2zkirffcdlua7>
+  (JPEG, 1024x1365, 415312 bytes, SHA-256
+  `c26ea388a0cca6ff67ed95eb1f1d9e109b71604cb96bfed57ee03e22bc5ef934`). The listing URL and the
+  photographer are unknown. The file has no Exif or XMP, only JFIF and an ICC profile, so the bytes are
+  filed unchanged in the photo repository. The face shows `คาบิกอน VMAX`, HP 340, `sc1b T`, regulation
+  mark D, `177/153 HR`, `Illus. aky CG Works` and ©2020. It establishes:
+  - **Identity:** the printed set code, number and rarity, which agree with Luma's row (so the language
+    claim is corroborated).
+  - **Artist:** `aky CG Works`, read from the face.
+  - **Finish:** `holo`, because a reflective, textured rainbow surface covers the whole full-art face. No
+    foil pattern is asserted, as for the Indonesian and Traditional Chinese 177 HR.
+
+The table preview and gallery images are cropped from this photograph: perspective corners (38,12),
+(997,12), (987,1327), (45,1335) in the original, a 942x1315 px face.
 
 ## Not established
 
-- **Finish:** Luma states no finish, and no photograph of the Thai card was found. The finish is
-  `pending`. It is not carried over from the Indonesian or Traditional Chinese 177 or inferred from
-  the HR rarity.
-- **Artist:** not recorded. No image of the Thai card was available to compare the artwork with.
+- **Edition and distribution:** the photograph shows no edition mark and no distribution mark; none is
+  recorded.
+- **Other finishes:** one photograph proves only its own card; no complete finish inventory is asserted.
 
 ## Leads and context (not evidence)
 
