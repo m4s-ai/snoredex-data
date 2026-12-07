@@ -32,8 +32,9 @@ Russia on 23 November, with prerelease tournaments on 12-13 and 19-20 November. 
 the Russian name TCGdex gives `xy8` (BREAKthrough); the booster in the post shows BREAKthrough's
 Mewtwo artwork. Quuador's list above gives the same day, 2016-11-23.
 
-`EDITION:WEST:Russian:BKT` now carries the release event `EVENT:WEST:BKT:Russian:launch-2016-11-23`
-(day, not approximate, provider `vk-mir-pokemon`, tier 3), replacing the TCGdex placeholder
-`launch-2015-11-04`. The two BKT 118 items inherit it; their `dateSource` cites the post (rule D3).
+The release event of `EDITION:WEST:Russian:BKT` now carries 2016-11-23 (day, not approximate,
+provider `vk-mir-pokemon`, tier 3) in place of the TCGdex placeholder. Its id
+`EVENT:WEST:BKT:Russian:launch-2015-11-04` is kept: event ids are opaque and are not renamed after a
+date correction (DATA-GUIDE.md). The two BKT 118 items inherit it; their `dateSource` cites the post (rule D3).
 The date is an announced sale day; no later source contradicting it was found.
 
