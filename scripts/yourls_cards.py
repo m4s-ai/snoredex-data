@@ -17,6 +17,9 @@ from card_pages import ITEM_ID, ROOT, approved_preview, read_social
 from check import load
 
 SHORT_BASE = "https://go.m4s.eu/"
+# Aliases created before the site moved to snoredex.app (#701) keep this base; GitHub Pages
+# redirects it to ASSET_BASE_URL with the path kept, so such a target is still the same card page.
+LEGACY_BASE_URL = "https://m4s-ai.github.io/snoredex-data/"
 API_URL = SHORT_BASE + "yourls-api.php"
 KEYWORD = re.compile(r"[a-z0-9]{1,40}")
 BATCH_LIMIT = 10  # item IDs one provisioning run takes: the pilot's three (#628), raised by the owner (#679)
@@ -130,13 +133,17 @@ def verify_public_page(plan: dict, preview: str, root=ROOT) -> None:
         raise ValueError("The published preview bytes do not match the approved specimen preview")
 
 
+def same_target(found, target: str) -> bool:
+    return found in (target, LEGACY_BASE_URL + target.removeprefix(ASSET_BASE_URL))
+
+
 def verify_redirect(plan: dict) -> int:
     try:
         with build_opener(NoRedirect).open(Request(plan["shortUrl"]), timeout=12):
             raise ValueError("The public short URL did not redirect")
     except HTTPError as response:
         with response:
-            if response.code not in (301, 302, 303, 307, 308) or response.headers["Location"] != plan["targetUrl"]:
+            if response.code not in (301, 302, 303, 307, 308) or not same_target(response.headers["Location"], plan["targetUrl"]):
                 raise ValueError("The public short URL does not redirect to the verified card") from None
             return response.code
 
@@ -144,7 +151,7 @@ def verify_redirect(plan: dict) -> int:
 def provision(api, plan: dict, preview: str, create: bool) -> str:
     alias, target = plan["shortAlias"], plan["targetUrl"]
     selected = expanded_target(api, alias)
-    if selected == target:
+    if selected is not None and same_target(selected, target):
         verify_public_page(plan, preview)
         return "verified"
     if selected is not None:
