@@ -183,7 +183,10 @@ set fields from two others (`setEditionCodes`, `releaseEvents`, see the catalogu
   local date replaces it; in the West each language has its own
   event (`EVENT:WEST:<localSetCode>:<Language>:launch-<date>`), and an official source outranks a
   wiki. A date known only to its month is stored on the 1st (D1). Promo series have no single
-  launch and no event. The ids are opaque and never parsed; an id that contains a date is not the
+  launch and no event; a promo item carries its own date. A box purchase promo (in the box or given
+  with its purchase) ships with the release it belongs to and takes that edition's date, unlike a
+  campaign with a third-party maker or an event, which is dated by its own source (owner decision
+  2026-12-07). The ids are opaque and never parsed; an id that contains a date is not the
   release date, and an id is not renamed after a date correction.
 
 - `cardmarketVariantSets` — Cardmarket bookkeeping. Cardmarket files alternative versions of a card
