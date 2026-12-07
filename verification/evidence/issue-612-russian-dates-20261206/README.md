@@ -38,3 +38,22 @@ provider `vk-mir-pokemon`, tier 3) in place of the TCGdex placeholder. Its id
 date correction (DATA-GUIDE.md). The two BKT 118 items inherit it; their `dateSource` cites the post (rule D3).
 The date is an announced sale day; no later source contradicting it was found.
 
+
+## Round of 2026-12-07: KSS, BKT and Italian BCR
+
+The owner allowed the Wayback Machine for pages that refuse direct access.
+
+- **KSS (Стартовый набор Калоса), 2015-06-02, day.** The 1C-Interes shop news 20310817 (snapshot
+  `20160701082312`) is titled «Новые выпуски коллекционной карточной игры Pokemon уже в продаже», is dated
+  2 June 2015, and lists XY0 Kalos Starter Set and XY4 Phantom Forces with «Начало продаж: 02.06.2015».
+  It reports a sale that has started, not an announcement. It is the first documented sale day, and
+  Quuador gives the same day. Provider `retailer-listing`, tier 3.
+- **BKT stays 2016-11-23, now approximate.** The VK post is an announcement, and #612 does not count
+  announcements as a sale day; CNews had announced 22 November for one Moscow shop.
+- **Italian BCR (Confini Varcati), 2013-02-08, day.** The press release «… Confini Varcati è ora
+  disponibile!», London, 08/02/2013 (Star2Com press office, informazione.it, snapshot `20130414132300`),
+  matches Pokémon Times' announced 8 February. pokemon.com's «01 febbraio 2013» had been recorded as a
+  month only. Provider `informazione-it`, tier 3.
+
+FLF stays a TCGdex placeholder: the LastSticker forum only bounds it between 20 Nov 2014 and
+15 Jun 2015.
