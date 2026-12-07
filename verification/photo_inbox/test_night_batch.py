@@ -76,7 +76,7 @@ class GitHub(StandIn):
         run = next(run for run in self.runs if run["id"] == run_id)
         rows = [{"itemId": item, "shortAlias": alias(item), "status": "failed" if item in self.bad | self.unreachable else "verified",
                  "shortUrl": "https://go.m4s.eu/" + alias(item), "redirectStatus": 302,
-                 "targetUrl": "https://m4s-ai.github.io/snoredex-data/cards/" + item + "/",
+                 "targetUrl": "https://snoredex.app/cards/" + item + "/",
                  **({"outage": True} if item in self.unreachable else {})}
                 for item in run["inputs"]["item_ids"].split()]
         if self.wrong_artifact:

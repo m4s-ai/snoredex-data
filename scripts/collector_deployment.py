@@ -19,7 +19,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CATALOGUE = ROOT / "collector_catalogue.json"
-DEFAULT_URL = "https://m4s-ai.github.io/snoredex-data/collector_catalogue.json"
+DEFAULT_URL = "https://snoredex.app/collector_catalogue.json"
 SCHEMA, SCHEMA_VERSION = "snoredex-collector-deployment", "1.0.0"
 MANIFEST_FIELDS = {
     "schema", "schemaVersion", "catalogueSchemaVersion", "catalogueFingerprint",

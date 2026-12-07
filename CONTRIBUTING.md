@@ -3,7 +3,7 @@
 
 ## Report a correction
 
-Open the affected printing in the [collection](https://m4s-ai.github.io/snoredex-data/).
+Open the affected printing in the [collection](https://snoredex.app/).
 Choose **Info → Report a correction** to prefill the record. For a missing printing, use the
 [printing correction form](https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml).
 
