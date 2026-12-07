@@ -866,8 +866,10 @@ def main() -> int:
             return [code, {date: row.dateDisplay, source: row.dateSource}];
           }));
         }""")
+        # the first DF row is German DF 10: it inherits its edition's approximate date, not the
+        # English Bulbapedia day it once repeated (#612, #1339)
         expected_dates = {"G2": "1999-06-25", "PCG9": "2006-06-29",
-                          "DF": "2006-11-08", "CS2aC": "2023-08-18"}
+                          "DF": "~2006-11-08", "CS2aC": "2023-08-18"}
         release_projection_ok = all(
             sourced_dates[code]["date"] == date
             for code, date in expected_dates.items()
