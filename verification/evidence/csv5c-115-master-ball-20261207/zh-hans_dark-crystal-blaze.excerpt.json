@@ -1,0 +1,119 @@
+{
+ "source": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/dark-crystal-blaze.json",
+ "retrievedAt": "2026-12-07",
+ "fileSha256": "e258d7611488ca79d814e1c3cf7a3062556ec97b012f5d0feea5d43eb32c4113",
+ "fileBytes": 379736,
+ "license": "CardCorpus Pokémon Card Dataset, CC BY 4.0",
+ "note": "Set header fields and the verbatim card object named below, from the retrieved dataset file.",
+ "set": {
+  "id": "zh-hans/dark-crystal-blaze",
+  "catalog": "zh-hans",
+  "name": "黑晶炽诚",
+  "englishName": "Dark Crystal Blaze",
+  "type": "expansion",
+  "language": "zh-Hans",
+  "printedTotal": 129,
+  "actualTotal": 164,
+  "code": "CSV5C",
+  "printedCode": "CSV5C",
+  "released": {
+   "date": "2025-09-12"
+  }
+ },
+ "cards": [
+  {
+   "$kind": "card",
+   "set": "zh-hans/dark-crystal-blaze",
+   "id": "115",
+   "name": "卡比兽娃娃",
+   "englishName": "Snorlax Doll",
+   "number": {
+    "printed": "115/129",
+    "short": "115"
+   },
+   "rarity": "Uncommon (U)",
+   "cardType": "trainer",
+   "language": "zh-Hans",
+   "credit": "AYUMI ODASHIMA",
+   "artists": [
+    {
+     "$kind": "artist",
+     "id": "ayumi-odashima",
+     "name": "AYUMI ODASHIMA"
+    }
+   ],
+   "released": {
+    "date": "2025-09-12",
+    "sort": "2025-09-12.00 zh-hans/dark-crystal-blaze 00114"
+   },
+   "picture": {
+    "front": {
+     "image": "89f4fe4523748c2013fb55b0f4bee78e",
+     "of": {
+      "$kind": "variant",
+      "set": "zh-hans/dark-crystal-blaze",
+      "card": "115",
+      "id": "non-holo"
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "non-holo",
+     "name": "Standard",
+     "role": "standard",
+     "finish": "non_holo",
+     "tell": {
+      "text": "No foil anywhere on the card."
+     },
+     "picture": {
+      "front": {
+       "image": "89f4fe4523748c2013fb55b0f4bee78e"
+      }
+     }
+    },
+    {
+     "id": "master-ball",
+     "name": "Master Ball pattern",
+     "role": "parallel",
+     "finish": "master_ball",
+     "differsFromStandard": {
+      "finish": "master_ball"
+     },
+     "tell": {
+      "text": "Reverse foil with Master Balls worked into it, the rarer twin of the Poké Ball pattern."
+     },
+     "picture": {
+      "front": {
+       "image": "69ce8ce43fe282234d35a5fb9e8b27f3",
+       "watermark": "集换社"
+      }
+     }
+    },
+    {
+     "id": "poke-ball",
+     "name": "Poké Ball pattern",
+     "role": "parallel",
+     "finish": "poke_ball",
+     "differsFromStandard": {
+      "finish": "poke_ball"
+     },
+     "tell": {
+      "text": "Reverse foil with Poké Balls worked into it, in rows or one large ball below the picture."
+     },
+     "picture": {
+      "front": {
+       "image": "efdf42e14e47c07e84ec37392f5f0be3",
+       "watermark": "集换社"
+      }
+     }
+    }
+   ],
+   "defaultVariant": "non-holo",
+   "painting": {
+    "$kind": "painting",
+    "id": "snorlax-doll-ytlp"
+   }
+  }
+ ]
+}

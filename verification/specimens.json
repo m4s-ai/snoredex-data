@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1338,
+  "count": 1339,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -29349,6 +29349,29 @@
         ],
         "ownerAttestedAt": "2026-12-07",
         "basis": "The complete card face is evenly lit and shows no foil on the artwork, frame or text box, and no rarity symbol is printed beside the number; its proportions match a standard card (face crop 1074x1512 px). The collection owner explicitly determined this card as Non-Holo on 2026-12-07: the photograph shows no holo surface, and every sv4a card has a regular version besides its reverse holo, so the Thai set cannot carry it only as reverse holo. This does not assert a complete finish list."
+      }
+    },
+    {
+      "specimenId": "SPEC-1339",
+      "setCode": "CSV5C",
+      "number": "115/129",
+      "variant": "master-ball",
+      "language": "S-Chinese",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original AVIF served by img.cardcorpus.com, retained untouched under verification/evidence/csv5c-115-master-ball-20261207/ and decoded to PNG without cropping, resizing or enhancement (pixel-equal, RGB); visually inspected at native resolution on 2026-12-07. No Exif; no GPS. Listing page URL not established.",
+      "observed": "Complete upright Simplified Chinese Snorlax Doll card face (600x838 px catalogue image, transparent rounded corners) carrying the CardCorpus watermark 集换社. Printed name 卡比兽娃娃, Item/Trainer card, HP 120, Illus. AYUMI ODASHIMA, regulation mark G, the set-code box csv5C, 115/129 U and ©2025 Pokémon are legible. A large ball outline shows in the lower text box. The image is a third-party catalogue rendering.",
+      "recordedAt": "2026-12-07",
+      "photograph": "SPEC-1339.png",
+      "photographSha256": "sha256:a9e7867f4bb8ccfc25899710fe6d516512a0eda7e20a93c9b937a90a13da99bc",
+      "photographSource": "https://img.cardcorpus.com/s1/960/69ce8ce43fe282234d35a5fb9e8b27f3.avif",
+      "listingUrl": null,
+      "citedBy": [
+        "CN:CSV5C:115/129:master-ball"
+      ],
+      "physicalObservation": {
+        "finish": "reverse-holo",
+        "foilPattern": "master-ball",
+        "basis": "The retained CardCorpus record (tier 3) names this picture as the card's master-ball variant, finish master_ball: reverse foil with Master Balls worked into it. The watermarked database image shows a complete legible face with a large ball outline in the lower text box; a catalogue rendering cannot show the foil itself, so the finish and the pattern rest on the CardCorpus variant record, and the image supplies identity and the visible ball outline."
       }
     }
   ]
