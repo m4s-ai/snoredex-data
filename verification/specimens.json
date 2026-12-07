@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1339,
+  "count": 1341,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -29372,6 +29372,56 @@
         "finish": "reverse-holo",
         "foilPattern": "master-ball",
         "basis": "The retained CardCorpus record (tier 3) names this picture as the card's master-ball variant, finish master_ball: reverse foil with Master Balls worked into it. The watermarked database image shows a complete legible face with a large ball outline in the lower text box; a catalogue rendering cannot show the foil itself, so the finish and the pattern rest on the CardCorpus variant record, and the image supplies identity and the visible ball outline."
+      }
+    },
+    {
+      "specimenId": "SPEC-1340",
+      "setCode": "SSH",
+      "number": "141/202",
+      "variant": "jumbo-no-set-logo",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original WebP (1009x1600) served by i.ebayimg.com for the eBay listing, retained untouched under verification/evidence/ssh141-jumbo-fr-20261207/ and decoded losslessly to PNG without cropping, resizing or enhancement (pixel-equal, RGB); visually inspected at native resolution on 2026-12-07. No GPS block present in the download's Exif; the PNG carries no metadata.",
+      "observed": "Complete upright French Ronflex V card face (seller listing photograph, 1009x1600 px). Printed name Ronflex V, BASE, PV 220, attacks Avale 60 and Écroulement 170, Règle V, \"Illus. Masakazu Fukuda\", 141/202 and ©2020 Pokémon/Nintendo/Creatures/GAME FREAK are legible. No Sword & Shield expansion logo is printed over the artwork. A seller logo (RETRO DREAM GAME) lies above the card's top edge on the background and does not touch the card face. The face shows no scale; the card size rests on the listing title (Jumbo) and the Bulbapedia product entry for the Carrefour Coffret Ronflex V. The photograph is from a third-party seller listing; it does not identify the photographer or collection owner.",
+      "recordedAt": "2026-12-07",
+      "photograph": "SPEC-1340.png",
+      "photographSha256": "sha256:25665e07a8e59de6c1bb50adb9aae52096d75f890ee114a91f621a75af1074af",
+      "photographSource": "https://i.ebayimg.com/images/g/zusAAeSwHJ5qMRVF/s-l1600.webp",
+      "listingUrl": "https://www.ebay.de/itm/227390825431",
+      "citedBy": [
+        "WEST:SSH:141/202:jumbo-no-set-logo"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "foilPattern": null,
+        "markings": [],
+        "basis": "Diagonal holo stripes run across the artwork and frame on the complete, legible French 141/202 face; no Sword & Shield logo is printed on the artwork. Card size is not read from the face."
+      }
+    },
+    {
+      "specimenId": "SPEC-1341",
+      "setCode": "SSH",
+      "number": "141/202",
+      "variant": "jumbo-sword-shield-stamp",
+      "language": "English",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original WebP (1169x1600) served by i.ebayimg.com for the eBay listing, retained untouched under verification/evidence/ssh141-jumbo-fr-20261207/ and decoded losslessly to PNG without cropping, resizing or enhancement (pixel-equal, RGB); visually inspected at native resolution on 2026-12-07. No GPS block present in the download's Exif; the PNG carries no metadata.",
+      "observed": "Complete upright English Snorlax V card face (seller listing scan, 1169x1600 px). Printed name Snorlax V, BASIC, HP 220, attacks Swallow 60 and Falling Down 170, V rule, \"Illus. Masakazu Fukuda\", 141/202 and ©2020 Pokémon/Nintendo/Creatures/GAME FREAK are legible; the SWORD & SHIELD logo is printed over the artwork to the right of Snorlax, above the attack text. The face shows no scale; the card size rests on the listing title (Jumbo Promo Card #141) and the existing CardCorpus record. The photograph is from a third-party seller listing; it does not identify the photographer or collection owner.",
+      "recordedAt": "2026-12-07",
+      "photograph": "SPEC-1341.png",
+      "photographSha256": "sha256:534cab39f649fbfb2d41372fa4ea1e4ca3c9a5972b314e9a9f905158f3fa25e2",
+      "photographSource": "https://i.ebayimg.com/images/g/xv8AAeSwTYtq2xMT/s-l1600.webp",
+      "listingUrl": "https://www.ebay.de/itm/860075026276",
+      "citedBy": [
+        "WEST:SSH:141/202:jumbo-sword-shield-stamp"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "foilPattern": null,
+        "markings": [
+          "Sword & Shield"
+        ],
+        "basis": "Diagonal holo stripes are clearly visible across the artwork and frame on the complete, legible English 141/202 face; SWORD & SHIELD logo legible over the artwork."
       }
     }
   ]
