@@ -828,8 +828,10 @@
     });
     const missing = selected.filter((row) => !row.proxyImage).length;
     const low = selected.filter((row) => row.proxyImage?.source === "preview").length;
+    const renders = selected.filter((row) => row.proxyImage?.source === "render").length;
     $(".proxy-summary", box).textContent = [
       `${selected.length} selected`, ...series, `${missing} without own image`, `${low} low resolution`,
+      `${renders} official renders`,
       pending ? `${pending} selected cards have no configured print size. Deselect or filter them out to print.` : "",
     ].filter(Boolean).join(" · ");
     $("#proxy-print", box).disabled = !selected.length || pending > 0 || proxyBusy;
@@ -838,7 +840,9 @@
   }
 
   function proxyChoiceHTML(row) {
-    const picture = row.proxyImage?.source === "preview" ? "Own preview · low resolution"
+    const source = row.proxyImage?.source;
+    const picture = source === "preview" ? "Own preview · low resolution"
+      : source === "render" ? ["Official render", row.proxyImage.stamp && `stamped: ${row.proxyImage.stamp}`].filter(Boolean).join(" · ")
       : row.proxyImage ? "Own gallery image" : "No own image";
     const title = [codeAndNumber(row), row.name, row.languageLabel, category(row), ...printingWords(row)]
       .filter(Boolean).join(" · ");
@@ -880,7 +884,7 @@
       ${row.proxyImage?.source === "preview" ? "<strong>LOW RES</strong>" : ""}
       <strong>${escapeHTML(codeAndNumber(row))}</strong></div>
       <div>${escapeHTML(meta.join(" · "))}</div>
-      <small>${escapeHTML(row.markings.join(" · "))}</small></div>`;
+      <small>${row.proxyImage?.stamp ? `<b>${escapeHTML(row.proxyImage.stamp)}</b> ` : ""}${escapeHTML(row.markings.join(" · "))}</small></div>`;
   }
 
   function proxyCardHTML(row, x, y) {

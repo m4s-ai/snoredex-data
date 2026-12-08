@@ -438,6 +438,9 @@ def proxy_image_cases():
         elif prepared.get("scope") == "representative":
             if asset.get("imageScope") == "exact-printing" and asset.get("preview"):
                 cases.setdefault("preview", (item["itemId"], asset["preview"]))
+            elif prepared.get("mediaKind") == "render" and prepared["source"] == asset.get("path"):
+                key = "stamped" if prepared.get("stamp") else "render"
+                cases.setdefault(key, (item["itemId"], prepared["images"][-1]["path"]))
             else:
                 cases.setdefault("placeholder", (item["itemId"], None))
     return cases
@@ -510,7 +513,7 @@ def check_proxies(browser, origin):
     check("proxy filters remove hidden selections from print", page.is_disabled("#proxy-print"))
     page.fill("#f-q", "")
     page.wait_for_selector(".proxy-choice")
-    check("clearing a filter restores checked proxy choices", page.locator(".proxy-choice :checked").count() == 3)
+    check("clearing a filter restores checked proxy choices", page.locator(".proxy-choice :checked").count() == len(cases))
     page.evaluate("window.print = () => {}")
     page.click("#proxy-print")
     page.wait_for_function("document.body.classList.contains('proxy-printing')")
@@ -519,8 +522,12 @@ def check_proxies(browser, origin):
       placeholder: !card.querySelector('.proxy-placeholder').hidden, text: card.textContent,
     }))""")}
     check("proxy image scope uses canonical exact gallery, own preview and a marked fallback",
-          len(by_id) == 3 and all(by_id[item_id]["image"] == path for item_id, path in cases.values())
+          len(by_id) == len(cases) == 5 and all(by_id[item_id]["image"] == path for item_id, path in cases.values())
           and by_id[cases["placeholder"][0]]["placeholder"] and "LOW RES" in by_id[cases["preview"][0]]["text"])
+    stamp = next(row["stamp"] for row in json.loads((ROOT / "data/images.json").read_text(encoding="utf-8"))
+                 ["galleryImages"] if row["itemId"] == cases["stamped"][0])
+    check("a stamped render prints its stamp in the info box",
+          stamp in by_id[cases["stamped"][0]]["text"] and not by_id[cases["render"][0]]["placeholder"])
     page.evaluate("window.dispatchEvent(new Event('afterprint'))")
     page.click("#proxy-clear")
     edition_id = "item-bffdd1fe-0a91-5c0f-936f-54388d38c0b8"  # Jungle 11/64, Spanish (Europe), 1st Edition
