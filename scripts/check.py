@@ -720,6 +720,14 @@ def misplaced_stamps(model: dict) -> tuple[int, list]:
     return failing(stamped, lambda row: previews.get(row["itemId"]) != row["source"], lambda row: row["itemId"])
 
 
+def stamp_elsewhere(model: dict) -> None:
+    """Stamp a representative render that is not its item's preview (chosen by the data, not by order)."""
+    paths = {row["assetId"]: row["path"] for row in rows(model, "images.assets")}
+    previews = {row["itemId"]: paths.get(row["imageAssetId"]) for row in rows(model, P)}
+    edit(model, "images.galleryImages", lambda r: r["scope"] == "representative" and "stamp" not in r
+         and previews.get(r["itemId"]) != r["source"]).update(stamp="Reverse Holo")
+
+
 RELATION_ID = re.compile(r"SETREL-\d{4}")
 
 
@@ -1147,8 +1155,7 @@ DOMAIN = {
                                                                     or not r["stamp"].strip())),
         lambda m: edit(m, "images.galleryImages", lambda r: r["scope"] == "exact-printing").update(
             stamp="Reverse Holo")),
-    "a stamped render is also its item's preview": (misplaced_stamps, lambda m: edit(
-        m, "images.galleryImages", lambda r: r["scope"] == "representative").update(stamp="Reverse Holo")),
+    "a stamped render is also its item's preview": (misplaced_stamps, stamp_elsewhere),
     "finish printings cite sources, none with absence authority": (records(FP, source_error), change(FP, sources=[])),
     "an unknown finish keeps its finish unit unresolved": (unknown_finishes, change(
         FP, lambda r: "finish" in r, finish="unknown")),
