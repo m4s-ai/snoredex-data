@@ -111,7 +111,8 @@ COLLECTIONS = {
         "altTextBasis": S, "preview?": S}),
     "images.galleryImages": ("itemId", "itemId", {
         "itemId": S, "recipe": S, "mediaKind": enum("photo", "render"),
-        "scope": enum("exact-printing", "representative"), "source": S, "images": L}),
+        "scope": enum("exact-printing", "representative"), "source": S, "images": L,
+        "stamp?": S}),  # what a representative image does not show, written onto it (owner, #1368)
     "images.artworkGroups": ("cardReleaseId", "cardReleaseId", {"cardReleaseId": S, "group": S}),
     "images.placeholders": ("id", "id", {
         "id": S, "baseItemId": S, "finish": FINISHES, "foilPattern": OS, "distribution": OS, "status": S,
@@ -1133,6 +1134,11 @@ DOMAIN = {
     "gallery sizes are 240, 480 and a full size of 600-1200 px, content-addressed": (
         records("images.galleryImages", gallery_sizes_error),
         lambda m: edit(m, "images.galleryImages")["images"][2].update(width=599)),
+    "a stamp marks only a representative image, with visible text": (
+        records("images.galleryImages", lambda r: "stamp" in r and (r["scope"] != "representative"
+                                                                    or not r["stamp"].strip())),
+        lambda m: edit(m, "images.galleryImages", lambda r: r["scope"] == "exact-printing").update(
+            stamp="Reverse Holo")),
     "finish printings cite sources, none with absence authority": (records(FP, source_error), change(FP, sources=[])),
     "an unknown finish keeps its finish unit unresolved": (unknown_finishes, change(
         FP, lambda r: "finish" in r, finish="unknown")),

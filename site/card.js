@@ -22,14 +22,14 @@ function imageFor(item, images, social) {
     return {path: owner.preview, exact: true};
   }
   if (prepared?.images.length) {
-    return {path: prepared.images.at(-1).path, exact: prepared.scope === "exact-printing"};
+    return {path: prepared.images.at(-1).path, exact: prepared.scope === "exact-printing", stamp: prepared.stamp};
   }
   const asset = images.assets.find((entry) => entry.assetId === item.imageAssetId);
   const path = asset?.preview || asset?.path;
   return {path: path?.startsWith("images/") ? path : null, exact: asset?.imageScope === "exact-printing"};
 }
 
-function showImage({path, exact}, name) {
+function showImage({path, exact, stamp}, name) {
   const photo = select("#card-photo");
   const caption = select("#image-caption");
   if (!path) {
@@ -43,7 +43,10 @@ function showImage({path, exact}, name) {
   photo.alt = `Card front: ${name}`;
   photo.src = path;
   photo.hidden = false;
-  caption.textContent = exact ? "" : "Representative card image";
+  const label = select("#image-stamp");
+  label.textContent = stamp || "";
+  label.hidden = !stamp;
+  caption.textContent = exact ? "" : stamp ? `Representative card image, stamped: ${stamp}` : "Representative card image";
 }
 
 function showFacts(facts) {

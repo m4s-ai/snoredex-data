@@ -266,7 +266,8 @@ CREATE TABLE gallery_images (
     media_kind TEXT NOT NULL,
     scope TEXT NOT NULL,
     source TEXT NOT NULL,
-    images_json TEXT NOT NULL
+    images_json TEXT NOT NULL,
+    stamp TEXT  -- what a representative image does not show, written onto it ("Reverse Holo")
 ) WITHOUT ROWID;
 
 -- One card release's artwork group in the gallery.

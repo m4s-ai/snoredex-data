@@ -229,7 +229,9 @@ set fields from two others (`setEditionCodes`, `releaseEvents`, see the catalogu
 namespace; a specimen original, kept in the photo repository `m4s-ai/snoredex-photos` under its
 `path`, records the `preview` derivative the table shows), `galleryImages` (the prepared gallery
 image of an item: recipe, scope, source and the responsive sizes, content-addressed WebP at 240,
-480 and a full size of 600 to 1200 px), `artworkGroups` (which gallery
+480 and a full size of 600 to 1200 px; a representative image may carry a `stamp`, the text the
+page writes onto it for what it does not show, such as `"Reverse Holo"` on the regular card's
+render), `artworkGroups` (which gallery
 group a card release belongs to) and `placeholders` (open gallery research hypotheses beside the
 printing they vary).
 

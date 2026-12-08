@@ -515,11 +515,20 @@ def table_rows(document: dict, printings: dict, images: dict, evidence: dict, ra
     editions = {row["setEditionId"]: row for row in document["setEditions"]}
     local_sets = {row["localSetId"]: row for row in document["localSets"]}
     related = related_sets(document)
-    return [table_row(item, localizations[item["localizationId"]], printings[item["itemId"]],
+    return with_stamps(images, [table_row(item, localizations[item["localizationId"]], printings[item["itemId"]],
                       assets.get(item["imageAssetId"]) or {}, grades[item["itemId"]], providers,
                       ranks[item["itemId"]], set_fields(item, editions[item["setEditionId"]],
                                                         local_sets[item["localSetId"]], related))
-            for item in document["items"] if item["active"] and item["itemKind"] == "verified-printing"]
+            for item in document["items"] if item["active"] and item["itemKind"] == "verified-printing"])
+
+
+def with_stamps(images: dict, rows: list[dict]) -> list[dict]:
+    """A representative render says on its face what it does not show (owner, #1368)."""
+    stamps = {row["itemId"]: row["stamp"] for row in images["galleryImages"] if "stamp" in row}
+    for row in rows:
+        if row["rowId"] in stamps:
+            row["imageStamp"] = stamps[row["rowId"]]
+    return rows
 
 
 # --- Shared card records: collection order, share pages and image review ---
@@ -781,7 +790,7 @@ def gallery_page() -> str:
 # --- snoredex.sqlite ---
 
 SCHEMA_SQL = ROOT / "templates" / "schema.sql"
-DATABASE_SCHEMA = ("snoredex-database", "2.2.0")
+DATABASE_SCHEMA = ("snoredex-database", "2.3.0")
 OWNER_ADJUDICATIONS = ROOT / "verification" / "owner_adjudications.json"  # owner file, read in place
 SPECIMENS = ROOT / "verification" / "specimens.json"  # curated specimen store, read in place
 
