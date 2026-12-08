@@ -19,6 +19,11 @@ A share link of the form `cards/<itemId>/` opens the
 same printing as `card.html?item=<itemId>`. Its social preview uses an exact owner photograph
 when one is available.
 
+Open **Proxies** to select printings for a binder. Standard proxies print nine per A4 or US Letter
+sheet, with their own gallery image, a marked low-resolution preview, or a text placeholder.
+Use **Print proxies**, match the paper in the dialog, choose **Actual size** or **100%**, and
+measure the 50 mm line. Jumbo printing awaits verified original dimensions. [Jumbo measurements](https://github.com/m4s-ai/snoredex-data/issues/1369)
+
 The catalogue covers documented physical releases. A marketplace language filter is a starting
 point for research. For example, the Spanish KSS 26 was digital-only. An unlisted printing or a
 pending finish remains an open question. European and Latin-American Spanish are distinct editions

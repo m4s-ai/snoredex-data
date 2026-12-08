@@ -250,6 +250,12 @@ def contrast_ratio(foreground: str, background: str) -> float:
 @contextmanager
 def serve_site(directory: Path = ROOT):
     class Handler(SimpleHTTPRequestHandler):
+        def translate_path(self, path):
+            # Serve a Pages-style prefix directly, including images and lazy requests.
+            if path.startswith("/preview/"):
+                path = path.removeprefix("/preview")
+            return super().translate_path(path)
+
         def log_message(self, format, *args):
             pass
 
@@ -294,9 +300,7 @@ def check_collection_navigation(browser, origin):
     page.wait_for_selector(".card-link")
     assert page.url == source and "card=" in source and "language=" in source
     check("a matrix drill-down retains its card and language on return", True)
-    # Exercise the same URLs under a Pages-style prefix; the test server serves the checkout at /.
-    page.route(origin + "/preview/**", lambda route: route.fulfill(response=page.request.get(
-        route.request.url.replace(origin + "/preview/", origin + "/", 1))))
+    # Exercise the same URLs under a Pages-style prefix.
     page.goto(origin + "/preview/index.html?q=jungle&view=grid#collection")
     page.locator(".view-tile").first.wait_for()
     source = page.url
@@ -306,8 +310,6 @@ def check_collection_navigation(browser, origin):
     assert actual == source, (actual, source)
     page.goto(origin + "/preview/card.html?item=unknown&return=" + origin + "/index.html")
     assert page.get_by_role("link", name="Back to collection").get_attribute("href") == origin + "/preview/index.html#collection"
-    # Finish forwarded image requests before later navigation disposes this page's request context.
-    page.unroute_all(behavior="wait")
     check("return links stay inside the deployed subdirectory", True)
     item = CANONICAL_ITEMS[0]["itemId"]
     for value in ("", "https://example.com/", "javascript:alert(1)", "//example.com/", "card.html?item=bad",
@@ -421,6 +423,140 @@ def check_card_pages(browser, origin):
     page.close()
 
 
+def proxy_image_cases():
+    images = json.loads((ROOT / "data/images.json").read_text(encoding="utf-8"))
+    gallery = {row["itemId"]: row for row in images["galleryImages"]}
+    assets = {row["assetId"]: row for row in images["assets"]}
+    cases = {}
+    for item in CANONICAL_ITEMS:
+        if item["cardSize"] != "standard":
+            continue
+        prepared = gallery.get(item["itemId"], {})
+        asset = assets.get(item["imageAssetId"], {})
+        if prepared.get("scope") == "exact-printing":
+            cases.setdefault("gallery", (item["itemId"], prepared["images"][-1]["path"]))
+        elif prepared.get("scope") == "representative":
+            if asset.get("imageScope") == "exact-printing" and asset.get("preview"):
+                cases.setdefault("preview", (item["itemId"], asset["preview"]))
+            else:
+                cases.setdefault("placeholder", (item["itemId"], None))
+    return cases
+
+
+def check_proxy_pdf(page, paper, count):
+    page.select_option("#proxy-paper", paper)
+    page.click("#proxy-print")
+    page.wait_for_function("document.body.classList.contains('proxy-printing')")
+    page.emulate_media(media="print")
+    geometry = page.locator(".proxy-card").first.evaluate("""(card) => {
+      const rect = card.getBoundingClientRect();
+      const sheet = card.parentElement.getBoundingClientRect();
+      return [rect.width, rect.height, rect.left - sheet.left, rect.top - sheet.top].map(v => v * 25.4 / 96);
+    }""")
+    if paper == "a4":
+        wanted = (63, 88, 7.5, 13.5)
+        size = (595.28, 841.89)
+    else:
+        wanted = (63, 88, 10.45, 6.35)
+        size = (612, 792)
+    check(f"proxy {paper} print geometry in mm",
+          all(abs(a - b) < 0.02 for a, b in zip(geometry, wanted)), str(geometry))
+    calibration = page.locator(".proxy-marks g line").first.evaluate(
+        """line => line.getBoundingClientRect().width + line.getBoundingClientRect().height""")
+    check(f"proxy {paper} calibration measures 50 mm", abs(calibration * 25.4 / 96 - 50) < 0.02)
+    pdf = page.pdf(prefer_css_page_size=True, print_background=False)
+    pages = len(re.findall(rb"/Type /Page\b", pdf))
+    boxes = re.findall(rb"/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]", pdf)
+    check(f"proxy {paper} PDF format and page count",
+          pages == len(boxes) == count and all(abs(float(w) - size[0]) < 1 and abs(float(h) - size[1]) < 1
+                                              for w, h in boxes), f"{pages} pages, {boxes}")
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    page.emulate_media(media="screen")
+
+
+def check_proxies(browser, origin):
+    page = browser.new_page()
+    url = origin + "/index.html"
+    page.goto(url + "?view=proxies&paper=a3")
+    check("invalid proxy paper URL returns to the list", "paper" not in page.url)
+    page.goto(origin + "/preview/index.html?view=proxies&paper=letter")
+    check("proxy link loads Letter with no selection",
+          page.input_value("#proxy-paper") == "letter" and page.is_disabled("#proxy-print"))
+    page.click("#proxy-select-all")
+    check("proxy select all includes jumbo and explains the open measurements",
+          page.locator(".proxy-choice :checked").count() == EXPECTED_ROWS
+          and "await verified measurements" in page.inner_text(".proxy-summary") and page.is_disabled("#proxy-print"))
+    page.click("#proxy-clear")
+    cases = proxy_image_cases()
+    for item_id, _ in cases.values():
+        page.check(f'.proxy-choice input[value="{item_id}"]')
+    page.fill("#f-q", "unmatchable-proxy-search")
+    page.wait_for_selector(".proxy-choices .empty")
+    check("proxy filters remove hidden selections from print", page.is_disabled("#proxy-print"))
+    page.fill("#f-q", "")
+    page.wait_for_selector(".proxy-choice")
+    check("clearing a filter restores checked proxy choices", page.locator(".proxy-choice :checked").count() == 3)
+    page.evaluate("window.print = () => {}")
+    page.click("#proxy-print")
+    page.wait_for_function("document.body.classList.contains('proxy-printing')")
+    by_id = {card["id"]: card for card in page.locator(".proxy-card").evaluate_all("""cards => cards.map(card => ({
+      id: card.dataset.printing, image: card.querySelector('img')?.getAttribute('src') ?? null,
+      placeholder: !card.querySelector('.proxy-placeholder').hidden, text: card.textContent,
+    }))""")}
+    check("proxy image scope uses canonical exact gallery, own preview and a marked fallback",
+          len(by_id) == 3 and all(by_id[item_id]["image"] == path for item_id, path in cases.values())
+          and by_id[cases["placeholder"][0]]["placeholder"] and "LOW RES" in by_id[cases["preview"][0]]["text"])
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    page.close()
+
+
+def check_proxy_output(browser, origin):
+    page = browser.new_page()
+    page.goto(origin + "/index.html?view=proxies&size=standard")
+    page.evaluate("window.print = () => {}")
+    for choice in page.locator(".proxy-choice input").all()[:10]:
+        choice.check()
+    check_proxy_pdf(page, "a4", 2)
+    check_proxy_pdf(page, "letter", 2)
+    page.click('button[data-view="list"]')
+    page.emulate_media(media="print")
+    check("leaving proxies restores normal print styling",
+          page.is_visible("#collection-table-frame") and not page.locator("#proxy-page").text_content())
+    page.close()
+
+
+def check_proxy_recovery(browser, origin):
+    page = browser.new_page()
+    item_id, path = proxy_image_cases()["gallery"]
+    page.route("**/" + path, lambda route: route.abort())
+    page.goto(origin + "/index.html?view=proxies&size=standard")
+    page.check(f'.proxy-choice input[value="{item_id}"]')
+    page.evaluate("window.print = () => {}")
+    page.click("#proxy-print")
+    page.wait_for_function("document.body.classList.contains('proxy-printing')")
+    check("a broken proxy image is replaced before the print dialog",
+          page.locator(".proxy-placeholder[data-load-error]:not([hidden])").count() == 1
+          and "could not load" in page.inner_text(".proxy-message"))
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    page.route("**/images/**", lambda route: route.fulfill(
+        body=b'<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>', content_type="image/svg+xml"))
+    page.click("#proxy-select-all")
+    page.click("#proxy-print")
+    page.wait_for_function("document.body.classList.contains('proxy-printing')", timeout=60_000)
+    count = sum(item["cardSize"] == "standard" for item in CANONICAL_ITEMS)
+    check("a full standard-catalogue selection builds every sheet",
+          page.locator(".proxy-card").count() == count and page.locator(".proxy-sheet").count() == (count + 8) // 9
+          and page.locator(".proxy-placeholder[data-load-error]:not([hidden])").count() == 0)
+    page.emulate_media(media="print")
+    overflow = page.locator(".proxy-info").evaluate_all("""boxes => boxes.filter(box => {
+      const edge = box.getBoundingClientRect().bottom + 1;
+      return [...box.children].slice(1, 3).some(block => block.getBoundingClientRect().bottom > edge);
+    }).map(box => box.closest('.proxy-card').dataset.printing)""")
+    check("required proxy text fits the info box across the standard catalogue", not overflow, str(overflow))
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    page.close()
+
+
 def main() -> int:
     try:
         from playwright.sync_api import sync_playwright
@@ -443,6 +579,9 @@ def main() -> int:
         page = browser.new_page()
         from test_comparison import check_comparison
         check_comparison(browser, origin)
+        check_proxies(browser, origin)
+        check_proxy_output(browser, origin)
+        check_proxy_recovery(browser, origin)
         console_errors: list[str] = []
         page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: console_errors.append(str(e)))

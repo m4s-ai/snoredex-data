@@ -6,10 +6,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from build import quality_summary
+from build import proxy_image, quality_summary
 
 
 class SummaryTests(unittest.TestCase):
+    def test_proxy_uses_only_exact_gallery_or_own_preview(self):
+        sizes = [{"path": "thumb.webp"}, {"path": "full.webp"}]
+        preview = {"imageScope": "exact-printing", "preview": "own.png"}
+        self.assertEqual(proxy_image({"scope": "exact-printing", "images": sizes}, preview),
+                         {"path": "full.webp", "source": "gallery"})
+        self.assertEqual(proxy_image({"scope": "representative", "images": sizes}, preview),
+                         {"path": "own.png", "source": "preview"})
+        self.assertIsNone(proxy_image({}, {"imageScope": "card-release", "preview": "reference.png"}))
+        self.assertIsNone(proxy_image({"scope": "representative", "images": sizes}, {}))
+
     def test_active_totals_keep_retained_items_and_legacy_accounting(self):
         items = [
             {"active": active, "itemKind": kind, "progressClass": progress,

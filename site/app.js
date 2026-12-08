@@ -157,6 +157,7 @@
     if (sortKey !== "release" || sortDir !== 1) params.set("sort", `${sortKey}:${sortDir > 0 ? "a" : "d"}`);
     if (state.cols.join("~") !== DEFAULT_COLUMNS.join("~")) params.set("cols", state.cols.join("~") || "none");
     if (state.view !== "list") params.set("view", state.view);
+    if (state.view === "proxies" && proxyPaper !== "a4") params.set("paper", proxyPaper);
     if (state.card) params.set("card", state.card);
     const query = params.toString();
     const url = window.location.pathname + (query ? "?" + query : "") + window.location.hash;
@@ -165,12 +166,13 @@
 
   function readURL() {
     const params = new URLSearchParams(window.location.search);
-    const allowed = new Set(["q", "yearFrom", "yearTo", "sort", "cols", "view", "card", ...MULTI]);
+    const allowed = new Set(["q", "yearFrom", "yearTo", "sort", "cols", "view", "card", "paper", ...MULTI]);
     const columnKeys = OPTIONAL_COLUMNS.map(([key]) => key);
     const invalid = [...params].some(([key, value]) => {
       if (!allowed.has(key) || params.getAll(key).length !== 1) return true;
       if (MULTI.includes(key)) return value.split("~").some(v => !distinct(ROW_FIELD[key]).includes(v));
       if (key === "view") return !VIEWS.includes(value);
+      if (key === "paper") return !Object.hasOwn(PAPERS, value);
       if (key === "card") return !ROWS.some((row) => cardKey(row) === value);
       if (key === "cols") return value !== "none" && value.split("~").some((v) => !columnKeys.includes(v));
       if (key === "sort") {
@@ -191,6 +193,7 @@
     MULTI.forEach(f => { state[f] = (params.get(f) || "").split("~").filter(Boolean); });
     ["yearFrom", "yearTo"].forEach(f => { state[f] = params.get(f) || ""; });
     state.view = params.get("view") || "list";
+    proxyPaper = params.get("paper") || "a4";
     state.card = params.get("card") || "";
     if (params.has("cols")) {
       const shown = params.get("cols").split("~");
@@ -370,6 +373,8 @@
       state.cols = DEFAULT_COLUMNS.slice();
       state.view = "list";
       state.card = "";
+      proxyPaper = "a4";
+      proxySelection.clear();
       state.q = ""; state.yearFrom = ""; state.yearTo = "";
       sortKey = "release"; sortDir = 1;
       syncControls();
@@ -622,7 +627,16 @@
 
   // --- Collection views (UI audit phase 5, #1304): the one filtered, sorted row set as a list, a
   // grid grouped by card, a binder or a card × language matrix. ---
-  const VIEWS = ["list", "grid", "binder", "matrix"];
+  const VIEWS = ["list", "grid", "binder", "matrix", "proxies"];
+  const PAPERS = {
+    a4: { css: "A4", width: 210, height: 297, gapY: 3 },
+    letter: { css: "letter", width: 215.9, height: 279.4, gapY: 1.35 },
+  };
+  const STANDARD_PROXY = { width: 63, height: 88, columns: 3, rows: 3, gapX: 3 };
+  const proxySelection = new Set();
+  let proxyPaper = "a4";
+  let proxyRows = [];
+  let proxyBusy = false;
   // An error or test print is its own collecting category beside 1st Edition and Unlimited, whatever
   // edition mark it carries (owner, 2026-12-02).
   const CATEGORY_RANK = { "1st Edition": 0, Unlimited: 1, Error: 2 };
@@ -769,6 +783,7 @@
 
   function renderView() {
     const list = state.view === "list";
+    $("#print-filtered").hidden = state.view === "proxies";
     $("#collection-table-frame").hidden = !list;
     $("#collection-table-legend").hidden = !list;
     // Grid, binder and matrix have no column headers to sort by; the standalone sort control stands in.
@@ -779,7 +794,9 @@
     if (box.dataset.view !== state.view) box.innerHTML = "";
     box.dataset.view = state.view;
     if (list) return;
-    if (!visibleRows.length) {
+    if (state.view === "proxies") {
+      renderProxies(box);
+    } else if (!visibleRows.length) {
       box.innerHTML = '<p class="empty">No rows match these filters. Use <strong>Reset all</strong> to start over.</p>';
     } else if (state.view === "binder") {
       if (box.querySelector(":scope > p.empty")) box.innerHTML = "";
@@ -787,6 +804,201 @@
     } else {
       box.innerHTML = (state.view === "grid" ? gridHTML : matrixHTML)(visibleRows);
     }
+  }
+
+  const proxyStandard = (row) => row.sizes[0] === "standard";
+  const selectedProxies = () => proxyRows.filter((row) => proxySelection.has(row.rowId));
+  const proxyCapacity = STANDARD_PROXY.columns * STANDARD_PROXY.rows;
+
+  function proxySelectionStatus(box) {
+    const selected = selectedProxies();
+    const pending = selected.filter((row) => !proxyStandard(row)).length;
+    const sheets = Math.ceil((selected.length - pending) / proxyCapacity);
+    const missing = selected.filter((row) => !row.proxyImage).length;
+    const low = selected.filter((row) => row.proxyImage?.source === "preview").length;
+    $(".proxy-summary", box).textContent = [
+      `${selected.length} selected`, `${sheets} standard sheets`, `${missing} without own image`, `${low} low resolution`,
+      pending ? `${pending} selected jumbo or oversized cards await verified measurements. Deselect or filter them out to print standard cards.` : "",
+    ].filter(Boolean).join(" · ");
+    $("#proxy-print", box).disabled = !selected.length || pending > 0 || proxyBusy;
+    $("#proxy-select-all", box).disabled = !proxyRows.length || selected.length === proxyRows.length;
+    $("#proxy-clear", box).disabled = !proxySelection.size;
+  }
+
+  function proxyChoiceHTML(row) {
+    const picture = row.proxyImage?.source === "preview" ? "Own preview · low resolution"
+      : row.proxyImage ? "Own gallery image" : "No own image";
+    const title = [codeAndNumber(row), row.name, row.languageLabel, category(row), ...printingWords(row)]
+      .filter(Boolean).join(" · ");
+    const detail = [picture, proxyStandard(row) ? "" : "Jumbo / oversized · measurements pending"].filter(Boolean);
+    return `<label class="proxy-choice"><input type="checkbox" value="${escapeHTML(row.rowId)}"
+      ${proxySelection.has(row.rowId) ? "checked" : ""}><span>${escapeHTML(title)}
+      <small>${escapeHTML(detail.join(" · "))}</small></span></label>`;
+  }
+
+  function renderProxies(box) {
+    if (!$(".proxy-tools", box)) {
+      box.innerHTML = `<div class="proxy-tools">
+        <label for="proxy-paper">Paper</label>
+        <select id="proxy-paper"><option value="a4">DIN A4</option><option value="letter">US Letter</option></select>
+        <button type="button" class="ghost" id="proxy-select-all">Select all shown</button>
+        <button type="button" class="ghost" id="proxy-clear">Clear selection</button>
+        <button type="button" class="ghost" id="proxy-print">Print proxies</button>
+        <p>Use Print proxies, match the paper in the print dialog, choose Actual size or 100%, and check the 50 mm line.</p>
+        <p class="proxy-summary" role="status"></p><p class="proxy-message" role="status"></p>
+        </div><div class="proxy-choices" role="group" aria-label="Printings to print"></div>`;
+    }
+    proxyRows = cardGroups(visibleRows).flat();
+    $("#proxy-paper", box).value = proxyPaper;
+    $(".proxy-choices", box).innerHTML = proxyRows.length ? proxyRows.map(proxyChoiceHTML).join("")
+      : '<p class="empty">No rows match these filters.</p>';
+    proxySelectionStatus(box);
+  }
+
+  function proxyInfoHTML(row) {
+    const finish = row.technicalFinishes.length ? row.technicalFinishes.map(finishLabel).join(" / ") : printingWords(row)[0];
+    const meta = [row.languageLabel, row.rarity || "Rarity unknown", finish, ...row.patterns.map(patternLabel)];
+    return `<div class="proxy-info"><svg class="proxy-info-paper" aria-hidden="true"><rect width="100%" height="100%"/></svg>
+      <div class="proxy-mark"><svg viewBox="0 0 42 13" role="img" aria-label="PROXY">
+      <rect width="42" height="13"/><text x="21" y="9.5" text-anchor="middle">PROXY</text></svg>
+      ${row.proxyImage?.source === "preview" ? "<strong>LOW RES</strong>" : ""}
+      <strong>${escapeHTML(codeAndNumber(row))}</strong></div>
+      <div>${escapeHTML(meta.join(" · "))}</div>
+      <small>${escapeHTML(row.markings.join(" · "))}</small></div>`;
+  }
+
+  function proxyCardHTML(row, x, y) {
+    const placeholder = `<div class="proxy-placeholder"${row.proxyImage ? " data-load-error hidden" : ""}>
+      <strong>${row.proxyImage ? "IMAGE COULD NOT LOAD" : "NO OWN IMAGE"}</strong>
+      <span>${escapeHTML(row.name)}</span><span>${escapeHTML(row.setName)}</span></div>`;
+    const image = row.proxyImage ? `<img loading="lazy" src="${escapeHTML(row.proxyImage.path)}" alt="">` : "";
+    return `<article class="proxy-card" data-printing="${escapeHTML(row.rowId)}"
+      style="left:${x}mm;top:${y}mm">${image}${placeholder}${proxyInfoHTML(row)}</article>`;
+  }
+
+  function proxyMarks(paper, left, top) {
+    const { width, height, columns, rows, gapX } = STANDARD_PROXY;
+    const right = paper.width - left;
+    const bottom = paper.height - top;
+    const line = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+    const edges = (count, start, size, gap) => Array.from({ length: count }, (_, n) =>
+      [start + n * (size + gap), start + n * (size + gap) + size]).flat();
+    const cuts = edges(columns, left, width, gapX).map(x =>
+      line(x, Math.max(1, top - 6), x, top - 1) + line(x, bottom + 1, x, Math.min(paper.height - 1, bottom + 6)));
+    edges(rows, top, height, paper.gapY).forEach(y => cuts.push(
+      line(Math.max(1, left - 6), y, left - 1, y) + line(right + 1, y, Math.min(paper.width - 1, right + 6), y)));
+    const calibration = line(0, 0, 50, 0) + Array.from({ length: 6 }, (_, n) => line(n * 10, 0, n * 10, 1.5)).join("");
+    const placement = top >= 10 ? `translate(${(paper.width - 50) / 2} ${bottom + 7})`
+      : `translate(${paper.width - 4.5} ${(paper.height - 50) / 2}) rotate(90)`;
+    return `<svg class="proxy-marks" aria-hidden="true" viewBox="0 0 ${paper.width} ${paper.height}">
+      ${cuts.join("")}<g transform="${placement}">${calibration}
+      <text x="25" y="4.5" text-anchor="middle">50 mm at 100%</text></g></svg>`;
+  }
+
+  function proxySheets(selected, paper) {
+    const { width, height, columns, rows, gapX } = STANDARD_PROXY;
+    const left = (paper.width - columns * width - (columns - 1) * gapX) / 2;
+    const top = (paper.height - rows * height - (rows - 1) * paper.gapY) / 2;
+    const marks = proxyMarks(paper, left, top);
+    return Array.from({ length: Math.ceil(selected.length / proxyCapacity) }, (_, page) => {
+      const cards = selected.slice(page * proxyCapacity, (page + 1) * proxyCapacity).map((row, i) =>
+        proxyCardHTML(row, left + i % columns * (width + gapX), top + Math.floor(i / columns) * (height + paper.gapY)));
+      return `<div class="proxy-sheet">${marks}${cards.join("")}</div>`;
+    }).join("");
+  }
+
+  async function prepareProxyImages(output, message) {
+    const images = $$("img", output);
+    // Load in groups so a full-catalogue job does not request every full-size image together.
+    for (let start = 0; start < images.length; start += 18) {
+      await Promise.all(images.slice(start, start + 18).map(async (image) => {
+        let timeout;
+        image.loading = "eager";
+        const loaded = await Promise.race([
+          image.decode().then(() => true, () => false),
+          new Promise((resolve) => { timeout = setTimeout(() => resolve(false), 12000); }),
+        ]);
+        clearTimeout(timeout);
+        if (!loaded) {
+          image.nextElementSibling.hidden = false;
+          image.remove();
+        }
+      }));
+      message.textContent = `Preparing print images: ${Math.min(start + 18, images.length)} of ${images.length}.`;
+    }
+  }
+
+  async function printProxies(box) {
+    const selected = selectedProxies();
+    if (proxyBusy || !selected.length || selected.some((row) => !proxyStandard(row))) return;
+    proxyBusy = true;
+    proxySelectionStatus(box);
+    const paper = PAPERS[proxyPaper];
+    const output = $("#proxy-print-output");
+    const message = $(".proxy-message", box);
+    message.textContent = "Preparing print images…";
+    output.innerHTML = proxySheets(selected, paper);
+    const finish = () => {
+      output.replaceChildren();
+      $("#proxy-page").textContent = "";
+      document.body.classList.remove("proxy-printing");
+      proxyBusy = false;
+      if (state.view === "proxies") proxySelectionStatus(box);
+    };
+    try {
+      await prepareProxyImages(output, message);
+      if (state.view !== "proxies" || !message.isConnected) {
+        finish();
+        return;
+      }
+      const current = selectedProxies();
+      if (paper !== PAPERS[proxyPaper] || selected.length !== current.length || selected.some((row, i) => row !== current[i])) {
+        message.textContent = "The print selection or paper changed. Select Print proxies again.";
+        finish();
+        return;
+      }
+      $("#proxy-page").textContent = `@page { size: ${paper.css} portrait; margin: 0 }
+        #proxy-print-output { --proxy-sheet-width: ${paper.width}mm; --proxy-sheet-height: ${paper.height}mm;
+          --proxy-width: ${STANDARD_PROXY.width}mm; --proxy-height: ${STANDARD_PROXY.height}mm }`;
+      document.body.classList.add("proxy-printing");
+      const failures = output.querySelector(".proxy-placeholder[data-load-error]:not([hidden])");
+      message.textContent = failures ? "Some images could not load and will print as marked placeholders." : "";
+      window.addEventListener("afterprint", finish, { once: true });
+      window.print();
+    } catch {
+      window.removeEventListener("afterprint", finish);
+      message.textContent = "The print job could not be prepared.";
+      finish();
+    }
+  }
+
+  function initProxyControls(box) {
+    box.addEventListener("click", (event) => {
+      const id = event.target.id;
+      if (id === "proxy-print") printProxies(box);
+      if (id === "proxy-select-all" || id === "proxy-clear") {
+        if (id === "proxy-clear") proxySelection.clear();
+        else proxyRows.forEach((row) => proxySelection.add(row.rowId));
+        $$(".proxy-choice input", box).forEach((input) => { input.checked = proxySelection.has(input.value); });
+        proxySelectionStatus(box);
+      }
+    });
+    box.addEventListener("change", (event) => {
+      const input = event.target;
+      if (input.id === "proxy-paper") {
+        proxyPaper = input.value;
+        writeURL();
+      } else if (input.matches(".proxy-choice input")) {
+        if (input.checked) proxySelection.add(input.value);
+        else proxySelection.delete(input.value);
+        proxySelectionStatus(box);
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (state.view !== "proxies" || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "p") return;
+      event.preventDefault();
+      printProxies(box);
+    });
   }
 
   // A matrix number lists exactly the printings it counted: every active filter stays, narrowed to the
@@ -807,6 +1019,7 @@
       render();
     });
     const box = $("#collection-view");
+    initProxyControls(box);
     box.addEventListener("click", (event) => {
       const target = event.target.closest("button[data-preset], button[data-spread], button.matrix-hit");
       if (!target) return;

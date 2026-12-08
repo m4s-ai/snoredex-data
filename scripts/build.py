@@ -522,6 +522,23 @@ def table_rows(document: dict, printings: dict, images: dict, evidence: dict, ra
             for item in document["items"] if item["active"] and item["itemKind"] == "verified-printing"]
 
 
+def proxy_image(gallery: dict, asset: dict) -> dict | None:
+    if gallery.get("scope") == "exact-printing":
+        return {"path": gallery["images"][-1]["path"], "source": "gallery"}
+    if asset.get("imageScope") == "exact-printing" and asset.get("preview"):
+        return {"path": asset["preview"], "source": "preview"}
+    return None
+
+
+def add_proxy_images(rows: list, printings: dict, images: dict) -> None:
+    galleries = {image["itemId"]: image for image in images["galleryImages"]}
+    assets = {asset["assetId"]: asset for asset in images["assets"]}
+    for row in rows:
+        item_id = row["rowId"]
+        row["proxyImage"] = proxy_image(galleries.get(item_id, {}),
+                                        assets.get(printings[item_id]["imageAssetId"], {}))
+
+
 # --- Shared card records: collection order, share pages and image review ---
 
 def card_record(item: dict, language: str, group: str, artist, image: dict | None, printed: str | None) -> dict:
@@ -957,6 +974,7 @@ def write_outputs(out: Path) -> str:
     document = catalogue(printings_doc, sets, images, evidence, claims)
     cards, ranks = card_records(document, printings, images)
     rows = table_rows(document, printings, images, evidence, ranks)
+    add_proxy_images(rows, printings, images)
     # dataAsOf and siteGenerated are stored in data/printings.json meta and bumped by hand with a data change.
     texts = {
         "collector_catalogue.json": json.dumps(document, ensure_ascii=False, indent=2) + "\n",
