@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1549,
+  "count": 1551,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -33142,6 +33142,42 @@
       "listingUrl": "https://www.ebay.co.uk/itm/117471191018",
       "citedBy": [
         "F0338-P02"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1550",
+      "setCode": "CLF",
+      "number": "016/032",
+      "variant": "holo",
+      "language": "T-Chinese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG (720x966) served by i.ebayimg.com for the eBay listing, found through eBay's sold-listings search (listing ended) and retrieved on 2026-12-08; visually inspected at native resolution on a contact sheet. No Exif GPS block present; original bytes filed unchanged.",
+      "observed": "T-Chinese 卡比獸 card face with printed 016/032 on a third-party seller's listing photograph (replacing a watermarked or unusable photograph, 2026-12-08). Language, number and finish appearance match this printing; the listing title reads \"2023 Pokemon Classic Collection Chinese Snorlax Venusaur & Lugia ex #016/032\". The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-08",
+      "photograph": "SPEC-1550.jpg",
+      "photographSha256": "sha256:4b57411b4ef03ea407db81b96920f1be8495a49568623102881e12914044d00b",
+      "photographSource": "https://i.ebayimg.com/images/g/Z4EAAeSw4rRq~xuJ/s-l1600.jpg",
+      "listingUrl": "https://www.ebay.com/itm/377659240358",
+      "citedBy": [
+        "F0037-P01"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1551",
+      "setCode": "s2",
+      "number": "077/096",
+      "variant": "non-holo",
+      "language": "Korean",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG (791x1065) served by i.ebayimg.com for the eBay listing, found through eBay's sold-listings search (listing ended) and retrieved on 2026-12-08; visually inspected at native resolution on a contact sheet. No Exif GPS block present; original bytes filed unchanged.",
+      "observed": "Korean 잠만보 card face with printed 077/096 on a third-party seller's listing photograph (replacing a watermarked or unusable photograph, 2026-12-08). Language, number and finish appearance match this printing; the listing title reads \"(Korean) Snorlax s2 077/096, Legend Awakening NM\". The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-08",
+      "photograph": "SPEC-1551.jpg",
+      "photographSha256": "sha256:8e2c805b52852b6aef5b0e33de468d1579059b8fe88a1dec4c59cc986829df66",
+      "photographSource": "https://i.ebayimg.com/images/g/2mkAAeSwQKZqhIuc/s-l1600.jpg",
+      "listingUrl": "https://www.ebay.com/itm/307133746350",
+      "citedBy": [
+        "F0352-P01"
       ]
     }
   ]
