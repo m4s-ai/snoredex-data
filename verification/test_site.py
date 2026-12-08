@@ -443,24 +443,38 @@ def proxy_image_cases():
     return cases
 
 
-def check_proxy_pdf(page, paper, count):
-    page.select_option("#proxy-paper", paper)
-    page.click("#proxy-print")
-    page.wait_for_function("document.body.classList.contains('proxy-printing')")
-    page.emulate_media(media="print")
-    geometry = page.locator(".proxy-card").first.evaluate("""(card) => {
+def proxy_card_geometry(card):
+    return card.evaluate("""(card) => {
       const rect = card.getBoundingClientRect();
       const sheet = card.parentElement.getBoundingClientRect();
       return [rect.width, rect.height, rect.left - sheet.left, rect.top - sheet.top].map(v => v * 25.4 / 96);
     }""")
+
+
+def check_proxy_pdf(page, paper):
+    page.select_option("#proxy-paper", paper)
+    page.click("#proxy-print")
+    page.wait_for_function("document.body.classList.contains('proxy-printing')")
+    page.emulate_media(media="print")
+    geometry = proxy_card_geometry(page.locator('[data-format="standard"] .proxy-card').first)
+    jumbo = proxy_card_geometry(page.locator('[data-format="jumbo"] .proxy-card').first)
     if paper == "a4":
         wanted = (63, 88, 7.5, 13.5)
+        jumbo_wanted = (146, 203, 32, 47)
         size = (595.28, 841.89)
     else:
         wanted = (63, 88, 10.45, 6.35)
+        jumbo_wanted = (146, 203, 34.95, 38.2)
         size = (612, 792)
     check(f"proxy {paper} print geometry in mm",
           all(abs(a - b) < 0.02 for a, b in zip(geometry, wanted)), str(geometry))
+    check(f"proxy {paper} jumbo provisional geometry in mm",
+          all(abs(a - b) < 0.02 for a, b in zip(jumbo, jumbo_wanted))
+          and page.locator(".proxy-size-note").all_text_contents() == ["Jumbo · 146 × 203 mm (provisional)"] * 2, str(jumbo))
+    sheets = page.locator(".proxy-sheet").evaluate_all(
+        """sheets => sheets.map(sheet => [sheet.dataset.format, sheet.querySelectorAll('.proxy-card').length])""")
+    check(f"proxy {paper} has a separate jumbo series with one card per sheet",
+          sheets == [["standard", 9], ["standard", 1], ["jumbo", 1], ["jumbo", 1]], str(sheets))
     calibration = page.locator(".proxy-marks g line").first.evaluate(
         """line => line.getBoundingClientRect().width + line.getBoundingClientRect().height""")
     check(f"proxy {paper} calibration measures 50 mm", abs(calibration * 25.4 / 96 - 50) < 0.02)
@@ -468,7 +482,7 @@ def check_proxy_pdf(page, paper, count):
     pages = len(re.findall(rb"/Type /Page\b", pdf))
     boxes = re.findall(rb"/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]", pdf)
     check(f"proxy {paper} PDF format and page count",
-          pages == len(boxes) == count and all(abs(float(w) - size[0]) < 1 and abs(float(h) - size[1]) < 1
+          pages == len(boxes) == 4 and all(abs(float(w) - size[0]) < 1 and abs(float(h) - size[1]) < 1
                                               for w, h in boxes), f"{pages} pages, {boxes}")
     page.evaluate("window.dispatchEvent(new Event('afterprint'))")
     page.emulate_media(media="screen")
@@ -483,9 +497,10 @@ def check_proxies(browser, origin):
     check("proxy link loads Letter with no selection",
           page.input_value("#proxy-paper") == "letter" and page.is_disabled("#proxy-print"))
     page.click("#proxy-select-all")
-    check("proxy select all includes jumbo and explains the open measurements",
+    check("proxy select all includes jumbo and labels the provisional size",
           page.locator(".proxy-choice :checked").count() == EXPECTED_ROWS
-          and "await verified measurements" in page.inner_text(".proxy-summary") and page.is_disabled("#proxy-print"))
+          and "jumbo sheets" in page.inner_text(".proxy-summary") and page.is_enabled("#proxy-print")
+          and page.get_by_text("Jumbo · provisional 146 × 203 mm", exact=False).count() > 0)
     page.click("#proxy-clear")
     cases = proxy_image_cases()
     for item_id, _ in cases.values():
@@ -521,12 +536,14 @@ def check_proxies(browser, origin):
 
 def check_proxy_output(browser, origin):
     page = browser.new_page()
-    page.goto(origin + "/index.html?view=proxies&size=standard")
+    page.goto(origin + "/index.html?view=proxies")
     page.evaluate("window.print = () => {}")
-    for choice in page.locator(".proxy-choice input").all()[:10]:
+    for choice in page.locator(".proxy-choice").filter(has_not_text="Jumbo · provisional").locator("input").all()[:10]:
         choice.check()
-    check_proxy_pdf(page, "a4", 2)
-    check_proxy_pdf(page, "letter", 2)
+    for item in [item for item in CANONICAL_ITEMS if item["cardSize"] == "jumbo"][:2]:
+        page.check(f'.proxy-choice input[value="{item["itemId"]}"]')
+    check_proxy_pdf(page, "a4")
+    check_proxy_pdf(page, "letter")
     page.click('button[data-view="list"]')
     page.emulate_media(media="print")
     check("leaving proxies restores normal print styling",
@@ -538,7 +555,7 @@ def check_proxy_recovery(browser, origin):
     page = browser.new_page()
     item_id, path = proxy_image_cases()["gallery"]
     page.route("**/" + path, lambda route: route.abort())
-    page.goto(origin + "/index.html?view=proxies&size=standard")
+    page.goto(origin + "/index.html?view=proxies")
     page.check(f'.proxy-choice input[value="{item_id}"]')
     page.evaluate("window.print = () => {}")
     page.click("#proxy-print")
@@ -552,16 +569,19 @@ def check_proxy_recovery(browser, origin):
     page.click("#proxy-select-all")
     page.click("#proxy-print")
     page.wait_for_function("document.body.classList.contains('proxy-printing')", timeout=60_000)
-    count = sum(item["cardSize"] == "standard" for item in CANONICAL_ITEMS)
-    check("a full standard-catalogue selection builds every sheet",
-          page.locator(".proxy-card").count() == count and page.locator(".proxy-sheet").count() == (count + 8) // 9
+    standard = sum(item["cardSize"] == "standard" for item in CANONICAL_ITEMS)
+    jumbo = sum(item["cardSize"] == "jumbo" for item in CANONICAL_ITEMS)
+    check("a full catalogue selection builds every standard and jumbo sheet",
+          page.locator(".proxy-card").count() == EXPECTED_ROWS
+          and page.locator('[data-format="standard"]').count() == (standard + 8) // 9
+          and page.locator('[data-format="jumbo"]').count() == jumbo
           and page.locator(".proxy-placeholder[data-load-error]:not([hidden])").count() == 0)
     page.emulate_media(media="print")
     overflow = page.locator(".proxy-info").evaluate_all("""boxes => boxes.filter(box => {
       const edge = box.getBoundingClientRect().bottom + 1;
       return [...box.children].slice(1, 3).some(block => block.getBoundingClientRect().bottom > edge);
     }).map(box => box.closest('.proxy-card').dataset.printing)""")
-    check("required proxy text fits the info box across the standard catalogue", not overflow, str(overflow))
+    check("required proxy text fits the info box across the catalogue", not overflow, str(overflow))
     page.evaluate("window.dispatchEvent(new Event('afterprint'))")
     page.close()
 

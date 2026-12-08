@@ -632,7 +632,11 @@
     a4: { css: "A4", width: 210, height: 297, gapY: 3 },
     letter: { css: "letter", width: 215.9, height: 279.4, gapY: 1.35 },
   };
-  const STANDARD_PROXY = { width: 63, height: 88, columns: 3, rows: 3, gapX: 3 };
+  const PROXY_SIZES = {
+    standard: { width: 63, height: 88, columns: 3, rows: 3, gapX: 3 },
+    // Provisional layout dimensions, pending original measurements in #1369.
+    jumbo: { width: 146, height: 203, columns: 1, rows: 1, gapX: 0, provisional: true },
+  };
   const proxySelection = new Set();
   let proxyPaper = "a4";
   let proxyRows = [];
@@ -806,19 +810,23 @@
     }
   }
 
-  const proxyStandard = (row) => row.sizes[0] === "standard";
   const selectedProxies = () => proxyRows.filter((row) => proxySelection.has(row.rowId));
-  const proxyCapacity = STANDARD_PROXY.columns * STANDARD_PROXY.rows;
+  const proxyCapacity = (size) => size.columns * size.rows;
+  const proxySize = (row) => Object.hasOwn(PROXY_SIZES, row.sizes[0]) ? PROXY_SIZES[row.sizes[0]] : undefined;
+  const proxyDimensions = ({ width, height }) => `${width} × ${height} mm`;
 
   function proxySelectionStatus(box) {
     const selected = selectedProxies();
-    const pending = selected.filter((row) => !proxyStandard(row)).length;
-    const sheets = Math.ceil((selected.length - pending) / proxyCapacity);
+    const pending = selected.filter((row) => !proxySize(row)).length;
+    const series = Object.entries(PROXY_SIZES).map(([format, size]) => {
+      const count = selected.filter((row) => row.sizes[0] === format).length;
+      return count ? `${Math.ceil(count / proxyCapacity(size))} ${format} sheets` : "";
+    });
     const missing = selected.filter((row) => !row.proxyImage).length;
     const low = selected.filter((row) => row.proxyImage?.source === "preview").length;
     $(".proxy-summary", box).textContent = [
-      `${selected.length} selected`, `${sheets} standard sheets`, `${missing} without own image`, `${low} low resolution`,
-      pending ? `${pending} selected jumbo or oversized cards await verified measurements. Deselect or filter them out to print standard cards.` : "",
+      `${selected.length} selected`, ...series, `${missing} without own image`, `${low} low resolution`,
+      pending ? `${pending} selected cards have no configured print size. Deselect or filter them out to print.` : "",
     ].filter(Boolean).join(" · ");
     $("#proxy-print", box).disabled = !selected.length || pending > 0 || proxyBusy;
     $("#proxy-select-all", box).disabled = !proxyRows.length || selected.length === proxyRows.length;
@@ -830,7 +838,9 @@
       : row.proxyImage ? "Own gallery image" : "No own image";
     const title = [codeAndNumber(row), row.name, row.languageLabel, category(row), ...printingWords(row)]
       .filter(Boolean).join(" · ");
-    const detail = [picture, proxyStandard(row) ? "" : "Jumbo / oversized · measurements pending"].filter(Boolean);
+    const size = proxySize(row);
+    const format = size?.provisional ? `Jumbo · provisional ${proxyDimensions(size)}` : size ? "" : "Print size unavailable";
+    const detail = [picture, format].filter(Boolean);
     return `<label class="proxy-choice"><input type="checkbox" value="${escapeHTML(row.rowId)}"
       ${proxySelection.has(row.rowId) ? "checked" : ""}><span>${escapeHTML(title)}
       <small>${escapeHTML(detail.join(" · "))}</small></span></label>`;
@@ -878,8 +888,8 @@
       style="left:${x}mm;top:${y}mm">${image}${placeholder}${proxyInfoHTML(row)}</article>`;
   }
 
-  function proxyMarks(paper, left, top) {
-    const { width, height, columns, rows, gapX } = STANDARD_PROXY;
+  function proxyMarks(paper, size, left, top) {
+    const { width, height, columns, rows, gapX } = size;
     const right = paper.width - left;
     const bottom = paper.height - top;
     const line = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
@@ -892,20 +902,24 @@
     const calibration = line(0, 0, 50, 0) + Array.from({ length: 6 }, (_, n) => line(n * 10, 0, n * 10, 1.5)).join("");
     const placement = top >= 10 ? `translate(${(paper.width - 50) / 2} ${bottom + 7})`
       : `translate(${paper.width - 4.5} ${(paper.height - 50) / 2}) rotate(90)`;
+    const note = size.provisional ? `<text class="proxy-size-note" x="${paper.width / 2}" y="${bottom + 17}"
+      text-anchor="middle">Jumbo · ${proxyDimensions(size)} (provisional)</text>` : "";
     return `<svg class="proxy-marks" aria-hidden="true" viewBox="0 0 ${paper.width} ${paper.height}">
       ${cuts.join("")}<g transform="${placement}">${calibration}
-      <text x="25" y="4.5" text-anchor="middle">50 mm at 100%</text></g></svg>`;
+      <text x="25" y="4.5" text-anchor="middle">50 mm at 100%</text></g>${note}</svg>`;
   }
 
-  function proxySheets(selected, paper) {
-    const { width, height, columns, rows, gapX } = STANDARD_PROXY;
+  function proxySheets(selected, paper, format, size) {
+    const { width, height, columns, rows, gapX } = size;
     const left = (paper.width - columns * width - (columns - 1) * gapX) / 2;
     const top = (paper.height - rows * height - (rows - 1) * paper.gapY) / 2;
-    const marks = proxyMarks(paper, left, top);
-    return Array.from({ length: Math.ceil(selected.length / proxyCapacity) }, (_, page) => {
-      const cards = selected.slice(page * proxyCapacity, (page + 1) * proxyCapacity).map((row, i) =>
+    const marks = proxyMarks(paper, size, left, top);
+    const capacity = proxyCapacity(size);
+    return Array.from({ length: Math.ceil(selected.length / capacity) }, (_, page) => {
+      const cards = selected.slice(page * capacity, (page + 1) * capacity).map((row, i) =>
         proxyCardHTML(row, left + i % columns * (width + gapX), top + Math.floor(i / columns) * (height + paper.gapY)));
-      return `<div class="proxy-sheet">${marks}${cards.join("")}</div>`;
+      return `<div class="proxy-sheet" data-format="${format}" style="--proxy-width:${width}mm;--proxy-height:${height}mm">
+        ${marks}${cards.join("")}</div>`;
     }).join("");
   }
 
@@ -932,14 +946,15 @@
 
   async function printProxies(box) {
     const selected = selectedProxies();
-    if (proxyBusy || !selected.length || selected.some((row) => !proxyStandard(row))) return;
+    if (proxyBusy || !selected.length || selected.some((row) => !proxySize(row))) return;
     proxyBusy = true;
     proxySelectionStatus(box);
     const paper = PAPERS[proxyPaper];
     const output = $("#proxy-print-output");
     const message = $(".proxy-message", box);
     message.textContent = "Preparing print images…";
-    output.innerHTML = proxySheets(selected, paper);
+    output.innerHTML = Object.entries(PROXY_SIZES).map(([format, size]) =>
+      proxySheets(selected.filter((row) => row.sizes[0] === format), paper, format, size)).join("");
     const finish = () => {
       output.replaceChildren();
       $("#proxy-page").textContent = "";
@@ -960,8 +975,7 @@
         return;
       }
       $("#proxy-page").textContent = `@page { size: ${paper.css} portrait; margin: 0 }
-        #proxy-print-output { --proxy-sheet-width: ${paper.width}mm; --proxy-sheet-height: ${paper.height}mm;
-          --proxy-width: ${STANDARD_PROXY.width}mm; --proxy-height: ${STANDARD_PROXY.height}mm }`;
+        #proxy-print-output { --proxy-sheet-width: ${paper.width}mm; --proxy-sheet-height: ${paper.height}mm }`;
       document.body.classList.add("proxy-printing");
       const failures = output.querySelector(".proxy-placeholder[data-load-error]:not([hidden])");
       message.textContent = failures ? "Some images could not load and will print as marked placeholders." : "";
