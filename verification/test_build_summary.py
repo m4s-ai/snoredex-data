@@ -1,15 +1,46 @@
 """Active catalogue totals and the owner-closed Italian KSS gallery regression."""
 import json
+import sqlite3
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from build import proxy_image, quality_summary
+from build import proxy_image, quality_summary, write_outputs
 
 
 class SummaryTests(unittest.TestCase):
+    def test_downloadable_sqlite_omits_local_specimen_provenance(self):
+        local = [r"C:\synthetic-private\scan.png", "/synthetic-private/scan.png",
+                 r"\\synthetic-private\share\scan.png", "file:///synthetic-private/scan.png",
+                 "~/synthetic-private/scan.png"]
+        public = ["https://example.org/scan.png", "Owner scan"]
+        specimens = [{"specimenId": f"SPEC-{n:04d}", "heldBy": "owner",
+                      "photograph": f"verification/specimens/SPEC-{n:04d}.png",
+                      "photographSha256": "a" * 64, "photographSource": source}
+                     for n, source in enumerate(local + public)]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            source_register = out / "specimens.json"
+            original = json.dumps({"specimens": specimens})
+            source_register.write_text(original, encoding="utf-8", newline="\n")
+            with patch("build.SPECIMENS", source_register):
+                write_outputs(out)
+            catalogue = out / "snoredex.sqlite"
+            db = sqlite3.connect(catalogue)
+            try:
+                rows = db.execute("SELECT specimen_id, specimen_json FROM specimens ORDER BY specimen_id").fetchall()
+            finally:
+                db.close()
+            self.assertEqual(source_register.read_text(encoding="utf-8"), original)
+            self.assertFalse(b"synthetic-private" in catalogue.read_bytes(), "local source reached the SQLite file")
+        expected = [(s["specimenId"], {k: v for k, v in s.items()
+                     if k != "photographSource" or s["photographSource"] in public}) for s in specimens]
+        self.assertEqual([(spec_id, json.loads(record)) for spec_id, record in rows], expected)
+
     def test_proxy_uses_only_exact_gallery_or_own_preview(self):
         sizes = [{"path": "thumb.webp"}, {"path": "full.webp"}]
         preview = {"imageScope": "exact-printing", "preview": "own.png"}
