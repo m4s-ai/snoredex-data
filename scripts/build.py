@@ -903,6 +903,14 @@ def source_records(finish_printings: list):
                    "retrieved_at": source.get("retrievedAt"), "source_json": source}
 
 
+def public_specimen(specimen: dict) -> dict:
+    """Keep provenance, but not a local filing location, in the downloadable SQLite."""
+    source = specimen.get("photographSource")
+    if isinstance(source, str) and re.match(r"^(?:[A-Za-z]:|[/\\]|~[/\\]|file:)", source.strip(), re.IGNORECASE):
+        return without_keys(specimen, "photographSource")
+    return specimen
+
+
 def claim_tables(model: dict) -> list[tuple]:
     claims = model["claims"]
     units = claims["finishUnits"]
@@ -917,7 +925,7 @@ def claim_tables(model: dict) -> list[tuple]:
         ("finish_unit_products", ({"finishUnitId": u["finishUnitId"], **p} for u in units for p in u["products"])),
         ("finish_printings", model["finishRows"]),
         ("finish_printing_sources", source_records(claims["finishPrintings"])),
-        ("specimens", ({"specimen_id": s["specimenId"], "specimen_json": s}
+        ("specimens", ({"specimen_id": s["specimenId"], "specimen_json": public_specimen(s)}
                        for s in sorted(specimens, key=lambda row: row["specimenId"]))),
     ]
 
