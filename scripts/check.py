@@ -712,6 +712,14 @@ def gallery_sizes_error(row: dict) -> bool:
     return len(widths) != 3 or widths[:2] != [240, 480] or not 600 <= widths[2] <= 1200
 
 
+def misplaced_stamps(model: dict) -> tuple[int, list]:
+    """The grid draws a stamp over the item's preview, so a stamped render must be that preview too."""
+    paths = {row["assetId"]: row["path"] for row in rows(model, "images.assets")}
+    previews = {row["itemId"]: paths.get(row["imageAssetId"]) for row in rows(model, P)}
+    stamped = [row for row in rows(model, "images.galleryImages") if "stamp" in row and row["scope"] == "representative"]
+    return failing(stamped, lambda row: previews.get(row["itemId"]) != row["source"], lambda row: row["itemId"])
+
+
 RELATION_ID = re.compile(r"SETREL-\d{4}")
 
 
@@ -1139,6 +1147,8 @@ DOMAIN = {
                                                                     or not r["stamp"].strip())),
         lambda m: edit(m, "images.galleryImages", lambda r: r["scope"] == "exact-printing").update(
             stamp="Reverse Holo")),
+    "a stamped render is also its item's preview": (misplaced_stamps, lambda m: edit(
+        m, "images.galleryImages", lambda r: r["scope"] == "representative").update(stamp="Reverse Holo")),
     "finish printings cite sources, none with absence authority": (records(FP, source_error), change(FP, sources=[])),
     "an unknown finish keeps its finish unit unresolved": (unknown_finishes, change(
         FP, lambda r: "finish" in r, finish="unknown")),
