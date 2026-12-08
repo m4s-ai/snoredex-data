@@ -38,6 +38,7 @@ function showImage({path, exact, stamp}, name) {
   }
   photo.addEventListener("error", () => {
     photo.hidden = true;
+    select("#image-stamp").hidden = true;
     caption.textContent = "Image unavailable";
   }, {once: true});
   photo.alt = `Card front: ${name}`;
