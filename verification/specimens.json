@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1341,
+  "count": 1343,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -29423,6 +29423,40 @@
         ],
         "basis": "Diagonal holo stripes are clearly visible across the artwork and frame on the complete, legible English 141/202 face; SWORD & SHIELD logo legible over the artwork."
       }
+    },
+    {
+      "specimenId": "SPEC-1342",
+      "setCode": "JU",
+      "number": "27/64",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "TCGdex French card catalogue image, 600x825 PNG as served, retrieved and visually inspected on 2026-12-08. No EXIF GPS metadata; original PNG bytes filed unchanged.",
+      "photograph": "SPEC-1342.png",
+      "photographSource": "https://assets.tcgdex.net/fr/base/base2/27/high.png",
+      "photographSha256": "sha256:2c90e9a667da0ba918b3cf7b7cdcc2d7af1bf5cb3b8378628d38ef1d94d45619",
+      "listingUrl": null,
+      "observed": "Complete French Ronflex card face with printed 27/64. Catalogue render used only as a representative image (#1368); it establishes no edition mark or physical finish.",
+      "recordedAt": "2026-12-08",
+      "citedBy": [
+        "F0169-P01"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1343",
+      "setCode": "sv4a",
+      "number": "145/190",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "TCGdex Japanese card catalogue image, 600x825 PNG as served, retrieved and visually inspected on 2026-12-08. No EXIF GPS metadata; original PNG bytes filed unchanged.",
+      "photograph": "SPEC-1343.png",
+      "photographSource": "https://assets.tcgdex.net/ja/SV/SV4a/145/high.png",
+      "photographSha256": "sha256:f65372884830ba39c243849e1053b4577309a1c0f3f356395c11cc6d8b67c5bb",
+      "listingUrl": null,
+      "observed": "Complete Japanese カビゴン card face with printed 145/190. Catalogue render used only as a representative image (#1368); it establishes no edition mark or physical finish.",
+      "recordedAt": "2026-12-08",
+      "citedBy": []
     }
   ]
 }
