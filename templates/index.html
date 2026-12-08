@@ -8,6 +8,7 @@
 <meta name="description" content="An auditable view of current-known physical Snorlax Pokemon TCG printings descended from a historical Cardmarket candidate universe. It is not an all-locality print manifest.">
 <link rel="describedby" href="README.md">
 <link rel="stylesheet" href="site/app.css">
+<style id="proxy-page" media="print"></style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
 </head>
@@ -62,7 +63,7 @@
       <div class="field"><label for="f-yearTo">Year to</label><input id="f-yearTo" type="number" min="1996" max="2030"></div>
       <button type="button" class="ghost" id="reset">Reset all</button>
       <button type="button" class="ghost" id="export-tsv">Export TSV</button>
-      <button type="button" class="ghost" onclick="window.print()">Print filtered view</button>
+      <button type="button" class="ghost" id="print-filtered" onclick="window.print()">Print filtered view</button>
       <details class="columns-menu" id="columns-menu">
         <summary class="ghost">Columns</summary>
         <fieldset id="column-choices"><legend>Show columns</legend></fieldset>
@@ -70,6 +71,7 @@
     </div>
     <div class="view-switch" role="group" aria-label="View">
       <button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="grid" aria-pressed="false">Grid</button><button type="button" data-view="binder" aria-pressed="false">Binder</button><button type="button" data-view="matrix" aria-pressed="false">Matrix</button>
+      <button type="button" data-view="proxies" aria-pressed="false">Proxies</button>
     </div>
     <div class="facet-bar">
       <details class="facet-menu"><summary data-label="Language">Language</summary><fieldset class="facet" id="f-language"><legend class="sr">Language</legend></fieldset></details>
@@ -236,6 +238,7 @@
 </footer>
 
 </main>
+<div id="proxy-print-output"></div>
 
 {{block:data-rows}}
 {{block:data-coverage}}

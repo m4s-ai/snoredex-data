@@ -9,6 +9,7 @@ supersede a finding without changing the historical packet.
 | Research question | Where to look |
 |---|---|
 | Which gallery image was selected, and why was a candidate rejected? | [Gallery rounds, source decisions and remaining image needs](issue-481-completion-20261116/README.md#round-records) |
+| What measures distinguish classic jumbos, smaller jumbos and oversized box toppers? | [Jumbo card size references](issue-1369-jumbo-sizes-20261208/README.md) |
 | Which field gaps did the cross-locality review investigate? | [Field-by-field review and original sources](data-gaps-20261022/README.md) |
 | How were the Indonesian finishes reviewed? | [Research and subsequent integration](id-targeted-research-20261002/README.md) |
 | Where are the Thai source and rarity assessments? | [Thai evidence review](issue-262-followup-20260915/README.md) |

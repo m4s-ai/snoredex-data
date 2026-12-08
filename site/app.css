@@ -332,8 +332,9 @@ tr.yearsep td {
 }
 /* Collection views (UI audit phase 5, #1304) */
 .language-legend[hidden], .tableframe[hidden], .collection-view[hidden] { display: none; }
-.view-switch { display: inline-flex; margin-top: 10px; border: 1.5px solid var(--accent); border-radius: 8px; overflow: hidden; }
+.view-switch { display: inline-flex; flex-wrap: wrap; max-width: 100%; margin-top: 10px; border: 1.5px solid var(--accent); border-radius: 8px; overflow: hidden; }
 .view-switch button { border: 0; background: var(--bg); color: var(--accent); padding: 6px 14px; font: inherit; font-weight: 650; cursor: pointer; }
+.view-switch button { flex: 1 0 auto; padding-inline: clamp(6px, 2vw, 14px); }
 .view-switch button + button { border-left: 1.5px solid var(--accent); }
 .view-switch button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
 .collection-view { margin-top: 10px; }
@@ -559,6 +560,21 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   .card-preview-trigger img { transition: none; }
 }
 
+.proxy-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.proxy-tools p { flex-basis: 100%; margin: 0; }
+.proxy-message:empty { display: none; }
+.proxy-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .35rem; }
+.proxy-choice { display: flex; align-items: flex-start; gap: .55rem; padding: .5rem; border: 1px solid var(--line); }
+.proxy-choice input { flex: 0 0 auto; margin: .35em 0; }
+.proxy-choice small { display: block; color: var(--muted); }
+#proxy-print-output { display: none; }
+
 @media print {
   @page { size: A4; margin: 12mm; }
   .tableframe[hidden] { display: block !important; }
@@ -597,4 +613,66 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   tr.yearsep td { position: static; }
   a { color: #000; text-decoration: none; }
   section { padding-top: 12px; break-inside: auto; }
+
+  body.proxy-printing > :not(#proxy-print-output) { display: none !important; }
+  body.proxy-printing #proxy-print-output {
+    display: block;
+    --proxy-info-top: 58%;
+    --proxy-info-max: 22%;
+    --proxy-info-inset: 7%;
+    --proxy-frame: 1.2mm dashed #000;
+    --proxy-font-scale: .03;
+    --proxy-mark-bg: #000;
+    --proxy-mark-fg: #fff;
+    --proxy-cut: .25mm;
+  }
+  .proxy-sheet {
+    position: relative;
+    width: var(--proxy-sheet-width);
+    height: calc(var(--proxy-sheet-height) - 1mm);
+    break-after: page;
+  }
+  .proxy-sheet:last-child { break-after: auto; }
+  .proxy-marks { position: absolute; inset: 0; width: 100%; height: var(--proxy-sheet-height); }
+  .proxy-marks line { stroke: #000; stroke-width: .2; }
+  .proxy-marks text { fill: #000; font-size: 2.4px; }
+  .proxy-card {
+    position: absolute;
+    isolation: isolate;
+    width: var(--proxy-width);
+    height: var(--proxy-height);
+    outline: var(--proxy-cut) solid #000;
+    outline-offset: calc(-1 * var(--proxy-cut));
+    font: 700 calc(var(--proxy-height) * var(--proxy-font-scale))/1.12 system-ui, sans-serif;
+    color: #000;
+    print-color-adjust: exact;
+  }
+  .proxy-card::after { content: ""; position: absolute; inset: 0; border: var(--proxy-frame); }
+  .proxy-card img { width: 100%; height: 100%; object-fit: contain; }
+  .proxy-placeholder:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: .4em;
+    position: absolute;
+    inset: 10% 12% 48%;
+    border: var(--proxy-cut) solid #000;
+    text-align: center;
+  }
+  .proxy-info {
+    position: absolute;
+    top: var(--proxy-info-top);
+    inset-inline: var(--proxy-info-inset);
+    max-height: var(--proxy-info-max);
+    border: .4mm solid #000;
+    isolation: isolate;
+    padding: .45em;
+    overflow-wrap: anywhere;
+  }
+  .proxy-info-paper { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; fill: #fff; }
+  .proxy-mark { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2em .45em; margin-bottom: .2em; }
+  .proxy-mark svg { width: 4.2em; height: 1.3em; fill: var(--proxy-mark-bg); }
+  .proxy-mark svg text { fill: var(--proxy-mark-fg); font: 800 9px system-ui, sans-serif; letter-spacing: .45px; }
+  .proxy-info small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 }
