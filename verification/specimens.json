@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1551,
+  "count": 1552,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -33178,6 +33178,24 @@
       "listingUrl": "https://www.ebay.com/itm/307133746350",
       "citedBy": [
         "F0352-P01"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1552",
+      "setCode": "mC",
+      "number": "568/742",
+      "variant": "non-holo",
+      "language": "Korean",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG (1200x1600) served by i.ebayimg.com for the eBay listing, found through eBay's Browse API and retrieved on 2026-12-08; visually inspected at native resolution on a contact sheet. No Exif GPS block present; original bytes filed unchanged.",
+      "observed": "Korean 잠만보 card face with printed 568/742 on a third-party seller's listing photograph (replacing a watermarked or unusable photograph, 2026-12-08). Language, number and finish appearance match this printing; the listing title reads \"Snorlax 568/742 MC Start Deck 100 Battle Collection - Pokemon Card korea\". The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-08",
+      "photograph": "SPEC-1552.jpg",
+      "photographSha256": "sha256:50d9e990e76e29541a917e75b52ba362ce785af60dce9c17db8da196c2e19925",
+      "photographSource": "https://i.ebayimg.com/images/g/~K8AAeSwrmBqnpSm/s-l1600.jpg",
+      "listingUrl": "https://www.ebay.com.au/itm/188898414411",
+      "citedBy": [
+        "F0220-P01"
       ]
     }
   ]
