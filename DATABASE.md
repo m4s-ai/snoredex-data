@@ -12,8 +12,10 @@ all-locality catalogue, and a Cardmarket language filter is marketplace availabi
 manifest.
 
 [`templates/schema.sql`](templates/schema.sql) is the contract: every table and view, with a comment
-saying what one row is. `metadata` names the schema version, the data date and the catalogue
-fingerprint. The file is built, never edited:
+saying what one row is. In exported specimen records, local filing paths are omitted from
+photograph provenance; the SPEC ID, archive reference, custody and hash are retained.
+`metadata` names the schema version, the data date and the catalogue fingerprint.
+The file is built, never edited:
 
 ```console
 python scripts/build.py           # writes snoredex.sqlite and the other outputs
