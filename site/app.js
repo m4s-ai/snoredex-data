@@ -857,7 +857,9 @@
 
   function proxyInfoHTML(row) {
     const finish = row.technicalFinishes.length ? row.technicalFinishes.map(finishLabel).join(" / ") : printingWords(row)[0];
-    const meta = [row.languageLabel, row.rarity || "Rarity unknown", finish, ...row.patterns.map(patternLabel)];
+    const edition = category(row);
+    const meta = [row.languageLabel, edition === "unknown" ? "" : edition, row.rarity || "Rarity unknown",
+      finish, ...row.patterns.map(patternLabel)].filter(Boolean);
     return `<div class="proxy-info"><svg class="proxy-info-paper" aria-hidden="true"><rect width="100%" height="100%"/></svg>
       <div class="proxy-mark"><svg viewBox="0 0 42 13" role="img" aria-label="PROXY">
       <rect width="42" height="13"/><text x="21" y="9.5" text-anchor="middle">PROXY</text></svg>

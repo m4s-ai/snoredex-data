@@ -507,6 +507,15 @@ def check_proxies(browser, origin):
           len(by_id) == 3 and all(by_id[item_id]["image"] == path for item_id, path in cases.values())
           and by_id[cases["placeholder"][0]]["placeholder"] and "LOW RES" in by_id[cases["preview"][0]]["text"])
     page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    page.click("#proxy-clear")
+    edition_id = "item-bffdd1fe-0a91-5c0f-936f-54388d38c0b8"  # Jungle 11/64, Spanish (Europe), 1st Edition
+    page.check(f'.proxy-choice input[value="{edition_id}"]')
+    page.click("#proxy-print")
+    page.wait_for_function("document.body.classList.contains('proxy-printing')")
+    label = page.locator(".proxy-card")
+    check("a printed card without its own image still names its edition",
+          "NO OWN IMAGE" in label.text_content() and "1st Edition" in label.locator(".proxy-info").text_content())
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
     page.close()
 
 
