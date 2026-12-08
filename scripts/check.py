@@ -111,7 +111,8 @@ COLLECTIONS = {
         "altTextBasis": S, "preview?": S}),
     "images.galleryImages": ("itemId", "itemId", {
         "itemId": S, "recipe": S, "mediaKind": enum("photo", "render"),
-        "scope": enum("exact-printing", "representative"), "source": S, "images": L}),
+        "scope": enum("exact-printing", "representative"), "source": S, "images": L,
+        "stamp?": S}),  # what a representative image does not show, written onto it (owner, #1368)
     "images.artworkGroups": ("cardReleaseId", "cardReleaseId", {"cardReleaseId": S, "group": S}),
     "images.placeholders": ("id", "id", {
         "id": S, "baseItemId": S, "finish": FINISHES, "foilPattern": OS, "distribution": OS, "status": S,
@@ -711,6 +712,14 @@ def gallery_sizes_error(row: dict) -> bool:
     return len(widths) != 3 or widths[:2] != [240, 480] or not 600 <= widths[2] <= 1200
 
 
+def misplaced_stamps(model: dict) -> tuple[int, list]:
+    """The grid draws a stamp over the item's preview, so a stamped render must be that preview too."""
+    paths = {row["assetId"]: row["path"] for row in rows(model, "images.assets")}
+    previews = {row["itemId"]: paths.get(row["imageAssetId"]) for row in rows(model, P)}
+    stamped = [row for row in rows(model, "images.galleryImages") if "stamp" in row and row["scope"] == "representative"]
+    return failing(stamped, lambda row: previews.get(row["itemId"]) != row["source"], lambda row: row["itemId"])
+
+
 RELATION_ID = re.compile(r"SETREL-\d{4}")
 
 
@@ -1133,6 +1142,13 @@ DOMAIN = {
     "gallery sizes are 240, 480 and a full size of 600-1200 px, content-addressed": (
         records("images.galleryImages", gallery_sizes_error),
         lambda m: edit(m, "images.galleryImages")["images"][2].update(width=599)),
+    "a stamp marks only a representative image, with visible text": (
+        records("images.galleryImages", lambda r: "stamp" in r and (r["scope"] != "representative"
+                                                                    or not r["stamp"].strip())),
+        lambda m: edit(m, "images.galleryImages", lambda r: r["scope"] == "exact-printing").update(
+            stamp="Reverse Holo")),
+    "a stamped render is also its item's preview": (misplaced_stamps, lambda m: edit(
+        m, "images.galleryImages", lambda r: r["scope"] == "representative").update(stamp="Reverse Holo")),
     "finish printings cite sources, none with absence authority": (records(FP, source_error), change(FP, sources=[])),
     "an unknown finish keeps its finish unit unresolved": (unknown_finishes, change(
         FP, lambda r: "finish" in r, finish="unknown")),

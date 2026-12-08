@@ -671,8 +671,12 @@
   const BADGES = { owner: ["owner", "Owner photo"], reference: ["reference", "Reference image"] };
   const codeAndNumber = (row) => [row.printedSetCode || row.setCode, row.number].filter(Boolean).join(" ");
 
+  // A representative render carries on its face what it does not show (owner, #1368).
+  // An owner photo or exact image of the printing needs none, whatever the gallery record says.
+  const stampHTML = (row) => row.imageStamp && row.imageKind === "reference" ? '<span class="image-stamp">' + escapeHTML(row.imageStamp) + "</span>" : "";
+
   function pictureHTML(row) {
-    if (row.image) return '<img loading="lazy" src="' + escapeHTML(row.image) + '" alt="">';
+    if (row.image) return '<img loading="lazy" src="' + escapeHTML(row.image) + '" alt="">' + stampHTML(row);
     return '<span class="view-placeholder"><strong>' + escapeHTML(codeAndNumber(row)) + "</strong><span>" +
       escapeHTML(row.languageLabel) + "</span><span>No image yet</span></span>";
   }

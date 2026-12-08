@@ -351,6 +351,19 @@ tr.yearsep td {
 .view-placeholder { display: grid; place-content: center; gap: 2px; text-align: center; font-size: 12px; color: var(--muted);
   border: 1px dashed var(--line); background: repeating-linear-gradient(135deg, var(--brand-soft) 0 10px, var(--bg) 10px 20px); }
 .view-placeholder strong { color: var(--fg); }
+/* The stamp on a representative render says what the image does not show, such as "Reverse Holo"
+   on the regular card's render (owner, #1368). Its look lives in these values only. */
+:root {
+  --stamp-top: 62%;
+  --stamp-inset: 7%;
+  --stamp-ink: #14171a;
+  --stamp-paper: rgba(255, 255, 255, .9);
+  --stamp-border: 2px;
+  --stamp-size: 11px;
+}
+.stamped { position: relative; display: inline-block; max-width: 100%; }
+.image-stamp { position: absolute; left: var(--stamp-inset); right: var(--stamp-inset); top: var(--stamp-top); padding: .2em .4em; border: var(--stamp-border) solid var(--stamp-ink); border-radius: 3px; background: var(--stamp-paper); color: var(--stamp-ink); font: 700 var(--stamp-size)/1.2 system-ui, sans-serif; letter-spacing: .04em; text-align: center; text-transform: uppercase; pointer-events: none; }
+.image-stamp[hidden] { display: none; }
 .view-badge { position: absolute; left: 6px; bottom: 6px; padding: 1px 7px; border-radius: 99px; font-size: 11px; font-weight: 700; }
 .view-badge.owner { background: var(--brand); color: var(--brand-ink); }
 .view-badge.reference { background: var(--cream); color: #3d3417; border: 1px solid rgba(0, 0, 0, .15); }
@@ -364,7 +377,7 @@ tr.yearsep td {
 .binder-presets button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
 .binder-spread { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .binder-page { display: grid; gap: 8px; align-content: start; padding: 12px; border-radius: 12px; background: var(--brand-soft); }
-.binder-slot { display: block; }
+.binder-slot { display: block; position: relative; }
 .binder-slot.empty { aspect-ratio: 63 / 88; border: 1.5px dashed var(--line); border-radius: 5px; }
 .matrix-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
 .matrix { border-collapse: collapse; width: 100%; font-size: 13.5px; }

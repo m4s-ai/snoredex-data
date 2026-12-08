@@ -145,11 +145,14 @@ photo repository (step 6), while the untouched WebP stays under `verification/ev
 Image preparation uses Pillow, an optional dependency for intake and gallery review. The
 standard site build does not need it. SPEC-0742 is the worked example.
 
-- **When:** the owner's own photograph (a specimen the collection owner photographed or holds) is
-  always the item's image, in the table and above all in the gallery, over any render, catalogue
-  scan or third-party photograph, however good (owner decision, 2026-11-23). Otherwise prepare one
-  when the item has no gallery image, or only a render, a representative image or a clearly worse
-  photograph. Between two owner photographs, or two others, a new one replaces an existing one only
+- **When:** an item's image follows one ranking (owner decisions, 2026-11-23 and 2026-12-08, #1368),
+  best first: the owner's own photograph (a specimen the collection owner photographed or holds),
+  a third-party or marketplace photograph of the printing, an official render of the printing, an
+  official render of a neighbouring printing carrying a `stamp` (the regular card's render stamped
+  "Reverse Holo" when the reverse holo has no image of its own), and a placeholder without an image.
+  The owner's photograph is always the image, in the table and above all in the gallery, however
+  good the others are. Prepare a new image when it ranks above the item's current one, or when the
+  item has a clearly worse photograph. Between two owner photographs, or two others, a new one replaces an existing one only
   when it is clearly better (sharper, flatter, less worn); name why in the commit. Only the crop and
   size rules below keep an owner photograph out of the gallery; name that reason in the commit.
 - **Crop:** the individual card face, upright, with its edges, text and on-card marks; record the

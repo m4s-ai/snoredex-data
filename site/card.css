@@ -14,6 +14,8 @@
 }
 .printing-detail figure { margin: 0; }
 #card-photo { max-width: 100%; height: auto; }
+#card-photo:not([hidden]) { display: block; }
+.printing-detail .stamped { --stamp-size: clamp(12px, 2vw, 20px); --stamp-border: 3px; }
 #card-facts { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; margin: 0; }
 #card-facts dt { font-weight: 600; }
 #card-facts dd { margin: 0; }
