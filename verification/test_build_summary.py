@@ -19,6 +19,10 @@ class SummaryTests(unittest.TestCase):
                          {"path": "own.png", "source": "preview"})
         self.assertIsNone(proxy_image({}, {"imageScope": "card-release", "preview": "reference.png"}))
         self.assertIsNone(proxy_image({"scope": "representative", "images": sizes}, {}))
+        render = {"scope": "representative", "mediaKind": "render", "source": "spec.png", "images": sizes}
+        self.assertEqual(proxy_image(dict(render, stamp="Reverse Holo"), {"imageScope": "card-release", "path": "spec.png"}),
+                         {"path": "full.webp", "source": "render", "stamp": "Reverse Holo"})
+        self.assertIsNone(proxy_image(render, {"imageScope": "legacy-product", "path": "other.jpg"}))
 
     def test_active_totals_keep_retained_items_and_legacy_accounting(self):
         items = [

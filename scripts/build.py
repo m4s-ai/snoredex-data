@@ -532,10 +532,14 @@ def with_stamps(images: dict, rows: list[dict]) -> list[dict]:
 
 
 def proxy_image(gallery: dict, asset: dict) -> dict | None:
+    """A proxy's picture by the owner's ranking (#1367, #1368): the exact gallery image, the own exact
+    preview, then the official render the item shows as its preview, with the stamp saying what it lacks."""
     if gallery.get("scope") == "exact-printing":
         return {"path": gallery["images"][-1]["path"], "source": "gallery"}
     if asset.get("imageScope") == "exact-printing" and asset.get("preview"):
         return {"path": asset["preview"], "source": "preview"}
+    if gallery.get("mediaKind") == "render" and gallery.get("source") == asset.get("path"):
+        return {"path": gallery["images"][-1]["path"], "source": "render", "stamp": gallery.get("stamp")}
     return None
 
 
