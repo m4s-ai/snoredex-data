@@ -1500,10 +1500,37 @@ def post_planner_checks(page):
     post.scroll_into_view_if_needed()
     tabs = page.locator(".tabs").bounding_box()
     assert abs(tabs["y"] + tabs["height"] - 812) < 1, "mobile navigation stays at the window bottom after scrolling"
+    published_day_checks(page)
     page.evaluate("""posts => {
       postPlanner.inputs.clear(); postPlanner.day = null; postPlanner.month = null;
       listPosts(posts);
     }""", original)
+
+
+def published_day_checks(page):
+    """A day with a live post is marked apart from planned days; its links open each platform's post."""
+    page.evaluate("""() => {
+      const first = postPlanner.posts.find(post => post.stage === 'ready');
+      const live = {...first, itemId: 'planner-live', stage: 'posted', order: {dueAt: '2100-02-03T18:00:00Z', targets: {
+        'ig:snoredex': {status: 'published', permalink: 'https://www.instagram.com/p/live/'},
+        'fb_page:1': {status: 'published', permalink: 'https://www.facebook.com/1/posts/2'},
+        'threads:snoredex': {status: 'published', permalink: 'https://www.threads.com/@snoredex/post/live'}}}};
+      const planned = {...first, itemId: 'planner-later', order: {dueAt: '2100-02-04T18:00:00Z',
+        targets: {'ig:snoredex': {status: 'pending'}}}};
+      postPlanner.month = '2100-02'; postPlanner.day = null;
+      listPosts([first, live, planned]);
+    }""")
+    day, later = page.locator('[data-day="2100-02-03"]'), page.locator('[data-day="2100-02-04"]')
+    assert day.get_attribute("class") == "has-published" and later.get_attribute("class") == "has-post"
+    assert day.evaluate("b => getComputedStyle(b).backgroundColor") != later.evaluate("b => getComputedStyle(b).backgroundColor")
+    assert "Veröffentlicht" in page.locator(".calendar-key").text_content()
+    day.click()
+    links = page.locator("#posts-planned li.published a")
+    assert links.all_text_contents() == ["Instagram", "Facebook", "Threads"], links.all_text_contents()
+    assert links.first.get_attribute("href") == "https://www.instagram.com/p/live/"
+    assert all(links.nth(i).get_attribute("target") == "_blank"
+               and links.nth(i).get_attribute("rel") == "noopener noreferrer" for i in range(3))
+    assert page.locator("#posts-planned li").count() == 1 and page.locator("#agenda-empty").is_hidden(),         "the published day shows its live posts in place of a planned card"
 
 
 def overview_page(page):

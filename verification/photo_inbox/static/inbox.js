@@ -766,6 +766,11 @@ const byDue = (a, b) => Date.parse(a.order.dueAt) - Date.parse(b.order.dueAt);
 const dueLater = (post) => Date.parse(post.order.dueAt) > Date.now();
 const POST_DAY = new Intl.DateTimeFormat("en-CA", {timeZone: BERLIN, year: "numeric", month: "2-digit", day: "2-digit"});
 const POST_MONTH = new Intl.DateTimeFormat("de-DE", {timeZone: "UTC", month: "long", year: "numeric"});
+// a target that is live: its permalink opens the post on its platform
+const livePosts = (post) => Object.entries(post.order?.targets || {})
+  .filter(([, target]) => target.status === "published" && target.permalink);
+const onDay = (day) => (post) => postDay(new Date(post.order.dueAt)) === day;
+const SITE_NAMES = {ig: "Instagram", fb_page: "Facebook", threads: "Threads"};
 const postPlanner = {posts: [], shown: [], selected: null, month: null, day: null, inputs: new Map()};
 
 function postDay(instant) {
@@ -793,11 +798,14 @@ function showCalendar(planned) {
   const cells = Array.from({length: (first.getUTCDay() + 6) % 7}, () => document.createElement("span"));
   for (let number = 1; number <= count; number++) {
     const day = `${postPlanner.month}-${String(number).padStart(2, "0")}`;
-    const posts = planned.filter((post) => postDay(new Date(post.order.dueAt)) === day);
+    const posts = planned.filter(onDay(day));
+    const live = postPlanner.posts.filter((post) => livePosts(post).length).filter(onDay(day));
     const button = Object.assign(document.createElement("button"), {type: "button", textContent: number});
     button.dataset.day = day;
     button.classList.toggle("has-post", Boolean(posts.length));
-    button.setAttribute("aria-label", `${day.split("-").reverse().join(".")}: ${posts.length} Posts`);
+    button.classList.toggle("has-published", Boolean(live.length));
+    const published = live.length ? `, ${live.length} veröffentlicht` : "";
+    button.setAttribute("aria-label", `${day.split("-").reverse().join(".")}: ${posts.length} Posts${published}`);
     button.setAttribute("aria-pressed", String(postPlanner.day === day));
     if (day === today) button.setAttribute("aria-current", "date");
     button.onclick = () => {
@@ -822,11 +830,12 @@ function movePostMonth(delta) {
 function showPlanned(planned) {
   showCalendar(planned);
   const day = postPlanner.day;
-  const shown = day ? planned.filter((post) => postDay(new Date(post.order.dueAt)) === day) : planned;
+  const shown = day ? planned.filter(onDay(day)) : planned;
+  const live = day ? postPlanner.posts.filter((post) => livePosts(post).length).filter(onDay(day)) : [];
   field("agenda-title").textContent = day ? day.split("-").reverse().join(".") : "Als Nächstes";
   field("agenda-all").hidden = !day;
-  field("agenda-empty").hidden = Boolean(shown.length);
-  field("posts-planned").replaceChildren(...shown.map((post) => {
+  field("agenda-empty").hidden = Boolean(shown.length || live.length);
+  field("posts-planned").replaceChildren(...live.map(publishedLine), ...shown.map((post) => {
     const due = dueLater(post) ? `${POST_DATE.format(new Date(post.order.dueAt))} Uhr` : "wird gesendet";
     const accounts = Object.keys(post.order.targets).map(accountName).join(", ");
     const line = document.createElement("li");
@@ -849,6 +858,19 @@ function showPlanned(planned) {
     line.append(button);
     return line;
   }));
+}
+
+// a published post of the chosen day: its live posts, by platform name, each in a new tab
+function publishedLine(post) {
+  const line = Object.assign(document.createElement("li"), {className: "published"});
+  const links = Object.assign(document.createElement("span"), {className: "live-links"});
+  for (const [account, target] of livePosts(post)) {
+    const name = SITE_NAMES[account.split(":", 1)[0]] || accountName(account);
+    links.append(link(target.permalink, name));
+  }
+  line.append(Object.assign(document.createElement("strong"), {textContent: "Veröffentlicht"}),
+              Object.assign(document.createElement("span"), {className: "agenda-label", textContent: post.label}), links);
+  return line;
 }
 
 function postItem(post) {
