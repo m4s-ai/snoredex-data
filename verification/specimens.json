@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1583,
+  "count": 1585,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -1962,6 +1962,7 @@
       "observed": "Second owner close view captured 2025-05-21 of the same Spanish LOR 143/196 Snorlax. The full card identity and red-and-black Pokémon League artwork stamp are legible; no additional copy or finish is inferred.",
       "recordedAt": "2026-08-26",
       "citedBy": [
+        "F0281-P01",
         "U0116"
       ]
     },
@@ -33750,6 +33751,42 @@
       "listingUrl": "https://www.ebay.co.uk/itm/960283507636",
       "citedBy": [
         "F0271-P01"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1584",
+      "setCode": "PPS1 VIV",
+      "number": "VIV 131",
+      "variant": "holo",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG (1200x1600) from the eBay listing's first image, found by an eBay Browse API search on 2026-12-09 (seller in Italy, title \"Snorlax Play! Pokémon Prize Pack Series One Holo 131/185 Ita\"), retrieved on 2026-12-09; visually inspected at native resolution. No Exif GPS block present; original bytes filed unchanged.",
+      "observed": "Read from the face on 2026-12-09: Italian Snorlax BASE PS 130 with Abilità Rimpinzarsi and Corposcontro 100, Ill. Atsuko Nishida, 131/185 with the Vivid Voltage symbol, (c)2020; the Play! Pokémon stamp at the lower right of the artwork; vertical holo stripes across the artwork. Language, number and finish match this printing. The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-09",
+      "photograph": "SPEC-1584.jpg",
+      "photographSha256": "sha256:658d33d37f2b2c9d46219a453600c113f867aa26acd3de95ee6af2450eee2c4b",
+      "photographSource": "https://i.ebayimg.com/images/g/~xsAAOSwjIVnlM2K/s-l1600.jpg",
+      "listingUrl": "https://www.ebay.it/itm/156654771714",
+      "citedBy": [
+        "F0274-P02"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1585",
+      "setCode": "DP",
+      "number": "37/130",
+      "variant": "non-holo",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG (960x1280) from the eBay listing's first image, found by an eBay Browse API search on 2026-12-09 (seller in France, title \"Ronflex 37/130 Diamant Et Perle Base\", finish stated as Standard), retrieved on 2026-12-09; visually inspected at native resolution. No Exif GPS block present; original bytes filed unchanged.",
+      "observed": "Read from the face on 2026-12-09: French Ronflex niv.35 BASE PV 100 with Barrage and Se détendre 40+, Illus. Ken Sugimori, DPBP#74, 37/130, (c)2007; matte frame and text box without the reverse foil, so the regular non-holo printing (the set has only the regular and the reverse finish). Language, number and finish match this printing. The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-09",
+      "photograph": "SPEC-1585.jpg",
+      "photographSha256": "sha256:4c1b4034f9bd3afd8622220ef418cb78c86ee754184be2140d897b97c2f87f2f",
+      "photographSource": "https://i.ebayimg.com/images/g/2JoAAeSw5fZqgI3q/s-l1600.jpg",
+      "listingUrl": "https://www.ebay.fr/itm/800513275240",
+      "citedBy": [
+        "F0089-P01"
       ]
     }
   ]
