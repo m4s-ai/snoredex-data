@@ -522,6 +522,7 @@ def posting_checks(root, repo, temp, command):
     assert partial["stage"] == client.get("/posts/SPEC-0904").json["stage"] == "partial"
     view = partial["order"]["targets"]
     assert view["ig:snoredex"]["permalink"] == "https://www.instagram.com/p/new/"
+    assert view["ig:snoredex"]["publishedAt"] and view["fb_page:1"]["publishedAt"] is None
     assert view["fb_page:1"]["error"] == "Seite gesperrt" and "media" not in json.dumps(view)
     assert client.post("/posts/SPEC-0904/retry", json={"account": "ig:snoredex"}).status_code == 409
     assert client.post("/posts/SPEC-0904/retry", json={"account": "fb_page:1"}).status_code == 200
@@ -1500,10 +1501,45 @@ def post_planner_checks(page):
     post.scroll_into_view_if_needed()
     tabs = page.locator(".tabs").bounding_box()
     assert abs(tabs["y"] + tabs["height"] - 812) < 1, "mobile navigation stays at the window bottom after scrolling"
+    published_day_checks(page)
     page.evaluate("""posts => {
       postPlanner.inputs.clear(); postPlanner.day = null; postPlanner.month = null;
       listPosts(posts);
     }""", original)
+
+
+def published_day_checks(page):
+    """A day with a live post is marked apart from planned days; its links open each platform's post."""
+    page.evaluate("""() => {
+      const first = postPlanner.posts.find(post => post.stage === 'ready');
+      const live = {...first, itemId: 'planner-live', stage: 'posted', order: {dueAt: '2100-02-03T18:00:00Z', targets: {
+        'ig:snoredex': {status: 'published', permalink: 'https://www.instagram.com/p/live/'},
+        'fb_page:1': {status: 'published', permalink: 'https://www.facebook.com/1/posts/2'},
+        'threads:snoredex': {status: 'published', permalink: 'https://www.threads.com/@snoredex/post/live'},
+        'threads:other': {status: 'published', permalink: 'javascript:alert(1)'},
+        'fb_page:2': {status: 'published', permalink: 'https://www.facebook.com/2/posts/3',
+                      publishedAt: '2100-02-05T09:00:00Z'},
+        'ig:retry': {status: 'processing'}}}};
+      const planned = {...first, itemId: 'planner-later', order: {dueAt: '2100-02-04T18:00:00Z',
+        targets: {'ig:snoredex': {status: 'pending'}}}};
+      postPlanner.month = '2100-02'; postPlanner.day = null;
+      listPosts([first, live, planned]);
+    }""")
+    day, later = page.locator('[data-day="2100-02-03"]'), page.locator('[data-day="2100-02-04"]')
+    assert day.get_attribute("class") == "has-post has-published" and later.get_attribute("class") == "has-post"
+    assert day.evaluate("b => getComputedStyle(b).backgroundColor") != later.evaluate("b => getComputedStyle(b).backgroundColor")
+    assert "Veröffentlicht" in page.locator(".calendar-key").text_content()
+    day.click()
+    links = page.locator("#posts-planned li.published a")
+    assert links.all_text_contents() == ["Instagram", "Facebook", "Threads"], links.all_text_contents()
+    assert links.first.get_attribute("href") == "https://www.instagram.com/p/live/"
+    assert all(links.nth(i).get_attribute("target") == "_blank"
+               and links.nth(i).get_attribute("rel") == "noopener noreferrer" for i in range(3))
+    assert page.locator("#posts-planned li").count() == 1 and page.locator("#agenda-empty").is_hidden(),         "the published day shows its live posts once, in place of a planned card"
+    retried = page.locator('[data-day="2100-02-05"]')
+    assert retried.get_attribute("class") == "has-published", "a retry is dated by when it published"
+    retried.click()
+    assert page.locator("#posts-planned li.published a").all_text_contents() == ["Facebook"]
 
 
 def overview_page(page):

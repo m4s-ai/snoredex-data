@@ -126,10 +126,16 @@ main:has(#panel-posts:not([hidden])) { max-width: 82rem; }
 .calendar-days button:hover { border-color: var(--accent); }
 .calendar-days button.has-post { background: var(--surface); color: var(--accent); font-weight: 700; }
 .calendar-days button.has-post::after { content: ""; width: 5px; height: 5px; background: currentColor; border-radius: 50%; }
+.calendar-days button.has-published { background: color-mix(in srgb, var(--ok) 30%, var(--surface)); color: var(--ok); font-weight: 700; }
 .calendar-days [aria-current="date"] { border-color: var(--accent); }
 .calendar-days [aria-pressed="true"] { background: var(--accent) !important; color: var(--accent-text) !important; }
 .calendar-key { margin-top: .5rem; color: var(--muted); font-size: .75rem; }
 .calendar-key span { color: var(--accent); }
+.calendar-key .key-published { display: inline-block; width: .7rem; height: .7rem; vertical-align: -.1rem; border-radius: 3px;
+  background: color-mix(in srgb, var(--ok) 30%, var(--surface)); border: 1px solid var(--ok); }
+.planned .published { padding: .5rem; border: 1px solid var(--ok); border-radius: 6px; }
+.planned .published strong { color: var(--ok); }
+.live-links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .25rem; }
 .agenda-heading h3 { margin: 0; font-size: 1rem; }
 .post-agenda { min-width: 0; }
 .planned { max-height: 19rem; overflow-y: auto; margin-top: .5rem; }
