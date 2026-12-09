@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Validate the canonical model in data/: format, schema, references and domain rules.
 
-Observational: reads data/ and, in place, the owner adjudications and the specimen register;
-writes nothing.
+Observational: reads data/ and, in place, the owner adjudications, the specimen register and the
+retained evidence JSON; writes nothing.
 
     python scripts/check.py              # exit 0 when every rule holds, 1 otherwise
     python scripts/check.py --selftest   # each rule fires on exactly its own mutation
@@ -179,8 +179,10 @@ def load(root: Path = ROOT) -> dict:
     owner = json.loads((root / "verification/owner_adjudications.json").read_text(encoding="utf-8"))
     specimens = json.loads((root / "verification/specimens.json").read_text(encoding="utf-8"))["specimens"]
     photographs = {PHOTO_DIR + row["photograph"]: row.get("photographSha256") for row in specimens if row.get("photograph")}
+    evidence = {path.relative_to(root).as_posix(): path.read_text(encoding="utf-8")
+                for path in sorted((root / "verification/evidence").rglob("*.json"))}
     return dict(model, raw=raw, owner=owner, specimens={row["specimenId"]: row for row in specimens},
-                photographs=photographs)
+                photographs=photographs, evidence_files=evidence)
 
 
 def rows(model: dict, name: str) -> list:
@@ -515,6 +517,21 @@ def specimen_sources(model: dict) -> tuple[int, list]:
     sources = {key: s["photographSource"] for key, s in model["specimens"].items()
                if isinstance(s.get("photographSource"), str)}
     return len(sources), sorted(key for key, source in sources.items() if LOCAL_PATH.match(source.strip()))
+
+
+# A JSON string value that starts with a drive path, a home path or a file URL; /tmp retrieval paths pass.
+EVIDENCE_LOCAL_PATH = re.compile(r'[:\[,]\s*"(?:[A-Za-z]:(?:\\\\|/)|~(?:/|\\\\)|file:)', re.IGNORECASE)
+
+
+def evidence_sources(model: dict) -> tuple[int, list]:
+    """Retained evidence names no local filing path as a value (#1350)."""
+    files = model["evidence_files"]
+    return len(files), sorted(path for path, text in files.items() if EVIDENCE_LOCAL_PATH.search(text))
+
+
+def local_evidence(m: dict) -> None:
+    synthetic = {"verification/evidence/synthetic.json": '{"savedFile": "D:\\\\synthetic\\\\scan.png"}'}
+    m["evidence_files"] = dict(m["evidence_files"], **synthetic)
 
 
 def local_source(m: dict) -> None:
@@ -1240,6 +1257,7 @@ RULES = {
     "specimen photographer: attributed photos require evidence and archive hash": (
         specimen_photographers, unbased_attribution),
     "specimen provenance: photographSource is never a local filing path": (specimen_sources, local_source),
+    "retained evidence: no JSON value is a local filing path": (evidence_sources, local_evidence),
     "format: canonical serialization": (file_format, lambda m: m.update(
         raw=dict(m["raw"], sets=m["raw"]["sets"] + b" "))),
     "format: unique ids in sorted order": (id_order, replace("sets", works=lambda works: works[::-1])),
