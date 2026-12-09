@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1568,
+  "count": 1571,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -33483,6 +33483,60 @@
       "listingUrl": "https://www.ebay.co.uk/itm/206224402605",
       "citedBy": [
         "F0292-P02"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1569",
+      "setCode": "SVP",
+      "number": "051",
+      "variant": "holo",
+      "language": "English",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original PNG (1200x1600) from the first image of an eBay listing, the card sealed in its promo pack; the listing has ended (eBay Browse API 404 on 2026-12-09) and the image was retrieved directly, named in the owner's issue #1399 and retrieved on 2026-12-09; visually inspected at native resolution. No Exif GPS block present; original bytes filed unchanged.",
+      "observed": "Read from the face on 2026-12-09: English Snorlax BASIC HP 150 with Ability Voraciousness and Thudding Press 130, Illus. GOSSAN, SVP EN 051, (c)2023; the Pokémon Center stamp at the lower right of the attack box; holo foil across the card. Language, number and finish match this printing. The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-09",
+      "photograph": "SPEC-1569.png",
+      "photographSha256": "sha256:8cd39f52ed7bae5f7623b3e2d388a8bbb22dd7a12f0c7a275c3823ecb81f7b20",
+      "photographSource": "https://i.ebayimg.com/images/g/wPYAAOSwcW5npP21/s-l1600.png",
+      "listingUrl": "https://www.ebay.com/itm/396181157302",
+      "citedBy": [
+        "F0507-P02"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1570",
+      "setCode": "JU",
+      "number": "27/64",
+      "variant": "non-holo",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG (1201x1599) from the first image of an eBay listing, the card in a PCA slab labelled \"Ronflex Ed. 1, 27/64 Wizards Jungle 2000\"; the listing has ended (eBay Browse API 404 on 2026-12-09) and the image was retrieved directly, named in the owner's issue #1399 and retrieved on 2026-12-09; visually inspected at native resolution. No Exif GPS block present; original bytes filed unchanged.",
+      "observed": "Read from the face on 2026-12-09: French Ronflex Pokémon de base 90 PV with Pouvoir Pokémon Dur à cuire and Plaquage 30, Illus. Ken Sugimori, 27/64 with the rare star, (c)1995-2000 Wizards; the 1st-edition symbol left of the Pokédex bar; no holo foil on the artwork. Language, number and finish match this printing. The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-09",
+      "photograph": "SPEC-1570.jpg",
+      "photographSha256": "sha256:746bd1195435ee47633ee390bec5a07da6288956fded8cd8cadec607d1b81834",
+      "photographSource": "https://i.ebayimg.com/images/g/pOsAAOSwiaBkYPn2/s-l1600.jpg",
+      "listingUrl": "https://www.ebay.com/itm/115804307432",
+      "citedBy": [
+        "F0169-P01"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1571",
+      "setCode": "BKT",
+      "number": "118/162",
+      "variant": "reverse-holo",
+      "language": "German",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG (3024x4032) from the product image of a German card shop, the card on a stand; the shop's CDN serves the file as JPEG, named in the owner's issue #1399 and retrieved on 2026-12-09; visually inspected at native resolution. No Exif GPS block present; original bytes filed unchanged.",
+      "observed": "Read from the face on 2026-12-09: German Relaxo BASIS KP 120 with Fähigkeit Fülliger Körper and Zurückschlagen 50+, Illus. Kouki Saitou, 118/162, (c)2015; reverse foil with the type-symbol pattern across the frame and text box, the artwork unfoiled. Language, number and finish match this printing. The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-09",
+      "photograph": "SPEC-1571.jpg",
+      "photographSha256": "sha256:7c2446f2a9de1093f553853064cd46e6679c945330d04740e146a3e5fdc3ced5",
+      "photographSource": "https://shpnpokestore.de/cdn/shop/files/IMG-0460.heic?v=1789375057",
+      "listingUrl": "https://shpnpokestore.de/en/products/pokemon-karte-reverse-relaxo-118-162-deutsch",
+      "citedBy": [
+        "F0020-P02"
       ]
     }
   ]
