@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1556,
+  "count": 1557,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -33267,6 +33267,24 @@
       "listingUrl": "https://www.instagram.com/p/DaFb1yWzjcs/",
       "citedBy": [
         "TH:AS5a:222/184:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1557",
+      "setCode": "CL",
+      "number": "33/95",
+      "variant": "holo",
+      "language": "English",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original WEBP (1200x1600) from the eBay listing's first image, the card in a CGC slab (seller in Alameda, California, USA), supplied by the collection owner on 2026-12-09; visually inspected at native resolution. No Exif GPS block present; the WebP original converted losslessly to PNG.",
+      "observed": "Read from the face on 2026-12-09: English Snorlax BASIC HP100 with Layabout and Clomp Clomp Clobber 80, Illus. Kent Kanetsuna, 33/95 with the Call of Legends set symbol, (c)2011; a gold STAFF stamp and the CALL OF LEGENDS prerelease logo on the lower artwork; foil sheen across the artwork (holo). The CGC label reads \"Call of Legends - 33/95, Prerelease - Staff\". Language, number and finish match this printing. The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-09",
+      "photograph": "SPEC-1557.png",
+      "photographSha256": "sha256:4b83547c7f6565483c0a853a298a481513d6f70f7b62afdfb7b979a57c8f7761",
+      "photographSource": "https://i.ebayimg.com/images/g/PLUAAeSwHdZqKPfV/s-l1600.webp",
+      "listingUrl": "https://www.ebay.de/itm/840204543456",
+      "citedBy": [
+        "F0031-P03"
       ]
     }
   ]

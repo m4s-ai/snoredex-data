@@ -81,6 +81,7 @@ def search(query: str, market: str, limit: int, details: bool) -> list:
 
 
 def item_detail(item_id: str, market: str, bearer: str | None = None) -> dict:
+    item_id = item_id if "|" in item_id else f"v1|{item_id}|0"  # a bare listing number is the legacy id
     url = f"{API}/buy/browse/v1/item/{urllib.parse.quote(item_id, safe='')}"
     return listing(request(url, headers(bearer or token(), market)))
 
@@ -92,7 +93,7 @@ def main() -> None:
     find.add_argument("query")
     find.add_argument("--limit", type=int, default=20)
     find.add_argument("--details", action="store_true", help="fetch every photo and item specific per listing")
-    one = commands.add_parser("item", help="one listing by Browse item id (v1|<legacy id>|0)")
+    one = commands.add_parser("item", help="one listing by Browse item id (v1|<legacy id>|0) or bare listing number")
     one.add_argument("item_id")
     for sub in (find, one):
         sub.add_argument("--market", default="EBAY_DE", help="EBAY_DE, EBAY_FR, EBAY_IT, EBAY_ES, EBAY_GB, EBAY_US ...")
@@ -100,8 +101,7 @@ def main() -> None:
     if args.command == "search":
         result = search(args.query, args.market, args.limit, args.details)
     else:
-        item_id = args.item_id if "|" in args.item_id else f"v1|{args.item_id}|0"
-        result = item_detail(item_id, args.market)
+        result = item_detail(args.item_id, args.market)
     print(json.dumps(result, ensure_ascii=False, indent=1))
 
 
