@@ -743,6 +743,28 @@ def stamp_elsewhere(model: dict) -> None:
          and previews.get(r["itemId"]) != r["source"]).update(stamp="Reverse Holo")
 
 
+def exact_gallery_items(model: dict) -> set:
+    """Items whose gallery holds an exact-printing image filed as an exact-printing asset."""
+    exact = {row["path"] for row in rows(model, "images.assets") if row["imageScope"] == "exact-printing"}
+    return {row["itemId"] for row in rows(model, "images.galleryImages")
+            if row["scope"] == "exact-printing" and row["source"] in exact}
+
+
+def inexact_previews(model: dict) -> tuple[int, list]:
+    """An item with an exact gallery image must not show a product or representative image as its preview (#1399)."""
+    scopes = {row["assetId"]: row["imageScope"] for row in rows(model, "images.assets")}
+    shown = exact_gallery_items(model)
+    candidates = [row for row in rows(model, P) if row["active"] and row["itemId"] in shown]
+    return failing(candidates, lambda row: scopes.get(row["imageAssetId"]) != "exact-printing", lambda row: row["itemId"])
+
+
+def product_preview(model: dict) -> None:
+    """Give an item with an exact gallery image a legacy product image as its preview."""
+    product = next(r["assetId"] for r in rows(model, "images.assets") if r["imageScope"] == "legacy-product")
+    shown = exact_gallery_items(model)
+    edit(model, P, lambda r: r["active"] and r["itemId"] in shown).update(imageAssetId=product)
+
+
 RELATION_ID = re.compile(r"SETREL-\d{4}")
 
 
@@ -1171,6 +1193,7 @@ DOMAIN = {
         lambda m: edit(m, "images.galleryImages", lambda r: r["scope"] == "exact-printing").update(
             stamp="Reverse Holo")),
     "a stamped render is also its item's preview": (misplaced_stamps, stamp_elsewhere),
+    "an item with an exact gallery image shows an exact preview": (inexact_previews, product_preview),
     "finish printings cite sources, none with absence authority": (records(FP, source_error), change(FP, sources=[])),
     "an unknown finish keeps its finish unit unresolved": (unknown_finishes, change(
         FP, lambda r: "finish" in r, finish="unknown")),
