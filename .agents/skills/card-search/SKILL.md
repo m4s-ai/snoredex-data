@@ -55,7 +55,8 @@ not coverage of every open card.
 - **eBay API.** `python scripts/ebay_images.py search "{query}" --market EBAY_FR --details` queries
   eBay's official Browse API per marketplace (EBAY_DE, EBAY_FR, EBAY_IT, EBAY_ES, EBAY_GB, EBAY_US
   ...) and prints each listing's URL, seller-stated item specifics and full-size photo URLs; `item
-  {id}` reads one listing. It needs the owner's app credentials outside the repository (see the
+  {id}` reads one listing by its bare listing number or Browse id (`v1|<number>|0`), and a 404
+  there means the listing is not live, which the website confirms. It needs the owner's app credentials outside the repository (see the
   script). It covers live listings only; sold listings still need the website.
 - **Finish gaps.** Read the matching localized product article's explanatory text as well as its
   card row. An explicit deck finish statement may support a target whose language, product, set
