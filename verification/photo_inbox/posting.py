@@ -182,6 +182,8 @@ def advance(order, folder, uploader, account, cache):
     else:
         return
     target.update(jobId=job["id"], status=job["status"], permalink=job.get("permalink"), error=job.get("error"))
+    if job["status"] == "published":  # the calendar day it went live, also after a later retry
+        target.setdefault("publishedAt", datetime.now(timezone.utc).isoformat())
     target.pop("problem", None)
 
 
@@ -238,7 +240,7 @@ def order_view(order):
         return None
     return {"dueAt": order["dueAt"], "createdAt": order["createdAt"],
             "targets": {account: {key: target.get(key) for key in ("status", "permalink", "error", "problem",
-                                                                    "attempt", "tried")}
+                                                                    "attempt", "tried", "publishedAt")}
                         for account, target in order["targets"].items()}}
 
 
