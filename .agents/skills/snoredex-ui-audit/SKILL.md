@@ -1,6 +1,6 @@
 ---
 name: snoredex-ui-audit
-description: Audit the static Snoredex pages (table, gallery, card detail and share pages) or the photo inbox's browser UI for responsive layout, accessibility, interaction, dark mode, print and image behaviour, or inspect the artwork records in data/images.json for issue-based corrections. Read-only unless the owner also asks for the fixes. The embedded browser proposal interface is retired.
+description: Audit the static Snoredex pages (table, gallery, card detail and share pages) or the photo inbox's browser UI for responsive layout, accessibility, interaction, dark mode, print and image behaviour, or inspect the artwork records in data/images.json for issue-based corrections. Read-only unless the owner also asks for the fixes.
 ---
 
 <!-- doc: role=static-UI and inbox-UI audit and artwork correction handoff workflow skill; stage=task -->

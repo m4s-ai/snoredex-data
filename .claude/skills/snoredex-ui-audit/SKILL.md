@@ -1,6 +1,6 @@
 ---
 name: snoredex-ui-audit
-description: Audit the generated static Snoredex UI for responsive layout, accessibility, interaction, dark mode, print and image behavior, or inspect the artwork records in data/images.json for issue-based corrections. The embedded browser proposal interface is retired.
+description: Audit the generated static Snoredex UI for responsive layout, accessibility, interaction, dark mode, print and image behavior, or inspect the artwork records in data/images.json for issue-based corrections.
 ---
 
 <!-- doc: role=Claude Code discovery shim for the snoredex-ui-audit skill; stage=task -->

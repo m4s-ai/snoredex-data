@@ -76,3 +76,11 @@ authorization under AGENTS.md. If no changes arrived, report the unchanged check
 
 Keep private host details, tokens, personal collection state and photo metadata out of reports
 and issue proposals.
+
+## Publication history audit in CI
+
+CI performs the P6/P7 history checks once on Linux against the real PR head, while model and
+build checks validate the merge tree. Main pushes and the L4 publication gate add fetched
+permanent PR heads and tags with `--published`, excluding only synthetic PR merge refs.
+Matching-policy changes invalidate cached blob findings; comments and cache or Git code changes
+do not.
