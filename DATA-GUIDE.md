@@ -18,6 +18,7 @@ before building anything on the data.
 | The historical candidate universe | [`legacy-cardmarket-baseline.json`](legacy-cardmarket-baseline.json): provenance, not an all-locality manifest |
 
 Specimen records may name `photographedBy` and its supporting `photographedByBasis`.
+A `photographSource` is a URL or a description in words, never a local filing path.
 The photographer is independent of the card holder (`heldBy`). A missing photographer means unknown.
 The Instagram workflow requires an explicitly attributed owner photograph, the archived SHA-256
 and a single exact verified printing.

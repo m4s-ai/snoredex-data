@@ -507,6 +507,21 @@ def specimen_photographers(model: dict) -> tuple[int, list]:
                             if (problem := photographer_problem(specimen))]
 
 
+LOCAL_PATH = re.compile(r"^(?:[A-Za-z]:|[/\\]|~[/\\]|file:)", re.IGNORECASE)  # build.public_specimen's shape
+
+
+def specimen_sources(model: dict) -> tuple[int, list]:
+    """A photograph's source is a URL or words, never a local filing path (#1350)."""
+    sources = {key: s["photographSource"] for key, s in model["specimens"].items()
+               if isinstance(s.get("photographSource"), str)}
+    return len(sources), sorted(key for key, source in sources.items() if LOCAL_PATH.match(source.strip()))
+
+
+def local_source(m: dict) -> None:
+    key = next(k for k, s in m["specimens"].items() if s.get("photographSource"))
+    m["specimens"] = dict(m["specimens"], **{key: dict(m["specimens"][key], photographSource="D:/synthetic/scan.png")})
+
+
 def unbased_attribution(m: dict) -> None:
     """Attribute to the owner a photograph whose record gives no basis for any attribution."""
     key = next(k for k, s in m["specimens"].items() if not s.get("photographedByBasis"))
@@ -1201,6 +1216,7 @@ DOMAIN = {
 RULES = {
     "specimen photographer: attributed photos require evidence and archive hash": (
         specimen_photographers, unbased_attribution),
+    "specimen provenance: photographSource is never a local filing path": (specimen_sources, local_source),
     "format: canonical serialization": (file_format, lambda m: m.update(
         raw=dict(m["raw"], sets=m["raw"]["sets"] + b" "))),
     "format: unique ids in sorted order": (id_order, replace("sets", works=lambda works: works[::-1])),
