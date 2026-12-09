@@ -1,6 +1,6 @@
 ---
 name: snoredex-inbox-update
-description: Hermes only, on the Homelab - bring the photo inbox to the newest inbox code on main with update.sh, safely, and report the result to the owner. Use when the owner says "Update", "Eingang updaten", "Inbox aktualisieren" or "update.sh", or names a merged PR to roll out. Repository agents (Claude, Codex) never run this; for them AGENTS.md reserves it to the owner or Hermes.
+description: Hermes only, on the Homelab - bring the photo inbox to the newest inbox code on main with update.sh, safely, and report the result to the owner. Use when the owner says "Eingang updaten", "Inbox aktualisieren" or "update.sh", or names a merged PR to roll out. Repository agents (Claude, Codex) never run this; for them AGENTS.md reserves it to the owner or Hermes.
 ---
 
 <!-- doc: role=Homelab inbox update skill for Hermes; stage=task -->
