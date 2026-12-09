@@ -58,7 +58,13 @@ owner determination already supplies the relevant attestation.
    original: the chat can re-encode it (pasted images have arrived as WebP). Ask for the image
    address or a local file path and take the bytes from there;
    file a pasted copy only when the owner confirms the original cannot be reached, and say so in
-   `inspectedFrom`. Determine the format from the bytes, not the URL.
+   `inspectedFrom`. Determine the format from the bytes, not the URL. For an eBay listing, run
+   `python scripts/ebay_images.py item <listing number>` first: it returns the title, seller
+   location, item specifics and every full-size photo URL. Grade the specifics as evidence; where
+   they contradict the face, say so in `observed` and follow the face. A 404 there means the listing
+   is not live; open the page in the browser to confirm before calling it ended, and take an ended
+   listing's photos from the page. Download each photo URL and inspect them all: listings often add
+   the back, slab labels or seller logos, and only a photo of the card face becomes the specimen.
 2. Inspect the original at sufficient resolution. Identify only visible facts: card identity,
    printed language and locality markers, finish or foil pattern, stamps or markings, distribution
    marks and size cues.
@@ -169,7 +175,10 @@ standard site build does not need it. SPEC-0742 is the worked example.
   derivatives only into a cache staging directory. Record the original hash, corner coordinates,
   output dimensions and derivative hashes. These helpers do not establish that the chosen corners
   include the whole card: that requires visual inspection. A standard card's proportions must
-  also be checked; unusual card sizes retain their own proportions.
+  also be checked; unusual card sizes retain their own proportions. `verification/photo_inbox/corners.suggest`
+  returns candidate quadrilaterals, not one answer; in a slab, a stand or a sleeve it can frame the
+  holder instead of the card. Then read the four corners off enlarged, labelled pixel grids of each
+  corner region and crop with those.
 - **Data:** one `images.assets` row (`assetId` = `asset-` + the UUIDv5 in the URL namespace of
   `https://github.com/m4s-ai/snoredex-data/asset/v1/` + its `path`; `sha256` = the register's
   `photographSha256`; `imageScope`; `altTextBasis` as existing rows write it; `preview`), one
