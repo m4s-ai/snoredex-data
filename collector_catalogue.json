@@ -4,8 +4,8 @@
     "schemaVersion": "1.1.0",
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
-    "dataAsOf": "2026-12-08",
-    "catalogueFingerprint": "sha256:a1c372687980f1caecc4594b66c13bc144a8035a519683d4bfe501538302deaa",
+    "dataAsOf": "2026-12-09",
+    "catalogueFingerprint": "sha256:5db8f815ba2b9e3f5de577f390b46e925e4973d633d8e01fe335d3af77bf4988",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://snoredex.app/",
     "scope": {
@@ -54108,8 +54108,8 @@
       "releaseDatePrecision": "day",
       "releaseApproximate": false,
       "releaseSortKey": "2020-11-21|LOCALIZATION:ID:id|sc000000000001b i|000000000165|claim:CLAIM:source-first:ID:sc1b I:165/153:base",
-      "imageAssetId": null,
-      "imageScope": "unknown",
+      "imageAssetId": "asset-632faff6-b067-568c-8152-db67b6692737",
+      "imageScope": "exact-printing",
       "sourceLinks": [
         "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/indonesian/sword-shield-set-b.json"
       ],
@@ -97032,6 +97032,20 @@
       }
     },
     {
+      "assetId": "asset-632faff6-b067-568c-8152-db67b6692737",
+      "path": "verification/specimens/SPEC-1553.jpg",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1553.jpg",
+      "sha256": "sha256:e9d6fcf8373f287be7c082cc874c624ec1227d48e574d3bb0bef222301578095",
+      "mimeType": "image/jpeg",
+      "imageScope": "exact-printing",
+      "altTextBasis": "Indonesian Snorlax V — sc1b I 165/153; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-6331eb0e-9544-5e58-a6f7-fb60d24f1a6d",
       "path": "verification/specimens/SPEC-1158.jpg",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1158.jpg",
@@ -108461,7 +108475,7 @@
       "researchPlaceholders": 0,
       "currentKnown": 925,
       "research": 1,
-      "assets": 1305
+      "assets": 1306
     },
     "predecessor": {
       "schema": "snoredex-checklist",

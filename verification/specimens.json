@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1552,
+  "count": 1553,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -33196,6 +33196,23 @@
       "listingUrl": "https://www.ebay.com.au/itm/188898414411",
       "citedBy": [
         "F0220-P01"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1553",
+      "setCode": "sc1b I",
+      "number": "165/153",
+      "variant": "holo",
+      "language": "Indonesian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG (1600x1600) served by tokopedia-static.net for a Tokopedia listing photo supplied by the collection owner and retrieved on 2026-12-09; visually inspected at native resolution on a contact sheet. No Exif GPS block present; original bytes filed unchanged.",
+      "observed": "Indonesian Snorlax V card face with printed 165/153 on a third-party seller's listing photograph (the printing had no image before, 2026-12-09). Language, number and finish appearance match this printing: BASIC Snorlax V, HP 220, Menelan 60 and Falling Down 170 (the second attack name printed in English), Illus. aky CG Works, sc1b I D 165/153 SR, (c)2020, full-art textured foil. The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-09",
+      "photograph": "SPEC-1553.jpg",
+      "photographSha256": "sha256:e9d6fcf8373f287be7c082cc874c624ec1227d48e574d3bb0bef222301578095",
+      "photographSource": "https://p19-images-sign-sg.tokopedia-static.net/tos-alisg-i-aphluv4xwc-sg/img/VqbcmM/2023/7/19/5d4d32f6-53d9-4e8d-971c-44c5728a96f2.jpg~tplv-aphluv4xwc-white-pad-v1:1600:1600.jpeg?lk3s=0ccea506&x-expires=1796817007&x-signature=6Xy9cofUPQO2PiRpCSgSuocJ8VY%3D&x-signature-webp=4VEhEI9AJYqs9kRRyQBLYOGiXc8%3D",
+      "citedBy": [
+        "ID:sc1b I:165/153:base"
       ]
     }
   ]
