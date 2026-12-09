@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1567,
+  "count": 1568,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -33465,6 +33465,24 @@
       "listingUrl": "https://www.ebay.com/itm/377221764891",
       "citedBy": [
         "F0455-P02"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1568",
+      "setCode": "PPS8 JTG",
+      "number": "JTG 117",
+      "variant": "holo",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG (1200x1600) from the eBay listing's first image, the card in a sleeve (seller in Portugal), supplied by the collection owner on 2026-12-09; visually inspected at native resolution. No Exif GPS block present; original bytes filed unchanged.",
+      "observed": "Read from the face on 2026-12-09: Italian Snorlax di Hop BASE PS150 with Abilità Porzioni Aggiuntive and Pressa Dinamica 140, Ill. GOSSAN, JTG IT 117/159, (c)2025; the Play! Pokémon prize-pack stamp on the artwork; cosmos sparkle foil across the whole card (holo, cosmos). It replaces the watermarked SPEC-1518 as the printing's image; the listing title reads \"PPS8 JTG 117, ITALIAN, HOLO, Play! Pokémon Prize Pack Series\". Language, number and finish match this printing. The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-09",
+      "photograph": "SPEC-1568.jpg",
+      "photographSha256": "sha256:dbfd7ea6e0ac1f80ff02d7ae815f2e162e25b1a0f112476d5cb002661220b9e6",
+      "photographSource": "https://i.ebayimg.com/images/g/adwAAeSwwilp585Z/s-l1600.jpg",
+      "listingUrl": "https://www.ebay.co.uk/itm/206224402605",
+      "citedBy": [
+        "F0292-P02"
       ]
     }
   ]
