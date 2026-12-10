@@ -48,6 +48,58 @@ def resize(face, width):
     return face.resize((width, round(face.height * width / face.width)), Image.Resampling.LANCZOS)
 
 
+# The median of every render in the gallery (2026-12-10): black and white point of the luminance at its
+# 1st and 99th percentile, and the mean HSV saturation. An item without a render of its own is toned
+# towards these.
+RENDER_TONE = (0.086, 0.995, 0.212)
+
+
+def percentile(histogram, share):
+    total, seen = sum(histogram), 0
+    for level, count in enumerate(histogram):
+        seen += count
+        if seen >= share * total:
+            return level / 255
+    return 1.0
+
+
+def tone_target(face):
+    """Black point, white point and saturation of a card face, as tone() matches them."""
+    luminance = face.convert("L").histogram()
+    saturation = face.convert("HSV").getchannel("S").histogram()
+    mean = sum(level * count for level, count in enumerate(saturation)) / max(sum(saturation), 1) / 255
+    return percentile(luminance, 0.01), percentile(luminance, 0.99), mean
+
+
+def tone(image, target, measured=None):
+    """Owner decision 2026-12-10 (variant B): stretch the photo's levels to the render's black and white
+    point, raise its saturation towards the render's (by 1.15 to 1.6, never lower) and clear the haze
+    with a wide, light unsharp mask. Brightness is not matched: a render has no foil. `measured` is the
+    card face's own tone_target when the image is more than the face (the Instagram cover)."""
+    from PIL import ImageEnhance, ImageFilter
+
+    low, high, saturation = measured or tone_target(image)
+    goal_low, goal_high, goal_saturation = target
+    scale = (goal_high - goal_low) / max(high - low, 1e-3)
+    levels = [min(255, max(0, round(((v / 255 - low) * scale + goal_low) * 255))) for v in range(256)]
+    stretched = image.convert("RGB").point(levels * 3)
+    gain = min(max(goal_saturation / max(saturation, 1e-3), 1.15), 1.6)
+    return ImageEnhance.Color(stretched).enhance(gain).filter(ImageFilter.UnsharpMask(radius=30, percent=35,
+                                                                                       threshold=0))
+
+
+def render_tone(gallery_rows, item_id, root):
+    """The tone target of the item's own render and what it is, else the gallery's median render."""
+    from PIL import Image
+
+    row = next((g for g in gallery_rows if g["itemId"] == item_id and g.get("mediaKind") == "render"), None)
+    if not row:
+        return RENDER_TONE, "the median of the gallery's renders"
+    path = max(row["images"], key=lambda image: image["width"])["path"]
+    with Image.open(Path(root) / path) as render:
+        return tone_target(render.convert("RGB")), f"the printing's render {path}"
+
+
 # one encoder for the card face, used by the gallery workflow and the inbox intake alike (#680): the same
 # face gives the same bytes on the same package versions, whichever way it came
 WEBP_OPTIONS = {"quality": 90, "method": 6}

@@ -12,7 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unicodedata
 
-from gallery_prepare import coefficients, extract
+from gallery_prepare import coefficients, extract, render_tone, tone, tone_target
 from gallery_workflow import digest
 from card_pages import read_social
 from build import ASSET_BASE_URL, printed_number
@@ -176,8 +176,9 @@ def dark_cover(photo, corners):
     return Image.composite(window, dark, mask), dict(geometry, frame=list(box))
 
 
-def post_image(data: bytes, corners) -> tuple[bytes, dict]:
-    """The cover: with card corners the darkened photo around the card, else the whole photo."""
+def post_image(data: bytes, corners, target=None) -> tuple[bytes, dict]:
+    """The cover: with card corners the darkened photo around the card, else the whole photo. With
+    corners and a tone target, the photo is first toned as the gallery's card face is (2026-12-10)."""
     from PIL import Image, ImageOps
 
     with Image.open(io.BytesIO(data)) as image:
@@ -185,6 +186,8 @@ def post_image(data: bytes, corners) -> tuple[bytes, dict]:
         rgba = upright.convert("RGBA")
         photo = Image.alpha_composite(Image.new("RGBA", rgba.size, "white"), rgba).convert("RGB")
         icc = upright.info.get("icc_profile") if upright.mode == "RGB" else None
+    if corners and target:
+        photo = tone(photo, target, tone_target(extract(photo, corners)[0]))
     picture, geometry = dark_cover(photo, corners) if corners else (photo, {})
     picture.thumbnail(POST_SIZE, Image.Resampling.LANCZOS)
     canvas = Image.new("RGB", POST_SIZE, CANVAS)
@@ -228,11 +231,12 @@ def edited_post_image(data: bytes) -> bytes:
     return output.getvalue()
 
 
-def draft_photo(original: bytes, corners, owner_feed_jpeg: Path | None, feed_alt: str | None) -> tuple[bytes, dict, dict | None]:
+def draft_photo(original: bytes, corners, owner_feed_jpeg: Path | None, feed_alt: str | None,
+                target=None) -> tuple[bytes, dict, dict | None]:
     if not owner_feed_jpeg:
         if feed_alt is not None:
             raise ValueError("Ein eigener Feed-Alt-Text gehört zu einem bearbeiteten Feed-Foto.")
-        photo, geometry = post_image(original, corners)
+        photo, geometry = post_image(original, corners, target)
         return photo, geometry, None
     if corners or not (feed_alt or "").strip():
         raise ValueError("Für das bearbeitete Feed-Foto bitte einen Alt-Text angeben und keine Kartenecken übergeben.")
@@ -258,7 +262,7 @@ def corner_pairs(corners):
     return [tuple(pair) for pair in corners] if corners else None
 
 
-def carousel_files(model: dict, item_id: str, slides: list, archive: Path) -> dict:
+def carousel_files(model: dict, item_id: str, slides: list, archive: Path, target=None) -> dict:
     """The further carousel images (post-2.jpg, ...): each another own photo of the same printing,
     with its own alt text, in the order data/social.json gives (#646)."""
     files = {}
@@ -266,7 +270,7 @@ def carousel_files(model: dict, item_id: str, slides: list, archive: Path) -> di
         _, item, original = verified_owner_photo(model, slide["specimenId"], archive)
         if item["itemId"] != item_id:
             raise ValueError(f"{slide['specimenId']}: shows another printing than the cover")
-        files[f"post-{number}.jpg"] = post_image(original, corner_pairs(slide.get("postCorners")))[0]
+        files[f"post-{number}.jpg"] = post_image(original, corner_pairs(slide.get("postCorners")), target)[0]
         files[f"alt-text-{number}.txt"] = (slide["altText"].strip() + "\n").encode("utf-8")
     return files
 
@@ -279,12 +283,13 @@ def package(model: dict, specimen_id: str, archive: Path, corners=None, *,
     if corners is None and owner_feed_jpeg is None:
         corners = stored
     caption, alt = post_copy(model, item, short)
-    photo, geometry, feed = draft_photo(original, corners, owner_feed_jpeg, feed_alt)
+    target = render_tone(model["images"]["galleryImages"], item_id, ROOT)[0]
+    photo, geometry, feed = draft_photo(original, corners, owner_feed_jpeg, feed_alt, target)
     if feed_alt is not None:
         alt = feed_alt.strip() + "\n"
     files = {"post.jpg": photo, "caption-draft.txt": caption.encode("utf-8"), "alt-text.txt": alt.encode("utf-8")}
     if owner_feed_jpeg is None:
-        files.update(carousel_files(model, item_id, slides, archive))
+        files.update(carousel_files(model, item_id, slides, archive, target))
     manifest = {
         "status": "draft", "requiredBeforePosting": ["Owner review"] + (
             [] if short else ["Register a permanent short link for this card"]

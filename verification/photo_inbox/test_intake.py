@@ -363,18 +363,20 @@ def tone_checks():
     without a target the face is untouched (the gallery-workflow parity above)."""
     from PIL import Image
 
+    from gallery_prepare import RENDER_TONE, render_tone, tone, tone_target
+
     hazy = Image.new("RGB", (630, 880), (150, 140, 120))
     ImageDraw.Draw(hazy).rectangle((100, 100, 530, 500), fill=(200, 170, 110))
     ImageDraw.Draw(hazy).rectangle((100, 600, 530, 780), fill=(70, 75, 90))
-    before = intake.tone_target(hazy)
-    after = intake.tone_target(intake.tone(hazy, intake.RENDER_TONE))
+    before = tone_target(hazy)
+    after = tone_target(tone(hazy, RENDER_TONE))
     assert after[0] < before[0] and after[1] > before[1], (before, after)
     assert after[2] > before[2] * 1.1, ("saturation rises", before, after)
     data = intake.model(intake.ROOT)
     rendered = next(g["itemId"] for g in data["images"]["galleryImages"] if g.get("mediaKind") == "render")
-    target, towards = intake.render_tone(data, {"itemId": rendered})
+    target, towards = render_tone(data["images"]["galleryImages"], rendered, intake.ROOT)
     assert towards.startswith("the printing's render images/gallery/") and 0 <= target[0] < target[1] <= 1
-    assert intake.render_tone(data, {"itemId": "item-none"}) == (intake.RENDER_TONE,
+    assert render_tone(data["images"]["galleryImages"], "item-none", intake.ROOT) == (RENDER_TONE,
                                                                  "the median of the gallery's renders")
 
 

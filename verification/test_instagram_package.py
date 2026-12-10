@@ -164,6 +164,24 @@ class InstagramDraftTests(unittest.TestCase):
             mark = draft.crop((780, 1280, 1050, 1330)).convert("L")
             self.assertGreater(mark.getextrema()[1], 150, "the @SnoreDex watermark is drawn")
 
+    def test_cover_is_toned_like_the_gallery_face(self):
+        # 2026-12-10, variant B: a flat, pale card face gains saturation on the cover; without a target it
+        # stays as photographed
+        photo = Image.new("RGB", (3000, 4000), (120, 120, 118))
+        ImageDraw.Draw(photo).rectangle((700, 800, 2300, 3040), fill=(190, 170, 120))
+        ImageDraw.Draw(photo).rectangle((900, 2400, 2100, 2900), fill=(90, 95, 110))
+        raw = BytesIO()
+        photo.save(raw, "PNG")
+        corners = [(700, 800), (2300, 800), (2300, 3040), (700, 3040)]
+        plain, geometry = post_image(raw.getvalue(), corners)
+        toned, _ = post_image(raw.getvalue(), corners, (0.086, 0.995, 0.212))
+        left, top, right, _ = geometry["frame"]
+        scale = 1080 / (right - left)
+        point = (round((1500 - left) * scale), round((1500 - top) * scale))
+        with Image.open(BytesIO(plain)) as before, Image.open(BytesIO(toned)) as after:
+            spread = [max(pixel) - min(pixel) for pixel in (before.getpixel(point), after.getpixel(point))]
+        self.assertGreater(spread[1], spread[0] * 1.1, spread)
+
     def test_dark_wall_stays_visible(self):
         # #691, SPEC-1126: a dark grey wall, as photographed, must not turn black on the cover
         photo = Image.new("RGB", (3000, 4000), (50, 50, 50))

@@ -33,7 +33,7 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "verification")]
 from card_pages import checked_corners  # noqa: E402
 from check import dump  # noqa: E402
 from derive import derive  # noqa: E402
-from gallery_prepare import extract, png_preview, webp_renditions  # noqa: E402
+from gallery_prepare import extract, png_preview, render_tone, tone, webp_renditions  # noqa: E402
 
 PHOTO_DIR = "verification/specimens"
 ASSET_NAMESPACE = "https://github.com/m4s-ai/snoredex-data/asset/v1/"
@@ -194,53 +194,6 @@ def reserve(root, photos, archive, digest, data, expected=None):
     raise Refused("Das Fotoarchiv hat dreimal eine andere Übernahme zuerst angenommen. Bitte erneut starten.")
 
 
-# The median of every render in the gallery (2026-12-10): black and white point of the luminance at
-# its 1st and 99th percentile, and the mean HSV saturation. An item without a render of its own is toned
-# towards these.
-RENDER_TONE = (0.086, 0.995, 0.212)
-
-
-def tone_target(face):
-    """Black point, white point and saturation of a card face, as tone() matches them."""
-    import numpy as np
-
-    lum = np.asarray(face, dtype=np.float32) @ [0.299 / 255, 0.587 / 255, 0.114 / 255]
-    low, high = np.percentile(lum, [1, 99])
-    saturation = np.asarray(face.convert("HSV"), dtype=np.float32)[..., 1].mean() / 255
-    return float(low), float(high), float(saturation)
-
-
-def tone(face, target):
-    """Owner decision 2026-12-10 (variant B): stretch the photo's levels to the render's black and white
-    point, raise its saturation towards the render's (by 1.15 to 1.6, never lower) and clear the haze
-    with a wide, light unsharp mask. Brightness is not matched: a render has no foil."""
-    import numpy as np
-    from PIL import Image, ImageFilter
-
-    low, high, saturation = tone_target(face)
-    goal_low, goal_high, goal_saturation = target
-    pixels = np.asarray(face, dtype=np.float32) / 255
-    pixels = np.clip((pixels - low) / max(high - low, 1e-3) * (goal_high - goal_low) + goal_low, 0, 1)
-    grey = (pixels @ [0.299, 0.587, 0.114])[..., None]
-    gain = min(max(goal_saturation / max(saturation, 1e-3), 1.15), 1.6)
-    pixels = np.clip(grey + (pixels - grey) * gain, 0, 1)
-    toned = Image.fromarray((pixels * 255 + 0.5).astype(np.uint8))
-    return toned.filter(ImageFilter.UnsharpMask(radius=30, percent=35, threshold=0))
-
-
-def render_tone(data, item):
-    """The tone target of the item's own render, else the gallery's median render."""
-    from PIL import Image
-
-    row = next((g for g in data["images"]["galleryImages"]
-                if g["itemId"] == item["itemId"] and g.get("mediaKind") == "render"), None)
-    if not row:
-        return RENDER_TONE, "the median of the gallery's renders"
-    path = max(row["images"], key=lambda image: image["width"])["path"]
-    with Image.open(ROOT / path) as render:
-        return tone_target(render.convert("RGB")), f"the printing's render {path}"
-
-
 def faces(archive, corners, target=None):
     """Gallery renditions and preview, exactly as the specimen-intake skill and gallery_prepare make them;
     with a target, the face is toned towards it first."""
@@ -344,7 +297,7 @@ def changes(data, specimen, job, corners, facts, summary, archive):
 
 def imaging(data, specimen, item, facts, corners, archive):
     path = f"{PHOTO_DIR}/{specimen}.jpg"
-    target, towards = render_tone(data, item)
+    target, towards = render_tone(data["images"]["galleryImages"], item["itemId"], ROOT)
     renditions, preview = faces(archive, corners, target)
     record = next(r for r in data["specimens"]["specimens"] if r["specimenId"] == specimen)
     record["inspectedFrom"] += (f" Preview and gallery images are tone-matched to {towards} (black "

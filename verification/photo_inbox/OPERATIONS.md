@@ -183,7 +183,7 @@ python verification/photo_inbox/intake.py I:\<job> --photos <photo checkout> [--
   gallery's median render when it has none (owner decision 2026-12-10, variant B): levels stretched
   to the render's black and white point, saturation raised by 1.15 to 1.6, a light unsharp mask
   against haze; brightness stays the photo's, since a render has no foil. The specimen record names
-  the target; the filed photograph is never altered. They replace the item's image unless that already is an owner photograph, which the
+  the target; the filed photograph is never altered. The Instagram cover is toned the same way. They replace the item's image unless that already is an owner photograph, which the
   item keeps. A new share row records the corners as `postCorners`. A photo of a printing that keeps
   its owner photograph is a further piece of evidence only (owner decision D03, #675): exactly one
   SPEC, no share row, no short link. It becomes a carousel candidate only when the owner picks it

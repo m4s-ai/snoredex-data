@@ -337,9 +337,13 @@ def repository_modules():
 def cover(folder, quad):
     """The post's title image from these corners, as the Instagram exporter makes it."""
     repository_modules()
+    from gallery_prepare import render_tone
     from instagram_package import post_image
 
-    return post_image(source_photo(folder), [tuple(pair) for pair in quad])[0]
+    root = Path(__file__).resolve().parents[2]
+    rows = json.loads((root / "data/images.json").read_text(encoding="utf-8"))["galleryImages"]
+    target = render_tone(rows, read_job(folder).get("itemId"), root)[0]
+    return post_image(source_photo(folder), [tuple(pair) for pair in quad], target)[0]
 
 
 def number_reading(folder, quad, item, language):
