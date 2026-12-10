@@ -754,10 +754,17 @@ def main() -> int:
         views.wait_for_timeout(150)
         check("grid, binder and matrix keep a sort control above the phone breakpoint",
               views.locator("#collection-mobile-sort").is_visible() and "sort=name" in views.url, views.url[-60:])
+        check("another collection view does not build an inactive list",
+              views.locator("#rows .rowmore").count() == 0)
         views.emulate_media(media="print")
+        views.evaluate("window.dispatchEvent(new Event('beforeprint'))")
         printed = views.evaluate("getComputedStyle(document.querySelector('#collection-table-frame')).display")
+        printed_rows = views.locator("#rows .rowmore").count()
+        views.evaluate("window.dispatchEvent(new Event('afterprint'))")
         views.emulate_media(media="screen")
-        check("printing from another view still prints the list", printed != "none", printed)
+        check("printing another view builds and then clears the filtered list",
+              printed != "none" and printed_rows > 0 and views.locator("#rows .rowmore").count() == 0,
+              f"{printed}, {printed_rows} rows in print")
         views.close()
 
         # --- UI audit phase 6 (#1304): identity, latest owner photo, designed placeholders ---
