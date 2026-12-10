@@ -1748,6 +1748,9 @@ def main() -> int:
         print("[ok ] collection return navigation and legacy gallery redirect")
         check_card_pages(browser, origin)
         print("[ok ] card detail pages, own previews and per-print social links")
+        from test_cross_surface import check_cross_surface
+        check_cross_surface(browser, origin)
+        print("[ok ] evidence fixture agrees across collector JSON, SQLite and public views")
         browser.close()
         shutil.rmtree(scratch, ignore_errors=True)
 
