@@ -558,6 +558,14 @@ def check_proxies(browser, origin):
     check("a printed card without its own image still names its edition",
           "NO OWN IMAGE" in label.text_content() and "1st Edition" in label.locator(".proxy-info").text_content())
     page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    page.click("#proxy-clear")
+    promo_id = "item-b6fdf806-2265-5097-b3c1-2614e7bf805a"  # PRE 076, German, stamped render beside its set logo
+    page.check(f'.proxy-choice input[value="{promo_id}"]')
+    page.click("#proxy-print")
+    page.wait_for_function("document.body.classList.contains('proxy-printing')")
+    note = page.locator(".proxy-card .proxy-info small").text_content()
+    check("a render stamp already named by a marking prints once", note.strip() == "Prismatic Evolutions", note)
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
     page.close()
 
 

@@ -893,7 +893,14 @@
       ${row.proxyImage?.source === "preview" ? "<strong>LOW RES</strong>" : ""}
       <strong>${escapeHTML(codeAndNumber(row))}</strong></div>
       <div>${escapeHTML(meta.join(" · "))}</div>
-      <small>${row.proxyImage?.stamp ? `<b>${escapeHTML(row.proxyImage.stamp)}</b> ` : ""}${escapeHTML(row.markings.join(" · "))}</small></div>`;
+      <small>${proxyStamp(row) ? `<b>${escapeHTML(proxyStamp(row))}</b> ` : ""}${escapeHTML(row.markings.join(" · "))}</small></div>`;
+  }
+
+  // A render's stamp, unless a marking already names it ("Prismatic Evolutions stamp" beside the
+  // "Prismatic Evolutions" set logo).
+  function proxyStamp(row) {
+    const stamp = row.proxyImage?.stamp || "";
+    return row.markings.some((text) => text && stamp.toLowerCase().includes(text.toLowerCase())) ? "" : stamp;
   }
 
   function proxyCardHTML(row, x, y) {
