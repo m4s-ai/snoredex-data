@@ -56,6 +56,20 @@ Open <http://localhost:8000/>. After changing source data, run `python scripts/r
 and validate the generated files. For installation, browser tests and the final pre-push history
 audit, see [commands](AGENTS.md#commands).
 
+### Working copies
+
+The full history is large. Keep one full checkout and add parallel work as `git worktree add`, which
+shares its objects. For reading code, data or documents, a partial sparse clone is enough:
+
+```console
+git clone --filter=blob:none --no-checkout --single-branch --no-tags https://github.com/m4s-ai/snoredex-data.git
+git -C snoredex-data sparse-checkout set --no-cone /data/ /scripts/ /site/ /templates/ /.agents/ /.github/ "/*.md" /verification/photo_inbox/
+git -C snoredex-data checkout main
+```
+
+It is for reading only: `check.py`, `regen.py`, the photo inbox and the history audit need the full
+tree. Widen it with `git sparse-checkout disable`.
+
 ### Local CardCorpus comparison
 
 Serve the repository and open <http://localhost:8000/comparison.html> to compare active catalogue
@@ -72,6 +86,14 @@ catalogue may lag behind. Its footer identifies the deployment commit and time f
 `collector_deployment.json`. Site redesigns increment `SITE_VERSION` in `scripts/build.py` and
 the corresponding publish is tagged `v<N>`. The collector contract carries its own
 `schemaVersion`. The publisher stamps script and stylesheet URLs with a content digest.
+
+Applications, dashboards and other consumers read the published files, not the repository:
+<https://snoredex.app/collector_catalogue.json>, <https://snoredex.app/snoredex.sqlite> and
+<https://snoredex.app/snoredex-tracker-template.sqlite>, served with
+`Access-Control-Allow-Origin: *`. Their freshness is the last approved publication.
+<https://snoredex.app/collector_deployment.json> names its commit, time and catalogue fingerprint.
+A consumer of more than one file checks that their fingerprints match and keeps its last matching
+set while a CDN serves a mix (owner decision, 2026-12-10, #1416).
 
 ## Licence and authorship
 

@@ -129,6 +129,8 @@ head needs a new audit. Unpublished local branches are outside that candidate au
 the history audit is in [the development workflow](verification/DEVELOPMENT-WORKFLOW.md#publication-history-audit-in-ci).
 
 Serve the site locally with `python -m http.server 8000`, then open <http://localhost:8000/>.
+Start parallel work as a worktree of a full checkout, and read-only research in a partial sparse
+clone ([working copies](README.md#working-copies)).
 
 ## Conventions
 
