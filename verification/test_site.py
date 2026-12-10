@@ -26,7 +26,7 @@ from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 from threading import Thread
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -590,6 +590,31 @@ def check_proxy_recovery(browser, origin):
     }).map(box => box.closest('.proxy-card').dataset.printing)""")
     check("required proxy text fits the info box across the catalogue", not overflow, str(overflow))
     page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    page.close()
+
+
+def check_localized_search(browser, origin):
+    page = browser.new_page(viewport={"width": 393, "height": 852})
+    cases = (
+        ("Relaxo 33/95", "CL", "German", "Relaxo", "33/95"),
+        ("カビゴン", "sv2a", "Japanese", "カビゴン", None),
+        ("Snorlax", "CL", "English", None, None),
+    )
+    for query, set_code, language, local_name, number in cases:
+        for view, selector in (("list", "#rows .rowmore"), ("grid", ".view-tile"),
+                               ("matrix", ".matrix .matrix-hit")):
+            url = urlencode({"q": query, "view": view, "setCode": set_code, "language": language})
+            page.goto(f"{origin}/index.html?{url}")
+            assert page.locator(selector).count(), (query, view)
+            rows = page.evaluate("""() => {
+              const data = new Map(JSON.parse(document.querySelector('#data-rows').textContent)
+                .map(row => [row.rowId, row]));
+              return [...document.querySelectorAll('#rows .rowmore')].map(button => data.get(button.dataset.rowId));
+            }""")
+            assert rows and all(row["languageLabel"] == language and row["setGroup"] == set_code
+                                and (not number or row["number"] == number) for row in rows), (query, view)
+            if local_name:
+                assert all(local_name.lower() in row["search"] for row in rows), (query, view)
     page.close()
 
 
@@ -1748,6 +1773,8 @@ def main() -> int:
         print("[ok ] collection return navigation and legacy gallery redirect")
         check_card_pages(browser, origin)
         print("[ok ] card detail pages, own previews and per-print social links")
+        check_localized_search(browser, origin)
+        print("[ok ] Western and Japanese names, canonical name, set/language/number in list, grid and matrix")
         browser.close()
         shutil.rmtree(scratch, ignore_errors=True)
 
