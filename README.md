@@ -22,8 +22,10 @@ when one is available.
 Open **Proxies** to select printings for a binder. Standard proxies print nine per A4 or US Letter
 sheet, with their own gallery image, a marked low-resolution preview, or a text placeholder.
 Use **Print proxies**, match the paper in the dialog, choose **Actual size** or **100%**, and
-measure the 50 mm line. Jumbo proxies use separate sheets, one card per sheet. Their provisional
-146 × 203 mm size is marked on each sheet. [Jumbo measurements](https://github.com/m4s-ai/snoredex-data/issues/1369)
+measure the 50 mm line. Jumbo proxies use separate sheets, one card per sheet and one series per
+size, with the size marked on each sheet. SM05 prints at 144 × 201 mm and PRE 076 at 134 × 188 mm,
+as measured on German cards. Unmeasured jumbos print at the SM05 size, marked provisional.
+[Jumbo measurements](verification/evidence/issue-1369-jumbo-measurements-20261210/README.md)
 
 The catalogue covers documented physical releases. A marketplace language filter is a starting
 point for research. For example, the Spanish KSS 26 was digital-only. An unlisted printing or a

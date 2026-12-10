@@ -633,10 +633,15 @@
     letter: { css: "letter", width: 215.9, height: 279.4, gapY: 1.35 },
   };
   const PROXY_SIZES = {
-    standard: { width: 63, height: 88, columns: 3, rows: 3, gapX: 3 },
-    // Provisional layout dimensions, pending original measurements in #1369.
-    jumbo: { width: 146, height: 203, columns: 1, rows: 1, gapX: 0, provisional: true },
+    standard: { width: 63, height: 88, columns: 3, rows: 3, gapX: 3, label: "standard" },
+    // Jumbo families measured on the owner's German cards (#1369, 2026-12-10). Other languages of the
+    // same product share the size until a copy of their own is measured.
+    "jumbo-sm05": { width: 144, height: 201, columns: 1, rows: 1, gapX: 0, label: "jumbo SM05", measured: "German card" },
+    "jumbo-pre076": { width: 134, height: 188, columns: 1, rows: 1, gapX: 0, label: "jumbo PRE 076", measured: "German card" },
+    // Jumbo families still unmeasured in #1369 print at the SM05 size until measured (owner, 2026-12-10).
+    jumbo: { width: 144, height: 201, columns: 1, rows: 1, gapX: 0, label: "jumbo", provisional: true },
   };
+  const JUMBO_FAMILIES = { "SM|05": "jumbo-sm05", "PRE|076": "jumbo-pre076" };
   const proxySelection = new Set();
   let proxyPaper = "a4";
   let proxyRows = [];
@@ -816,15 +821,17 @@
 
   const selectedProxies = () => proxyRows.filter((row) => proxySelection.has(row.rowId));
   const proxyCapacity = (size) => size.columns * size.rows;
-  const proxySize = (row) => Object.hasOwn(PROXY_SIZES, row.sizes[0]) ? PROXY_SIZES[row.sizes[0]] : undefined;
+  const proxyFormat = (row) => row.sizes[0] === "jumbo"
+    ? JUMBO_FAMILIES[`${row.setCode}|${row.number}`] ?? "jumbo" : row.sizes[0];
+  const proxySize = (row) => Object.hasOwn(PROXY_SIZES, proxyFormat(row)) ? PROXY_SIZES[proxyFormat(row)] : undefined;
   const proxyDimensions = ({ width, height }) => `${width} × ${height} mm`;
 
   function proxySelectionStatus(box) {
     const selected = selectedProxies();
     const pending = selected.filter((row) => !proxySize(row)).length;
     const series = Object.entries(PROXY_SIZES).map(([format, size]) => {
-      const count = selected.filter((row) => row.sizes[0] === format).length;
-      return count ? `${Math.ceil(count / proxyCapacity(size))} ${format} sheets` : "";
+      const count = selected.filter((row) => proxyFormat(row) === format).length;
+      return count ? `${Math.ceil(count / proxyCapacity(size))} ${size.label} sheets` : "";
     });
     const missing = selected.filter((row) => !row.proxyImage).length;
     const low = selected.filter((row) => row.proxyImage?.source === "preview").length;
@@ -847,7 +854,9 @@
     const title = [codeAndNumber(row), row.name, row.languageLabel, category(row), ...printingWords(row)]
       .filter(Boolean).join(" · ");
     const size = proxySize(row);
-    const format = size?.provisional ? `Jumbo · provisional ${proxyDimensions(size)}` : size ? "" : "Print size unavailable";
+    const format = size?.provisional ? `Jumbo · provisional ${proxyDimensions(size)}`
+      : size?.measured ? `Jumbo · ${proxyDimensions(size)}, measured on a ${size.measured}`
+      : size ? "" : "Print size unavailable";
     const detail = [picture, format].filter(Boolean);
     return `<label class="proxy-choice"><input type="checkbox" value="${escapeHTML(row.rowId)}"
       ${proxySelection.has(row.rowId) ? "checked" : ""}><span>${escapeHTML(title)}
@@ -910,8 +919,8 @@
     const calibration = line(0, 0, 50, 0) + Array.from({ length: 6 }, (_, n) => line(n * 10, 0, n * 10, 1.5)).join("");
     const placement = top >= 10 ? `translate(${(paper.width - 50) / 2} ${bottom + 7})`
       : `translate(${paper.width - 4.5} ${(paper.height - 50) / 2}) rotate(90)`;
-    const note = size.provisional ? `<text class="proxy-size-note" x="${paper.width / 2}" y="${bottom + 17}"
-      text-anchor="middle">Jumbo · ${proxyDimensions(size)} (provisional)</text>` : "";
+    const note = size.provisional || size.measured ? `<text class="proxy-size-note" x="${paper.width / 2}" y="${bottom + 17}"
+      text-anchor="middle">Jumbo · ${proxyDimensions(size)} (${size.provisional ? "provisional" : "measured"})</text>` : "";
     return `<svg class="proxy-marks" aria-hidden="true" viewBox="0 0 ${paper.width} ${paper.height}">
       ${cuts.join("")}<g transform="${placement}">${calibration}
       <text x="25" y="4.5" text-anchor="middle">50 mm at 100%</text></g>${note}</svg>`;
@@ -962,8 +971,10 @@
     const message = $(".proxy-message", box);
     message.textContent = "Preparing print images…";
     output.innerHTML = Object.entries(PROXY_SIZES).map(([format, size]) =>
-      proxySheets(selected.filter((row) => row.sizes[0] === format), paper, format, size)).join("");
+      proxySheets(selected.filter((row) => proxyFormat(row) === format), paper, format, size)).join("");
+    const title = document.title;
     const finish = () => {
+      document.title = title;
       output.replaceChildren();
       $("#proxy-page").textContent = "";
       document.body.classList.remove("proxy-printing");
@@ -988,6 +999,8 @@
       const failures = output.querySelector(".proxy-placeholder[data-load-error]:not([hidden])");
       message.textContent = failures ? "Some images could not load and will print as marked placeholders." : "";
       window.addEventListener("afterprint", finish, { once: true });
+      // "Save as PDF" in Chromium browsers and macOS proposes the document title as the file name.
+      document.title = `Snoredex proxies ${paper.css} ${new Date().toLocaleDateString("sv-SE")}`;
       window.print();
     } catch {
       window.removeEventListener("afterprint", finish);
@@ -1414,7 +1427,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "snoredex-collection-" + new Date().toISOString().slice(0, 10) + ".tsv";
+      link.download = "snoredex-collection-" + new Date().toLocaleDateString("sv-SE") + ".tsv";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
