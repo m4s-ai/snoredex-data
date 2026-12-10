@@ -293,10 +293,13 @@ class Runner:
     """One run at a time, in order; the page and the nightly round only queue job ids."""
 
     def __init__(self, root, github, key=None, urls=(DATA_URL, PHOTOS_URL), sleep=time.sleep, poll=30,
-                 patience=timedelta(minutes=45), grace=GRACE, public_wait=timedelta(minutes=15)):
+                 patience=timedelta(minutes=45), grace=GRACE, public_wait=timedelta(minutes=15), photos_reference=None):
         self.root, self.github, self.sleep, self.poll, self.patience = Path(root), github, sleep, poll, patience
         self.grace, self.public_wait, self.later = grace, public_wait, later
         self.urls = urls
+        # the inbox's own photo-archive checkout: a fresh photos clone borrows its objects instead of
+        # holding a second copy of every original (2026-12-10)
+        self.references = (None, photos_reference)
         self.data, self.photos = self.root / WORK / "snoredex-data", self.root / WORK / "snoredex-photos"
         self.env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_ASKPASS=str(self.root / WORK / "askpass.sh"),
                         **IDENTITY)
@@ -489,10 +492,11 @@ class Runner:
         askpass.parent.mkdir(parents=True, exist_ok=True)
         askpass.write_text(ASKPASS, encoding="utf-8", newline="\n")
         askpass.chmod(0o700)
-        for url, path in zip(self.urls, (self.data, self.photos)):
+        for url, path, reference in zip(self.urls, (self.data, self.photos), self.references):
             if not (path / ".git").is_dir():
                 path.parent.mkdir(parents=True, exist_ok=True)
-                self.git(path.parent, "clone", "-q", url, path.name)
+                borrow = ["--reference-if-able", str(reference)] if reference else []
+                self.git(path.parent, "clone", "-q", *borrow, url, path.name)
             self.git(path, "fetch", "-q", "--prune", "origin")  # origin/<branch> is what the remote holds now
             self.git(path, "checkout", "-q", "-f", "-B", "main", "origin/main")
             self.git(path, "clean", "-q", "-fd")

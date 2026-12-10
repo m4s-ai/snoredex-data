@@ -947,7 +947,8 @@ def main():
     try:
         app = create_app(args.data_dir, args.repo, photos=args.photos,
                          uploader=posting.Uploader(args.uploader, key) if args.uploader else None,
-                         runner=intake_runner.Runner(args.data_dir, intake_runner.GitHub(token), deploy_key)
+                         runner=intake_runner.Runner(args.data_dir, intake_runner.GitHub(token), deploy_key,
+                                                     photos_reference=args.photos)
                          if token and deploy_key else None)
     except (ValueError, OSError) as error:
         parser.error(str(error))

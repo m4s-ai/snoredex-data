@@ -820,6 +820,24 @@ def git_outage():
     assert {line: bool(runner.UNREACHABLE.search(line)) for line in words} == words, "a refusal is no outage"
 
 
+def photos_borrow_objects():
+    """2026-12-10: the runner's fresh photos clone borrows the objects of the inbox's own archive checkout;
+    the data clone keeps all of its own, which the history audit reads; a missing checkout is no reason not to clone."""
+    with TemporaryDirectory() as temp:
+        _, data, photos = setup(temp)
+        for reference, borrowed in ((Path(temp) / "photos-seed", True), (Path(temp) / "gone", False), (None, False)):
+            root = Path(temp) / f"runner-{borrowed}-{reference is None}"
+            run = runner.Runner(root, None, urls=(data, photos), photos_reference=reference)
+            run.prepare()
+            alternates = lambda path: path / ".git/objects/info/alternates"
+            assert not alternates(run.data).exists(), "the data clone keeps its own history"
+            assert alternates(run.photos).exists() == borrowed, reference
+            if borrowed:
+                lines = alternates(run.photos).read_text(encoding="utf-8").split()
+                assert [Path(line).resolve() for line in lines] == [(reference / ".git/objects").resolve()], lines
+            assert (run.photos / "README.md").is_file()
+
+
 def archive_outage_in_intake():
     """2026-12-10: intake.py refuses a failed git call with exit 2 like a photo it cannot file. The photo
     archive out of reach is an outage the nightly batch retries; a refusal of the photo stays one."""
@@ -1052,6 +1070,7 @@ def main():
     waits_out_unseen()
     git_outage()
     archive_outage_in_intake()
+    photos_borrow_objects()
     unseen_to_the_end()
     github_client()
     required_checks()
