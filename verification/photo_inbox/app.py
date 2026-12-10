@@ -334,15 +334,17 @@ def repository_modules():
             sys.path.append(str(path))
 
 
-def cover(folder, quad):
-    """The post's title image from these corners, as the Instagram exporter makes it."""
+def cover(folder, quad, repo=None):
+    """The post's title image from these corners, as the Instagram exporter makes it; toned towards the
+    printing's render when the catalogue checkout is known."""
     repository_modules()
     from gallery_prepare import render_tone
     from instagram_package import post_image
 
-    root = Path(__file__).resolve().parents[2]
-    rows = json.loads((root / "data/images.json").read_text(encoding="utf-8"))["galleryImages"]
-    target = render_tone(rows, read_job(folder).get("itemId"), root)[0]
+    target = None
+    if repo:
+        rows = json.loads((Path(repo) / "data/images.json").read_text(encoding="utf-8"))["galleryImages"]
+        target = render_tone(rows, read_job(folder).get("itemId"), repo)[0]
     return post_image(source_photo(folder), [tuple(pair) for pair in quad], target)[0]
 
 
@@ -754,7 +756,7 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
             quad = approved_corners(list(zip(values[::2], values[1::2])), suggested_corners(folder)["size"])
         except ValueError as error:
             return jsonify(error=str(error)), 400
-        return send_file(BytesIO(cover(folder, quad)), mimetype="image/jpeg")
+        return send_file(BytesIO(cover(folder, quad, repo)), mimetype="image/jpeg")
 
     @app.delete("/jobs/<job_id>")
     def delete(job_id):

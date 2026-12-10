@@ -265,7 +265,9 @@ keyword: recorded only from a verified result, kept on the same item, never reus
 `postCorners` holds the approved cover's card corners (four `[x, y]` pairs, clockwise from top left
 in the upright photo), so every machine builds the same draft. `carousel` lists further own photos
 of the same printing in post order, one to nineteen, each with its `specimenId`, an `altText` and,
-when approved, its `postCorners`. `instagramPosts`, `facebookPosts` and `threadsPosts` hold the
+when approved, its `postCorners`. `toneTarget` is the black point, white point and saturation
+(each 0 to 1) that intake toned the gallery face towards, so the cover keeps that tone after the
+render it came from is replaced. `instagramPosts`, `facebookPosts` and `threadsPosts` hold the
 permalinks of published posts, each at most once. `scripts/card_pages.py` validates the file; the
 card pages and the photo inbox read it.
 

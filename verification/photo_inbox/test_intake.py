@@ -17,6 +17,7 @@ from PIL import Image, ImageDraw
 
 from derive import carries_location
 import intake
+import card_pages  # noqa: E402  (intake puts scripts/ on the path)
 from intake import Refused
 import runner
 
@@ -105,7 +106,17 @@ def filing_checks(temp):
     assert source["sources"][0]["providerId"] == "owner-attestation" and source["sources"][0]["source"][
         "sourceRef"] == "specimen:SPEC-9999"
     social = json.loads(files["data/social.json"])
-    assert {"itemId": plain, "specimenId": "SPEC-9999", "instagramPosts": [], "postCorners": CORNERS} in social
+    row = next(r for r in social if r["itemId"] == plain)
+    assert {key: row[key] for key in ("specimenId", "instagramPosts", "postCorners")} == {
+        "specimenId": "SPEC-9999", "instagramPosts": [], "postCorners": CORNERS}
+    assert len(row["toneTarget"]) == 3 and row["toneTarget"] == [round(v, 4) for v in row["toneTarget"]], row
+    card_pages.checked_tone(row["toneTarget"], plain)
+    for bad in ([0.9, 0.1, 0.2], [0, 1], [0, 1.5, 0.2], ["0", 1, 0.2]):
+        try:
+            card_pages.checked_tone(bad, plain)
+        except ValueError:
+            continue
+        raise AssertionError(f"tone target {bad} passed")
     gallery = [g for g in json.loads(files["data/images.json"])["galleryImages"] if g["itemId"] == plain]
     assert len(gallery) == 1 and gallery[0]["recipe"] == "intake-spec-9999", "the owner photo replaces the image"
     widths = [image["width"] for image in gallery[0]["images"]]

@@ -283,7 +283,8 @@ def package(model: dict, specimen_id: str, archive: Path, corners=None, *,
     if corners is None and owner_feed_jpeg is None:
         corners = stored
     caption, alt = post_copy(model, item, short)
-    target = render_tone(model["images"]["galleryImages"], item_id, ROOT)[0]
+    # intake keeps the target it toned the gallery face with: the render it used may be gone since
+    target = (share or {}).get("toneTarget") or render_tone(model["images"]["galleryImages"], item_id, ROOT)[0]
     photo, geometry, feed = draft_photo(original, corners, owner_feed_jpeg, feed_alt, target)
     if feed_alt is not None:
         alt = feed_alt.strip() + "\n"

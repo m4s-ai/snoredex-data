@@ -298,6 +298,7 @@ def changes(data, specimen, job, corners, facts, summary, archive):
 def imaging(data, specimen, item, facts, corners, archive):
     path = f"{PHOTO_DIR}/{specimen}.jpg"
     target, towards = render_tone(data["images"]["galleryImages"], item["itemId"], ROOT)
+    target = tuple(round(value, 4) for value in target)  # as data/social.json keeps it for the cover
     renditions, preview = faces(archive, corners, target)
     record = next(r for r in data["specimens"]["specimens"] if r["specimenId"] == specimen)
     record["inspectedFrom"] += (f" Preview and gallery images are tone-matched to {towards} (black "
@@ -316,7 +317,7 @@ def imaging(data, specimen, item, facts, corners, archive):
     data["printings"]["meta"].update(dataAsOf=today(), siteGenerated=today())
     if not any(r["itemId"] == item["itemId"] for r in data["social"]):
         data["social"].append({"itemId": item["itemId"], "specimenId": specimen, "instagramPosts": [],
-                               "postCorners": corners})
+                               "postCorners": corners, "toneTarget": list(target)})
     files = {f"images/gallery/{sha256(d).hexdigest()}.webp": d for d in renditions.values()}
     files[f"images/previews/{specimen}.png"] = preview
     return {"data/images.json": dump(images), "data/printings.json": dump(data["printings"]),
