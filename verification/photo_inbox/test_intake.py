@@ -241,7 +241,7 @@ def race_checks(temp):
     git(ours, "remote", "set-url", "--push", "origin", str(temp / "missing.git"))  # e.g. no write access
     try:
         intake.reserve(intake.ROOT, ours, b"next photo", intake.sha256(b"next photo").hexdigest(), data)
-    except Refused as error:
+    except intake.Unreached as error:  # exit 3: the runner retries it as an outage
         assert "abgelehnt" in str(error), "a refused push says why, not that another intake was faster"
     else:
         raise AssertionError("a refused push was taken as reserved")

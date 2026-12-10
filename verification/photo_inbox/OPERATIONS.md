@@ -259,8 +259,10 @@ request, and the printing's image and share row stay as they are.
   again. Empty rounds with nothing pending publish nothing.
 - A batch stopped by an outage starts again by itself, twice, 15 minutes apart (owner decision,
   2026-11-30). An outage is GitHub, the network or the site not answering, or answering 404 or 5xx.
-  That includes the photo archive out of reach while `intake.py` files a photo: the photo stays in
-  its batch, which stops as an outage, instead of being excluded as refused. Red CI, a refused photo, a catalogue conflict or a failed public check wait for „Erneut
+  That includes the photo archive refusing or not answering while `intake.py` files a photo (exit 3,
+  or git's own words for an unreachable remote): the photo stays in its batch, which stops as an
+  outage, instead of being excluded as refused. The job keeps one line of the error; the full output
+  of `intake.py` and of a failed gate script goes to the inbox's container log. Red CI, a refused photo, a catalogue conflict or a failed public check wait for „Erneut
   versuchen“. A start by the owner or the nightly round grants the two retries again. A restart of
   the inbox drops a pending retry; the next nightly round takes the batch up.
 

@@ -479,7 +479,9 @@ class Runner:
         done = subprocess.run([sys.executable, script, *args], cwd=self.data, env=self.env,
                               capture_output=True, text=True, timeout=1800)
         if done.returncode:
-            raise RunError(f"{script} schlägt fehl: " + ((done.stdout + done.stderr).strip().splitlines() or ["?"])[-1])
+            output = (done.stdout + done.stderr).strip()
+            print(f"{script}: {output}", file=sys.stderr, flush=True)  # the state keeps one line
+            raise RunError(f"{script} schlägt fehl: " + (output.splitlines() or ["?"])[-1])
 
     def prepare(self):
         """Both clones at origin/main with nothing of an earlier run left; they are the runner's own."""
@@ -518,10 +520,12 @@ class Runner:
                               env=self.env, capture_output=True, text=True, timeout=1800)
         if done.returncode:
             output = (done.stderr or done.stdout).strip()
+            print(f"intake.py {folder.name}: {output}", file=sys.stderr, flush=True)  # the state keeps one line
             lines = output.splitlines()
-            # intake.py refuses a failed git call like a photo it cannot file; the photo archive out of
-            # reach is an outage the nightly batch retries, not a reason to drop the photo (2026-12-10)
-            error = Unseen if UNREACHABLE.search(output) else IntakeRefused if done.returncode == 2 else RunError
+            # exit 3 or an unreachable remote: the photo archive, not the photo, failed; the nightly batch
+            # retries an outage instead of dropping the photo (2026-12-10)
+            outage = done.returncode == 3 or UNREACHABLE.search(output)
+            error = Unseen if outage else IntakeRefused if done.returncode == 2 else RunError
             raise error(lines[-1] if lines else f"intake.py endete mit {done.returncode}")
         filed(state, json.loads(result.read_text(encoding="utf-8")),
               self.git(self.data, "diff", "--name-only", "HEAD~1", "HEAD").splitlines())

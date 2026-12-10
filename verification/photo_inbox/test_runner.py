@@ -828,8 +828,12 @@ def archive_outage_in_intake():
     refused = "Übernahme zurückgestellt: Die Kartenecken sind noch nicht freigegeben."
     with TemporaryDirectory() as temp:
         run = runner.Runner(temp, None)
-        for stderr, code, kind in ((unreachable, 2, runner.Unseen), (refused, 2, runner.IntakeRefused),
-                                   ("Traceback: boom", 1, runner.RunError)):
+        pushed = ("Übernahme zurückgestellt: Der Push ins Fotoarchiv wurde abgelehnt: To github.com:x/photos.git
+"
+                  " ! [remote rejected] main -> main (Internal Server Error)
+error: failed to push some refs")
+        for stderr, code, kind in ((unreachable, 2, runner.Unseen), (pushed, 3, runner.Unseen),
+                                   (refused, 2, runner.IntakeRefused), ("Traceback: boom", 1, runner.RunError)):
             done = subprocess.CompletedProcess([], code, "", stderr)
             with patch.object(runner.Runner, "check_approval"), patch.object(runner.subprocess, "run", return_value=done):
                 try:
