@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1601,
+  "count": 1602,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -34218,6 +34218,33 @@
         ],
         "ownerAttestedAt": "2026-12-09",
         "basis": "The owner assigned this photograph to item-6ae90ce3-3a03-56e4-b828-a5887bece8e9 (printing F0135-P02) in the private photo inbox on 2026-12-09."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1602",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-09, job 02e0ca60f1289f8ad4b3d06acdc4c57ef799e4fb22319ced7f73f43bc95b7b95.",
+      "setCode": "BKT",
+      "number": "118/162",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 8064x6048 stored, Exif orientation 6.",
+      "photograph": "SPEC-1602.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:96f3c116f2994a26d07b11a80ad1889b4b5b173208fa9f15453ed1e99efe1acb",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0018-P02 (English BKT 118/162); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-09",
+      "citedBy": [
+        "F0018-P02"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-09",
+        "basis": "The owner assigned this photograph to item-f4e7bfbb-53b0-5a42-a315-baa903a59025 (printing F0018-P02) in the private photo inbox on 2026-12-09."
       },
       "listingUrl": null
     }
