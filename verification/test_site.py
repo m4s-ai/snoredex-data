@@ -778,7 +778,7 @@ def main() -> int:
               focus_ring["visible"] and contrast_ratio(focus_ring["ring"], focus_ring["band"]) >= 3, str(focus_ring))
         check("the masthead carries the wordmark and links the newest owner photo to its card page",
               (identity["word"] or "").startswith("ZzSnoredex") and (identity["latest"] or "").startswith("card.html?item=")
-              and (identity["photo"] or "").startswith("images/previews/SPEC-"), str(identity))
+              and (identity["photo"] or "").startswith(("images/previews/SPEC-", "images/gallery/")), str(identity))
         gallery_view = browser.new_page()
         gallery_view.goto(origin + "/index.html?view=grid")
         gallery_view.wait_for_selector(".view-tile")

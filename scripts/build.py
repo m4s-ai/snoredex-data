@@ -523,9 +523,14 @@ def table_rows(document: dict, printings: dict, images: dict, evidence: dict, ra
 
 
 def with_stamps(images: dict, rows: list[dict]) -> list[dict]:
-    """A representative render says on its face what it does not show (owner, #1368)."""
+    """A representative render says on its face what it does not show (owner, #1368). A row whose prepared
+    gallery face comes from the same original shows that face instead of the uncropped preview (2026-12-10)."""
     stamps = {row["itemId"]: row["stamp"] for row in images["galleryImages"] if "stamp" in row}
+    faces = {row["itemId"]: row for row in images["galleryImages"]}
     for row in rows:
+        face = faces.get(row["rowId"])
+        if row["image"] and face and Path(face["source"]).stem == Path(row["image"]).stem:
+            row["image"] = face["images"][1]["path"]
         if row["rowId"] in stamps:
             row["imageStamp"] = stamps[row["rowId"]]
     return rows
