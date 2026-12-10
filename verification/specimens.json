@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1602,
+  "count": 1604,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -34248,6 +34248,42 @@
         "basis": "The owner assigned this photograph to item-f4e7bfbb-53b0-5a42-a315-baa903a59025 (printing F0018-P02) in the private photo inbox on 2026-12-09."
       },
       "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1603",
+      "setCode": "RR",
+      "number": "81/111",
+      "variant": "reverse-holo",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original WEBP (1200x1600) from the ended eBay listing's front image, reported in #1399 on 2026-12-10 and fetched directly, retrieved on 2026-12-10; visually inspected at native resolution. No Exif GPS block present; the WebP original converted losslessly to PNG.",
+      "observed": "Read from the face on 2026-12-10: French Ronflex niv.40 BASE PV 100 with Poke-BODY Mauvaises habitudes de dodo, Retournement 20+ and Lourde pression 40+, Illus. Kouki Saitou, 81/111 with the Rising Rivals symbol, (c)2009; rainbow foil across the text box and frame outside the artwork, so the reverse holo. A second listing reuses this photo and is not independent. Language, number and finish match this printing. The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-10",
+      "photograph": "SPEC-1603.png",
+      "photographSha256": "sha256:d36095887bd2f85e1682a61cab2c8a21ded7a1d64bca256e008889acf6812bfa",
+      "photographSource": "https://i.ebayimg.com/images/g/Vm4AAeSwiodqfwZg/s-l1600.webp",
+      "listingUrl": "https://www.ebay.fr/itm/307162474393",
+      "citedBy": [
+        "F0313-P02"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1604",
+      "setCode": "s10a",
+      "number": "058/071",
+      "variant": "holo",
+      "language": "Korean",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original WEBP (900x1200) from the Bunjang listing's first image (served as WebP), reported in #1399 on 2026-12-10 and fetched directly, retrieved on 2026-12-10; visually inspected at native resolution. No Exif GPS block present; the WebP original converted losslessly to PNG.",
+      "observed": "Read from the face on 2026-12-10: Korean 잠만보 (Snorlax) 기본 HP 150 with 걱정없는 지방 and 쿵쾅드르렁 180, Illus. 0313, footer s10a F 058/071 R, (c)2022; vertical holo stripes across the artwork only, so the holo rare. Language, number and finish match this printing. The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-10",
+      "photograph": "SPEC-1604.png",
+      "photographSha256": "sha256:90a0b9caf51851d9f27b5dc687c9644fb95d2fe9ebede0d810242788e0a37c42",
+      "photographSource": "https://media.bunjang.co.kr/product/429511620_1_1788702891.jpg",
+      "listingUrl": "https://m.bunjang.co.kr/products/429511620",
+      "citedBy": [
+        "F0325-P02"
+      ]
     }
   ]
 }
