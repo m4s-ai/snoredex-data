@@ -206,6 +206,11 @@ An individual button run follows these steps:
 
 1. `intake.py` files the job in the run's own clones (`.work/` in the data folder) and hands its
    result over with `--result`. The run then pushes the branch and opens its pull request.
+   The clones persist between runs. A fresh photos clone borrows the objects of the mounted
+   archive checkout (`--reference-if-able`) instead of holding a second copy of every original,
+   so that mount stays in place while the clone exists. The data clone keeps its whole history,
+   because the history audit reads every blob (2026-12-10). A photos clone made before this change
+   keeps its own objects until `.work/snoredex-photos` is deleted.
 2. The pull request is merged at the head the run pushed, once every check main's ruleset requires
    (`gate (ubuntu-latest)`, `gate (windows-latest)`) passed there (#674). Another green check never
    stands in for a required one, and a check still running, required or not, is waited for (#890's
