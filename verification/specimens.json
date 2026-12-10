@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1604,
+  "count": 1608,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -34283,6 +34283,78 @@
       "listingUrl": "https://m.bunjang.co.kr/products/429511620",
       "citedBy": [
         "F0325-P02"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1605",
+      "setCode": "FST",
+      "number": "206/264",
+      "variant": "non-holo",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG (1154x1600) from the eBay listing's photo, fetched directly on 2026-12-10 and visually inspected at native resolution. No Exif GPS block present; the original bytes are filed unchanged.",
+      "observed": "French Ronflex BASE PV 160 with the attack Gros Impact 80, Illus. Oswaldo KATO, 206/264, (c)2021; the surface is flat with no foil over the artwork or the frame, so the non-holo rare. Language and number match this printing. The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-10",
+      "photograph": "SPEC-1605.jpg",
+      "photographSha256": "sha256:34844ad45d755fb54502364c6f0e74ddb0d3b93850cb55b9dcd66a81e3e0ff95",
+      "photographSource": "https://i.ebayimg.com/images/g/fr4AAeSwyWVomK7Z/s-l1600.jpg",
+      "listingUrl": "https://www.ebay.fr/itm/267737700931",
+      "citedBy": [
+        "F0127-P01"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1606",
+      "setCode": "FCO",
+      "number": "77/124",
+      "variant": "reverse-holo",
+      "language": "German",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG (1200x1600) from the eBay listing's photo, fetched directly on 2026-12-10 and visually inspected at native resolution. No Exif GPS block present; the original bytes are filed unchanged.",
+      "observed": "German Relaxo BASIS KP 140 with Herumwaelzen 30+ and Verzehrer 50, Illus. Tomokazu Komiya, 77/124, (c)2016; a sparkled foil covers the card body outside the artwork, so the reverse holo. Language, number and finish match this printing. The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-10",
+      "photograph": "SPEC-1606.jpg",
+      "photographSha256": "sha256:25c15582317deaaa9f3480a843968c9191dced8afd3a33a0c0a13b843eff7de9",
+      "photographSource": "https://i.ebayimg.com/images/g/ymoAAeSw-~tqO3iI/s-l1600.jpg",
+      "listingUrl": "https://www.ebay.de/itm/366516983505",
+      "citedBy": [
+        "F0110-P02"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1607",
+      "setCode": "CRZ",
+      "number": "109/159",
+      "variant": "reverse-holo",
+      "language": "German",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG (985x1372) from the eBay listing's photo, fetched directly on 2026-12-10 and visually inspected at native resolution. No Exif GPS block present; the original bytes are filed unchanged.",
+      "observed": "German Relaxo BASIS KP 160 with Schwerer Einschlag 80, Illus. Asako Ito, 109/159, (c)2023; the Crown Zenith reverse pattern of stars and chevrons covers the text box and frame outside the artwork, so the reverse holo, as the seller also states. Language, number and finish match this printing. The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-10",
+      "photograph": "SPEC-1607.jpg",
+      "photographSha256": "sha256:7a7f81024163ac67d00c97d7e825b621506a427478572eb21bc736bb3197dd89",
+      "photographSource": "https://i.ebayimg.com/images/g/aWoAAeSwfW5rGGcn/s-l1600.jpg",
+      "listingUrl": "https://www.ebay.de/itm/206756023762",
+      "citedBy": [
+        "F0047-P02"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1608",
+      "setCode": "DF",
+      "number": "10/101",
+      "variant": "holo",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original JPEG (1199x1599) from the eBay listing's photo, fetched directly on 2026-12-10 and visually inspected at native resolution. No Exif GPS block present; the original bytes are filed unchanged.",
+      "observed": "Italian Snorlax Delta Specie Delta PV 80 with Poke-BODY Assonnato and Poke-POWER Ciondolare, Illus. Masakazu Fukuda, 10/101, (c)2007. The complete, legible artwork carries no Dragon Frontiers set-logo stamp, which the reverse holo has, so this is the regular holo (METHODOLOGY: a visible mark and its visible absence establish a version), although the seller lists it as reverse. The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-10",
+      "photograph": "SPEC-1608.jpg",
+      "photographSha256": "sha256:9677030247697b2e36813563b6dbe0524969e2c5115eb32851498f87ce92cf37",
+      "photographSource": "https://i.ebayimg.com/images/g/K0kAAeSwrptqW3zI/s-l1600.jpg",
+      "listingUrl": "https://www.ebay.it/itm/318600758523",
+      "citedBy": [
+        "F0087-P01"
       ]
     }
   ]
