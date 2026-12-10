@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1586,
+  "count": 1587,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -33813,6 +33813,33 @@
         ],
         "ownerAttestedAt": "2026-12-09",
         "basis": "The owner assigned this photograph to item-dae29fe3-83eb-5f7d-8406-0ecc1abbbc6e (printing F0628-P01) in the private photo inbox on 2026-12-09."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1587",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-09, job d71a6ca9eb84176a6be5cbed42592c2bf553500ec1eb6a49133ddf0ea5b41812.",
+      "setCode": "XY2",
+      "number": "066/080",
+      "variant": "base",
+      "language": "Korean",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6.",
+      "photograph": "SPEC-1587.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:c4a860062f35a42d4c793b19ce691450664745821bb9fb63e67386fd67b0aa58",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0629-P01 (Korean XY2 066/080); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-09",
+      "citedBy": [
+        "F0629-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-09",
+        "basis": "The owner assigned this photograph to item-dc20e75c-313e-5db5-bbee-01eb36dc0990 (printing F0629-P01) in the private photo inbox on 2026-12-09."
       },
       "listingUrl": null
     }
