@@ -47,9 +47,10 @@ python scripts/build.py --check   # fails if a committed output is stale
 ## Example queries
 
 ```sql
--- Every Japanese printing still to collect, oldest first
+-- Active Japanese catalogue printings, oldest first
 SELECT item_id, card_name, set_code, collector_number, finish, release_date
-FROM app_checklist WHERE language = 'Japanese' AND progress_class = 'current-known'
+FROM app_checklist
+WHERE language = 'Japanese' AND active = 1 AND progress_class = 'current-known'
 ORDER BY release_date;
 
 -- Language claims by application status
@@ -78,6 +79,16 @@ python scripts/collection.py sync                     # after a new catalogue: r
 changes `have`, `wanted`, quantities or notes. A re-keyed item therefore arrives as one retired and
 one new item: its state stays on the retired row, and the new row starts from the seed. A research
 item is tracked but never counted as need.
+
+To list Japanese printings you still need, run this query against your personal tracker:
+
+```sql
+-- Active Japanese printings marked need in the personal tracker
+SELECT item_id, card_name, set_code, collector_number, finish, release_date
+FROM tracker
+WHERE language = 'Japanese' AND active = 1 AND status = 'need'
+ORDER BY release_date;
+```
 
 ## Migrating an old tracker
 

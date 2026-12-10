@@ -662,8 +662,9 @@ STAT_LABELS = (
     ("establishedLanguageClaims", "established legacy language claims"),
     ("languageClaimsNeedingEvidence", "language claims needing evidence"),
     ("adjudicatedNotPrinted", "adjudicated not printed"), ("disputedClaims", "disputed claims"),
-    ("finishUnits", "current-known finish units"), ("confirmedFinishes", "current-known confirmed finishes"),
-    ("checklistItems", "current-known checklist items"), ("evidenceRecords", "distinct sources"),
+    ("finishUnits", "applicable legacy finish units"), ("confirmedFinishUnits", "confirmed legacy finish units"),
+    ("activeItems", "active catalogue items"), ("legacyRows", "historical checklist rows"),
+    ("evidenceRecords", "distinct sources"),
     ("confirmedLegacyPairs", "confirmed legacy card×language pairs"),
 )
 
@@ -723,8 +724,10 @@ def page_counts(document: dict, sets: dict, claims: dict, evidence: dict) -> dic
     return {
         "establishedLanguageClaims": status["exists"], "languageClaimsNeedingEvidence": status["needs-evidence"],
         "adjudicatedNotPrinted": status["not-printed"], "disputedClaims": status["disputed"],
-        "finishUnits": len(units), "confirmedFinishes": sum(u["availabilityStatus"] == "confirmed" for u in units),
-        "checklistItems": document["qualitySummary"]["legacyCompatibility"]["counts"]["legacyRows"],
+        "finishUnits": sum(u["availabilityStatus"] != "not-applicable" for u in units),
+        "confirmedFinishUnits": sum(u["availabilityStatus"] == "confirmed" for u in units),
+        "activeItems": document["qualitySummary"]["counts"]["activeItems"],
+        "legacyRows": document["qualitySummary"]["legacyCompatibility"]["counts"]["legacyRows"],
         "confirmedLegacyPairs": sum(row["applicationStatus"] == "exists" and row["productId"] not in code_cards
                                     and names[row["languageCode"]] in LEGACY_LANGUAGES for row in rows),
         "openLegacyClaims": sum(row["repositoryVerdict"] in ("pending", "needs-manual-review") for row in rows),
