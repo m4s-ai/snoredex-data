@@ -17,6 +17,7 @@ from PIL import Image, ImageDraw
 
 from derive import carries_location
 import intake
+import card_pages  # noqa: E402  (intake puts scripts/ on the path)
 from intake import Refused
 import runner
 
@@ -97,6 +98,7 @@ def filing_checks(temp):
     assert observation["ownerAttestedFields"] == ["identity"] and set(observation) == {
         "ownerAttestedFields", "ownerAttestedAt", "basis"}, "identity only: nothing read, nothing copied"
     assert record["recordedAt"] == observation["ownerAttestedAt"] == "2026-11-25", "the assignment's date"
+    assert "tone-matched to" in record["inspectedFrom"] and "photograph is unchanged" in record["inspectedFrom"]
     assert record["photographSha256"] == f"sha256:{summary['sha256']}" and record["citedBy"] == [
         facts["item"]["sourcePrintingId"]]
     claims = json.loads(files["data/claims.json"])
@@ -104,7 +106,17 @@ def filing_checks(temp):
     assert source["sources"][0]["providerId"] == "owner-attestation" and source["sources"][0]["source"][
         "sourceRef"] == "specimen:SPEC-9999"
     social = json.loads(files["data/social.json"])
-    assert {"itemId": plain, "specimenId": "SPEC-9999", "instagramPosts": [], "postCorners": CORNERS} in social
+    row = next(r for r in social if r["itemId"] == plain)
+    assert {key: row[key] for key in ("specimenId", "instagramPosts", "postCorners")} == {
+        "specimenId": "SPEC-9999", "instagramPosts": [], "postCorners": CORNERS}
+    assert len(row["toneTarget"]) == 3 and row["toneTarget"] == [round(v, 4) for v in row["toneTarget"]], row
+    card_pages.checked_tone(row["toneTarget"], plain)
+    for bad in ([0.9, 0.1, 0.2], [0, 1], [0, 1.5, 0.2], ["0", 1, 0.2]):
+        try:
+            card_pages.checked_tone(bad, plain)
+        except ValueError:
+            continue
+        raise AssertionError(f"tone target {bad} passed")
     gallery = [g for g in json.loads(files["data/images.json"])["galleryImages"] if g["itemId"] == plain]
     assert len(gallery) == 1 and gallery[0]["recipe"] == "intake-spec-9999", "the owner photo replaces the image"
     widths = [image["width"] for image in gallery[0]["images"]]
@@ -357,6 +369,28 @@ def encoder_checks():
         assert image.size == dimensions == (200, 280), "a preview must never enlarge a small original"
 
 
+def tone_checks():
+    """2026-12-10, variant B: a hazy, pale face is stretched to the render's levels and gains saturation;
+    without a target the face is untouched (the gallery-workflow parity above)."""
+    from PIL import Image
+
+    from gallery_prepare import RENDER_TONE, render_tone, tone, tone_target
+
+    hazy = Image.new("RGB", (630, 880), (150, 140, 120))
+    ImageDraw.Draw(hazy).rectangle((100, 100, 530, 500), fill=(200, 170, 110))
+    ImageDraw.Draw(hazy).rectangle((100, 600, 530, 780), fill=(70, 75, 90))
+    before = tone_target(hazy)
+    after = tone_target(tone(hazy, RENDER_TONE))
+    assert after[0] < before[0] and after[1] > before[1], (before, after)
+    assert after[2] > before[2] * 1.1, ("saturation rises", before, after)
+    data = intake.model(intake.ROOT)
+    rendered = next(g["itemId"] for g in data["images"]["galleryImages"] if g.get("mediaKind") == "render")
+    target, towards = render_tone(data["images"]["galleryImages"], rendered, intake.ROOT)
+    assert towards.startswith("the printing's render images/gallery/") and 0 <= target[0] < target[1] <= 1
+    assert render_tone(data["images"]["galleryImages"], "item-none", intake.ROOT) == (RENDER_TONE,
+                                                                 "the median of the gallery's renders")
+
+
 def reproduction_checks(photos):
     """SPEC-1125's committed gallery and preview files, rebuilt from its archive copy and corners."""
     data = intake.model(intake.ROOT)
@@ -393,6 +427,7 @@ def main():
         gate_checks(temp / "gate")
         batch_mode(temp / "batch")
     encoder_checks()
+    tone_checks()
     if photos:
         reproduction_checks(photos)
     print("intake: all checks passed" + ("" if photos else " (without the photo archive)"))

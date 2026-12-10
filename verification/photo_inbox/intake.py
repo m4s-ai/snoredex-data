@@ -33,7 +33,7 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "verification")]
 from card_pages import checked_corners  # noqa: E402
 from check import dump  # noqa: E402
 from derive import derive  # noqa: E402
-from gallery_prepare import extract, png_preview, webp_renditions  # noqa: E402
+from gallery_prepare import extract, png_preview, render_tone, tone, webp_renditions  # noqa: E402
 
 PHOTO_DIR = "verification/specimens"
 ASSET_NAMESPACE = "https://github.com/m4s-ai/snoredex-data/asset/v1/"
@@ -194,8 +194,9 @@ def reserve(root, photos, archive, digest, data, expected=None):
     raise Refused("Das Fotoarchiv hat dreimal eine andere Übernahme zuerst angenommen. Bitte erneut starten.")
 
 
-def faces(archive, corners):
-    """Gallery renditions and preview, exactly as the specimen-intake skill and gallery_prepare make them."""
+def faces(archive, corners, target=None):
+    """Gallery renditions and preview, exactly as the specimen-intake skill and gallery_prepare make them;
+    with a target, the face is toned towards it first."""
     from PIL import Image, ImageOps
 
     with Image.open(io.BytesIO(archive)) as image:
@@ -207,6 +208,8 @@ def faces(archive, corners):
         face, _ = extract(rgb, [tuple(pair) for pair in corners])
     except ValueError as error:
         raise Refused(f"Die Karte ist zu klein oder die Ecken passen nicht: {error}") from error
+    if target:
+        face = tone(face, target)
     # the gallery's own encoder (#680): the same face gives the same bytes as the gallery workflow
     return {size[0]: data for data, size in webp_renditions(face)}, png_preview(face, icc)[0]
 
@@ -277,7 +280,7 @@ def changes(data, specimen, job, corners, facts, summary, archive):
     item, attested = facts["item"], (job.get("describedAt") or job["receivedAt"])[:10]
     data["specimens"]["specimens"].append(specimen_record(specimen, job, facts, summary))
     data["specimens"]["count"] = len(data["specimens"]["specimens"])
-    out = {"verification/specimens.json": json.dumps(data["specimens"], ensure_ascii=False, indent=2) + "\n"}
+    out = {}
     if item.get("sourcePrintingId"):  # a legacy printing: its finish-store row cites the specimen
         row = next(r for r in data["claims"]["finishPrintings"] if r["printingId"] == item["sourcePrintingId"])
         row["sources"].insert(0, citation(specimen, facts, attested))
@@ -287,13 +290,20 @@ def changes(data, specimen, job, corners, facts, summary, archive):
         out["data/printings.json"] = dump(data["printings"])
     kept = owner_image(data, item)
     if not kept:
-        out.update(imaging(data, specimen, item, facts, corners, archive))
+        out.update(imaging(data, specimen, item, facts, corners, archive))  # notes the toning in the record
+    out["verification/specimens.json"] = json.dumps(data["specimens"], ensure_ascii=False, indent=2) + "\n"
     return out, kept
 
 
 def imaging(data, specimen, item, facts, corners, archive):
     path = f"{PHOTO_DIR}/{specimen}.jpg"
-    renditions, preview = faces(archive, corners)
+    target, towards = render_tone(data["images"]["galleryImages"], item["itemId"], ROOT)
+    target = tuple(round(value, 4) for value in target)  # as data/social.json keeps it for the cover
+    renditions, preview = faces(archive, corners, target)
+    record = next(r for r in data["specimens"]["specimens"] if r["specimenId"] == specimen)
+    record["inspectedFrom"] += (f" Preview and gallery images are tone-matched to {towards} (black "
+                                f"{target[0]:.3f}, white {target[1]:.3f}, saturation {target[2]:.3f}); the filed "
+                                "photograph is unchanged.")
     asset_id = f"asset-{uuid.uuid5(uuid.NAMESPACE_URL, ASSET_NAMESPACE + path)}"
     images = data["images"]
     images["assets"] = sorted(images["assets"] + [{
@@ -307,7 +317,7 @@ def imaging(data, specimen, item, facts, corners, archive):
     data["printings"]["meta"].update(dataAsOf=today(), siteGenerated=today())
     if not any(r["itemId"] == item["itemId"] for r in data["social"]):
         data["social"].append({"itemId": item["itemId"], "specimenId": specimen, "instagramPosts": [],
-                               "postCorners": corners})
+                               "postCorners": corners, "toneTarget": list(target)})
     files = {f"images/gallery/{sha256(d).hexdigest()}.webp": d for d in renditions.values()}
     files[f"images/previews/{specimen}.png"] = preview
     return {"data/images.json": dump(images), "data/printings.json": dump(data["printings"]),

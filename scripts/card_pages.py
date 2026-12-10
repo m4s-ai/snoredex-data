@@ -18,7 +18,7 @@ PLATFORM_URLS = {"instagramPosts": re.compile(r"https://www\.instagram\.com/(?:p
                  "threadsPosts": re.compile(r"https://www\.threads\.(?:net|com)/@[\w.]+/post/[\w-]+/?", re.ASCII)}
 SHORT_ALIAS = re.compile(r"[a-zA-Z0-9-]+")
 SPECIMEN_ID = re.compile(r"SPEC-[0-9]{4,8}")
-SOCIAL_FIELDS = {"itemId", "specimenId", "shortAlias", "postCorners", "carousel", *PLATFORM_URLS}
+SOCIAL_FIELDS = {"itemId", "specimenId", "shortAlias", "postCorners", "carousel", "toneTarget", *PLATFORM_URLS}
 
 
 def checked_posts(links, used: set, pattern: re.Pattern) -> None:
@@ -65,6 +65,15 @@ def checked_corners(corners, item_id: str) -> None:
         raise ValueError(f"Invalid post corners: {item_id}")
 
 
+def checked_tone(target, item_id: str) -> None:
+    """The cover's tone target as intake chose it: black point, white point and saturation, each 0 to 1."""
+    if target is None:
+        return
+    if not (isinstance(target, list) and len(target) == 3 and all(
+            type(v) in (int, float) and 0 <= v <= 1 for v in target) and target[0] < target[1]):
+        raise ValueError(f"Invalid tone target: {item_id}")
+
+
 def read_social(root: Path) -> dict:
     rows = json.loads((root / SOCIAL_FILE).read_text(encoding="utf-8"))
     items, aliases, posts = {}, set(), set()
@@ -75,6 +84,7 @@ def read_social(root: Path) -> dict:
         if not ITEM_ID.fullmatch(item_id) or item_id in items:
             raise ValueError(f"Invalid or duplicate social item: {item_id}")
         checked_corners(row.get("postCorners"), item_id)
+        checked_tone(row.get("toneTarget"), item_id)
         checked_carousel(row.get("carousel"), item_id)
         for field, pattern in PLATFORM_URLS.items():
             checked_posts(row.get(field, []), posts, pattern)

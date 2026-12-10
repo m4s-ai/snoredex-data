@@ -179,7 +179,11 @@ python verification/photo_inbox/intake.py I:\<job> --photos <photo checkout> [--
 - Preview and gallery images come from the approved corners, with the gallery workflow's own encoder
   (`gallery_prepare.webp_renditions` and `png_preview`, #680): WebP at 240, 480 and up to 1200 px
   and a 360 px PNG preview carrying the source's ICC profile, so the same face gives the same bytes
-  on both paths. They replace the item's image unless that already is an owner photograph, which the
+  on both paths. Before encoding, intake tones the face towards the printing's render, or the
+  gallery's median render when it has none (owner decision 2026-12-10, variant B): levels stretched
+  to the render's black and white point, saturation raised by 1.15 to 1.6, a light unsharp mask
+  against haze; brightness stays the photo's, since a render has no foil. The specimen record names
+  the target; the filed photograph is never altered. The Instagram cover is toned the same way. They replace the item's image unless that already is an owner photograph, which the
   item keeps. A new share row records the corners as `postCorners`. A photo of a printing that keeps
   its owner photograph is a further piece of evidence only (owner decision D03, #675): exactly one
   SPEC, no share row, no short link. It becomes a carousel candidate only when the owner picks it
@@ -374,7 +378,7 @@ What each suite covers:
 - `test_intake.py`: a synthetic phone photo (sideways, with GPS) filed for a printing with and one
   without an owner photo, every `check.py` rule on the result, the refusals, an orphaned archive
   copy, two intakes racing for a number, the single gate run with the archive (#677) and one encoder
-  for intake and gallery (#680); with the photo archive, SPEC-1125's gallery and preview files byte
+  for intake and gallery (#680), the render toning; with the photo archive, SPEC-1125's gallery and preview files byte
   for byte.
 - `test_number_check.py`: the misreadings seen in #655 as verdicts, and when the guard stops intake.
 - `test_posting.py`: the uploader client's error messages (#741); it runs in `regen.py`.
