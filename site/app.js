@@ -1000,7 +1000,7 @@
       message.textContent = failures ? "Some images could not load and will print as marked placeholders." : "";
       window.addEventListener("afterprint", finish, { once: true });
       // "Save as PDF" in Chromium browsers and macOS proposes the document title as the file name.
-      document.title = `Snoredex proxies ${paper.css} ${new Date().toISOString().slice(0, 10)}`;
+      document.title = `Snoredex proxies ${paper.css} ${new Date().toLocaleDateString("sv-SE")}`;
       window.print();
     } catch {
       window.removeEventListener("afterprint", finish);
@@ -1427,7 +1427,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "snoredex-collection-" + new Date().toISOString().slice(0, 10) + ".tsv";
+      link.download = "snoredex-collection-" + new Date().toLocaleDateString("sv-SE") + ".tsv";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
