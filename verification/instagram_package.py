@@ -275,10 +275,11 @@ def carousel_files(model: dict, item_id: str, slides: list, archive: Path, targe
     return files
 
 
-def cover_tone(model: dict, item_id: str, share: dict | None):
+def cover_tone(gallery_rows: list, item_id: str, share: dict | None, root: Path = ROOT):
     """The target intake toned the gallery face with, which it keeps in the share row because the render
-    it used is replaced; else the printing's render, or the gallery's median render."""
-    return (share or {}).get("toneTarget") or render_tone(model["images"]["galleryImages"], item_id, ROOT)[0]
+    it used is replaced; else the printing's render, or the gallery's median render. The exporter and
+    the inbox's cover preview choose it alike."""
+    return (share or {}).get("toneTarget") or render_tone(gallery_rows, item_id, root)[0]
 
 
 def package(model: dict, specimen_id: str, archive: Path, corners=None, *,
@@ -289,7 +290,7 @@ def package(model: dict, specimen_id: str, archive: Path, corners=None, *,
     if corners is None and owner_feed_jpeg is None:
         corners = stored
     caption, alt = post_copy(model, item, short)
-    target = cover_tone(model, item_id, share)
+    target = cover_tone(model["images"]["galleryImages"], item_id, share)
     photo, geometry, feed = draft_photo(original, corners, owner_feed_jpeg, feed_alt, target)
     if feed_alt is not None:
         alt = feed_alt.strip() + "\n"

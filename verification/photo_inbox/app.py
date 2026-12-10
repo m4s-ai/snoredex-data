@@ -338,13 +338,14 @@ def cover(folder, quad, repo=None):
     """The post's title image from these corners, as the Instagram exporter makes it; toned towards the
     printing's render when the catalogue checkout is known."""
     repository_modules()
-    from gallery_prepare import render_tone
-    from instagram_package import post_image
+    from card_pages import read_social
+    from instagram_package import cover_tone, post_image
 
     target = None
     if repo:
+        item_id = read_job(folder).get("itemId")
         rows = json.loads((Path(repo) / "data/images.json").read_text(encoding="utf-8"))["galleryImages"]
-        target = render_tone(rows, read_job(folder).get("itemId"), repo)[0]
+        target = cover_tone(rows, item_id, read_social(Path(repo)).get(item_id), Path(repo))
     return post_image(source_photo(folder), [tuple(pair) for pair in quad], target)[0]
 
 
