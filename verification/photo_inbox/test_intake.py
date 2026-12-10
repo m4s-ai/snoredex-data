@@ -97,6 +97,7 @@ def filing_checks(temp):
     assert observation["ownerAttestedFields"] == ["identity"] and set(observation) == {
         "ownerAttestedFields", "ownerAttestedAt", "basis"}, "identity only: nothing read, nothing copied"
     assert record["recordedAt"] == observation["ownerAttestedAt"] == "2026-11-25", "the assignment's date"
+    assert "tone-matched to" in record["inspectedFrom"] and "photograph is unchanged" in record["inspectedFrom"]
     assert record["photographSha256"] == f"sha256:{summary['sha256']}" and record["citedBy"] == [
         facts["item"]["sourcePrintingId"]]
     claims = json.loads(files["data/claims.json"])
@@ -357,6 +358,26 @@ def encoder_checks():
         assert image.size == dimensions == (200, 280), "a preview must never enlarge a small original"
 
 
+def tone_checks():
+    """2026-12-10, variant B: a hazy, pale face is stretched to the render's levels and gains saturation;
+    without a target the face is untouched (the gallery-workflow parity above)."""
+    from PIL import Image
+
+    hazy = Image.new("RGB", (630, 880), (150, 140, 120))
+    ImageDraw.Draw(hazy).rectangle((100, 100, 530, 500), fill=(200, 170, 110))
+    ImageDraw.Draw(hazy).rectangle((100, 600, 530, 780), fill=(70, 75, 90))
+    before = intake.tone_target(hazy)
+    after = intake.tone_target(intake.tone(hazy, intake.RENDER_TONE))
+    assert after[0] < before[0] and after[1] > before[1], (before, after)
+    assert after[2] > before[2] * 1.1, ("saturation rises", before, after)
+    data = intake.model(intake.ROOT)
+    rendered = next(g["itemId"] for g in data["images"]["galleryImages"] if g.get("mediaKind") == "render")
+    target, towards = intake.render_tone(data, {"itemId": rendered})
+    assert towards.startswith("the printing's render images/gallery/") and 0 <= target[0] < target[1] <= 1
+    assert intake.render_tone(data, {"itemId": "item-none"}) == (intake.RENDER_TONE,
+                                                                 "the median of the gallery's renders")
+
+
 def reproduction_checks(photos):
     """SPEC-1125's committed gallery and preview files, rebuilt from its archive copy and corners."""
     data = intake.model(intake.ROOT)
@@ -393,6 +414,7 @@ def main():
         gate_checks(temp / "gate")
         batch_mode(temp / "batch")
     encoder_checks()
+    tone_checks()
     if photos:
         reproduction_checks(photos)
     print("intake: all checks passed" + ("" if photos else " (without the photo archive)"))
