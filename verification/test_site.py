@@ -593,6 +593,33 @@ def check_proxy_recovery(browser, origin):
     page.close()
 
 
+def check_table_breakpoint(page):
+    measure = """() => {
+      const row = document.querySelector('#rows tr:not(.yearsep)');
+      const scroll = document.querySelector('#collection-table-scroll');
+      const original = scroll.scrollLeft;
+      const overflow = scroll.scrollWidth - scroll.clientWidth;
+      scroll.scrollLeft = overflow;
+      const reachable = scroll.scrollLeft;
+      scroll.scrollLeft = original;
+      return {row: getComputedStyle(row).display,
+        sort: getComputedStyle(document.querySelector('#collection-mobile-sort')).display,
+        body: document.documentElement.scrollWidth - innerWidth, overflow, reachable, tab: scroll.tabIndex};
+    }"""
+    for font in ("site stack", "sans-serif", "monospace"):
+        override = None if font == "site stack" else page.add_style_tag(
+            content=f"body, button, input, select {{font-family: SnoredexMissingFont, {font} !important}}")
+        for width in (479, 480, 481, 482, 500):
+            page.set_viewport_size({"width": width, "height": 800})
+            edge = page.evaluate(measure)
+            table = width > 480
+            layout = edge["row"] == ("table-row" if table else "grid") and (edge["sort"] == "none") == table
+            scroll = edge["overflow"] <= 1 or (table and edge["reachable"] == edge["overflow"] and edge["tab"] >= 0)
+            check(f"table breakpoint at {width}px with {font}", layout and edge["body"] <= 1 and scroll, str(edge))
+        if override:
+            override.evaluate("node => node.remove()")
+
+
 def main() -> int:
     try:
         from playwright.sync_api import sync_playwright
@@ -1442,19 +1469,7 @@ def main() -> int:
         page.set_viewport_size({"width": 1280, "height": 900})
 
         # --- mobile layout ---
-        page.set_viewport_size({"width": 481, "height": 800})
-        page.wait_for_timeout(120)
-        breakpoint_edge = page.evaluate("""() => ({
-          rowDisplay: getComputedStyle(document.querySelector('#rows tr:not(.yearsep)')).display,
-          sortDisplay: getComputedStyle(document.querySelector('#collection-mobile-sort')).display,
-          overflow: document.querySelector('#collection-table-scroll').scrollWidth
-            - document.querySelector('#collection-table-scroll').clientWidth,
-        })""")
-        check("the reduced table remains active above the 480px card breakpoint",
-              breakpoint_edge["rowDisplay"] == "table-row"
-              and breakpoint_edge["sortDisplay"] == "none"
-              # Without the frozen correction column the reduced table fits at 481px (#1304).
-              and breakpoint_edge["overflow"] <= 0, str(breakpoint_edge))
+        check_table_breakpoint(page)
 
         page.set_viewport_size({"width": 320, "height": 700})
         page.wait_for_timeout(120)
