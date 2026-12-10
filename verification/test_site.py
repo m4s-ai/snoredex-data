@@ -606,11 +606,14 @@ def check_localized_search(browser, origin):
             url = urlencode({"q": query, "view": view, "setCode": set_code, "language": language})
             page.goto(f"{origin}/index.html?{url}")
             assert page.locator(selector).count(), (query, view)
-            rows = page.evaluate("""() => {
+            rows = page.evaluate("""(selector) => {
               const data = new Map(JSON.parse(document.querySelector('#data-rows').textContent)
                 .map(row => [row.rowId, row]));
-              return [...document.querySelectorAll('#rows .rowmore')].map(button => data.get(button.dataset.rowId));
-            }""")
+              return [...document.querySelectorAll(selector)].map(result => {
+                const id = result.dataset.rowId || result.dataset.row || new URL(result.href).searchParams.get('item');
+                return data.get(id);
+              });
+            }""", selector)
             assert rows and all(row["languageLabel"] == language and row["setGroup"] == set_code
                                 and (not number or row["number"] == number) for row in rows), (query, view)
             if local_name:
