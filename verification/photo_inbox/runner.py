@@ -517,8 +517,11 @@ class Runner:
                                "--photos", str(self.photos), "--result", str(result), *args], cwd=self.data,
                               env=self.env, capture_output=True, text=True, timeout=1800)
         if done.returncode:
-            lines = (done.stderr or done.stdout).strip().splitlines()
-            error = IntakeRefused if done.returncode == 2 else RunError
+            output = (done.stderr or done.stdout).strip()
+            lines = output.splitlines()
+            # intake.py refuses a failed git call like a photo it cannot file; the photo archive out of
+            # reach is an outage the nightly batch retries, not a reason to drop the photo (2026-12-10)
+            error = Unseen if UNREACHABLE.search(output) else IntakeRefused if done.returncode == 2 else RunError
             raise error(lines[-1] if lines else f"intake.py endete mit {done.returncode}")
         filed(state, json.loads(result.read_text(encoding="utf-8")),
               self.git(self.data, "diff", "--name-only", "HEAD~1", "HEAD").splitlines())
