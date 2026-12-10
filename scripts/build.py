@@ -26,6 +26,7 @@ from urllib.parse import quote, urlencode
 
 sys.dont_write_bytecode = True  # build writes only into --out: no __pycache__ in the checkout
 import collection  # noqa: E402
+from owner_photo import owner_specimen  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -531,6 +532,8 @@ def with_stamps(images: dict, rows: list[dict]) -> list[dict]:
         face = faces.get(row["rowId"])
         if row["image"] and face and Path(face["source"]).stem == Path(row["image"]).stem:
             row["image"] = face["images"][1]["path"]
+            if face["scope"] != "exact-printing":
+                row["imageKind"] = "reference"
         if row["rowId"] in stamps:
             row["imageStamp"] = stamps[row["rowId"]]
     return rows
@@ -737,15 +740,33 @@ def stats_html(stats: list) -> str:
                    for n, k in stats)
 
 
-def owner_photo_items(document: dict, images: dict) -> dict:
-    """Items whose shown image is a photograph of a card the collection owner holds, each with the
-    (recordedAt, specimenId) of that photograph, so the newest one can head the page."""
-    specimens = json.loads(SPECIMENS.read_text(encoding="utf-8"))["specimens"]
-    owned = {SPECIMEN_DIR + row["photograph"]: (row["recordedAt"], row["specimenId"])
-             for row in specimens if row["heldBy"] == "collection owner" and row["photograph"]}
-    shown = {asset["assetId"]: owned[asset["path"]] for asset in images["assets"] if asset["path"] in owned}
-    return {item["itemId"]: shown[item["imageAssetId"]] for item in document["items"]
-            if item["imageAssetId"] in shown}
+def owner_photo_items(rows: list, printings: dict, images: dict, specimens: dict) -> dict:
+    """Map displayed exact owner photos to their item, recording date, specimen ID and archive hash."""
+    model = {"printings": printings, "specimens": specimens}
+    assets = {asset["assetId"]: asset for asset in images["assets"]}
+    items = {item["itemId"]: item for item in printings["printings"]}
+    by_path = {SPECIMEN_DIR + specimen["photograph"]: specimen for specimen in specimens.values()
+               if specimen.get("photograph") and specimen.get("photographedBy") == "collection owner"}
+    shown = {}
+    for row in rows:
+        item_id = row["rowId"]
+        if row["imageKind"] == "exact" and row["image"]:
+            asset = assets.get(items[item_id]["imageAssetId"], {})
+            if photo := credited_photo(model, by_path.get(asset.get("path")), asset, item_id):
+                shown[item_id] = photo
+    return shown
+
+
+def credited_photo(model: dict, specimen: dict | None, asset: dict, item_id: str) -> tuple | None:
+    if not specimen or asset["sha256"] != specimen.get("photographSha256"):
+        return None
+    try:
+        _, printing = owner_specimen(model, specimen["specimenId"])
+    except ValueError:
+        return None
+    if printing["itemId"] == item_id:
+        return specimen["recordedAt"], specimen["specimenId"], asset["sha256"]
+    return None
 
 
 def latest_photo_html(rows: list, owner_items: dict) -> str:
@@ -761,10 +782,12 @@ def latest_photo_html(rows: list, owner_items: dict) -> str:
             f'{html.escape(where)}</span></a>')
 
 
-def headline_stats(rows: list, owner_items: dict) -> list:
-    """The three figures in the page header (owner, 2026-12-02): printings, languages, owner photos."""
+def headline_stats(rows: list, owner_items: dict, specimens: dict) -> list:
+    """Count registered custody and distinct credited photos shown on exact printings."""
     return [(len(rows), "printings"), (len({row["languageLabel"] for row in rows}), "languages"),
-            (sum(row["rowId"] in owner_items for row in rows), "owner photos")]
+            (sum(specimen["heldBy"] == "collection owner" for specimen in specimens.values()),
+             "registered owner-held specimens"),
+            (len({photo[2] for photo in owner_items.values()}), "documented owner photos shown")]
 
 
 def licence_slots() -> dict:
@@ -784,7 +807,7 @@ def open_claims_note(count: int) -> str:
             f"universe, not a count of undiscovered local printings.</li>" if count else "")
 
 
-def index_page(rows: list, meta: dict, counts: dict, owner_items: dict) -> str:
+def index_page(rows: list, meta: dict, counts: dict, owner_items: dict, specimens: dict) -> str:
     generated = meta["siteGenerated"]
     languages = [{"code": code, "name": name} for name, code in LANG_CODE.items()]
     research = [(len(rows), "current confirmed physical printings")] + [(counts[key], label) for key, label in STAT_LABELS]
@@ -792,7 +815,7 @@ def index_page(rows: list, meta: dict, counts: dict, owner_items: dict) -> str:
         if row["rowId"] in owner_items:
             row["imageKind"] = "owner"
     return render(INDEX_TEMPLATE.read_text(encoding="utf-8"), {
-        "header": INDEX_HEADER, "headline": stats_html(headline_stats(rows, owner_items)),
+        "header": INDEX_HEADER, "headline": stats_html(headline_stats(rows, owner_items, specimens)),
         "latest": latest_photo_html(rows, owner_items),
         "site_version": SITE_VERSION, "contract_version": CATALOGUE_META["schemaVersion"],
         "data_as_of": html.escape(meta["dataAsOf"]),
@@ -1001,11 +1024,13 @@ def write_outputs(out: Path) -> str:
     cards, ranks = card_records(document, printings, images)
     rows = table_rows(document, printings, images, evidence, ranks)
     add_proxy_images(rows, printings, images)
+    specimens = {row["specimenId"]: row for row in json.loads(SPECIMENS.read_text(encoding="utf-8"))["specimens"]}
+    owner_items = owner_photo_items(rows, printings_doc, images, specimens)
     # dataAsOf and siteGenerated are stored in data/printings.json meta and bumped by hand with a data change.
     texts = {
         "collector_catalogue.json": json.dumps(document, ensure_ascii=False, indent=2) + "\n",
         "index.html": index_page(rows, printings_doc["meta"],
-                                 page_counts(document, sets, claims, evidence), owner_photo_items(document, images)),
+                                 page_counts(document, sets, claims, evidence), owner_items, specimens),
         "gallery.html": gallery_page(),
     }
     out.mkdir(parents=True, exist_ok=True)

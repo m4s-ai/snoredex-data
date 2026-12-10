@@ -638,8 +638,9 @@ def main() -> int:
                             'https://i.ebayimg.com/x.jpg']).map(([label]) => label).join(' | '),
           edition: document.querySelector('#rows td.col-edition[title="No edition mark"]')?.textContent,
         })""")
-        check("the header names printings, languages and owner photos, and the collection comes first",
-              layout["headline"] == ["printings", "languages", "owner photos"] and layout["collectionFirst"],
+        check("the header distinguishes registered custody from documented photos, and the collection comes first",
+              layout["headline"] == ["printings", "languages", "registered owner-held specimens",
+                                     "documented owner photos shown"] and layout["collectionFirst"],
               str(layout))
         version_line = page.text_content("#site-version") or ""
         check("the footer names the site, contract and data versions",
