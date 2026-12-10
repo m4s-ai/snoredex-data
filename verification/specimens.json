@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1597,
+  "count": 1598,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -34110,6 +34110,33 @@
         ],
         "ownerAttestedAt": "2026-12-09",
         "basis": "The owner assigned this photograph to item-3c9f3740-c118-5fc0-9e61-f93a21de5b20 (printing F0626-P01) in the private photo inbox on 2026-12-09."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1598",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-09, job 13547f51bbc6314b242de64a1422886d31790034f7eaa94395091aa1e83e60aa.",
+      "setCode": "GEN",
+      "number": "58/83",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 8064x6048 stored, Exif orientation 6.",
+      "photograph": "SPEC-1598.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:0cb9dad348bc821849291e997c3e3e7e6d7cf395e19a2c54693b03faec3598dd",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0135-P01 (English GEN 58/83); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-09",
+      "citedBy": [
+        "F0135-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-09",
+        "basis": "The owner assigned this photograph to item-4d8fadc2-a79c-5468-b5aa-c53ef7e07b1c (printing F0135-P01) in the private photo inbox on 2026-12-09."
       },
       "listingUrl": null
     }
