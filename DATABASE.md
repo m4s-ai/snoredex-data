@@ -90,5 +90,7 @@ python scripts/collection.py migrate snoredex-tracker.sqlite
 
 `migrate` maps every old row onto `item_id` through the items' legacy checklist ids, opens the old
 file read-only, and lists every row it could not place. If a row with personal state (have,
-quantity, notes, or a changed `wanted`) cannot be placed, it writes nothing and exits 1, so no
-state is lost silently.
+quantity, notes, or a changed `wanted`) cannot be placed, it writes nothing and exits 1. This
+also applies if a mapped item is missing from the destination tracker or its migrated state
+cannot be verified. For a stale destination tracker, run `python scripts/collection.py sync`
+with the current catalogue and retry migration.
