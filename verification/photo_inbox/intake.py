@@ -46,6 +46,11 @@ class Refused(Exception):
     """The job cannot be filed as it is; the message says why, in the inbox's language."""
 
 
+class Unreached(Refused):
+    """The photo archive refused a push for a reason the photo does not give (exit 3): an outage the
+    nightly batch retries, not a refusal of the photo (2026-12-10, a night batch dropped one so)."""
+
+
 def git(cwd, *args, check=True):
     done = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True)
     if check and done.returncode:
@@ -185,7 +190,7 @@ def reserve(root, photos, archive, digest, data, expected=None):
         git(photos, "reset", "-q", "--hard", "HEAD~1")  # only this run's own commit, not yet pushed
         git(photos, "pull", "-q", "--ff-only")
         if not path.exists():  # nobody took the number: the push failed for another reason
-            raise Refused(f"Der Push ins Fotoarchiv wurde abgelehnt: {pushed.stderr.strip()}")
+            raise Unreached(f"Der Push ins Fotoarchiv wurde abgelehnt: {pushed.stderr.strip()}")
     raise Refused("Das Fotoarchiv hat dreimal eine andere Übernahme zuerst angenommen. Bitte erneut starten.")
 
 
@@ -429,7 +434,7 @@ def main(argv=None):
         print(result["branch"])
     except Refused as error:
         print(f"Übernahme zurückgestellt: {error}", file=sys.stderr)
-        return 2
+        return 3 if isinstance(error, Unreached) else 2
     return 0
 
 

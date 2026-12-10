@@ -820,6 +820,27 @@ def git_outage():
     assert {line: bool(runner.UNREACHABLE.search(line)) for line in words} == words, "a refusal is no outage"
 
 
+def archive_outage_in_intake():
+    """2026-12-10: intake.py refuses a failed git call with exit 2 like a photo it cannot file. The photo
+    archive out of reach is an outage the nightly batch retries; a refusal of the photo stays one."""
+    unreachable = ("Übernahme zurückgestellt: git pull -q --ff-only: fatal: unable to access "
+                   "'https://github.com/x/': Could not resolve host: github.com")
+    refused = "Übernahme zurückgestellt: Die Kartenecken sind noch nicht freigegeben."
+    with TemporaryDirectory() as temp:
+        run = runner.Runner(temp, None)
+        pushed = ("Übernahme zurückgestellt: Der Push ins Fotoarchiv wurde abgelehnt: To github.com:x/photos.git\n"
+                  " ! [remote rejected] main -> main (Internal Server Error)\nerror: failed to push some refs")
+        for stderr, code, kind in ((unreachable, 2, runner.Unseen), (pushed, 3, runner.Unseen),
+                                   (refused, 2, runner.IntakeRefused), ("Traceback: boom", 1, runner.RunError)):
+            done = subprocess.CompletedProcess([], code, "", stderr)
+            with patch.object(runner.Runner, "check_approval"), patch.object(runner.subprocess, "run", return_value=done):
+                try:
+                    run.intake_commit(Path(temp), {})
+                    raise AssertionError("intake.py failed")
+                except runner.RunError as error:
+                    assert type(error) is kind, (stderr, error)
+
+
 def github_client():
     """The real client: the dispatch asks for the run's id and reads it from GitHub's answer; a run is
     found by its title only in a list GitHub gave in full."""
@@ -1030,6 +1051,7 @@ def main():
     one_dispatch()
     waits_out_unseen()
     git_outage()
+    archive_outage_in_intake()
     unseen_to_the_end()
     github_client()
     required_checks()
