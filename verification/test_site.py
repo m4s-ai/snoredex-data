@@ -467,6 +467,9 @@ def check_proxy_pdf(page, paper):
     page.select_option("#proxy-paper", paper)
     page.click("#proxy-print")
     page.wait_for_function("document.body.classList.contains('proxy-printing')")
+    title = page.title()
+    check(f"proxy {paper} print proposes a dated file name",
+          re.fullmatch(rf"Snoredex proxies {'A4' if paper == 'a4' else 'letter'} \d{{4}}-\d{{2}}-\d{{2}}", title), title)
     page.emulate_media(media="print")
     geometry = proxy_card_geometry(page.locator('[data-format="standard"] .proxy-card').first)
     if paper == "a4":
@@ -501,6 +504,7 @@ def check_proxy_pdf(page, paper):
                                               for w, h in boxes), f"{pages} pages, {boxes}")
     page.evaluate("window.dispatchEvent(new Event('afterprint'))")
     page.emulate_media(media="screen")
+    check(f"proxy {paper} print restores the page title", not page.title().startswith("Snoredex proxies"), page.title())
 
 
 def check_proxies(browser, origin):

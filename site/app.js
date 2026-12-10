@@ -972,7 +972,9 @@
     message.textContent = "Preparing print images…";
     output.innerHTML = Object.entries(PROXY_SIZES).map(([format, size]) =>
       proxySheets(selected.filter((row) => proxyFormat(row) === format), paper, format, size)).join("");
+    const title = document.title;
     const finish = () => {
+      document.title = title;
       output.replaceChildren();
       $("#proxy-page").textContent = "";
       document.body.classList.remove("proxy-printing");
@@ -997,6 +999,8 @@
       const failures = output.querySelector(".proxy-placeholder[data-load-error]:not([hidden])");
       message.textContent = failures ? "Some images could not load and will print as marked placeholders." : "";
       window.addEventListener("afterprint", finish, { once: true });
+      // "Save as PDF" in Chromium browsers and macOS proposes the document title as the file name.
+      document.title = `Snoredex proxies ${paper.css} ${new Date().toISOString().slice(0, 10)}`;
       window.print();
     } catch {
       window.removeEventListener("afterprint", finish);
