@@ -124,6 +124,50 @@ guard's tests, starts the inbox against the repository and runs `docker/smoke.py
 smoke test covers the page, the catalogue, suggested corners, a printed number read, and a version
 line naming the commit just built with the accepted tools.
 
+## Private data backup and isolated restore
+
+The collection owner or Homelab operator performs backup and restore. Keep the inbox, its
+read-only SMB share and its backup storage inside the trusted network. Limit access to the owner
+and the operator. Encrypt backups at rest and keep a recoverable copy outside the inbox volume.
+
+Back up the complete private `INBOX_DATA` bind mount, including hidden directories. It holds the
+raw JPEG/DNGs and private metadata, job records and corner approvals, trash, frozen post orders
+and their media in `.posts`, and runner jobs, batch checkpoints and publication reconciliation
+in `.work`. The draft cache can be rebuilt, but the media frozen in existing orders must be kept.
+Keep runner Git worktrees and local branch state. Their alternates can depend on the matching
+photo checkout, so separately record and retain the exact checkout revisions and dependencies.
+Keep the deploy key, uploader credential, intake token and environment configuration through the
+operator's separate configuration and secret backup. Do not copy secret values into the data archive.
+
+1. Wait until externally writing jobs are idle. Stop the inbox and stop other writers to the
+   mount. Record the running image revision, catalogue and photo checkout revisions, and the
+   bind mount UID/GID. With a restrictive umask, take a complete archive into protected storage
+   outside the data mount. On the Linux host, an example is
+   `tar --numeric-owner -cpf "$BACKUP_FILE" -C "$INBOX_DATA" .` while the writers are stopped.
+   Archive symlinks as symlinks. Record a checksum and verify the archive inventory.
+2. Check the checksum before extracting the trusted archive into a new private directory.
+   Compare paths and file bytes against the archive. Verify ownership and modes, including
+   the service UID/GID and read-only owner access to any SMB share. For a drill, put no credentials
+   in the restored environment. Use a disposable service instance with no uploader, runner or
+   scheduler and with network egress blocked. Keep the existing instance and data path separate.
+3. Inspect the restored job list, original bytes, printing and corner approval, frozen posts and
+   intake/nightly checkpoints. Check the restored clones and any Git alternates with the pinned
+   checkouts before relying on them. Compare any partially completed posts, PRs and workflows to
+   the external services before allowing a live replacement to resume writing. Only the operator
+   reconnects the replacement, after checking mounts, permissions and external reconciliation.
+
+Run the fixture drill using the accepted inbox tools:
+
+```console
+python verification/photo_inbox/test_backup_restore.py
+```
+
+It archives and restores a synthetic private tree and verifies all file bytes, the restored job
+listing, approved corners, a failed intake checkpoint with its batch and nightly record, and a
+frozen order plus media. The fixture uses no credentials, disables worker startup, and blocks
+socket connections. Live host permissions, storage retention, Git alternates and remote state
+reconciliation still require the operator's verification.
+
 ## Intake access
 
 The inbox runs as a Docker container on the Homelab with the data folder as a bind mount. Intake
