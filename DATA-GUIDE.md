@@ -21,6 +21,10 @@ Specimen records may name `photographedBy` and its supporting `photographedByBas
 A `photographSource` is a URL or a description in words, never a local filing path; no JSON value
 in `verification/evidence/` is one either.
 The photographer is independent of the card holder (`heldBy`). A missing photographer means unknown.
+The collection header counts registered owner-held specimen IDs and distinct documented owner
+photos shown on their exact printings. The photo count uses the archive SHA-256 to count each
+original once. An owner-photo badge requires documented authorship and a match to the exact
+printing. Representative images keep their reference badge.
 The Instagram workflow requires an explicitly attributed owner photograph, the archived SHA-256
 and a single exact verified printing.
 

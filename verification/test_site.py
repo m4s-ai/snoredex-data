@@ -23,6 +23,7 @@ import shutil
 import sys
 import tempfile
 from contextlib import contextmanager
+from datetime import date
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -621,6 +622,87 @@ def check_proxy_recovery(browser, origin):
     page.close()
 
 
+def check_release_dates(browser, origin):
+    raw = json.loads((ROOT / "data/printings.json").read_text(encoding="utf-8"))["printings"]
+    editions = {row["setEditionId"]: row for row in
+                json.loads((ROOT / "data/sets.json").read_text(encoding="utf-8"))["setEditions"]}
+    items = {row["itemId"]: row for row in CANONICAL_ITEMS}
+    index = INDEX.read_text(encoding="utf-8")
+    pattern = r'(<script[^>]+id="data-rows"[^>]*>)(.*?)(</script>)'
+    rows = {row["rowId"]: row for row in json.loads(re.search(pattern, index, re.S)[2])}
+    cases = {}
+    for item in raw:
+        if item["itemId"] not in items:
+            continue
+        edition = editions[item["setEditionId"]]
+        dated_by = item if "releaseDate" in item else edition
+        state = "inherited" if "releaseDate" not in item else "overridden" if item["releaseDate"] else "unknown"
+        if not edition["releaseDate"] or (state != "unknown" and
+            (dated_by["releaseDatePrecision"] != "day" or dated_by["releaseApproximate"])):
+            continue
+        cases.setdefault(state, (item["itemId"], dated_by["releaseDate"]))
+    assert {"inherited", "overridden"} <= cases.keys()
+    # Keep the explicit-null regression even if the live data no longer has such a row.
+    from build import date_view
+
+    item_id = cases["inherited"][0]
+    cases["unknown"] = (item_id, None)
+    unknown_item = dict(items[item_id], releaseDate=None, releaseDatePrecision=None, releaseApproximate=False)
+    date_sort, date_display, date_status = date_view(unknown_item)
+    page = browser.new_page()
+    for state, (item_id, iso) in cases.items():
+        expected = iso or "Undated"
+        value = date.fromisoformat(iso) if iso else None
+        shown = f"{value.day} {value:%b %Y}" if value else expected
+        row = rows[item_id]
+        if state == "unknown":
+            row = dict(row, dateSort=date_sort, dateDisplay=date_display, dateStatus=date_status)
+            altered = [dict(entry, releaseDate=None, releaseDatePrecision=None, releaseApproximate=False)
+                       if entry["itemId"] == item_id else entry for entry in raw]
+            page.route("**/data/printings.json", lambda route: route.fulfill(json={"printings": altered}))
+        single = re.sub(pattern, lambda m: m[1] + json.dumps([row]) + m[3], index, flags=re.S)
+        page.route("**/index.html?view=*", lambda route: route.fulfill(content_type="text/html", body=single))
+        for view, selector in (("list", "#rows .col-release"), ("grid", ".view-group-head span"),
+                               ("matrix", ".matrix tbody th small")):
+            page.goto(f"{origin}/index.html?view={view}")
+            text = page.locator(selector).first.inner_text()
+            assert expected in text and "9999" not in text, (state, view, text)
+        page.unroute("**/index.html?view=*")
+        page.goto(f"{origin}/card.html?item={item_id}")
+        term = page.locator("#card-facts dt", has_text=re.compile("^Release$"))
+        assert term.locator("xpath=following-sibling::dd[1]").inner_text() == shown, state
+        if state == "unknown":
+            page.unroute("**/data/printings.json")
+    page.close()
+
+
+def check_table_breakpoint(page):
+    measure = """() => {
+      const row = document.querySelector('#rows tr:not(.yearsep)');
+      const scroll = document.querySelector('#collection-table-scroll');
+      const original = scroll.scrollLeft;
+      const overflow = scroll.scrollWidth - scroll.clientWidth;
+      scroll.scrollLeft = overflow;
+      const reachable = scroll.scrollLeft;
+      scroll.scrollLeft = original;
+      return {row: getComputedStyle(row).display,
+        sort: getComputedStyle(document.querySelector('#collection-mobile-sort')).display,
+        body: document.documentElement.scrollWidth - innerWidth, overflow, reachable, tab: scroll.tabIndex};
+    }"""
+    for font in ("site stack", "sans-serif", "monospace"):
+        override = None if font == "site stack" else page.add_style_tag(
+            content=f"body, button, input, select {{font-family: SnoredexMissingFont, {font} !important}}")
+        for width in (479, 480, 481, 482, 500):
+            page.set_viewport_size({"width": width, "height": 800})
+            edge = page.evaluate(measure)
+            table = width > 480
+            layout = edge["row"] == ("table-row" if table else "grid") and (edge["sort"] == "none") == table
+            scroll = edge["overflow"] <= 1 or (table and edge["reachable"] == edge["overflow"] and edge["tab"] >= 0)
+            check(f"table breakpoint at {width}px with {font}", layout and edge["body"] <= 1 and scroll, str(edge))
+        if override:
+            override.evaluate("node => node.remove()")
+
+
 def main() -> int:
     try:
         from playwright.sync_api import sync_playwright
@@ -666,8 +748,9 @@ def main() -> int:
                             'https://i.ebayimg.com/x.jpg']).map(([label]) => label).join(' | '),
           edition: document.querySelector('#rows td.col-edition[title="No edition mark"]')?.textContent,
         })""")
-        check("the header names printings, languages and owner photos, and the collection comes first",
-              layout["headline"] == ["printings", "languages", "owner photos"] and layout["collectionFirst"],
+        check("the header distinguishes registered custody from documented photos, and the collection comes first",
+              layout["headline"] == ["printings", "languages", "registered owner-held specimens",
+                                     "documented owner photos shown"] and layout["collectionFirst"],
               str(layout))
         version_line = page.text_content("#site-version") or ""
         check("the footer names the site, contract and data versions",
@@ -782,10 +865,17 @@ def main() -> int:
         views.wait_for_timeout(150)
         check("grid, binder and matrix keep a sort control above the phone breakpoint",
               views.locator("#collection-mobile-sort").is_visible() and "sort=name" in views.url, views.url[-60:])
+        check("another collection view does not build an inactive list",
+              views.locator("#rows .rowmore").count() == 0)
         views.emulate_media(media="print")
+        views.evaluate("window.dispatchEvent(new Event('beforeprint'))")
         printed = views.evaluate("getComputedStyle(document.querySelector('#collection-table-frame')).display")
+        printed_rows = views.locator("#rows .rowmore").count()
+        views.evaluate("window.dispatchEvent(new Event('afterprint'))")
         views.emulate_media(media="screen")
-        check("printing from another view still prints the list", printed != "none", printed)
+        check("printing another view builds and then clears the filtered list",
+              printed != "none" and printed_rows > 0 and views.locator("#rows .rowmore").count() == 0,
+              f"{printed}, {printed_rows} rows in print")
         views.close()
 
         # --- UI audit phase 6 (#1304): identity, latest owner photo, designed placeholders ---
@@ -1470,19 +1560,7 @@ def main() -> int:
         page.set_viewport_size({"width": 1280, "height": 900})
 
         # --- mobile layout ---
-        page.set_viewport_size({"width": 481, "height": 800})
-        page.wait_for_timeout(120)
-        breakpoint_edge = page.evaluate("""() => ({
-          rowDisplay: getComputedStyle(document.querySelector('#rows tr:not(.yearsep)')).display,
-          sortDisplay: getComputedStyle(document.querySelector('#collection-mobile-sort')).display,
-          overflow: document.querySelector('#collection-table-scroll').scrollWidth
-            - document.querySelector('#collection-table-scroll').clientWidth,
-        })""")
-        check("the reduced table remains active above the 480px card breakpoint",
-              breakpoint_edge["rowDisplay"] == "table-row"
-              and breakpoint_edge["sortDisplay"] == "none"
-              # Without the frozen correction column the reduced table fits at 481px (#1304).
-              and breakpoint_edge["overflow"] <= 0, str(breakpoint_edge))
+        check_table_breakpoint(page)
 
         page.set_viewport_size({"width": 320, "height": 700})
         page.wait_for_timeout(120)
@@ -1776,6 +1854,8 @@ def main() -> int:
         print("[ok ] collection return navigation and legacy gallery redirect")
         check_card_pages(browser, origin)
         print("[ok ] card detail pages, own previews and per-print social links")
+        check_release_dates(browser, origin)
+        print("[ok ] inherited, explicit unknown and overridden release dates across list, grid, matrix and detail")
         browser.close()
         shutil.rmtree(scratch, ignore_errors=True)
 

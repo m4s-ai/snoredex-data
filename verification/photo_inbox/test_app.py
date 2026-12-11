@@ -939,7 +939,36 @@ def overview_checks(root, temp):
     offline = create_app(root, repo, unreachable).test_client().get("/overview").json
     stages = {row["itemId"]: row["stage"] for row in offline["rows"]}
     assert stages[ITEMS["online"]] == "filed" and "nicht lesbar" in offline["siteError"], "an unread site is not online"
+    assert all(row["online"] is None for row in offline["rows"])
+    publication_refresh_checks(repo)
     return repo, filed
+
+
+def publication_refresh_checks(repo):
+    from unittest.mock import patch
+    from overview import Catalogue, SITE_TTL
+
+    original = published("")
+    recovered = {"items": [dict(row, imageAssetId="new-asset")
+                           if row["itemId"] == ITEMS["online"] else row for row in original["items"]]}
+    responses = iter((original, OSError("fixture outage"), recovered))
+
+    def fetch(_):
+        response = next(responses)
+        if isinstance(response, OSError):
+            raise response
+        return response
+
+    catalogue = Catalogue(repo, fetch)
+    with patch("overview.time.monotonic", side_effect=[1, 1, SITE_TTL + 2, SITE_TTL + 2,
+                                                      SITE_TTL + 3, 2 * SITE_TTL + 4, 2 * SITE_TTL + 4]):
+        snapshots = [catalogue.overview([]) for _ in range(4)]
+    states = [{row["itemId"]: (row["stage"], row["online"]) for row in snapshot["rows"]}
+              for snapshot in snapshots]
+    assert [state[ITEMS["online"]] for state in states] == [
+        ("online", True), ("filed", None), ("filed", None), ("filed", False)]
+    assert states[1][ITEMS["posted"]] == ("posted", None)
+    assert [bool(snapshot["siteError"]) for snapshot in snapshots] == [False, True, True, False]
 
 
 def trash_checks(root, client, digest, filed):

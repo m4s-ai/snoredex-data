@@ -572,17 +572,7 @@
     );
   }
 
-  function render() {
-    writeURL();
-    visibleRows = sortRows(ROWS.filter(matches));
-
-    syncSortControls();
-
-    $$("thead th[data-key]").forEach((th) => {
-      th.setAttribute("aria-sort",
-        th.dataset.key === sortKey ? (sortDir > 0 ? "ascending" : "descending") : "none");
-    });
-
+  function renderList() {
     const body = $("#rows");
     if (!visibleRows.length) {
       body.innerHTML = '<tr><td class="empty" colspan="' + DETAIL_SPAN +
@@ -607,6 +597,21 @@
       });
       body.innerHTML = parts.join("");
     }
+  }
+
+  function render() {
+    writeURL();
+    visibleRows = sortRows(ROWS.filter(matches));
+
+    syncSortControls();
+
+    $$("thead th[data-key]").forEach((th) => {
+      th.setAttribute("aria-sort",
+        th.dataset.key === sortKey ? (sortDir > 0 ? "ascending" : "descending") : "none");
+    });
+
+    if (state.view === "list") renderList();
+    else $("#rows").replaceChildren();
 
     $("#count").textContent = "Showing " + visibleRows.length + " of " + ROWS.length + " rows";
     renderChips();
@@ -709,10 +714,15 @@
     return [row.name, [row.setName, row.number].filter(Boolean).join(" "), category(row)].filter(Boolean).join(" · ");
   }
 
+  function groupRelease(members) {
+    const dates = new Set(members.map((row) => row.dateDisplay));
+    return dates.size === 1 ? members[0].dateDisplay : "Dates vary";
+  }
+
   function gridHTML(rows) {
     return cardGroups(rows).map((members) => {
       const row = members[0];
-      const meta = [codeAndNumber(row), row.artist, row.dateSort.slice(0, 4),
+      const meta = [codeAndNumber(row), row.artist, groupRelease(members),
         members.length + (members.length === 1 ? " printing" : " printings")].filter(Boolean).join(" · ");
       return '<section class="view-group"><div class="view-group-head"><h3>' + escapeHTML(groupTitle(row)) +
         "</h3><span>" + escapeHTML(meta) + '</span></div><div class="view-tiles">' +
@@ -779,7 +789,7 @@
       escapeHTML(row.languageLabel) + '">' + escapeHTML(row.langCodes[0] || row.languageLabel) + "</th>").join("") + "</tr>";
     const body = cardGroups(rows).map((members) => {
       const row = members[0];
-      return '<tr><th scope="row">' + escapeHTML(groupTitle(row)) + "<small>" + escapeHTML(row.dateSort.slice(0, 4)) +
+      return '<tr><th scope="row">' + escapeHTML(groupTitle(row)) + "<small>" + escapeHTML(groupRelease(members)) +
         "</small></th>" + languages.map((language) => {
           const hits = members.filter((member) => member.languageLabel === language.languageLabel);
           return hits.length ? '<td><button type="button" class="matrix-hit" data-row="' + escapeHTML(row.rowId) +
@@ -1450,6 +1460,14 @@
     $("#deployed").textContent = " · published " + String(deploy.publishedAt).slice(0, 10) +
       " from commit " + String(deploy.artifactCommit).slice(0, 7);
   }).catch(() => {});
+
+  // The print stylesheet uses the filtered list even when the screen shows another view.
+  window.addEventListener("beforeprint", () => {
+    if (state.view !== "list" && state.view !== "proxies") renderList();
+  });
+  window.addEventListener("afterprint", () => {
+    if (state.view !== "list") $("#rows").replaceChildren();
+  });
 
   initSectionNav();
   initRowDetails();

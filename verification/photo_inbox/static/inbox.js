@@ -725,7 +725,7 @@ function showStats() {
     const counts = groups.get(row[key]) || {all: 0, own: 0, online: 0, posted: 0};
     counts.all += 1;
     counts.own += hasOwnPhoto(row) ? 1 : 0;
-    counts.online += STAGE_ORDER.indexOf(row.stage) >= STAGE_ORDER.indexOf("online") ? 1 : 0;
+    counts.online += row.online === true ? 1 : 0;
     counts.posted += row.stage === "posted" ? 1 : 0;
     groups.set(row[key], counts);
   }
@@ -735,7 +735,7 @@ function showStats() {
   }
   const lines = [...groups].sort((a, b) => b[1].all - a[1].all).map(([name, counts]) => {
     const line = document.createElement("tr");
-    for (const value of [name, counts.all, counts.own, counts.online, counts.posted]) {
+    for (const value of [name, counts.all, counts.own, state.overview.siteError ? "unbekannt" : counts.online, counts.posted]) {
       line.appendChild(document.createElement("td")).textContent = value;
     }
     return line;

@@ -222,9 +222,12 @@ def adopt_filing(folder, job, received, specimen, item_id):
         write_json(folder / "job.json", job)
 
 
+def job_folders(root):
+    return (path for path in root.iterdir() if JOB_ID.fullmatch(path.name) and (path / "job.json").is_file())
+
+
 def all_jobs(root, catalogue=None):
-    folders = [path for path in root.iterdir() if JOB_ID.fullmatch(path.name) and (path / "job.json").is_file()]
-    jobs = (job_summary(folder, catalogue) for folder in folders)
+    jobs = (job_summary(folder, catalogue) for folder in job_folders(root))
     return sorted(jobs, key=lambda job: job["receivedAt"], reverse=True)
 
 
@@ -551,12 +554,18 @@ def refuse_if_locked(folder):
 def ready_jobs(root, catalogue):
     """The nightly round: every job that may start a run, a failed one included."""
     ready = []
-    for job in all_jobs(root, catalogue):
-        folder = root / job["id"]
-        run = intake_runner.read_state(folder)
-        if run.get("status") not in BUSY and not run_blocked(folder, job, run):
-            ready.append(job["id"])
-    return ready
+    for folder in job_folders(root):
+        try:
+            job = job_summary(folder, catalogue)
+            if job["id"] != folder.name or not isinstance(job["receivedAt"], str):
+                raise ValueError("Invalid job identity or receipt date")
+            run = intake_runner.read_state(folder)
+            if run.get("status") not in BUSY and not run_blocked(folder, job, run):
+                ready.append((job["receivedAt"], folder.name))
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            print(f"Nachtlauf: Auftrag {folder.name[:12]} übersprungen ({type(error).__name__}).", flush=True)
+    ready.sort(key=lambda entry: entry[0], reverse=True)
+    return [job_id for _, job_id in ready]
 
 
 def create_app(directory, repo=None, fetch=None, photos=None, command=None, uploader=None, schedule=True,
