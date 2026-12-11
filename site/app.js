@@ -709,10 +709,15 @@
     return [row.name, [row.setName, row.number].filter(Boolean).join(" "), category(row)].filter(Boolean).join(" · ");
   }
 
+  function groupRelease(members) {
+    const dates = new Set(members.map((row) => row.dateDisplay));
+    return dates.size === 1 ? members[0].dateDisplay : "Dates vary";
+  }
+
   function gridHTML(rows) {
     return cardGroups(rows).map((members) => {
       const row = members[0];
-      const meta = [codeAndNumber(row), row.artist, row.dateSort.slice(0, 4),
+      const meta = [codeAndNumber(row), row.artist, groupRelease(members),
         members.length + (members.length === 1 ? " printing" : " printings")].filter(Boolean).join(" · ");
       return '<section class="view-group"><div class="view-group-head"><h3>' + escapeHTML(groupTitle(row)) +
         "</h3><span>" + escapeHTML(meta) + '</span></div><div class="view-tiles">' +
@@ -779,7 +784,7 @@
       escapeHTML(row.languageLabel) + '">' + escapeHTML(row.langCodes[0] || row.languageLabel) + "</th>").join("") + "</tr>";
     const body = cardGroups(rows).map((members) => {
       const row = members[0];
-      return '<tr><th scope="row">' + escapeHTML(groupTitle(row)) + "<small>" + escapeHTML(row.dateSort.slice(0, 4)) +
+      return '<tr><th scope="row">' + escapeHTML(groupTitle(row)) + "<small>" + escapeHTML(groupRelease(members)) +
         "</small></th>" + languages.map((language) => {
           const hits = members.filter((member) => member.languageLabel === language.languageLabel);
           return hits.length ? '<td><button type="button" class="matrix-hit" data-row="' + escapeHTML(row.rowId) +

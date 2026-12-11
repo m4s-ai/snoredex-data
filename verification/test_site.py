@@ -23,6 +23,7 @@ import shutil
 import sys
 import tempfile
 from contextlib import contextmanager
+from datetime import date
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -618,6 +619,60 @@ def check_proxy_recovery(browser, origin):
     }).map(box => box.closest('.proxy-card').dataset.printing)""")
     check("required proxy text fits the info box across the catalogue", not overflow, str(overflow))
     page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    page.close()
+
+
+def check_release_dates(browser, origin):
+    raw = json.loads((ROOT / "data/printings.json").read_text(encoding="utf-8"))["printings"]
+    editions = {row["setEditionId"]: row for row in
+                json.loads((ROOT / "data/sets.json").read_text(encoding="utf-8"))["setEditions"]}
+    items = {row["itemId"]: row for row in CANONICAL_ITEMS}
+    index = INDEX.read_text(encoding="utf-8")
+    pattern = r'(<script[^>]+id="data-rows"[^>]*>)(.*?)(</script>)'
+    rows = {row["rowId"]: row for row in json.loads(re.search(pattern, index, re.S)[2])}
+    cases = {}
+    for item in raw:
+        if item["itemId"] not in items:
+            continue
+        edition = editions[item["setEditionId"]]
+        dated_by = item if "releaseDate" in item else edition
+        state = "inherited" if "releaseDate" not in item else "overridden" if item["releaseDate"] else "unknown"
+        if not edition["releaseDate"] or (state != "unknown" and
+            (dated_by["releaseDatePrecision"] != "day" or dated_by["releaseApproximate"])):
+            continue
+        cases.setdefault(state, (item["itemId"], dated_by["releaseDate"]))
+    assert {"inherited", "overridden"} <= cases.keys()
+    # Keep the explicit-null regression even if the live data no longer has such a row.
+    from build import date_view
+
+    item_id = cases["inherited"][0]
+    cases["unknown"] = (item_id, None)
+    unknown_item = dict(items[item_id], releaseDate=None, releaseDatePrecision=None, releaseApproximate=False)
+    date_sort, date_display, date_status = date_view(unknown_item)
+    page = browser.new_page()
+    for state, (item_id, iso) in cases.items():
+        expected = iso or "Undated"
+        value = date.fromisoformat(iso) if iso else None
+        shown = f"{value.day} {value:%b %Y}" if value else expected
+        row = rows[item_id]
+        if state == "unknown":
+            row = dict(row, dateSort=date_sort, dateDisplay=date_display, dateStatus=date_status)
+            altered = [dict(entry, releaseDate=None, releaseDatePrecision=None, releaseApproximate=False)
+                       if entry["itemId"] == item_id else entry for entry in raw]
+            page.route("**/data/printings.json", lambda route: route.fulfill(json={"printings": altered}))
+        single = re.sub(pattern, lambda m: m[1] + json.dumps([row]) + m[3], index, flags=re.S)
+        page.route("**/index.html?view=*", lambda route: route.fulfill(content_type="text/html", body=single))
+        for view, selector in (("list", "#rows .col-release"), ("grid", ".view-group-head span"),
+                               ("matrix", ".matrix tbody th small")):
+            page.goto(f"{origin}/index.html?view={view}")
+            text = page.locator(selector).first.inner_text()
+            assert expected in text and "9999" not in text, (state, view, text)
+        page.unroute("**/index.html?view=*")
+        page.goto(f"{origin}/card.html?item={item_id}")
+        term = page.locator("#card-facts dt", has_text=re.compile("^Release$"))
+        assert term.locator("xpath=following-sibling::dd[1]").inner_text() == shown, state
+        if state == "unknown":
+            page.unroute("**/data/printings.json")
     page.close()
 
 
@@ -1776,6 +1831,8 @@ def main() -> int:
         print("[ok ] collection return navigation and legacy gallery redirect")
         check_card_pages(browser, origin)
         print("[ok ] card detail pages, own previews and per-print social links")
+        check_release_dates(browser, origin)
+        print("[ok ] inherited, explicit unknown and overridden release dates across list, grid, matrix and detail")
         browser.close()
         shutil.rmtree(scratch, ignore_errors=True)
 
