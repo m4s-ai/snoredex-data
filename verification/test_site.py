@@ -613,6 +613,15 @@ def check_proxy_recovery(browser, origin):
           and page.locator('.proxy-sheet:not([data-format="standard"])').count() == jumbo
           and page.locator(".proxy-placeholder[data-load-error]:not([hidden])").count() == 0)
     page.emulate_media(media="print")
+    # Every proxy prints its info box, whatever the card's image, size or text (owner, 2026-12-11).
+    missing = page.locator(".proxy-card").evaluate_all("""cards => cards.filter(card => {
+      const box = card.querySelector('.proxy-info');
+      if (!box || getComputedStyle(box).display === 'none' || getComputedStyle(box).visibility !== 'visible') return true;
+      const outer = card.getBoundingClientRect(), inner = box.getBoundingClientRect();
+      return inner.height < 5 || inner.top < outer.top || inner.bottom > outer.bottom
+        || inner.left < outer.left || inner.right > outer.right;
+    }).map(card => card.dataset.printing)""")
+    check("every proxy across the catalogue prints its info box inside the card", not missing, str(missing))
     overflow = page.locator(".proxy-info").evaluate_all("""boxes => boxes.filter(box => {
       const edge = box.getBoundingClientRect().bottom + 1;
       return [...box.children].slice(1, 3).some(block => block.getBoundingClientRect().bottom > edge);
