@@ -811,7 +811,7 @@ def owner_photo_checks(client, root):
     assert inbox.intake_blocked(root / job, summary()) is None, "decided: intake may file it"
     order = root / ".posts" / "SPEC-0902" / "order.json"
     order.parent.mkdir(parents=True)
-    order.write_text("{}", encoding="utf-8")
+    order.write_text("{}", encoding="utf-8", newline="\n")
     assert "Post geplant" in inbox.intake_blocked(root / job, summary()), "a planned post of the old photo stops it"
     decide("keep")
     assert inbox.intake_blocked(root / job, summary()) is None, "as evidence the planned post is no matter"
