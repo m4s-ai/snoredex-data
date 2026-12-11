@@ -495,13 +495,15 @@ def table_row(item: dict, localization: dict, printing: dict, asset: dict, grade
         "langEvidence": {code: language_evidence(grade, providers[grade["providerId"]]) for code in lang_codes},
         "correctionUrl": item["correctionLink"], **sets,
     }
-    row["search"] = row_search(row)
+    row["search"] = row_search(row, item.get("localCardName"))
     return row
 
 
-def row_search(row: dict) -> str:
+def row_search(row: dict, local_name: str | None) -> str:
     words = [row[key] or "" for key in ("name", "setCode", "printedSetCode", "baseSetCode", "setName", "number",
                                          "variant", "languageLabel", "variantName")]
+    # Keep the existing search text and allow name + collector number as one query.
+    words += [f"{name} {row['number'] or ''}" for name in dict.fromkeys((row["name"], local_name)) if name]
     words += [row["rarity"] or "", row["artist"] or "", row["edition"], *map(" ".join, (
         row["finishes"], row["technicalFinishes"], row["patterns"], row["markings"], row["langCodes"])),
         row["dateDisplay"]]
