@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Snoredex — documented Snorlax TCG printings</title>
-<meta name="description" content="An auditable view of current-known physical Snorlax Pokemon TCG printings descended from a historical Cardmarket candidate universe. It is not an all-locality print manifest.">
+<meta name="description" content="An auditable view of physical Snorlax Pokemon TCG printings, each backed by positive evidence. It is not an all-locality print manifest.">
 <link rel="describedby" href="README.md">
 <link rel="stylesheet" href="site/app.css">
 <style id="proxy-page" media="print"></style>
@@ -127,13 +127,11 @@
   <h2>About the data</h2>
   <p>This view shows every active confirmed physical printing in
   <a href="collector_catalogue.json"><code>collector_catalogue.json</code></a>, with its current
-  field values and sources. It combines verified legacy printings with positively documented
-  source-first releases. <strong>It is not a complete all-locality catalogue.</strong>
-  The <a href="legacy-cardmarket-baseline.json">historical Cardmarket baseline</a> remains
-  provenance, not the table's membership boundary.</p>
+  field values and sources. Every printing in it is backed by positive evidence.
+  <strong>It is not a complete all-locality catalogue.</strong></p>
   <h3>Research status</h3>
   <div class="stats">
-    <div class="stat"><span class="n">925</span><span class="k">current confirmed physical printings</span></div><div class="stat"><span class="n">619</span><span class="k">established legacy language claims</span></div><div class="stat"><span class="n">2</span><span class="k">language claims needing evidence</span></div><div class="stat"><span class="n">98</span><span class="k">adjudicated not printed</span></div><div class="stat"><span class="n">0</span><span class="k">disputed claims</span></div><div class="stat"><span class="n">561</span><span class="k">applicable legacy finish units</span></div><div class="stat"><span class="n">554</span><span class="k">confirmed legacy finish units</span></div><div class="stat"><span class="n">926</span><span class="k">active catalogue items</span></div><div class="stat"><span class="n">876</span><span class="k">historical checklist rows</span></div><div class="stat"><span class="n">2064</span><span class="k">distinct sources</span></div><div class="stat"><span class="n">619</span><span class="k">confirmed legacy card×language pairs</span></div>
+    <div class="stat"><span class="n">925</span><span class="k">current confirmed physical printings</span></div><div class="stat"><span class="n">619</span><span class="k">established language claims</span></div><div class="stat"><span class="n">2</span><span class="k">language claims needing evidence</span></div><div class="stat"><span class="n">98</span><span class="k">adjudicated not printed</span></div><div class="stat"><span class="n">0</span><span class="k">disputed claims</span></div><div class="stat"><span class="n">561</span><span class="k">applicable finish units</span></div><div class="stat"><span class="n">554</span><span class="k">confirmed finish units</span></div><div class="stat"><span class="n">926</span><span class="k">active catalogue items</span></div><div class="stat"><span class="n">2064</span><span class="k">distinct sources</span></div>
   </div>
 
   <div class="callout">
@@ -161,13 +159,12 @@
     <li><a href="snoredex.sqlite">snoredex.sqlite</a> — normalized current-state application database</li>
     <li><a href="snoredex-tracker-template.sqlite">snoredex-tracker-template.sqlite</a> — blank have/have-not tracker</li>
     <li><a href="https://github.com/m4s-ai/snoredex-data/blob/main/DATABASE.md">DATABASE.md</a> — schema, status rules and example queries</li>
-    <li><a href="legacy-cardmarket-baseline.json">legacy-cardmarket-baseline.json</a> — immutable historical candidate universe and provenance</li>
     <li><a href="collector_catalogue.json">collector_catalogue.json</a> — collector catalogue (contract 1.1.0)</li>
     <li><a href="data/printings.json">data/printings.json</a> — canonical printings, one record per catalogue item</li>
     <li><a href="data/sets.json">data/sets.json</a> — localizations, languages, local sets, set editions, printed set codes, release events, set relations and works</li>
     <li><a href="data/images.json">data/images.json</a> — retained images, gallery images and artwork groups</li>
     <li><a href="data/evidence.json">data/evidence.json</a> — providers, source links, language evidence and release-date sources</li>
-    <li><a href="data/claims.json">data/claims.json</a> — legacy language claims, Cardmarket products, release rows and finish evidence</li>
+    <li><a href="data/claims.json">data/claims.json</a> — language claims, release rows and finish evidence</li>
     <li><a href="verification/owner_adjudications.json">verification/owner_adjudications.json</a> — collection-owner application decisions</li>
   </ul>
   <p><a href="https://github.com/m4s-ai/snoredex-data">Repository</a> ·
@@ -230,8 +227,7 @@
 <footer class="sitefoot">
   <p id="site-version">Snoredex site v2 · catalogue contract 1.1.0 ·
   data as of 2026-12-11<span id="deployed"></span></p>
-  <p>Generated 2026-12-11 from the current-known repository data under legacy baseline
-  <code>cardmarket-search-2026-07-21</code>. No analytics, no cookies, no trackers,
+  <p>Generated 2026-12-11 from the current repository data. No analytics, no cookies, no trackers,
   no runtime third-party API dependency. Artwork data and images load from this HTTP site.</p>
   <p>Data attribution: M4S.Collection · CC BY-NC-SA 4.0 (grants <strong>in force</strong>, granted by M4S.Collection).
   Card artwork and other third-party material are excluded; see <a href="https://github.com/m4s-ai/snoredex-data/blob/main/LICENSE.md">licensing scope</a>.</p>

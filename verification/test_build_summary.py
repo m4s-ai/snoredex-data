@@ -45,15 +45,14 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual([(spec_id, json.loads(record)) for spec_id, record in rows], expected)
 
     def test_research_panel_uses_separate_populations(self):
-        document = {"qualitySummary": {"counts": {"activeItems": 2},
-                                       "legacyCompatibility": {"counts": {"legacyRows": 4}}}}
-        claims = {"languageClaims": [], "legacyProducts": [], "finishPrintings": [], "releaseRows": [],
+        document = {"qualitySummary": {"counts": {"activeItems": 2}}}
+        claims = {"languageClaims": [], "finishPrintings": [], "releaseRows": [],
                   "finishUnits": [{"availabilityStatus": status} for status in
                                   ("confirmed", "marketplace-claimed", "owner-attested", "not-applicable")]}
-        counts = page_counts(document, {"languages": []}, claims, {"providers": [], "printings": []})
+        counts = page_counts(document, claims, {"providers": [], "printings": []})
         self.assertEqual({key: counts[key] for key in
-                          ("finishUnits", "confirmedFinishUnits", "activeItems", "legacyRows")},
-                         {"finishUnits": 3, "confirmedFinishUnits": 1, "activeItems": 2, "legacyRows": 4})
+                          ("finishUnits", "confirmedFinishUnits", "activeItems")},
+                         {"finishUnits": 3, "confirmedFinishUnits": 1, "activeItems": 2})
 
     def test_documented_japanese_queries(self):
         text = (ROOT / "DATABASE.md").read_text(encoding="utf-8")
