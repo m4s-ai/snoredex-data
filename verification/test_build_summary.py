@@ -1,6 +1,8 @@
 """Active catalogue totals and the owner-closed Italian KSS gallery regression."""
 import json
+import re
 import sqlite3
+from contextlib import closing
 import sys
 import tempfile
 import unittest
@@ -9,7 +11,8 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from build import proxy_image, quality_summary, write_outputs
+from build import page_counts, proxy_image, quality_summary, write_outputs
+from collection import VIEW
 
 
 class SummaryTests(unittest.TestCase):
@@ -40,6 +43,42 @@ class SummaryTests(unittest.TestCase):
         expected = [(s["specimenId"], {k: v for k, v in s.items()
                      if k != "photographSource" or s["photographSource"] in public}) for s in specimens]
         self.assertEqual([(spec_id, json.loads(record)) for spec_id, record in rows], expected)
+
+    def test_research_panel_uses_separate_populations(self):
+        document = {"qualitySummary": {"counts": {"activeItems": 2},
+                                       "legacyCompatibility": {"counts": {"legacyRows": 4}}}}
+        claims = {"languageClaims": [], "legacyProducts": [], "finishPrintings": [], "releaseRows": [],
+                  "finishUnits": [{"availabilityStatus": status} for status in
+                                  ("confirmed", "marketplace-claimed", "owner-attested", "not-applicable")]}
+        counts = page_counts(document, {"languages": []}, claims, {"providers": [], "printings": []})
+        self.assertEqual({key: counts[key] for key in
+                          ("finishUnits", "confirmedFinishUnits", "activeItems", "legacyRows")},
+                         {"finishUnits": 3, "confirmedFinishUnits": 1, "activeItems": 2, "legacyRows": 4})
+
+    def test_documented_japanese_queries(self):
+        text = (ROOT / "DATABASE.md").read_text(encoding="utf-8")
+        queries = re.findall(r"-- Active Japanese[^\n]*\n(SELECT[^;]+;)", text)
+        self.assertEqual(len(queries), 2)
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.executescript("""
+                CREATE TABLE items (item_id TEXT, language TEXT, active INTEGER, progress_class TEXT,
+                                    card_name TEXT, set_code TEXT, collector_number TEXT, finish TEXT,
+                                    release_date TEXT);
+                CREATE VIEW app_checklist AS SELECT * FROM items;
+                CREATE TABLE collection_state (item_id TEXT, have INTEGER, wanted INTEGER, quantity INTEGER,
+                                               notes TEXT, updated_at TEXT);
+                INSERT INTO items VALUES
+                  ('needed', 'Japanese', 1, 'current-known', 'Snorlax', 'T', '1', 'holo', '2000'),
+                  ('held', 'Japanese', 1, 'current-known', 'Snorlax', 'T', '2', 'holo', '2001'),
+                  ('retired', 'Japanese', 0, 'current-known', 'Snorlax', 'T', '3', 'holo', '2002'),
+                  ('other-language', 'English', 1, 'current-known', 'Snorlax', 'T', '4', 'holo', '2003'),
+                  ('research', 'Japanese', 1, 'research', 'Snorlax', 'T', '5', 'holo', '2004');
+                INSERT INTO collection_state
+                SELECT item_id, item_id = 'held', 1, item_id = 'held', '', NULL FROM items;
+            """)
+            db.executescript(VIEW)
+            self.assertEqual([row[0] for row in db.execute(queries[0])], ["needed", "held"])
+            self.assertEqual([row[0] for row in db.execute(queries[1])], ["needed"])
 
     def test_proxy_uses_only_exact_gallery_or_own_preview(self):
         sizes = [{"path": "thumb.webp"}, {"path": "full.webp"}]

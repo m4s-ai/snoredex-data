@@ -82,12 +82,11 @@ function showCard(item, sets, images, social, evidence) {
     .filter(Boolean).join(" · ");
   document.title = `${title.textContent} · Snoredex`;
   showImage(imageFor(item, images, social), name);
+  const datedBy = Object.hasOwn(item, "releaseDate") ? item : edition;
   showFacts(cardFacts({
     set: set?.localSetName, code: [code?.printedSetCode || set?.localSetCode, number].filter(Boolean).join(" "),
     language: language?.displayName,
-    // A printing's own date wins; otherwise the date of its set edition applies, as in the table.
-    release: item.releaseDate ? displayDate(item.releaseDate, item.releaseDatePrecision, item.releaseApproximate)
-      : edition?.releaseDate && displayDate(edition.releaseDate, edition.releaseDatePrecision, edition.releaseApproximate),
+    release: displayDate(datedBy?.releaseDate, datedBy?.releaseDatePrecision, datedBy?.releaseApproximate),
     edition: item.edition, finish: item.finish, foilPattern: item.foilPattern, rarity: item.rarity?.display,
     artist: item.artist, markings: item.markings.map((mark) => mark.text).join(", "),
     distribution: item.distribution?.name, cardSize: item.cardSize,

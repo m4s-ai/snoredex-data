@@ -126,7 +126,8 @@ else the one printing its citations name; a specimen cited by several printings 
 pick. Views show the printings with an owner photo, those without and every
 printing, with a stage filter, a search, the count per stage and statistics by language or set, all
 counted from the same rows. The published catalogue is re-read every ten minutes; when the site
-cannot be read, nothing counts as online and the page says so. The overview writes nothing to the
+cannot be read, the online status is unknown until a refresh succeeds. The statistics label
+that count as unknown. Recorded short links and posts keep their own stages. The overview writes nothing to the
 repository, the photo archive or the site. Keep the checkout current (`git pull` on `main`).
 
 ## Prepare and publish a post

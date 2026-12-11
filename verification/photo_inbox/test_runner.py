@@ -12,8 +12,9 @@ lost merge answer, guarded by the local gate, the required CI and the ownership 
     python verification/photo_inbox/test_runner.py
 """
 
+from contextlib import redirect_stdout
 from datetime import timedelta
-from io import BytesIO
+from io import BytesIO, StringIO
 from urllib.error import HTTPError, URLError
 import json
 import os
@@ -1046,7 +1047,34 @@ def history_before_push():
         assert not run.remote_head("intake/history-guard"), "the audit stops publication before any push"
 
 
+def night_recovers_after_scan_error():
+    with TemporaryDirectory() as temp:
+        root, data, photos = setup(temp)
+        broken = root / ("b" * 64)
+        broken.mkdir()
+        original = "{invalid synthetic job record"
+        (broken / "job.json").write_text(original, encoding="utf-8", newline="\n")
+        github = StandIn(data)
+        run = make(root, github, data, photos)
+
+        def transient_failure():
+            raise RuntimeError("private synthetic detail must not be logged")
+
+        diagnostics = StringIO()
+        with redirect_stdout(diagnostics), patch.object(inbox, "intake_blocked", return_value=None):
+            run.try_night_round(transient_failure)
+            run.try_night_round(lambda: inbox.ready_jobs(root, None))
+            run.try_night_round(lambda: inbox.ready_jobs(root, None))
+        log = diagnostics.getvalue()
+        assert "RuntimeError" in log and "private synthetic detail" not in log
+        assert "bbbbbbbbbbbb übersprungen (JSONDecodeError)" in log
+        assert (broken / "job.json").read_text(encoding="utf-8") == original
+        assert run.jobs.qsize() == 1 and runner.read_state(root / JOB)["status"] == "queued"
+        assert not github.pulls, "repeated scheduler rounds perform no external writes"
+
+
 def main():
+    night_recovers_after_scan_error()
     history_before_push()
     names_red_checks()
     permalink_feedback()
