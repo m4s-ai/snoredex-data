@@ -209,7 +209,8 @@ def job_summary(folder, catalogue=None):
     by = json.loads(agent.read_text(encoding="utf-8"))["by"] if agent.is_file() else None
     printing = folder / "item-agent.json"
     suggestion = json.loads(printing.read_text(encoding="utf-8")) if printing.is_file() else None
-    return dict(job, receivedAt=received, described=described, filedAs=filed, cornersBy=by, itemSuggestion=suggestion)
+    return dict(job, receivedAt=received, described=described, filedAs=filed, cornersBy=by, itemSuggestion=suggestion,
+                ownerPhotoOf=None if filed else catalogue and catalogue.owner_photo(job.get("itemId")))
 
 
 def adopt_filing(folder, job, received, specimen, item_id):
@@ -485,26 +486,28 @@ def running_version(code, repo, photos, tools=None):
     return {"code": code, "codeChanged": changed, "tools": tools, "data": head(repo), "photos": head(photos)}
 
 
-def intake_blocked(folder, filed):
-    """Why the job cannot be filed now, or None when it can (#659): the intake script's own rules."""
-    if filed:
-        return f"Schon übernommen als {filed}."
+def intake_blocked(folder, job):
+    """Why the job cannot be filed now, or None when it can (#659): the intake script's own rules, the
+    owner's choice for a printing that already shows an owner photo included."""
+    if job["filedAs"]:
+        return f"Schon übernommen als {job['filedAs']}."
     import intake  # loads the repository's modules only where a runner is set up
     try:
-        intake.job_input(folder)
+        record, _corners = intake.job_input(folder)
+        intake.owner_photo_guard(record, (job.get("ownerPhotoOf") or {}).get("specimen"), folder)
     except intake.Refused as error:
         return str(error)
     return None
 
 
-def run_blocked(folder, filed, run):
+def run_blocked(folder, job, run):
     """Why no run may start now, or None. A run that failed after its filing resumes although the
     catalogue already names the job's SPEC: only publishing and the alias are left."""
     if run.get("status") in BUSY:
         return None  # the page shows the run itself
     if run.get("status") == "failed" and "intake" in run.get("done", []):
         return None
-    return intake_blocked(folder, filed)
+    return intake_blocked(folder, job)
 
 
 def with_intake(job, folder, runner):
@@ -512,7 +515,7 @@ def with_intake(job, folder, runner):
     if runner is None:
         return dict(job, intake=None)
     run = intake_runner.read_state(folder)
-    return dict(job, intake={"run": run or None, "blocked": run_blocked(folder, job["filedAs"], run),
+    return dict(job, intake={"run": run or None, "blocked": run_blocked(folder, job, run),
                              "locked": intake_runner.assignment_lock(run)})
 
 
@@ -557,7 +560,7 @@ def ready_jobs(root, catalogue):
             if job["id"] != folder.name or not isinstance(job["receivedAt"], str):
                 raise ValueError("Invalid job identity or receipt date")
             run = intake_runner.read_state(folder)
-            if run.get("status") not in BUSY and not run_blocked(folder, job["filedAs"], run):
+            if run.get("status") not in BUSY and not run_blocked(folder, job, run):
                 ready.append((job["receivedAt"], folder.name))
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
             print(f"Nachtlauf: Auftrag {folder.name[:12]} übersprungen ({type(error).__name__}).", flush=True)
@@ -667,7 +670,7 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
         except ValueError as error:
             return jsonify(error=str(error)), 400
         if details["itemId"] != job.get("itemId"):  # corners and their check belong to the old printing
-            for key in ("corners", "cornersApprovedAt", "numberCheck", "numberConfirmedAt"):
+            for key in ("corners", "cornersApprovedAt", "numberCheck", "numberConfirmedAt", "ownerPhoto"):
                 job.pop(key, None)
         # an older job keeps the upload time it is listed by once its record is rewritten
         job.update(details, receivedAt=received_at(folder, job), describedAt=now())
@@ -755,6 +758,23 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
         if (job.get("numberCheck") or {}).get("result") != "mismatch":
             return jsonify(error="Es gibt keine abweichende Nummer zu bestätigen."), 400
         job["numberConfirmedAt"] = now()
+        write_json(folder / "job.json", job)
+        return jsonify(with_intake(job_summary(folder, catalogue), folder, runner))
+
+    @app.post("/jobs/<job_id>/owner-photo")
+    def decide_owner_photo(job_id):
+        """The owner's choice for a printing that already shows their own photo: "replace" makes this photo
+        its image, "keep" files it as further evidence only. It holds for that very photo."""
+        folder = job_folder(root, job_id)
+        refuse_if_locked(folder)
+        decision = (request.get_json(silent=True) or {}).get("decision")
+        if decision not in ("replace", "keep"):
+            return jsonify(error="Wähle „ersetzen“ oder „nur als Beleg“."), 400
+        shown = job_summary(folder, catalogue)["ownerPhotoOf"]
+        if not shown:
+            return jsonify(error="Der Druck zeigt noch kein eigenes Foto."), 400
+        job = read_job(folder)
+        job["ownerPhoto"] = {"decision": decision, "specimen": shown["specimen"], "decidedAt": now()}
         write_json(folder / "job.json", job)
         return jsonify(with_intake(job_summary(folder, catalogue), folder, runner))
 

@@ -27,6 +27,7 @@ from waitress.server import create_server
 
 import agent_items
 import corners as card_corners
+import app as inbox
 from app import create_app, read_job
 from derive import carries_location, derive
 import night_batch
@@ -789,6 +790,34 @@ def corner_checks(root, repo):
     mark_filed(repo, root / job, "SPEC-0960")
     assert approve(CARD).status_code == 409, "a filed job's corners are the catalogue's"
     number_checks(client, root)
+    owner_photo_checks(client, root)
+
+
+def owner_photo_checks(client, root):
+    """A photo of a printing that already shows the owner's own photo is flagged as a duplicate and waits
+    for the owner's choice: replace that photo or file this one as evidence only."""
+    job = post(client, jpeg((70, 80, 90))).json["id"]
+    decide = lambda decision: client.post(f"/jobs/{job}/owner-photo", json={"decision": decision})
+    listed = client.post(f"/jobs/{job}", json={"itemId": ITEMS["none"]}).json
+    assert listed["ownerPhotoOf"] is None and decide("keep").status_code == 400, "no owner photo, nothing to decide"
+    listed = client.post(f"/jobs/{job}", json={"itemId": ITEMS["filed"]}).json
+    assert listed["ownerPhotoOf"] == {"specimen": "SPEC-0902", "preview": None}, listed["ownerPhotoOf"]
+    rewrite(root / job / "job.json", lambda record: record.update(corners=CARD))  # as approved
+    summary = lambda: next(row for row in client.get("/jobs").json["jobs"] if row["id"] == job)
+    assert "SPEC-0902" in inbox.intake_blocked(root / job, summary()), "flagged until the owner decides"
+    assert decide("both").status_code == 400, "replace or keep"
+    chosen = decide("replace").json
+    assert chosen["ownerPhoto"]["decision"] == "replace" and chosen["ownerPhoto"]["specimen"] == "SPEC-0902"
+    assert inbox.intake_blocked(root / job, summary()) is None, "decided: intake may file it"
+    order = root / ".posts" / "SPEC-0902" / "order.json"
+    order.parent.mkdir(parents=True)
+    order.write_text("{}", encoding="utf-8", newline="\n")
+    assert "Post geplant" in inbox.intake_blocked(root / job, summary()), "a planned post of the old photo stops it"
+    decide("keep")
+    assert inbox.intake_blocked(root / job, summary()) is None, "as evidence the planned post is no matter"
+    shutil.rmtree(order.parent)
+    client.post(f"/jobs/{job}", json={"itemId": ITEMS["online"]})
+    assert "ownerPhoto" not in read_job(root / job), "a choice holds for the printing it was made for"
 
 
 def agent_checks(client, job):

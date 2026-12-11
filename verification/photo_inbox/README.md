@@ -98,6 +98,17 @@ the set code (read in only 18 % in #655). On the Homelab the container needs `te
 the language packs of the collection (`tesseract-ocr-jpn`, `-deu`, `-chi-sim`, `-kor`, `-fra`,
 `-ita`, `-spa`, `-ind`, …); `TESSERACT` names another binary.
 
+**Duplicate photo (2026-12-11).** When the assigned printing already shows one of the owner's own
+photos, the job shows a "Doppelt" warning with that photo (`ownerPhotoOf`). Detection is by printing,
+not by image bytes, so a second shot of the same card is caught. Intake waits until the owner chooses
+"Altes Foto ersetzen" or "Nur als Beleg ablegen". The choice is stored as `ownerPhoto` (`decision`,
+`specimen`, `decidedAt`) in `job.json`. It holds only against the photo it was made for, and another
+printing drops it. "Übernehmen" freezes the choice with the approval. "Ersetzen" makes the new photo
+the printing's image. While the old photo is not posted yet, the new photo also replaces it in the
+Instagram draft. The short link stays the printing's. A post of the old photo that is planned or under way blocks the
+replacement until it is cancelled in the Posts tab, so the card is not posted twice. "Nur als Beleg" files the new photo as a further
+piece of evidence, as before (D03). Each printing still has exactly one post.
+
 ## Restore or delete a photo
 
 A job that has not been filed as a specimen can be moved to

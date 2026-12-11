@@ -233,23 +233,27 @@ python verification/photo_inbox/intake.py I:\<job> --photos <photo checkout> [--
   gallery's median render when it has none (owner decision 2026-12-10, variant B): levels stretched
   to the render's black and white point, saturation raised by 1.15 to 1.6, a light unsharp mask
   against haze; brightness stays the photo's, since a render has no foil. The specimen record names
-  the target; the filed photograph is never altered. The Instagram cover is toned the same way. They replace the item's image unless that already is an owner photograph, which the
-  item keeps. A new share row records the corners as `postCorners`. A photo of a printing that keeps
-  its owner photograph is a further piece of evidence only (owner decision D03, #675): exactly one
-  SPEC, no share row, no short link. It becomes a carousel candidate only when the owner picks it
+  the target; the filed photograph is never altered. The Instagram cover is toned the same way. They replace the item's image unless that already is an owner photograph. A new share row records
+  the corners as `postCorners`. For a printing with an owner photograph, intake refuses until the owner
+  has chosen in the inbox (`ownerPhoto` in `job.json`, made against that photograph). With "keep" the
+  new photo is a further piece of evidence only (owner decision D03, #675): exactly one SPEC, no share
+  row, no short link. With "replace" it becomes the item's image. A share row whose post is still
+  unpublished takes the new SPEC, corners and tone target, and keeps its short link. It becomes a carousel candidate only when the owner picks it
   (#646).
 - Then `regen.py --photos DIR --base origin/main`, which checks the model once together with the photo archive's originals
   (#677), and a commit on `intake/SPEC-nnnn`. `--pr` audits that commit, then pushes it and opens the pull request, which is
   merged on green CI (AGENTS.md). `--dry-run` writes nothing.
 - It prints the branch. `--result` also writes what was filed as JSON: `branch`, `specimen`,
-  `itemId` and `keeps`, the owner photo's SPEC the printing keeps, or `null`.
+  `itemId`, `keeps`, the owner photo's SPEC the printing keeps, or `null`, and `replaces`, the owner
+  photo's SPEC the new photo replaced, or `null`.
 
 ## Intake run on the Homelab (#659)
 
 `runner.py` runs the chain in the inbox container, without an agent. The **Übernehmen** button
 starts an individual run immediately. At 03:00 UTC the nightly round groups ready jobs and resumes
 failed batches (D05/D06, owner decisions of 2026-11-26 in #679). A job is ready when it has its
-printing, approved corners and no unconfirmed number mismatch, and is not filed yet; a failed
+printing, approved corners, no unconfirmed number mismatch and, for a printing with an owner photo,
+the owner's choice, and is not filed yet; a failed
 delivery of a filed job is ready to resume too.
 
 An individual button run follows these steps:

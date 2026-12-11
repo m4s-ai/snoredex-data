@@ -128,11 +128,13 @@ def read_night(root):
 
 
 def approval(folder):
-    """What "Übernehmen" approves: the photo, its printing and its corners, as the job holds them now."""
+    """What "Übernehmen" approves: the photo, its printing, its corners and the owner's choice for a printing
+    that already shows an owner photo, as the job holds them now."""
     path = Path(folder) / "job.json"
     job = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     return {"photoSha256": job.get("sha256") or Path(folder).name, "itemId": job.get("itemId"),
-            "corners": job.get("corners"), "cornersApprovedAt": job.get("cornersApprovedAt"), "approvedAt": now()}
+            "corners": job.get("corners"), "cornersApprovedAt": job.get("cornersApprovedAt"),
+            "ownerPhoto": job.get("ownerPhoto"), "approvedAt": now()}
 
 
 def public(paths):
@@ -145,7 +147,8 @@ def filed(state, result, changed):
     """Take in what intake.py filed (#675). A SPEC whose printing keeps its owner photo is a further piece
     of evidence (D03): the run ends after the merge, with a deploy only when the filing changed what Pages
     serves, and without a short link or a share row."""
-    state.update(specimen=result["specimen"], keeps=result["keeps"], publish=public(changed))
+    state.update(specimen=result["specimen"], keeps=result["keeps"], replaces=result.get("replaces"),
+                 publish=public(changed))
 
 
 def assignment_lock(state):
@@ -547,9 +550,10 @@ class Runner:
         frozen = state.get("approval") or {}
         if frozen.get("photoSha256") and frozen["photoSha256"] != (job.get("sha256") or folder.name):
             raise IntakeRefused("Das Foto stimmt nicht mit der eingefrorenen Freigabe überein.")
-        if not frozen.get("itemId") or [job.get(key) for key in ("itemId", "corners")] != [
-                frozen["itemId"], frozen.get("corners")]:
-            raise IntakeRefused("Druck oder Ecken weichen von der Freigabe bei „Übernehmen“ ab. "
+        if not frozen.get("itemId") or [job.get(key) for key in ("itemId", "corners", "ownerPhoto")] != [
+                frozen["itemId"], frozen.get("corners"), frozen.get("ownerPhoto")]:
+            raise IntakeRefused("Druck, Ecken oder die Wahl zum vorhandenen Foto weichen von der Freigabe bei "
+                                "„Übernehmen“ ab. "
                                 "Bitte prüfen, dann „Erneut versuchen“.")
 
     def publish_branch(self, folder, state, key, branch, title, message):
