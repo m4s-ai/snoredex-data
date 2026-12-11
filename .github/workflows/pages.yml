@@ -29,7 +29,16 @@ jobs:
     name: Owner publication approval
     runs-on: ubuntu-latest
     steps:
+      # The decision check reads four files; the full tree (images included) took half a minute.
       - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /verification/publication_gate.py
+            /scripts/collector_deployment.py
+            /publication-decisions.json
+            /index.html
       - name: Require explicit publication decisions
         env:
           GH_TOKEN: ${{ github.token }}
@@ -121,3 +130,5 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ needs.package.outputs.artifact_name }}
+          # The default ten minutes ran out three times on 2026-12-11 while Pages still synced.
+          timeout: 1200000

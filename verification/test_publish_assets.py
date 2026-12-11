@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from publish import asset_version, stale_asset_links, version_assets
+from publish import asset_version, filter_previews, stale_asset_links, version_assets
 
 
 def write(path: Path, text: str) -> None:
@@ -31,6 +31,13 @@ class AssetVersionTests(unittest.TestCase):
             self.assertEqual(stale_asset_links(out), [])
             write(out / "site/app.css", "body{color:red}")
             self.assertEqual(stale_asset_links(out), ["index.html links site/app.css without its current content digest"])
+
+
+class PreviewFilterTests(unittest.TestCase):
+    def test_only_previews_a_published_page_names_are_published(self):
+        paths = ["images/previews/SPEC-0001.png", "images/previews/SPEC-0002.png", "images/gallery/a.webp"]
+        pages = {"cards/x.html": '<img src="../images/previews/SPEC-0001.png">'}
+        self.assertEqual(filter_previews(paths, pages), ["images/previews/SPEC-0001.png", "images/gallery/a.webp"])
 
 
 if __name__ == "__main__":
