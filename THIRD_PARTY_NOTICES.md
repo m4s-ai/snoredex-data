@@ -49,8 +49,15 @@ The reduced CardCorpus snapshot in `site/cardcorpus-snorlax.json` is adapted fro
 [CardCorpus Pokémon Card Dataset](https://github.com/cardcorpus/pokemon-card-dataset),
 release 2026-11-27, © CardCorpus, under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The snapshot retains selected Snorlax
-card and variant fields; its source commit and file hashes are recorded in the file. No CardCorpus
-images are redistributed. This material retains its own licence.
+card and variant fields; its source commit and file hashes are recorded in the file. The comparison
+snapshot contains data only. The [CardCorpus licence guide](https://www.cardcorpus.com/docs/download)
+identifies card pictures as separate third-party material.
+
+Separately, the [CSV5C 115/129 Master Ball evidence packet](verification/evidence/csv5c-115-master-ball-20261207/README.md)
+retains the watermarked image supplied via CardCorpus as SPEC-1339. Its PNG thumbnail is included
+in the Pages package as a specimen preview. The gallery excludes this specimen. The dataset licence
+covers the adapted data, and the card picture has the separate rights described above.
+The project owner will replace the preview when a cleared photograph of this exact printing is available.
 
 ## Provider inventory
 

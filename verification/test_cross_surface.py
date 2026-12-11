@@ -112,4 +112,3 @@ if __name__ == "__main__":
         check_cross_surface(browser, origin)
         browser.close()
     print("cross-surface evidence fixture passed")
-
