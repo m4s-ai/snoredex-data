@@ -105,7 +105,8 @@ not by image bytes, so a second shot of the same card is caught. Intake waits un
 `specimen`, `decidedAt`) in `job.json`. It holds only against the photo it was made for, and another
 printing drops it. "Übernehmen" freezes the choice with the approval. "Ersetzen" makes the new photo
 the printing's image. While the old photo is not posted yet, the new photo also replaces it in the
-Instagram draft. The short link stays the printing's. "Nur als Beleg" files the new photo as a further
+Instagram draft. The short link stays the printing's. A post of the old photo that is planned or under way blocks the
+replacement until it is cancelled in the Posts tab, so the card is not posted twice. "Nur als Beleg" files the new photo as a further
 piece of evidence, as before (D03). Each printing still has exactly one post.
 
 ## Restore or delete a photo

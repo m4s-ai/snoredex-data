@@ -809,6 +809,13 @@ def owner_photo_checks(client, root):
     chosen = decide("replace").json
     assert chosen["ownerPhoto"]["decision"] == "replace" and chosen["ownerPhoto"]["specimen"] == "SPEC-0902"
     assert inbox.intake_blocked(root / job, summary()) is None, "decided: intake may file it"
+    order = root / ".posts" / "SPEC-0902" / "order.json"
+    order.parent.mkdir(parents=True)
+    order.write_text("{}", encoding="utf-8")
+    assert "Post geplant" in inbox.intake_blocked(root / job, summary()), "a planned post of the old photo stops it"
+    decide("keep")
+    assert inbox.intake_blocked(root / job, summary()) is None, "as evidence the planned post is no matter"
+    shutil.rmtree(order.parent)
     client.post(f"/jobs/{job}", json={"itemId": ITEMS["online"]})
     assert "ownerPhoto" not in read_job(root / job), "a choice holds for the printing it was made for"
 

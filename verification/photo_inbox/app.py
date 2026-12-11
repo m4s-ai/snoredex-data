@@ -494,7 +494,7 @@ def intake_blocked(folder, job):
     import intake  # loads the repository's modules only where a runner is set up
     try:
         record, _corners = intake.job_input(folder)
-        intake.owner_photo_guard(record, (job.get("ownerPhotoOf") or {}).get("specimen"))
+        intake.owner_photo_guard(record, (job.get("ownerPhotoOf") or {}).get("specimen"), folder)
     except intake.Refused as error:
         return str(error)
     return None

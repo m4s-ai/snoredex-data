@@ -275,16 +275,22 @@ def owner_image(data, item):
     return owners.get(asset.get("path"))
 
 
-def owner_photo_guard(job, kept):
+def owner_photo_guard(job, kept, folder=None):
     """A printing that already shows the owner's own photo `kept` takes another one only by the owner's
     decision in the inbox, made against that very photo: "replace" makes the new photo its image, "keep"
-    files it as further evidence (D03). Returns the decision, None for a printing without an owner photo."""
+    files it as further evidence (D03). Returns the decision, None for a printing without an owner photo.
+    With the job's folder in the inbox, a post planned or under way for `kept` stops a replacement: the
+    printing would be posted twice, once with each photo."""
     if not kept:
         return None
     decision = job.get("ownerPhoto") or {}
     if decision.get("specimen") != kept or decision.get("decision") not in ("replace", "keep"):
         raise Refused(f"Der Druck zeigt schon dein Foto {kept}. Bitte im Eingang entscheiden: "
                       "ersetzen oder nur als Beleg ablegen.")
+    ordered = folder and (Path(folder).parent / ".posts" / kept / "order.json").is_file()
+    if decision["decision"] == "replace" and ordered:
+        raise Refused(f"Für {kept} ist ein Post geplant oder unterwegs. Storniere ihn im Posts-Tab oder lege "
+                      "das neue Foto nur als Beleg ab.")
     return decision["decision"]
 
 
@@ -402,7 +408,7 @@ def plan(root, folder, photos, corners=None):
     job, corners = job_input(folder, corners)
     data = model(root)
     facts = printing_facts(data, job["itemId"])
-    owner_photo_guard(job, owner_image(data, facts["item"]))  # refused before anything is pushed
+    owner_photo_guard(job, owner_image(data, facts["item"]), folder)  # refused before anything is pushed
     archive, summary = derive(Path(folder))
     if job.get("sha256") and job["sha256"] != summary["jobSha256"]:
         raise Refused("Die Fotodatei stimmt nicht mit der Freigabe überein.")
