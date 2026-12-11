@@ -23,6 +23,7 @@ import shutil
 import sys
 import tempfile
 from contextlib import contextmanager
+from datetime import date
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -454,30 +455,45 @@ def proxy_card_geometry(card):
     }""")
 
 
+# Jumbo sheet sizes in mm by print format: the German SM05 and PRE 076 cards measured for #1369 and
+# the provisional size of the families still unmeasured.
+JUMBO_SIZES = {"jumbo-sm05": (144, 201, "measured"), "jumbo-pre076": (134, 188, "measured"),
+               "jumbo": (144, 201, "provisional")}
+JUMBO_SAMPLES = ["item-3d044199-4ab7-5152-b440-a816c2c8d6a1",  # SM05, German
+                 "item-103c5d1c-2b05-51c3-92e6-848d45f96b86",  # PRE 076/131, German
+                 "item-ee36f0fc-4af7-46d5-98ba-82d8182e5b1a"]  # SSH 141/202, English, unmeasured
+
+
 def check_proxy_pdf(page, paper):
     page.select_option("#proxy-paper", paper)
     page.click("#proxy-print")
     page.wait_for_function("document.body.classList.contains('proxy-printing')")
+    title = page.title()
+    check(f"proxy {paper} print proposes a dated file name",
+          re.fullmatch(rf"Snoredex proxies {'A4' if paper == 'a4' else 'letter'} \d{{4}}-\d{{2}}-\d{{2}}", title), title)
     page.emulate_media(media="print")
     geometry = proxy_card_geometry(page.locator('[data-format="standard"] .proxy-card').first)
-    jumbo = proxy_card_geometry(page.locator('[data-format="jumbo"] .proxy-card').first)
     if paper == "a4":
         wanted = (63, 88, 7.5, 13.5)
-        jumbo_wanted = (146, 203, 32, 47)
-        size = (595.28, 841.89)
+        sheet, size = (210, 297), (595.28, 841.89)
     else:
         wanted = (63, 88, 10.45, 6.35)
-        jumbo_wanted = (146, 203, 34.95, 38.2)
-        size = (612, 792)
+        sheet, size = (215.9, 279.4), (612, 792)
     check(f"proxy {paper} print geometry in mm",
           all(abs(a - b) < 0.02 for a, b in zip(geometry, wanted)), str(geometry))
-    check(f"proxy {paper} jumbo provisional geometry in mm",
-          all(abs(a - b) < 0.02 for a, b in zip(jumbo, jumbo_wanted))
-          and page.locator(".proxy-size-note").all_text_contents() == ["Jumbo · 146 × 203 mm (provisional)"] * 2, str(jumbo))
+    for fmt, (width, height, kind) in JUMBO_SIZES.items():
+        jumbo = proxy_card_geometry(page.locator(f'[data-format="{fmt}"] .proxy-card').first)
+        jumbo_wanted = (width, height, (sheet[0] - width) / 2, (sheet[1] - height) / 2)
+        check(f"proxy {paper} {fmt} geometry in mm ({kind})",
+              all(abs(a - b) < 0.02 for a, b in zip(jumbo, jumbo_wanted)), str(jumbo))
+    notes = [f"Jumbo · {w} × {h} mm ({kind})" for w, h, kind in JUMBO_SIZES.values()]
+    check(f"proxy {paper} jumbo sheets name their size",
+          page.locator(".proxy-size-note").all_text_contents() == notes,
+          str(page.locator(".proxy-size-note").all_text_contents()))
     sheets = page.locator(".proxy-sheet").evaluate_all(
         """sheets => sheets.map(sheet => [sheet.dataset.format, sheet.querySelectorAll('.proxy-card').length])""")
-    check(f"proxy {paper} has a separate jumbo series with one card per sheet",
-          sheets == [["standard", 9], ["standard", 1], ["jumbo", 1], ["jumbo", 1]], str(sheets))
+    check(f"proxy {paper} has a separate series per jumbo size with one card per sheet",
+          sheets == [["standard", 9], ["standard", 1]] + [[fmt, 1] for fmt in JUMBO_SIZES], str(sheets))
     calibration = page.locator(".proxy-marks g line").first.evaluate(
         """line => line.getBoundingClientRect().width + line.getBoundingClientRect().height""")
     check(f"proxy {paper} calibration measures 50 mm", abs(calibration * 25.4 / 96 - 50) < 0.02)
@@ -485,10 +501,11 @@ def check_proxy_pdf(page, paper):
     pages = len(re.findall(rb"/Type /Page\b", pdf))
     boxes = re.findall(rb"/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]", pdf)
     check(f"proxy {paper} PDF format and page count",
-          pages == len(boxes) == 4 and all(abs(float(w) - size[0]) < 1 and abs(float(h) - size[1]) < 1
+          pages == len(boxes) == 2 + len(JUMBO_SIZES) and all(abs(float(w) - size[0]) < 1 and abs(float(h) - size[1]) < 1
                                               for w, h in boxes), f"{pages} pages, {boxes}")
     page.evaluate("window.dispatchEvent(new Event('afterprint'))")
     page.emulate_media(media="screen")
+    check(f"proxy {paper} print restores the page title", not page.title().startswith("Snoredex proxies"), page.title())
 
 
 def check_proxies(browser, origin):
@@ -500,10 +517,14 @@ def check_proxies(browser, origin):
     check("proxy link loads Letter with no selection",
           page.input_value("#proxy-paper") == "letter" and page.is_disabled("#proxy-print"))
     page.click("#proxy-select-all")
-    check("proxy select all includes jumbo and labels the provisional size",
+    summary = page.inner_text(".proxy-summary")
+    check("proxy select all includes jumbo and labels measured and provisional sizes",
           page.locator(".proxy-choice :checked").count() == EXPECTED_ROWS
-          and "jumbo sheets" in page.inner_text(".proxy-summary") and page.is_enabled("#proxy-print")
-          and page.get_by_text("Jumbo · provisional 146 × 203 mm", exact=False).count() > 0)
+          and all(f"{label} sheets" in summary for label in ("jumbo SM05", "jumbo PRE 076", "jumbo"))
+          and page.is_enabled("#proxy-print")
+          and page.get_by_text("Jumbo · 144 × 201 mm, measured on a German card", exact=False).count() == 6
+          and page.get_by_text("Jumbo · 134 × 188 mm, measured on a German card", exact=False).count() == 5
+          and page.get_by_text("Jumbo · provisional 144 × 201 mm", exact=False).count() == 3, summary)
     page.click("#proxy-clear")
     cases = proxy_image_cases()
     for item_id, _ in cases.values():
@@ -538,6 +559,14 @@ def check_proxies(browser, origin):
     check("a printed card without its own image still names its edition",
           "NO OWN IMAGE" in label.text_content() and "1st Edition" in label.locator(".proxy-info").text_content())
     page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    page.click("#proxy-clear")
+    promo_id = "item-b6fdf806-2265-5097-b3c1-2614e7bf805a"  # PRE 076, German, stamped render beside its set logo
+    page.check(f'.proxy-choice input[value="{promo_id}"]')
+    page.click("#proxy-print")
+    page.wait_for_function("document.body.classList.contains('proxy-printing')")
+    note = page.locator(".proxy-card .proxy-info small").text_content()
+    check("a render stamp already named by a marking prints once", note.strip() == "Prismatic Evolutions", note)
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
     page.close()
 
 
@@ -545,10 +574,10 @@ def check_proxy_output(browser, origin):
     page = browser.new_page()
     page.goto(origin + "/index.html?view=proxies")
     page.evaluate("window.print = () => {}")
-    for choice in page.locator(".proxy-choice").filter(has_not_text="Jumbo · provisional").locator("input").all()[:10]:
+    for choice in page.locator(".proxy-choice").filter(has_not_text="Jumbo · ").locator("input").all()[:10]:
         choice.check()
-    for item in [item for item in CANONICAL_ITEMS if item["cardSize"] == "jumbo"][:2]:
-        page.check(f'.proxy-choice input[value="{item["itemId"]}"]')
+    for item_id in JUMBO_SAMPLES:
+        page.check(f'.proxy-choice input[value="{item_id}"]')
     check_proxy_pdf(page, "a4")
     check_proxy_pdf(page, "letter")
     page.click('button[data-view="list"]')
@@ -581,7 +610,7 @@ def check_proxy_recovery(browser, origin):
     check("a full catalogue selection builds every standard and jumbo sheet",
           page.locator(".proxy-card").count() == EXPECTED_ROWS
           and page.locator('[data-format="standard"]').count() == (standard + 8) // 9
-          and page.locator('[data-format="jumbo"]').count() == jumbo
+          and page.locator('.proxy-sheet:not([data-format="standard"])').count() == jumbo
           and page.locator(".proxy-placeholder[data-load-error]:not([hidden])").count() == 0)
     page.emulate_media(media="print")
     overflow = page.locator(".proxy-info").evaluate_all("""boxes => boxes.filter(box => {
@@ -591,6 +620,87 @@ def check_proxy_recovery(browser, origin):
     check("required proxy text fits the info box across the catalogue", not overflow, str(overflow))
     page.evaluate("window.dispatchEvent(new Event('afterprint'))")
     page.close()
+
+
+def check_release_dates(browser, origin):
+    raw = json.loads((ROOT / "data/printings.json").read_text(encoding="utf-8"))["printings"]
+    editions = {row["setEditionId"]: row for row in
+                json.loads((ROOT / "data/sets.json").read_text(encoding="utf-8"))["setEditions"]}
+    items = {row["itemId"]: row for row in CANONICAL_ITEMS}
+    index = INDEX.read_text(encoding="utf-8")
+    pattern = r'(<script[^>]+id="data-rows"[^>]*>)(.*?)(</script>)'
+    rows = {row["rowId"]: row for row in json.loads(re.search(pattern, index, re.S)[2])}
+    cases = {}
+    for item in raw:
+        if item["itemId"] not in items:
+            continue
+        edition = editions[item["setEditionId"]]
+        dated_by = item if "releaseDate" in item else edition
+        state = "inherited" if "releaseDate" not in item else "overridden" if item["releaseDate"] else "unknown"
+        if not edition["releaseDate"] or (state != "unknown" and
+            (dated_by["releaseDatePrecision"] != "day" or dated_by["releaseApproximate"])):
+            continue
+        cases.setdefault(state, (item["itemId"], dated_by["releaseDate"]))
+    assert {"inherited", "overridden"} <= cases.keys()
+    # Keep the explicit-null regression even if the live data no longer has such a row.
+    from build import date_view
+
+    item_id = cases["inherited"][0]
+    cases["unknown"] = (item_id, None)
+    unknown_item = dict(items[item_id], releaseDate=None, releaseDatePrecision=None, releaseApproximate=False)
+    date_sort, date_display, date_status = date_view(unknown_item)
+    page = browser.new_page()
+    for state, (item_id, iso) in cases.items():
+        expected = iso or "Undated"
+        value = date.fromisoformat(iso) if iso else None
+        shown = f"{value.day} {value:%b %Y}" if value else expected
+        row = rows[item_id]
+        if state == "unknown":
+            row = dict(row, dateSort=date_sort, dateDisplay=date_display, dateStatus=date_status)
+            altered = [dict(entry, releaseDate=None, releaseDatePrecision=None, releaseApproximate=False)
+                       if entry["itemId"] == item_id else entry for entry in raw]
+            page.route("**/data/printings.json", lambda route: route.fulfill(json={"printings": altered}))
+        single = re.sub(pattern, lambda m: m[1] + json.dumps([row]) + m[3], index, flags=re.S)
+        page.route("**/index.html?view=*", lambda route: route.fulfill(content_type="text/html", body=single))
+        for view, selector in (("list", "#rows .col-release"), ("grid", ".view-group-head span"),
+                               ("matrix", ".matrix tbody th small")):
+            page.goto(f"{origin}/index.html?view={view}")
+            text = page.locator(selector).first.inner_text()
+            assert expected in text and "9999" not in text, (state, view, text)
+        page.unroute("**/index.html?view=*")
+        page.goto(f"{origin}/card.html?item={item_id}")
+        term = page.locator("#card-facts dt", has_text=re.compile("^Release$"))
+        assert term.locator("xpath=following-sibling::dd[1]").inner_text() == shown, state
+        if state == "unknown":
+            page.unroute("**/data/printings.json")
+    page.close()
+
+
+def check_table_breakpoint(page):
+    measure = """() => {
+      const row = document.querySelector('#rows tr:not(.yearsep)');
+      const scroll = document.querySelector('#collection-table-scroll');
+      const original = scroll.scrollLeft;
+      const overflow = scroll.scrollWidth - scroll.clientWidth;
+      scroll.scrollLeft = overflow;
+      const reachable = scroll.scrollLeft;
+      scroll.scrollLeft = original;
+      return {row: getComputedStyle(row).display,
+        sort: getComputedStyle(document.querySelector('#collection-mobile-sort')).display,
+        body: document.documentElement.scrollWidth - innerWidth, overflow, reachable, tab: scroll.tabIndex};
+    }"""
+    for font in ("site stack", "sans-serif", "monospace"):
+        override = None if font == "site stack" else page.add_style_tag(
+            content=f"body, button, input, select {{font-family: SnoredexMissingFont, {font} !important}}")
+        for width in (479, 480, 481, 482, 500):
+            page.set_viewport_size({"width": width, "height": 800})
+            edge = page.evaluate(measure)
+            table = width > 480
+            layout = edge["row"] == ("table-row" if table else "grid") and (edge["sort"] == "none") == table
+            scroll = edge["overflow"] <= 1 or (table and edge["reachable"] == edge["overflow"] and edge["tab"] >= 0)
+            check(f"table breakpoint at {width}px with {font}", layout and edge["body"] <= 1 and scroll, str(edge))
+        if override:
+            override.evaluate("node => node.remove()")
 
 
 def check_localized_search(browser, origin):
@@ -666,8 +776,9 @@ def main() -> int:
                             'https://i.ebayimg.com/x.jpg']).map(([label]) => label).join(' | '),
           edition: document.querySelector('#rows td.col-edition[title="No edition mark"]')?.textContent,
         })""")
-        check("the header names printings, languages and owner photos, and the collection comes first",
-              layout["headline"] == ["printings", "languages", "owner photos"] and layout["collectionFirst"],
+        check("the header distinguishes registered custody from documented photos, and the collection comes first",
+              layout["headline"] == ["printings", "languages", "registered owner-held specimens",
+                                     "documented owner photos shown"] and layout["collectionFirst"],
               str(layout))
         version_line = page.text_content("#site-version") or ""
         check("the footer names the site, contract and data versions",
@@ -782,10 +893,17 @@ def main() -> int:
         views.wait_for_timeout(150)
         check("grid, binder and matrix keep a sort control above the phone breakpoint",
               views.locator("#collection-mobile-sort").is_visible() and "sort=name" in views.url, views.url[-60:])
+        check("another collection view does not build an inactive list",
+              views.locator("#rows .rowmore").count() == 0)
         views.emulate_media(media="print")
+        views.evaluate("window.dispatchEvent(new Event('beforeprint'))")
         printed = views.evaluate("getComputedStyle(document.querySelector('#collection-table-frame')).display")
+        printed_rows = views.locator("#rows .rowmore").count()
+        views.evaluate("window.dispatchEvent(new Event('afterprint'))")
         views.emulate_media(media="screen")
-        check("printing from another view still prints the list", printed != "none", printed)
+        check("printing another view builds and then clears the filtered list",
+              printed != "none" and printed_rows > 0 and views.locator("#rows .rowmore").count() == 0,
+              f"{printed}, {printed_rows} rows in print")
         views.close()
 
         # --- UI audit phase 6 (#1304): identity, latest owner photo, designed placeholders ---
@@ -1470,19 +1588,7 @@ def main() -> int:
         page.set_viewport_size({"width": 1280, "height": 900})
 
         # --- mobile layout ---
-        page.set_viewport_size({"width": 481, "height": 800})
-        page.wait_for_timeout(120)
-        breakpoint_edge = page.evaluate("""() => ({
-          rowDisplay: getComputedStyle(document.querySelector('#rows tr:not(.yearsep)')).display,
-          sortDisplay: getComputedStyle(document.querySelector('#collection-mobile-sort')).display,
-          overflow: document.querySelector('#collection-table-scroll').scrollWidth
-            - document.querySelector('#collection-table-scroll').clientWidth,
-        })""")
-        check("the reduced table remains active above the 480px card breakpoint",
-              breakpoint_edge["rowDisplay"] == "table-row"
-              and breakpoint_edge["sortDisplay"] == "none"
-              # Without the frozen correction column the reduced table fits at 481px (#1304).
-              and breakpoint_edge["overflow"] <= 0, str(breakpoint_edge))
+        check_table_breakpoint(page)
 
         page.set_viewport_size({"width": 320, "height": 700})
         page.wait_for_timeout(120)
@@ -1776,6 +1882,8 @@ def main() -> int:
         print("[ok ] collection return navigation and legacy gallery redirect")
         check_card_pages(browser, origin)
         print("[ok ] card detail pages, own previews and per-print social links")
+        check_release_dates(browser, origin)
+        print("[ok ] inherited, explicit unknown and overridden release dates across list, grid, matrix and detail")
         check_localized_search(browser, origin)
         print("[ok ] Western and Japanese names, canonical name, set/language/number in list, grid and matrix")
         browser.close()

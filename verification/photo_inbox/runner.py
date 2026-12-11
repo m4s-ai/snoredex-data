@@ -373,9 +373,16 @@ class Runner:
                 current = datetime.now(timezone.utc)
                 due = current.replace(hour=hour, minute=0, second=0, microsecond=0)
                 time.sleep(((due if due > current else due + timedelta(days=1)) - current).total_seconds())
-                self.night_round(ready)
+                self.try_night_round(ready)
 
         threading.Thread(target=loop, name="intake-nightly", daemon=True).start()
+
+    def try_night_round(self, ready):
+        """Keep the nightly scheduler alive across an unexpected round failure."""
+        try:
+            self.night_round(ready)
+        except Exception as error:  # noqa: BLE001 - the next scheduled round must still run
+            print(f"Nachtlauf abgebrochen ({type(error).__name__}). Nächster Termin bleibt aktiv.", flush=True)
 
     def night_round(self, ready):
         """D05/D06 (#679): queue durable shared batches; button jobs still run immediately."""

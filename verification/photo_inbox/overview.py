@@ -90,7 +90,7 @@ class Catalogue:
         missing = [name for name in self.FILES if not (self.repo / name).is_file()]
         if missing:
             raise ValueError(f"Im Katalog fehlt {missing[0]}.")
-        self.fetch, self.stamp, self.site, self.site_at, self.site_error = fetch, None, {}, 0.0, None
+        self.fetch, self.stamp, self.site, self.site_at, self.site_error = fetch, None, None, 0.0, None
         self.refresh()
 
     def refresh(self):
@@ -136,13 +136,14 @@ class Catalogue:
         return self.specimen_items.get(specimen)
 
     def published(self):
-        """itemId -> image asset of the catalogue Pages serves now, re-read every ten minutes."""
+        """Map item IDs to published images, or return None until a refresh succeeds."""
         if time.monotonic() - self.site_at > SITE_TTL or not self.site_at:
             try:
                 doc = self.fetch(self.base + "collector_catalogue.json")
                 self.site = {item["itemId"]: item.get("imageAssetId") for item in doc["items"]}
                 self.site_error = None
-            except (OSError, ValueError, KeyError) as error:
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                self.site = None
                 self.site_error = f"Die Website war nicht lesbar: {error}"
             self.site_at = time.monotonic()
         return self.site
@@ -161,10 +162,8 @@ class Catalogue:
         match = SPEC_PATH.fullmatch(self.asset_paths.get(item.get("imageAssetId"), ""))
         return match[1] if match and match[1] in self.owner else None
 
-    def stage(self, item, specimen, jobs, site):
-        social = self.social.get(item["itemId"]) or {}
-        reached = [bool(jobs), bool(specimen),
-                   bool(specimen) and site.get(item["itemId"]) == item.get("imageAssetId"),
+    def stage(self, social, specimen, jobs, online):
+        reached = [bool(jobs), bool(specimen), online,
                    bool(social.get("shortAlias")), bool(social.get("instagramPosts"))]
         return STAGES[max((index + 1 for index, done in enumerate(reached) if done), default=0)]
 
@@ -172,10 +171,12 @@ class Catalogue:
         specimen = self.owner_specimen(item)
         social = self.social.get(item["itemId"]) or {}
         thumb = self.thumbs.get(item["itemId"])
+        online = None if site is None else bool(specimen and site.get(item["itemId"]) == item.get("imageAssetId"))
         return {"itemId": item["itemId"], "label": self.labels[item["itemId"]],
                 "set": item["localSetCode"], "language": self.languages.get(item["localizationId"], ""),
                 "marks": [mark["text"] for mark in item.get("markings") or []],
-                "stage": self.stage(item, specimen, jobs, site), "specimen": specimen, "jobs": jobs,
+                "stage": self.stage(social, specimen, jobs, online), "online": online,
+                "specimen": specimen, "jobs": jobs,
                 "preview": self.base + thumb if thumb else None, "card": self.base + f"cards/{item['itemId']}/",
                 "shortUrl": SHORT_BASE + social["shortAlias"] if social.get("shortAlias") else None,
                 "posts": social.get("instagramPosts", [])}
