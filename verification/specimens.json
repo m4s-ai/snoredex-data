@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1635,
+  "count": 1636,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -35085,6 +35085,29 @@
         "basis": "The owner assigned this photograph to item-6ecd7811-ef0b-52e8-a96c-5a030b666bd6 (printing F0549-P02) in the private photo inbox on 2026-12-10."
       },
       "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1636",
+      "setCode": "PGO",
+      "number": "055/078",
+      "variant": "reverse-holo",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Original image/webp 1200x1600 from the eBay listing's only photo (seller in France), retrieved on 2026-12-11 and visually inspected at native resolution; no Exif GPS block present. Decoded losslessly to PNG (pixel-equal, RGB); the untouched WebP is retained under verification/evidence/pgo055-fr-reverse-20261211/.",
+      "observed": "Read from the face on 2026-12-11: complete upright French Ronflex BASE PV 150 with Talent Barrage and Effondrement 150, Illus. N-DESIGN Inc., 055/078 with the Pokémon GO set symbol and regulation mark F, ©2022 Niantic; Pokémon GO logo on the artwork. A tiled pattern of star type symbols and chevrons in foil covers the card outside the artwork, with coloured reflections; the artwork itself is matte (reverse holo). The listing title reads \"Carte Pokémon REVERSE Ronflex 055/078 EB10.5 Epée & Bouclier Pokémon Go FR\". Language, number and finish match this printing. The photograph does not identify the photographer.",
+      "recordedAt": "2026-12-11",
+      "photograph": "SPEC-1636.png",
+      "photographSha256": "sha256:9e0d58296e58dbd06cc5bf675f1c9dda517ab79b102a11fa3bdb1e660b136754",
+      "photographSource": "https://i.ebayimg.com/images/g/PgUAAOSwo9FixFbo/s-l1600.webp",
+      "listingUrl": "https://www.ebay.fr/itm/134164823763",
+      "physicalObservation": {
+        "finish": "reverse-holo",
+        "foilPattern": "tiled-type-symbol",
+        "basis": "A tiled pattern of star type symbols in foil, with coloured reflections, is visible across the card outside the matte artwork."
+      },
+      "citedBy": [
+        "F0250-P03"
+      ]
     }
   ]
 }
