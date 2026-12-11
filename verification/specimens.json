@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1611,
+  "count": 1612,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -34435,6 +34435,33 @@
         ],
         "ownerAttestedAt": "2026-12-10",
         "basis": "The owner assigned this photograph to item-68989c85-e3ff-5e13-8a4d-8d2c8c763557 (printing F0387-P02) in the private photo inbox on 2026-12-10."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1612",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-10, job b63fa3f1da85fe51e7900255fa86cfe6add4c4a3e7c097f487c12c82c5cbe824.",
+      "setCode": "SM",
+      "number": "169",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 6912x5184 stored, Exif orientation 6. Preview and gallery images are tone-matched to the median of the gallery's renders (black 0.086, white 0.995, saturation 0.212); the filed photograph is unchanged.",
+      "photograph": "SPEC-1612.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:e231f64dfb501e763a9b4d665350201e5a785164ca80d8b2865161b9e053a142",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0394-P02 (German SM 169); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-10",
+      "citedBy": [
+        "F0394-P02"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-10",
+        "basis": "The owner assigned this photograph to item-ee6611ca-e752-50f0-839b-672db5c3ab08 (printing F0394-P02) in the private photo inbox on 2026-12-10."
       },
       "listingUrl": null
     }
