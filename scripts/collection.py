@@ -173,11 +173,18 @@ def migrate(old: Path, tracker: Path, catalogue: Path) -> int:
     if any(personal for *_, personal in problems):
         print("migrate: nothing written; rows with personal state could not be placed")
         return 1
-    db = sqlite3.connect(tracker)
-    db.executemany("UPDATE collection_state SET have=?, wanted=?, quantity=?, notes=? WHERE item_id=?",
-                   [(*state, item_id) for item_id, state in sorted(placed.items())])
-    db.commit()
-    db.close()
+    with closing(sqlite3.connect(tracker)) as db, db:
+        db.executemany("UPDATE collection_state SET have=?, wanted=?, quantity=?, notes=? WHERE item_id=?",
+                       [(*state, item_id) for item_id, state in sorted(placed.items())])
+        unverified = [item_id for item_id, state in sorted(placed.items())
+                      if db.execute(f"SELECT {', '.join(STATE)} FROM collection_state WHERE item_id=?",
+                                    (item_id,)).fetchone() != state]
+        if unverified:
+            db.rollback()
+            print("migrate: nothing written; destination state could not be verified for "
+                  + ", ".join(unverified))
+            print("Check the destination tracker, run sync with the current catalogue, then retry migrate.")
+            return 1
     print(f"migrate: {len(placed)} items carried state, {len(problems)} stateless rows not placed")
     return 0
 
@@ -248,10 +255,24 @@ def selftest_migrate(tmp: Path, tracker: Path) -> None:
                                                                ("lost", "research")])
     db.commit()
     db.close()
-    assert migrate(old, tracker, tmp / "b.sqlite") == 0  # an untouched retired research row is no state
-    db = sqlite3.connect(tracker)
-    assert db.execute("SELECT have, notes FROM collection_state WHERE item_id='i3'").fetchone() == (1, "old")
-    db.close()
+    catalogue = selftest_catalogue(tmp / "b.sqlite", [
+        ("i1", "current-known", "c1"), ("i3", "current-known", "c3"), ("i4", "current-known", "c4"),
+    ])
+    with closing(sqlite3.connect(old)) as source, source:
+        source.execute("INSERT INTO collection_state VALUES ('c4', 1, 1, 3, 'missing destination')")
+    assert migrate(old, tracker, catalogue) == 1
+    with closing(sqlite3.connect(tracker)) as destination:
+        assert destination.execute("SELECT have, wanted, quantity, notes FROM collection_state "
+                                   "WHERE item_id='i3'").fetchone() == (0, 1, 0, "")
+        assert destination.execute("SELECT 1 FROM collection_state WHERE item_id='i4'").fetchone() is None
+    with closing(sqlite3.connect(old)) as source, source:
+        assert source.execute("SELECT have, wanted, quantity, notes FROM collection_state "
+                              "WHERE checklist_id='c4'").fetchone() == (1, 1, 3, "missing destination")
+        source.execute("DELETE FROM collection_state WHERE checklist_id='c4'")  # disposable legacy fixture
+    assert migrate(old, tracker, catalogue) == 0  # an untouched retired research row is no state
+    with closing(sqlite3.connect(tracker)) as destination:
+        assert destination.execute("SELECT have, wanted, quantity, notes FROM collection_state "
+                                   "WHERE item_id='i3'").fetchone() == (1, 1, 1, "old")
     db = sqlite3.connect(old)
     db.execute("INSERT INTO collection_state VALUES ('lost', 1, 1, 1, 'keep me')")
     db.commit()

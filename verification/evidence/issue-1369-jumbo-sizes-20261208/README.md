@@ -33,6 +33,8 @@ edges and tolerances. The cases above do not establish an upper bound or a singl
   unstamped Spanish printing in the comparison.
   [Product contents](https://www.pokeguardian.com/2582113_snorlax-ex-blissey-ex-special-collection-revealed) · [Retained language observations](../pre076-jumbo-seller-photos-20261201/sources.json)
 
-The provisional Jumbo Proxy output uses **146 × 203 mm** as a layout setting approved for this
-round. The full printing-by-printing measurement record stays open in
+The first Jumbo Proxy output used **146 × 203 mm** as a provisional layout setting. Measurements of
+the owner's German SM05 and PRE 076 cards replaced it on 2026-12-10; see
+[Jumbo measurements](../issue-1369-jumbo-measurements-20261210/README.md). The full
+printing-by-printing measurement record stays open in
 [#1369](https://github.com/m4s-ai/snoredex-data/issues/1369).

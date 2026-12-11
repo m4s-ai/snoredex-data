@@ -27,6 +27,7 @@ STEPS = (
     ("scripts/collection.py", "selftest"),
     ("scripts/build.py",),  # --check is appended under --check
     ("verification/test_build_summary.py",),
+    ("verification/test_collector_fixture.py",),
     ("verification/test_owner_photo.py",),
     ("verification/test_publish_assets.py",),
     ("verification/test_yourls.py",),
