@@ -572,17 +572,7 @@
     );
   }
 
-  function render() {
-    writeURL();
-    visibleRows = sortRows(ROWS.filter(matches));
-
-    syncSortControls();
-
-    $$("thead th[data-key]").forEach((th) => {
-      th.setAttribute("aria-sort",
-        th.dataset.key === sortKey ? (sortDir > 0 ? "ascending" : "descending") : "none");
-    });
-
+  function renderList() {
     const body = $("#rows");
     if (!visibleRows.length) {
       body.innerHTML = '<tr><td class="empty" colspan="' + DETAIL_SPAN +
@@ -607,6 +597,21 @@
       });
       body.innerHTML = parts.join("");
     }
+  }
+
+  function render() {
+    writeURL();
+    visibleRows = sortRows(ROWS.filter(matches));
+
+    syncSortControls();
+
+    $$("thead th[data-key]").forEach((th) => {
+      th.setAttribute("aria-sort",
+        th.dataset.key === sortKey ? (sortDir > 0 ? "ascending" : "descending") : "none");
+    });
+
+    if (state.view === "list") renderList();
+    else $("#rows").replaceChildren();
 
     $("#count").textContent = "Showing " + visibleRows.length + " of " + ROWS.length + " rows";
     renderChips();
@@ -1455,6 +1460,14 @@
     $("#deployed").textContent = " · published " + String(deploy.publishedAt).slice(0, 10) +
       " from commit " + String(deploy.artifactCommit).slice(0, 7);
   }).catch(() => {});
+
+  // The print stylesheet uses the filtered list even when the screen shows another view.
+  window.addEventListener("beforeprint", () => {
+    if (state.view !== "list" && state.view !== "proxies") renderList();
+  });
+  window.addEventListener("afterprint", () => {
+    if (state.view !== "list") $("#rows").replaceChildren();
+  });
 
   initSectionNav();
   initRowDetails();
