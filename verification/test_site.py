@@ -27,7 +27,7 @@ from datetime import date
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 from threading import Thread
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -701,6 +701,34 @@ def check_table_breakpoint(page):
             check(f"table breakpoint at {width}px with {font}", layout and edge["body"] <= 1 and scroll, str(edge))
         if override:
             override.evaluate("node => node.remove()")
+
+
+def check_localized_search(browser, origin):
+    page = browser.new_page(viewport={"width": 393, "height": 852})
+    cases = (
+        ("Relaxo 33/95", "CL", "German", "Relaxo", "33/95"),
+        ("カビゴン", "sv2a", "Japanese", "カビゴン", None),
+        ("Snorlax", "CL", "English", None, None),
+    )
+    for query, set_code, language, local_name, number in cases:
+        for view, selector in (("list", "#rows .rowmore"), ("grid", ".view-tile"),
+                               ("matrix", ".matrix .matrix-hit")):
+            url = urlencode({"q": query, "view": view, "setCode": set_code, "language": language})
+            page.goto(f"{origin}/index.html?{url}")
+            assert page.locator(selector).count(), (query, view)
+            rows = page.evaluate("""(selector) => {
+              const data = new Map(JSON.parse(document.querySelector('#data-rows').textContent)
+                .map(row => [row.rowId, row]));
+              return [...document.querySelectorAll(selector)].map(result => {
+                const id = result.dataset.rowId || result.dataset.row || new URL(result.href).searchParams.get('item');
+                return data.get(id);
+              });
+            }""", selector)
+            assert rows and all(row["languageLabel"] == language and row["setGroup"] == set_code
+                                and (not number or row["number"] == number) for row in rows), (query, view)
+            if local_name:
+                assert all(local_name.lower() in row["search"] for row in rows), (query, view)
+    page.close()
 
 
 def main() -> int:
@@ -1849,6 +1877,9 @@ def main() -> int:
               export_path.read_bytes().startswith(b"\xef\xbb\xbf"),
               "no BOM; a double-clicked file falls back to the local codepage")
 
+        from test_cross_surface import check_cross_surface
+        check_cross_surface(browser, origin)
+        print("[ok ] evidence fixture agrees across collector JSON, SQLite and public views")
         check_card_order()
         check_collection_navigation(browser, origin)
         print("[ok ] collection return navigation and legacy gallery redirect")
@@ -1856,6 +1887,8 @@ def main() -> int:
         print("[ok ] card detail pages, own previews and per-print social links")
         check_release_dates(browser, origin)
         print("[ok ] inherited, explicit unknown and overridden release dates across list, grid, matrix and detail")
+        check_localized_search(browser, origin)
+        print("[ok ] Western and Japanese names, canonical name, set/language/number in list, grid and matrix")
         browser.close()
         shutil.rmtree(scratch, ignore_errors=True)
 

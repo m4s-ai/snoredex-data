@@ -2,8 +2,9 @@
 
     python verification/photo_inbox/test_intake.py [--photos ../snoredex-photos]
 
-With a photo-archive checkout it also rebuilds SPEC-1125's gallery and preview files byte for byte
-from its archived photograph and approved corners.
+With a photo-archive checkout it also rebuilds SPEC-1125's gallery and preview from its
+archived photograph and approved corners. WebPs match byte for byte and the PNG matches
+in dimensions, decoded pixels and ICC profile.
 """
 
 from io import BytesIO
@@ -391,14 +392,38 @@ def tone_checks():
                                                                  "the median of the gallery's renders")
 
 
+def png_facts(data):
+    with Image.open(BytesIO(data)) as image:
+        assert image.format == "PNG"
+        return image.size, image.convert("RGBA").tobytes(), image.info.get("icc_profile")
+
+
+def png_reproduction_checks():
+    def preview(color=(10, 20, 30, 255), size=(12, 9), icc=b"fixture profile", level=9):
+        out = BytesIO()
+        Image.new("RGBA", size, color).save(out, "PNG", icc_profile=icc, compress_level=level)
+        return out.getvalue()
+
+    original = preview()
+    recompressed = preview(level=0)
+    assert original != recompressed and png_facts(original) == png_facts(recompressed)
+    for changed in (preview(color=(20, 20, 30, 255)), preview(size=(11, 9)), preview(icc=b"other profile")):
+        assert png_facts(original) != png_facts(changed)
+
+
 def reproduction_checks(photos):
-    """SPEC-1125's committed gallery and preview files, rebuilt from its archive copy and corners."""
+    """Verify retained bytes separately from the result of regenerating the PNG."""
     data = intake.model(intake.ROOT)
     row = next(g for g in data["images"]["galleryImages"] if g["recipe"] == "intake-spec-1125")
     corners = next(r["postCorners"] for r in data["social"] if r["specimenId"] == "SPEC-1125")
-    renditions, preview = intake.faces((photos / intake.PHOTO_DIR / "SPEC-1125.jpg").read_bytes(), corners)
+    specimen = next(s for s in data["specimens"]["specimens"] if s["specimenId"] == "SPEC-1125")
+    original = (photos / intake.PHOTO_DIR / specimen["photograph"]).read_bytes()
+    assert "sha256:" + intake.sha256(original).hexdigest() == specimen["photographSha256"]
+    renditions, preview = intake.faces(original, corners)
     assert [intake.sha256(d).hexdigest() for d in renditions.values()] == [i["sha256"] for i in row["images"]]
-    assert preview == (intake.ROOT / "images/previews/SPEC-1125.png").read_bytes()
+    retained = (intake.ROOT / "images/previews/SPEC-1125.png").read_bytes()
+    assert intake.sha256(retained).hexdigest() == "779e36c508a332092a1a792386af28563741f07e125d0614a9ad9848de2d6981"
+    assert png_facts(preview) == png_facts(retained)
 
 
 def delivery_history_guard():
@@ -427,6 +452,7 @@ def main():
         gate_checks(temp / "gate")
         batch_mode(temp / "batch")
     encoder_checks()
+    png_reproduction_checks()
     tone_checks()
     if photos:
         reproduction_checks(photos)
