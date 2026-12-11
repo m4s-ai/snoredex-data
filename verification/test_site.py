@@ -1877,6 +1877,9 @@ def main() -> int:
               export_path.read_bytes().startswith(b"\xef\xbb\xbf"),
               "no BOM; a double-clicked file falls back to the local codepage")
 
+        from test_cross_surface import check_cross_surface
+        check_cross_surface(browser, origin)
+        print("[ok ] evidence fixture agrees across collector JSON, SQLite and public views")
         check_card_order()
         check_collection_navigation(browser, origin)
         print("[ok ] collection return navigation and legacy gallery redirect")
