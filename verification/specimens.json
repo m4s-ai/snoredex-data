@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1631,
+  "count": 1632,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -34975,6 +34975,33 @@
         ],
         "ownerAttestedAt": "2026-12-10",
         "basis": "The owner assigned this photograph to item-1bf20433-f247-4d11-9af2-2c7a8d5ab0ba (printing TH:AS5a:222/184:base) in the private photo inbox on 2026-12-10."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1632",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-10, job 5b2780bab6c2f8ef3ea8e945384e0b8bc387306c48dab0be90387683e5234101.",
+      "setCode": "sm9",
+      "number": "106/095",
+      "variant": "V2",
+      "language": "Korean",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 4032x3024 stored, Exif orientation 6. Preview and gallery images are tone-matched to the median of the gallery's renders (black 0.086, white 0.995, saturation 0.212); the filed photograph is unchanged.",
+      "photograph": "SPEC-1632.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:c67ad80dd784e52a5752e8f80efcd6ad9dac453eaa29aa967a7d8f0c957f83ab",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0409-P01 (Korean sm9 106/095); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-10",
+      "citedBy": [
+        "F0409-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-10",
+        "basis": "The owner assigned this photograph to item-8c30d4aa-0825-52bb-ae11-3a50208476de (printing F0409-P01) in the private photo inbox on 2026-12-10."
       },
       "listingUrl": null
     }
