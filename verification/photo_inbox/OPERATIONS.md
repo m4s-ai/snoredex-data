@@ -433,8 +433,11 @@ What each suite covers:
 - `test_intake.py`: a synthetic phone photo (sideways, with GPS) filed for a printing with and one
   without an owner photo, every `check.py` rule on the result, the refusals, an orphaned archive
   copy, two intakes racing for a number, the single gate run with the archive (#677) and one encoder
-  for intake and gallery (#680), the render toning; with the photo archive, SPEC-1125's gallery and preview files byte
-  for byte.
+  for intake and gallery (#680), and render toning. With the photo archive, the test verifies
+  SPEC-1125's original and retained preview hashes, gallery WebP byte identity, and PNG
+  dimensions, decoded RGBA pixels and ICC profile. The PNG compression
+  can differ between zlib implementations even when these facts match. This check compares
+  generated pixels without rewriting the retained preview.
 - `test_number_check.py`: the misreadings seen in #655 as verdicts, and when the guard stops intake.
 - `test_posting.py`: the uploader client's error messages (#741); it runs in `regen.py`.
 - `test_app.py`: uploads (JPEG with GPS kept privately, DNGs in both byte orders, refused files,
