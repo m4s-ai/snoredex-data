@@ -275,8 +275,22 @@ def owner_image(data, item):
     return owners.get(asset.get("path"))
 
 
+def owner_photo_guard(job, kept):
+    """A printing that already shows the owner's own photo `kept` takes another one only by the owner's
+    decision in the inbox, made against that very photo: "replace" makes the new photo its image, "keep"
+    files it as further evidence (D03). Returns the decision, None for a printing without an owner photo."""
+    if not kept:
+        return None
+    decision = job.get("ownerPhoto") or {}
+    if decision.get("specimen") != kept or decision.get("decision") not in ("replace", "keep"):
+        raise Refused(f"Der Druck zeigt schon dein Foto {kept}. Bitte im Eingang entscheiden: "
+                      "ersetzen oder nur als Beleg ablegen.")
+    return decision["decision"]
+
+
 def changes(data, specimen, job, corners, facts, summary, archive):
-    """Every file the filing writes, by repository path; an item with an owner photo keeps it."""
+    """Every file the filing writes, by repository path; an item with an owner photo keeps it unless the
+    owner chose to replace it. Returns the files, the SPEC kept and the SPEC replaced."""
     item, attested = facts["item"], (job.get("describedAt") or job["receivedAt"])[:10]
     data["specimens"]["specimens"].append(specimen_record(specimen, job, facts, summary))
     data["specimens"]["count"] = len(data["specimens"]["specimens"])
@@ -289,10 +303,13 @@ def changes(data, specimen, job, corners, facts, summary, archive):
         item["sourceClaimRefs"].append(f"CLAIM:specimen:{specimen}")
         out["data/printings.json"] = dump(data["printings"])
     kept = owner_image(data, item)
+    replaced = kept if owner_photo_guard(job, kept) == "replace" else None
+    if replaced:
+        kept = None
     if not kept:
         out.update(imaging(data, specimen, item, facts, corners, archive))  # notes the toning in the record
     out["verification/specimens.json"] = json.dumps(data["specimens"], ensure_ascii=False, indent=2) + "\n"
-    return out, kept
+    return out, kept, replaced
 
 
 def imaging(data, specimen, item, facts, corners, archive):
@@ -315,9 +332,12 @@ def imaging(data, specimen, item, facts, corners, archive):
                                      key=lambda g: g["itemId"])
     item["imageAssetId"] = asset_id
     data["printings"]["meta"].update(dataAsOf=today(), siteGenerated=today())
-    if not any(r["itemId"] == item["itemId"] for r in data["social"]):
+    share = next((r for r in data["social"] if r["itemId"] == item["itemId"]), None)
+    if share is None:
         data["social"].append({"itemId": item["itemId"], "specimenId": specimen, "instagramPosts": [],
                                "postCorners": corners, "toneTarget": list(target)})
+    elif not share["instagramPosts"]:  # a replaced photo not posted yet: the draft follows the new one
+        share.update(specimenId=specimen, postCorners=corners, toneTarget=list(target))
     files = {f"images/gallery/{sha256(d).hexdigest()}.webp": d for d in renditions.values()}
     files[f"images/previews/{specimen}.png"] = preview
     return {"data/images.json": dump(images), "data/printings.json": dump(data["printings"]),
@@ -346,13 +366,15 @@ def gate(root, photos, run=subprocess.run):
         raise Refused(f"{failed.removeprefix('regen.py: FAILED at ') or 'regen.py'} schlägt fehl: {reason}")
 
 
-def deliver(root, specimen, facts, kept, open_pr, branch=None):
+def deliver(root, specimen, facts, kept, open_pr, branch=None, replaced=None):
     branch = branch or f"intake/{specimen}"
     git(root, "add", "-A")
     message = (f"File {specimen}: owner photograph of {facts['language']} {facts['setCode']} {facts['number']} "
                f"(#656)\n\nFiled by the inbox intake script from the owner's assignment to "
                f"{facts['cites']}; identity only."
-               + (f" The item keeps its owner photograph {kept}." if kept else ""))
+               + (f" The item keeps its owner photograph {kept}." if kept else "")
+               + (f" It replaces the owner photograph {replaced} as the item's image, by the owner's decision "
+                  "in the inbox." if replaced else ""))
     git(root, "commit", "-q", "-m", message)
     if open_pr:
         audit = subprocess.run([sys.executable, "verification/publication_audit.py"], cwd=root,
@@ -368,10 +390,11 @@ def deliver(root, specimen, facts, kept, open_pr, branch=None):
     return branch
 
 
-def outcome(branch, specimen, item_id, kept):
+def outcome(branch, specimen, item_id, kept, replaced=None):
     """What a filing hands its caller: `keeps` names the owner photo the printing keeps as its image, so
-    the new SPEC is a further piece of evidence only (owner decision D03, #675), else it is None."""
-    return {"branch": branch, "specimen": specimen, "itemId": item_id, "keeps": kept}
+    the new SPEC is a further piece of evidence only (owner decision D03, #675), else it is None;
+    `replaces` names the owner photo the new one replaced by the owner's decision, else None."""
+    return {"branch": branch, "specimen": specimen, "itemId": item_id, "keeps": kept, "replaces": replaced}
 
 
 def plan(root, folder, photos, corners=None):
@@ -379,6 +402,7 @@ def plan(root, folder, photos, corners=None):
     job, corners = job_input(folder, corners)
     data = model(root)
     facts = printing_facts(data, job["itemId"])
+    owner_photo_guard(job, owner_image(data, facts["item"]))  # refused before anything is pushed
     archive, summary = derive(Path(folder))
     if job.get("sha256") and job["sha256"] != summary["jobSha256"]:
         raise Refused("Die Fotodatei stimmt nicht mit der Freigabe überein.")
@@ -398,12 +422,12 @@ def file_job(root, args, planned):
         git(root, "switch", "-q", "-c", f"intake/{specimen}", "origin/main")
         data = model(root)
         facts = printing_facts(data, job["itemId"])
-    files, kept = changes(data, specimen, job, corners, facts, summary, archive)
+    files, kept, replaced = changes(data, specimen, job, corners, facts, summary, archive)
     write_files(root, files)
     if branch is None:
         gate(root, args.photos)
-    branch = deliver(root, specimen, facts, kept, args.pr, branch)
-    return outcome(branch, specimen, job["itemId"], kept)
+    branch = deliver(root, specimen, facts, kept, args.pr, branch, replaced)
+    return outcome(branch, specimen, job["itemId"], kept, replaced)
 
 
 def current_batch_branch(root):
@@ -434,8 +458,9 @@ def main(argv=None):
         planned = plan(ROOT, args.job, args.photos, corners)
         if args.dry_run:
             job, corners, data, facts, archive, summary = planned
-            files, kept = changes(data, "SPEC-DRYRUN", job, corners, facts, summary, archive)
+            files, kept, replaced = changes(data, "SPEC-DRYRUN", job, corners, facts, summary, archive)
             print(json.dumps({"item": job["itemId"], "archiveSha256": summary["sha256"], "keeps": kept,
+                              "replaces": replaced,
                               "files": sorted(files)}, indent=1))
             return 0
         result = file_job(ROOT, args, planned)

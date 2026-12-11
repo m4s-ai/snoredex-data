@@ -161,6 +161,16 @@ class Catalogue:
         match = SPEC_PATH.fullmatch(self.asset_paths.get(item.get("imageAssetId"), ""))
         return match[1] if match and match[1] in self.owner else None
 
+    def owner_photo(self, item_id):
+        """The owner's own photo a printing already shows, with its gallery thumbnail, else None."""
+        self.refresh()
+        item = self.items.get(item_id)
+        specimen = item and self.owner_specimen(item)
+        if not specimen:
+            return None
+        thumb = self.thumbs.get(item_id)
+        return {"specimen": specimen, "preview": self.base + thumb if thumb else None}
+
     def stage(self, item, specimen, jobs, site):
         social = self.social.get(item["itemId"]) or {}
         reached = [bool(jobs), bool(specimen),

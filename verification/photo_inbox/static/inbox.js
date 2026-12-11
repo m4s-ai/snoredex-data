@@ -172,6 +172,8 @@ function jobItem(job) {
   resetCorners(item, job);
   open.addEventListener("click", () => toggleCorners(item, open));
   item.querySelector(".number-confirm").onclick = () => confirmNumber(item);
+  item.querySelector(".duplicate-replace").onclick = () => decideOwnerPhoto(item, "replace");
+  item.querySelector(".duplicate-keep").onclick = () => decideOwnerPhoto(item, "keep");
   item.querySelector(".intake-start").onclick = () => startIntake(item);
   showJob(item, job);
   return item;
@@ -291,7 +293,10 @@ function intakeText(intake) {
     return `Übernommen als ${run.specimen}, als weiterer Beleg; das Hauptfoto bleibt ${run.keeps}` +
       (run.publish === false ? "." : ", veröffentlicht.");
   }
-  if (run.status === "done") return `Übernommen als ${run.specimen}, veröffentlicht, Kurzlink ${run.alias}.`;
+  if (run.status === "done") {
+    return `Übernommen als ${run.specimen}` + (run.replaces ? `, ersetzt ${run.replaces}` : "") +
+      `, veröffentlicht, Kurzlink ${run.alias}.`;
+  }
   if (run.status === "failed") return `Übernahme angehalten bei ${stepName(run.step)}: ${run.error}`;
   return intake.blocked ? `Noch nicht bereit: ${intake.blocked}` : "Bereit zur Übernahme, sonst nachts automatisch.";
 }
@@ -312,6 +317,7 @@ function showIntake(item, job) {
 // what the server answers about a job after any change: the number line and the intake box follow it
 function showJob(item, job) {
   showNumber(item, job);
+  showDuplicate(item, job);
   showIntake(item, job);
   showLock(item, job);
 }
@@ -337,6 +343,45 @@ async function startIntake(item) {
     item.querySelector(".intake-status").textContent = error.message;
   }
   await showRuns();  // the Läufe tab and its count follow the run just queued (#685)
+}
+
+// --- a printing that already shows the owner's own photo: replace it or file this one as evidence ---
+
+function duplicateText(shown, decision) {
+  if (decision === "replace") return `Dieser Druck zeigt schon dein Foto ${shown}. Dieses Foto ersetzt es.`;
+  if (decision === "keep") return `Dieser Druck zeigt schon dein Foto ${shown}. Dieses wird nur als Beleg abgelegt.`;
+  return `Doppelt: dieser Druck zeigt schon dein Foto ${shown}. Ersetzen oder nur als Beleg ablegen?`;
+}
+
+function showDuplicate(item, job) {
+  const box = item.querySelector(".duplicate");
+  const shown = job.ownerPhotoOf;
+  box.hidden = !shown;
+  if (!shown) return;
+  const chosen = job.ownerPhoto && job.ownerPhoto.specimen === shown.specimen ? job.ownerPhoto.decision : null;
+  const status = box.querySelector(".duplicate-status");
+  status.textContent = duplicateText(shown.specimen, chosen);
+  status.className = `duplicate-status ${chosen ? "ok" : "error"}`;
+  const photo = box.querySelector(".duplicate-photo");
+  photo.hidden = !shown.preview;
+  if (shown.preview) {
+    photo.href = shown.preview;
+    photo.querySelector("img").src = shown.preview;
+    photo.querySelector("img").alt = `Vorhandenes Foto ${shown.specimen}`;
+  }
+  const locked = Boolean(job.intake && job.intake.locked);
+  box.querySelector(".duplicate-replace").hidden = locked || chosen === "replace";
+  box.querySelector(".duplicate-keep").hidden = locked || chosen === "keep";
+}
+
+async function decideOwnerPhoto(item, decision) {
+  try {
+    showJob(item, await call(`/jobs/${item.dataset.job}/owner-photo`,
+                             {method: "POST", headers: {"Content-Type": "application/json"},
+                              body: JSON.stringify({decision})}));
+  } catch (error) {
+    item.querySelector(".duplicate-status").textContent = error.message;
+  }
 }
 
 // --- number check (#658): what Tesseract read against the printing, a guard only ---

@@ -85,13 +85,42 @@ def checked(files):
     assert not fired, fired
 
 
+def choose(folder, decision, specimen):
+    """The owner's choice in the inbox for a printing that already shows an owner photo."""
+    path = folder / "job.json"
+    job = json.loads(path.read_text(encoding="utf-8"))
+    job["ownerPhoto"] = {"decision": decision, "specimen": specimen, "decidedAt": "2026-12-11T10:00:00+00:00"}
+    path.write_text(json.dumps(job), encoding="utf-8", newline="\n")
+
+
+def replace_checks(temp, owned, kept):
+    """The owner chose to replace the printing's owner photo: the new one becomes its image and, while the
+    old one is not posted, its draft; the short link stays the printing's."""
+    folder = make_job(temp / "replace", owned)
+    choose(folder, "replace", kept)
+    job_record, corners, data, facts, archive, summary = intake.plan(intake.ROOT, folder, temp)
+    before = next((dict(r) for r in data["social"] if r["itemId"] == owned), None)
+    files, still, replaced = intake.changes(data, "SPEC-9999", job_record, corners, facts, summary, archive)
+    assert still is None and replaced == kept, (still, replaced)
+    gallery = [g for g in json.loads(files["data/images.json"])["galleryImages"] if g["itemId"] == owned]
+    assert [g["recipe"] for g in gallery] == ["intake-spec-9999"], "the new photo is the printing's image"
+    row = next(r for r in json.loads(files["data/social.json"]) if r["itemId"] == owned)
+    if before and before["instagramPosts"]:
+        assert row == before, "a posted card keeps its post's photo"
+    else:
+        assert row["specimenId"] == "SPEC-9999" and row["postCorners"] == CORNERS, row
+        assert row.get("shortAlias") == (before or {}).get("shortAlias"), "the short link stays the printing's"
+    assert intake.outcome("b", "SPEC-9999", owned, still, replaced)["replaces"] == kept
+    checked(files)
+
+
 def filing_checks(temp):
     data = intake.model(intake.ROOT)
     plain, owned = items(data)
     job = make_job(temp / "job", plain)
     job_record, corners, data, facts, archive, summary = intake.plan(intake.ROOT, job, temp)
     assert not carries_location(archive), "the archive copy carries no GPS"
-    files, kept = intake.changes(data, "SPEC-9999", job_record, corners, facts, summary, archive)
+    files, kept, _ = intake.changes(data, "SPEC-9999", job_record, corners, facts, summary, archive)
     assert kept is None and {"data/images.json", "data/social.json", "images/previews/SPEC-9999.png"} <= set(files)
     record = json.loads(files["verification/specimens.json"])["specimens"][-1]
     observation = record["physicalObservation"]
@@ -123,18 +152,34 @@ def filing_checks(temp):
     assert widths[:2] == [240, 480] and 600 <= widths[2] <= 1200, widths
     checked(files)
 
-    data = intake.model(intake.ROOT)
     owned_job = make_job(temp / "owned", owned)
+    try:
+        intake.plan(intake.ROOT, owned_job, temp)
+    except intake.Refused as error:
+        assert "ersetzen oder nur als Beleg" in str(error), error
+    else:
+        raise AssertionError("a second owner photo of a printing waits for the owner's choice")
+    kept = intake.owner_image(intake.model(intake.ROOT), next(
+        p for p in intake.model(intake.ROOT)["printings"]["printings"] if p["itemId"] == owned))
+    choose(owned_job, "replace", "SPEC-0001")
+    try:
+        intake.plan(intake.ROOT, owned_job, temp)
+    except intake.Refused:
+        pass
+    else:
+        raise AssertionError("a choice made against another photo does not hold")
+    replace_checks(temp, owned, kept)
+    choose(owned_job, "keep", kept)
     job_record, corners, data, facts, archive, summary = intake.plan(intake.ROOT, owned_job, temp)
-    files, kept = intake.changes(data, "SPEC-9999", job_record, corners, facts, summary, archive)
-    assert kept and "data/images.json" not in files, "an item with an owner photo keeps it"
+    files, kept, replaced = intake.changes(data, "SPEC-9999", job_record, corners, facts, summary, archive)
+    assert kept and replaced is None and "data/images.json" not in files, "kept as the owner chose"
     assert "data/social.json" not in files, "a further piece of evidence opens no share row (D03, #675)"
     checked(files)
     # what the run takes from intake.py (#675): a further piece of evidence ends after the merge
     state = {}
     runner.filed(state, json.loads(json.dumps(intake.outcome("intake/SPEC-9999", "SPEC-9999", owned, kept))),
                  sorted(files))
-    assert state == {"specimen": "SPEC-9999", "keeps": kept, "publish": True}, state
+    assert state == {"specimen": "SPEC-9999", "keeps": kept, "replaces": None, "publish": True}, state
     runner.filed(state, intake.outcome("intake/SPEC-9999", "SPEC-9999", plain, None), ["data/social.json"])
     assert state["keeps"] is None and state["publish"] is True, "a first owner photo goes on to its draft"
 
@@ -143,7 +188,7 @@ def filing_checks(temp):
                         and p["itemKind"] == "verified-printing")
     job_record, corners, data, facts, archive, summary = intake.plan(
         intake.ROOT, make_job(temp / "source-first", source_first["itemId"]), temp)
-    files, _ = intake.changes(data, "SPEC-9999", job_record, corners, facts, summary, archive)
+    files, _, _ = intake.changes(data, "SPEC-9999", job_record, corners, facts, summary, archive)
     key = next(r.removeprefix("CLAIM:source-first:") for r in source_first["sourceClaimRefs"]
                if r.startswith("CLAIM:source-first:"))
     item = next(p for p in json.loads(files["data/printings.json"])["printings"] if p["itemId"] == source_first["itemId"])
@@ -276,7 +321,7 @@ def batch_mode(temp):
     with (patch.object(intake, "ROOT", repo), patch.object(intake, "gate") as gate,
           patch.object(intake, "plan", return_value=(job, [], {}, facts, b"image", {"sha256": "hash"})),
           patch.object(intake, "reserve", side_effect=["SPEC-0001", "SPEC-0002"]) as reserve,
-          patch.object(intake, "changes", side_effect=[({"one.txt": "one"}, None), ({"two.txt": "two"}, None)])):
+          patch.object(intake, "changes", side_effect=[({"one.txt": "one"}, None, None), ({"two.txt": "two"}, None, None)])):
         for n in (1, 2):
             result = temp / f"result-{n}.json"
             assert intake.main(["job", "--photos", "photos", "--batch", "--result", str(result),
@@ -324,7 +369,7 @@ def gate_checks(temp):
     data = intake.model(intake.ROOT)
     plain, _ = items(data)
     job_record, corners, data, facts, archive, summary = intake.plan(intake.ROOT, make_job(temp / "job", plain), temp)
-    files, _ = intake.changes(data, "SPEC-9999", job_record, corners, facts, summary, archive)
+    files, _, _ = intake.changes(data, "SPEC-9999", job_record, corners, facts, summary, archive)
     register = json.loads(files["verification/specimens.json"])
     del register["specimens"][-1]["photographSha256"]
     files["verification/specimens.json"] = json.dumps(register)
