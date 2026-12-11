@@ -27,6 +27,9 @@ ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_PREFIX = "_site"
 REPO_BLOB = "https://github.com/m4s-ai/snoredex-data/blob/main/"
 GALLERY_DIR = "images/gallery/"
+PREVIEW_DIR = "images/previews/"
+# The asset register lists every specimen's preview, shown or not; it alone does not publish one.
+PREVIEW_REGISTER = "data/images.json"
 
 # Markdown links resolve against the repository, but the artifact is a strict subset of it, so a
 # link to something deliberately left out (a script, the handover notes) silently breaks on the
@@ -122,7 +125,7 @@ def forbidden(relative: str) -> str | None:
     return None
 
 
-def collect() -> list[str]:
+def collect(pages: dict[str, str]) -> list[str]:
     """Every path the artifact should contain, relative to the repository root."""
     wanted: list[str] = []
     for name in FILES:
@@ -138,7 +141,18 @@ def collect() -> list[str]:
             relative = str(path.relative_to(ROOT)).replace("\\", "/")
             if path.is_file() and path.suffix.lower() in extensions and relative not in UNPUBLISHED_FILES:
                 wanted.append(relative)
-    return filter_gallery_outputs(wanted)
+    return filter_previews(filter_gallery_outputs(wanted), pages)
+
+
+def filter_previews(paths: list[str], pages: dict[str, str]) -> list[str]:
+    """Publish only the previews a published page or the catalogue names.
+
+    Every specimen keeps a preview in the repository, but hundreds are shown nowhere; shipping
+    them grew the Pages artifact past 500 MB, where deploys began to stall."""
+    texts = list(pages.values()) + [(ROOT / path).read_text(encoding="utf-8") for path in paths
+                                    if path.endswith((".html", ".json", ".md")) and path != PREVIEW_REGISTER]
+    named = set(re.findall(re.escape(PREVIEW_DIR) + r"[\w.-]+", "\n".join(texts)))
+    return [path for path in paths if not path.startswith(PREVIEW_DIR) or path in named]
 
 
 def filter_gallery_outputs(paths: list[str]) -> list[str]:
@@ -218,7 +232,7 @@ def build(out: Path) -> None:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    wanted = collect()
+    wanted = collect(pages)
     published = set(wanted) | pages.keys()
     for relative in wanted:
         target = out / relative
@@ -302,7 +316,7 @@ def verify(out: Path) -> int:
         print(f"{out} does not exist; run without --verify first", file=sys.stderr)
         return 1
     pages = render_pages(ROOT)
-    allowed = set(collect()) | pages.keys() | {".nojekyll"}
+    allowed = set(collect(pages)) | pages.keys() | {".nojekyll"}
     allowed.update(name for name in RUNTIME_FILES if (out / name).is_file())
     present, problems = allowlist_problems(out, allowed)
     problems += link_problems(out) + verify_card_outputs(out, pages) + stale_asset_links(out)
