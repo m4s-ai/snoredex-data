@@ -47,6 +47,7 @@ ASSET_DIGEST = 10
 FILES = [
     "index.html",
     "gallery.html",
+    "wanted.html",  # the wanted list: published, linked from nowhere (owner, #1455)
     "card.html",
     "404.html",
     "favicon.svg",

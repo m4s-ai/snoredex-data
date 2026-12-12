@@ -1,0 +1,52 @@
+<!doctype html>
+{{header}}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Snoredex — wanted list</title>
+<link rel="stylesheet" href="site/app.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+main { padding-top: 20px; }
+.scroll { overflow-x: auto; }
+.kinds { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0; border: 0; padding: 0; }
+.kinds label { white-space: nowrap; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+td.missing { min-width: 18rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>Wanted list</h1>
+<p>Every point the catalogue still needs, one row per point: a card with five open points has five
+rows. Built from <code>data/</code> on {{generated}}; a settled point leaves with the next build.</p>
+<div class="bar">
+  <div class="field field-search"><label for="w-q">Search</label><input id="w-q" type="search" placeholder="card, set, number, language…"></div>
+  <button type="button" class="ghost" id="w-all">All kinds</button>
+  <button type="button" class="ghost" id="w-none">No kinds</button>
+  <button type="button" class="ghost" id="w-tsv">Export TSV</button>
+</div>
+<fieldset class="kinds" id="w-kinds"><legend class="sr">Kinds of open point</legend></fieldset>
+<p id="w-count" role="status" aria-live="polite"></p>
+<div class="scroll"><table>
+<thead><tr>
+  <th aria-sort="none"><button type="button" class="sort" data-key="kind">Kind</button></th>
+  <th aria-sort="none"><button type="button" class="sort" data-key="card">Card</button></th>
+  <th aria-sort="ascending"><button type="button" class="sort" data-key="set">Set</button></th>
+  <th aria-sort="none"><button type="button" class="sort" data-key="number">No.</button></th>
+  <th aria-sort="none"><button type="button" class="sort" data-key="language">Language</button></th>
+  <th aria-sort="none"><button type="button" class="sort" data-key="finish">Finish</button></th>
+  <th aria-sort="none"><button type="button" class="sort" data-key="missing">Missing</button></th>
+  <th aria-sort="none"><button type="button" class="sort" data-key="settle">Settled by</button></th>
+  <th aria-sort="none"><button type="button" class="sort" data-key="id">Point</button></th>
+</tr></thead>
+<tbody id="w-rows"></tbody>
+</table></div>
+</main>
+{{block:wanted}}
+<script src="site/wanted.js"></script>
+</body>
+</html>
