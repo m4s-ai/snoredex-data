@@ -6,11 +6,11 @@
   "catalogue": {
     "meta": {
       "schema": "snoredex-collector-catalogue",
-      "schemaVersion": "1.1.0",
+      "schemaVersion": "1.2.0",
       "datasetId": "fixture",
       "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
       "dataAsOf": "2026-08-24",
-      "catalogueFingerprint": "sha256:869453fd1a46b2949cd105b09835c154b17c02f49849ce76e5e9800df73ed633",
+      "catalogueFingerprint": "sha256:af3aaac0f889aca6e52e5e33f00022fb6acf11274b38d4d007e8c4e8c843cc24",
       "previousFingerprint": null,
       "assetBaseUrl": "https://snoredex.app/",
       "scope": {
@@ -272,6 +272,16 @@
         "displayName": "Snorlax"
       }
     ],
+    "artworks": [
+      {
+        "artworkGroup": "fixture-artwork",
+        "cameo": false
+      },
+      {
+        "artworkGroup": "fixture-cameo-artwork",
+        "cameo": true
+      }
+    ],
     "setRelationTypes": [],
     "setRelations": [],
     "items": [
@@ -288,6 +298,7 @@
         "setEditionId": "fixture-edition-1",
         "localSetId": "fixture-set-1",
         "cardReleaseId": "fixture-release-1",
+        "artworkGroup": "fixture-artwork",
         "physicalPrintingId": "fixture-physical-1",
         "sourcePrintingId": null,
         "finishUnitId": null,
@@ -343,6 +354,7 @@
         "setEditionId": "fixture-edition-2",
         "localSetId": "fixture-set-2",
         "cardReleaseId": "fixture-release-2",
+        "artworkGroup": "fixture-artwork",
         "physicalPrintingId": null,
         "sourcePrintingId": null,
         "finishUnitId": null,
@@ -398,6 +410,7 @@
         "setEditionId": "fixture-edition-3",
         "localSetId": "fixture-set-3",
         "cardReleaseId": "fixture-release-3",
+        "artworkGroup": "fixture-cameo-artwork",
         "physicalPrintingId": null,
         "sourcePrintingId": null,
         "finishUnitId": null,
@@ -453,6 +466,7 @@
         "setEditionId": "fixture-edition-4",
         "localSetId": "fixture-set-4",
         "cardReleaseId": "fixture-release-4",
+        "artworkGroup": "fixture-cameo-artwork",
         "physicalPrintingId": null,
         "sourcePrintingId": null,
         "finishUnitId": null,

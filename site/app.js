@@ -104,7 +104,9 @@
     ["size", "col-size", "Size"], ["distribution", "col-distribution", "Distribution"],
     ["evidence", "col-evidence", "Evidence"]];
   const DEFAULT_COLUMNS = ["setName", "rarity", "artist", "pattern", "marking"];
-  const state = { q: "", yearFrom: "", yearTo: "", cols: DEFAULT_COLUMNS.slice(), view: "list", card: "",
+  // Show cameo: "" shows every card, "no" hides cameo cards, "only" shows only them (owner, #1452).
+  const CAMEO = ["", "no", "only"];
+  const state = { q: "", yearFrom: "", yearTo: "", cameo: "", cols: DEFAULT_COLUMNS.slice(), view: "list", card: "",
     ...Object.fromEntries(MULTI.map((field) => [field, []])) };
 
   const valuesOrNone = (values) => values && values.length ? values : ["—"];
@@ -139,6 +141,7 @@
       const values = ROW_FIELD[field](row);
       if (!values.some((v) => chosen.includes(v))) return false;
     }
+    if (state.cameo && row.cameo !== (state.cameo === "only")) return false;
     const year = parseInt(row.dateSort.slice(0, 4), 10);
     if (state.yearFrom && year < parseInt(state.yearFrom, 10)) return false;
     if (state.yearTo && year > parseInt(state.yearTo, 10)) return false;
@@ -151,7 +154,7 @@
     const params = new URLSearchParams();
     if (state.q) params.set("q", state.q);
     MULTI.forEach((f) => { if (state[f].length) params.set(f, state[f].join("~")); });
-    ["yearFrom", "yearTo"].forEach((f) => {
+    ["yearFrom", "yearTo", "cameo"].forEach((f) => {
       if (state[f] !== "") params.set(f, state[f]);
     });
     if (sortKey !== "release" || sortDir !== 1) params.set("sort", `${sortKey}:${sortDir > 0 ? "a" : "d"}`);
@@ -166,12 +169,13 @@
 
   function readURL() {
     const params = new URLSearchParams(window.location.search);
-    const allowed = new Set(["q", "yearFrom", "yearTo", "sort", "cols", "view", "card", "paper", ...MULTI]);
+    const allowed = new Set(["q", "yearFrom", "yearTo", "cameo", "sort", "cols", "view", "card", "paper", ...MULTI]);
     const columnKeys = OPTIONAL_COLUMNS.map(([key]) => key);
     const invalid = [...params].some(([key, value]) => {
       if (!allowed.has(key) || params.getAll(key).length !== 1) return true;
       if (MULTI.includes(key)) return value.split("~").some(v => !distinct(ROW_FIELD[key]).includes(v));
       if (key === "view") return !VIEWS.includes(value);
+      if (key === "cameo") return !CAMEO.includes(value) || !value;
       if (key === "paper") return !Object.hasOwn(PAPERS, value);
       if (key === "card") return !ROWS.some((row) => cardKey(row) === value);
       if (key === "cols") return value !== "none" && value.split("~").some((v) => !columnKeys.includes(v));
@@ -191,7 +195,7 @@
     }
     state.q = params.get("q") || "";
     MULTI.forEach(f => { state[f] = (params.get(f) || "").split("~").filter(Boolean); });
-    ["yearFrom", "yearTo"].forEach(f => { state[f] = params.get(f) || ""; });
+    ["yearFrom", "yearTo", "cameo"].forEach(f => { state[f] = params.get(f) || ""; });
     state.view = params.get("view") || "list";
     proxyPaper = params.get("paper") || "a4";
     state.card = params.get("card") || "";
@@ -365,7 +369,7 @@
       state.q = event.target.value;
       if (!searchFrame) searchFrame = window.requestAnimationFrame(() => { searchFrame = 0; render(); });
     });
-    ["yearFrom", "yearTo"].forEach((field) => {
+    ["yearFrom", "yearTo", "cameo"].forEach((field) => {
       $("#f-" + field).addEventListener("input", (event) => { state[field] = event.target.value; render(); });
     });
     $("#reset").addEventListener("click", () => {
@@ -375,7 +379,7 @@
       state.card = "";
       proxyPaper = "a4";
       proxySelection.clear();
-      state.q = ""; state.yearFrom = ""; state.yearTo = "";
+      state.q = ""; state.yearFrom = ""; state.yearTo = ""; state.cameo = "";
       sortKey = "release"; sortDir = 1;
       syncControls();
       render();
@@ -403,7 +407,7 @@
         box.checked = state[field].includes(box.value);
       });
     });
-    ["yearFrom", "yearTo"].forEach((f) => { $("#f-" + f).value = state[f]; });
+    ["yearFrom", "yearTo", "cameo"].forEach((f) => { $("#f-" + f).value = state[f]; });
     syncSortControls();
   }
 
@@ -439,6 +443,7 @@
     });
     if (state.yearFrom) add("from " + state.yearFrom, () => { state.yearFrom = ""; });
     if (state.yearTo) add("to " + state.yearTo, () => { state.yearTo = ""; });
+    if (state.cameo) add("cameo: " + state.cameo, () => { state.cameo = ""; });
     const card = state.card && ROWS.find((row) => cardKey(row) === state.card);
     if (card) add("card: " + groupTitle(card), () => { state.card = ""; });
   }

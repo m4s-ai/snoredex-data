@@ -10,6 +10,7 @@
     "localSets",
     "setEditions",
     "works",
+    "artworks",
     "setRelationTypes",
     "setRelations",
     "items",
@@ -37,7 +38,7 @@
           "const": "snoredex-collector-catalogue"
         },
         "schemaVersion": {
-          "const": "1.1.0"
+          "const": "1.2.0"
         },
         "datasetId": {
           "type": "string"
@@ -117,6 +118,12 @@
         "$ref": "#/$defs/work"
       }
     },
+    "artworks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artwork"
+      }
+    },
     "setRelationTypes": {
       "type": "array",
       "items": {
@@ -145,6 +152,7 @@
           "setEditionId",
           "localSetId",
           "cardReleaseId",
+          "artworkGroup",
           "physicalPrintingId",
           "sourcePrintingId",
           "finishUnitId",
@@ -230,6 +238,13 @@
           },
           "cardReleaseId": {
             "type": "string"
+          },
+          "artworkGroup": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The illustration this card release shows (an artworks entry); null only on an inactive item."
           },
           "physicalPrintingId": {
             "type": [
@@ -1090,6 +1105,24 @@
         },
         "decidedBy": {
           "type": "string"
+        }
+      }
+    },
+    "artwork": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artworkGroup",
+        "cameo"
+      ],
+      "properties": {
+        "artworkGroup": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cameo": {
+          "type": "boolean",
+          "description": "Snorlax appears on a card that does not name it."
         }
       }
     }

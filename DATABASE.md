@@ -2,7 +2,7 @@
 # Application database and collection tracker
 
 [`snoredex.sqlite`](snoredex.sqlite) is the catalogue as a relational database, schema
-`snoredex-database` 2.3.0. It is built from the canonical model in `data/`
+`snoredex-database` 2.4.0. It is built from the canonical model in `data/`
 ([`data/printings.json`](data/printings.json) and its neighbours) and holds the same facts: the
 catalogue items, their sets and localizations, images, providers, the legacy language claims with
 their Cardmarket products, release rows and finish evidence, plus the owner adjudications and
@@ -26,7 +26,7 @@ python scripts/build.py --check   # fails if a committed output is stale
 
 | View | One row per |
 |---|---|
-| `app_checklist` | catalogue item to collect, keyed by the stable `item_id`, with names, number, edition, finish, pattern, markings, distribution, size, status and release fields resolved |
+| `app_checklist` | catalogue item to collect, keyed by the stable `item_id`, with names, number, edition, finish, pattern, markings, distribution, size, status and release fields resolved, its `artwork_group` and `cameo` (1 where Snorlax appears on a card that does not name it) |
 | `app_sets` | set edition: its local set, localization, legacy `local_set_code`, `base_set_code`, `printed_set_code` and `locality_marker`, availability, release with its source, Cardmarket bookkeeping codes and availability group |
 | `app_language_claims` | legacy language claim: product identity, repository verdict, application status, provider and tier, evidence, and the owner adjudication where one exists |
 | `collection_tracker_seed` | item, with `have` and `quantity` at 0 and `wanted` 1 only for a `current-known` item |
@@ -44,6 +44,10 @@ python scripts/build.py --check   # fails if a committed output is stale
   Cardmarket columns of `local_sets` are marketplace bookkeeping, never evidence.
 - Foreign keys are declared and checked on every build (`PRAGMA foreign_key_check` must be empty).
 
+`artworks` lists each illustration once with its `cameo` flag; `artwork_groups` maps every card
+release to one, and `printings.artwork_group` carries it per item. A cameo belongs to the
+illustration, never to the work: two releases of one work can show different art (2.4.0, #1452).
+
 ## Example queries
 
 ```sql
@@ -52,6 +56,11 @@ SELECT item_id, card_name, set_code, collector_number, finish, release_date
 FROM app_checklist
 WHERE language = 'Japanese' AND active = 1 AND progress_class = 'current-known'
 ORDER BY release_date;
+
+-- Cameo cards: Snorlax appears on a card that does not name it
+SELECT item_id, card_name, set_code, collector_number, language
+FROM app_checklist
+WHERE cameo = 1 AND active = 1;
 
 -- Language claims by application status
 SELECT application_status, COUNT(*) FROM app_language_claims GROUP BY application_status;

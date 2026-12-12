@@ -10,7 +10,7 @@ before building anything on the data.
 | You want | Read |
 |---|---|
 | A ready-to-use application database | [`snoredex.sqlite`](snoredex.sqlite), starting from its `app_*` views ([DATABASE.md](DATABASE.md)) |
-| A versioned collector-app contract | [`collector_catalogue.json`](collector_catalogue.json) (contract 1.1.0), [schema](collector_catalogue.schema.json), [fixture](collector_catalogue.fixture.json) |
+| A versioned collector-app contract | [`collector_catalogue.json`](collector_catalogue.json) (contract 1.2.0), [schema](collector_catalogue.schema.json), [fixture](collector_catalogue.fixture.json) |
 | A personal have/need tracker | [`snoredex-tracker-template.sqlite`](snoredex-tracker-template.sqlite) and `scripts/collection.py` |
 | The facts themselves | the six files in `data/`, below |
 | Final owner decisions | [`verification/owner_adjudications.json`](verification/owner_adjudications.json) |
@@ -44,7 +44,7 @@ and a single exact verified printing.
   `es-419`) is a physically distinct edition from Journey Together (2025) onward. Cardmarket does
   not carry it, so the LATAM printings here are a positive slice, not a complete list.
 - **`cardKey` groups the same card text, not the same artwork.** A reprint with new art shares the
-  key. Never read it as art identity.
+  key. Never read it as art identity: that is the item's `artworkGroup`.
 - **Artist coverage is partial.** Where no reviewed credit exists, `artist` is absent or null.
 - **A V-token is not a finish, and is set-specific.** Always read `variantName`.
 - **The catalogue is not all-locality complete.** It grew from a frozen Cardmarket candidate
@@ -79,7 +79,7 @@ current record. They qualify coverage, not the positive card records already ret
 ## The catalogue contract
 
 `collector_catalogue.json` is pinned by an external collector app that keys personal state by
-`itemId`. Its collections are `localizations`, `localSets`, `setEditions`, `works`,
+`itemId`. Its collections are `localizations`, `localSets`, `setEditions`, `works`, `artworks`,
 `setRelationTypes`, `setRelations`, `items` and `assets`, plus `meta` and `qualitySummary`; the JSON
 schema is
 [`collector_catalogue.schema.json`](collector_catalogue.schema.json). `meta.catalogueFingerprint`
@@ -91,7 +91,10 @@ never evidence), the `availabilityGroupId` of the sets joined by availability-me
 `knownLocalizationIds` (a missing localization is unknown, never absent); on `setEditions` the
 `printedSetCode` and `localityMarker`, `availability` (`established`, `unresolved-placeholder`, or
 `not-printed` only beside an owner adjudication) and the `releaseSource` of its release event.
-`sortKey` still orders by `localSetCode`. An `itemId` is stored verbatim and never recomputed. No
+`sortKey` still orders by `localSetCode`. Contract 1.2.0 added, again without changing an existing
+value, the illustration: every item's `artworkGroup` (null only on an inactive item) and `artworks`,
+each illustration once with `cameo`, true where Snorlax appears on a card that does not name it
+(#1452). A cameo follows the illustration, never the work. An `itemId` is stored verbatim and never recomputed. No
 migration routes are published, so between two catalogue versions an item can be removed or re-keyed, and a
 consumer sees that as an id that is gone and one that is new.
 
@@ -237,8 +240,10 @@ namespace; a specimen original, kept in the photo repository `m4s-ai/snoredex-ph
 image of an item: recipe, scope, source and the responsive sizes, content-addressed WebP at 240,
 480 and a full size of 600 to 1200 px; a representative image may carry a `stamp`, the text the
 page writes onto it for what it does not show, such as `"Reverse Holo"` on the regular card's
-render), `artworkGroups` (which gallery
-group a card release belongs to) and `placeholders` (open gallery research hypotheses beside the
+render), `artworkGroups` (the illustration a card release shows, rule A1: every active release has
+one; compared by image, never inferred from name, attacks or work), `artworks` (each illustration
+once, with `cameo`: Snorlax appears on a card that does not name it, such as a plush, a picture or a
+cookie; rule A2: every artwork is shown by a release) and `placeholders` (open gallery research hypotheses beside the
 printing they vary).
 
 ### data/evidence.json

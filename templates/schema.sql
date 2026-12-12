@@ -1,4 +1,4 @@
--- snoredex.sqlite 2.2.0: the canonical model in data/ as a relational database, built by
+-- snoredex.sqlite 2.4.0: the canonical model in data/ as a relational database, built by
 -- scripts/build.py. This file is the database contract. JSON text columns end in _json.
 -- Absence is never encoded: `not-printed` exists only beside an owner adjudication, and no
 -- column claims that a source supports absence.
@@ -153,6 +153,12 @@ CREATE TABLE works (
     display_name TEXT
 ) WITHOUT ROWID;
 
+-- One illustration; cameo = Snorlax appears on a card that does not name it (#1452).
+CREATE TABLE artworks (
+    "group" TEXT PRIMARY KEY,
+    cameo INTEGER NOT NULL CHECK (cameo IN (0, 1))
+) WITHOUT ROWID;
+
 -- One retained image file; preview is the derivative pages show for a specimen original.
 CREATE TABLE assets (
     asset_id TEXT PRIMARY KEY,
@@ -195,6 +201,7 @@ CREATE TABLE printings (
     local_set_id TEXT NOT NULL REFERENCES local_sets(local_set_id),
     localization_id TEXT NOT NULL REFERENCES localizations(localization_id),
     card_release_id TEXT NOT NULL,
+    artwork_group TEXT REFERENCES artworks("group"),
     physical_printing_id TEXT,
     source_printing_id TEXT,
     finish_unit_id TEXT REFERENCES finish_units(finish_unit_id),
@@ -273,7 +280,7 @@ CREATE TABLE gallery_images (
 -- One card release's artwork group in the gallery.
 CREATE TABLE artwork_groups (
     card_release_id TEXT PRIMARY KEY,
-    "group" TEXT NOT NULL
+    "group" TEXT NOT NULL REFERENCES artworks("group")
 ) WITHOUT ROWID;
 
 -- One open gallery research hypothesis, shown beside the printing it varies.
@@ -437,10 +444,11 @@ SELECT
     json_extract(p.rarity_json, '$.display') AS rarity,
     p.finish_verification_status, p.completeness_status,
     p.release_date, p.release_date_precision, p.release_approximate,
-    p.artist, a.path AS image_path
+    p.artist, a.path AS image_path, p.artwork_group, w.cameo
 FROM printings p
 JOIN localizations l USING (localization_id)
-LEFT JOIN assets a ON a.asset_id = p.image_asset_id;
+LEFT JOIN assets a ON a.asset_id = p.image_asset_id
+LEFT JOIN artworks w ON w."group" = p.artwork_group;
 
 -- One row per set edition: its set, localization, codes, availability and release with its source.
 CREATE VIEW app_sets AS

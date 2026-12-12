@@ -740,6 +740,43 @@ def check_localized_search(browser, origin):
     page.close()
 
 
+CAMEO_VIEWS = (("list", "#rows [data-row-id]"), ("grid", ".view-tile"), ("binder", ".binder-slot[href]"),
+               ("matrix", ".matrix-hit"), ("proxies", ".proxy-choice input"))
+
+
+def shown_ids(page, selector):
+    return page.evaluate("""(selector) => [...document.querySelectorAll(selector)].map((el) =>
+      el.dataset.rowId || el.dataset.row || el.value || new URL(el.href).searchParams.get('item'))""", selector)
+
+
+def check_cameo_filter(browser, origin):
+    """Show cameo: No hides and Only keeps exactly the cameo rows, in every view and its count (#1452)."""
+    page = browser.new_page()
+    page.goto(origin + "/index.html")
+    rows = page.evaluate("() => JSON.parse(document.querySelector('#data-rows').textContent)")
+    cameo = {row["rowId"] for row in rows if row["cameo"]}
+    assert cameo, "no cameo row in the catalogue"
+    for value, keep in (("only", True), ("no", False)):
+        for view, selector in CAMEO_VIEWS:
+            page.goto(f"{origin}/index.html?cameo={value}&view={view}")
+            page.wait_for_selector(selector, state="attached")
+            ids = set(shown_ids(page, selector))
+            expected = len(cameo) if keep else len(rows) - len(cameo)
+            check(f"show cameo {value} in the {view} view", ids and all((i in cameo) == keep for i in ids)
+                  and page.locator("#count").inner_text() == f"Showing {expected} of {len(rows)} rows"
+                  and page.locator("#f-cameo").input_value() == value, f"{len(ids)} {page.locator('#count').inner_text()}")
+    page.goto(f"{origin}/index.html?cameo=yes")
+    page.wait_for_selector("#rows [data-row-id]")
+    check("an unknown cameo value resets the link", "?" not in page.url)
+    page.goto(f"{origin}/index.html?q=cameo")
+    page.wait_for_selector("#rows [data-row-id]")
+    check("the search finds cameo cards", set(shown_ids(page, "#rows [data-row-id]")) == cameo)
+    page.select_option("#f-cameo", "only")
+    page.click("#reset")
+    check("reset shows cameo cards again", page.locator("#f-cameo").input_value() == "" and "cameo" not in page.url)
+    page.close()
+
+
 def main() -> int:
     try:
         from playwright.sync_api import sync_playwright
@@ -1897,6 +1934,7 @@ def main() -> int:
         check_release_dates(browser, origin)
         print("[ok ] inherited, explicit unknown and overridden release dates across list, grid, matrix and detail")
         check_localized_search(browser, origin)
+        check_cameo_filter(browser, origin)
         print("[ok ] Western and Japanese names, canonical name, set/language/number in list, grid and matrix")
         browser.close()
         shutil.rmtree(scratch, ignore_errors=True)

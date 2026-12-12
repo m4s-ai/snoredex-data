@@ -114,6 +114,8 @@ COLLECTIONS = {
         "scope": enum("exact-printing", "representative"), "source": S, "images": L,
         "stamp?": S}),  # what a representative image does not show, written onto it (owner, #1368)
     "images.artworkGroups": ("cardReleaseId", "cardReleaseId", {"cardReleaseId": S, "group": S}),
+    # one illustration; a cameo shows Snorlax on a card that does not name it (#1452)
+    "images.artworks": ("group", "group", {"group": S, "cameo": B}),
     "images.placeholders": ("id", "id", {
         "id": S, "baseItemId": S, "finish": FINISHES, "foilPattern": OS, "distribution": OS, "status": S,
         "note": OS, "sources": L}),
@@ -409,7 +411,9 @@ SIMPLE_REFS = (
     (FP, "physicalPrintingId", P, "physicalPrintingId", None),
     ("claims.releaseRows", "productId", "claims.legacyProducts", None, None),
     ("images.galleryImages", "itemId", P, None, None),
-    ("images.artworkGroups", "cardReleaseId", P, "cardReleaseId", None),
+    ("images.artworkGroups", "cardReleaseId", P, "cardReleaseId", lambda: add_row(  # breaking a row would also
+        "images.artworkGroups", lambda m: [{"cardReleaseId": "RELEASE:~none", "group": "snorlax-doll"}])),  # fire A1
+    ("images.artworkGroups", "group", "images.artworks", None, None),
     ("images.placeholders", "baseItemId", P, None, None),
     (REL, "fromLocalSetId", LS, None, lambda: add_row(REL, lambda m: [relation(m, fromLocalSetId="LOCALSET:~none")])),
     (REL, "toLocalSetId", LS, None, lambda: add_row(REL, lambda m: [relation(m, toLocalSetId="LOCALSET:~none")])),
@@ -1217,6 +1221,15 @@ DOMAIN = {
     "E13: an owner finish decision closes only the list the evidence established": (finish_decisions, change(
         FU, lambda u: u["completenessStatus"] == "owner-adjudicated",
         availableFinishes=["holo", "mirror-holo", "non-holo", "reverse-holo"])),
+    "A1: every active card release shows one artwork group": (
+        lambda m: missing(((r["itemId"], r["cardReleaseId"]) for r in rows(m, P) if r["active"]),
+                          ids(m, "images.artworkGroups")),
+        lambda m: (lambda row: rows(m, "images.artworkGroups").remove(row))(  # edit() first copies the list
+            edit(m, "images.artworkGroups", lambda r: r["group"] == "snorlax-ramen"))),
+    "A2: every artwork is shown by a card release": (
+        lambda m: missing(((a["group"], a["group"]) for a in rows(m, "images.artworks")),
+                          {r["group"] for r in rows(m, "images.artworkGroups")}),
+        add_row("images.artworks", lambda m: [{"group": "~unused", "cameo": False}])),
     "R1: a set relation joins two different local sets once, under a SETREL id": (
         relation_identity, add_row(REL, lambda m: [relation(m, toLocalSetId=plain_sets(m)[0])])),
     "R2: a set relation rests on a stated source with a URL or on the owner, never on tier 5": (

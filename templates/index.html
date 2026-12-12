@@ -61,6 +61,7 @@
       </div>
       <div class="field"><label for="f-yearFrom">Year from</label><input id="f-yearFrom" type="number" min="1996" max="2030"></div>
       <div class="field"><label for="f-yearTo">Year to</label><input id="f-yearTo" type="number" min="1996" max="2030"></div>
+      <div class="field"><label for="f-cameo">Show cameo</label><select id="f-cameo"><option value="">Yes</option><option value="no">No</option><option value="only">Only</option></select></div>
       <button type="button" class="ghost" id="reset">Reset all</button>
       <button type="button" class="ghost" id="export-tsv">Export TSV</button>
       <button type="button" class="ghost" id="print-filtered" onclick="window.print()">Print filtered view</button>
@@ -154,7 +155,7 @@
 <section id="methodology">
   <h2>Data exports</h2>
   <ul>
-    <li><a href="collector_catalogue.json">collector_catalogue.json</a> — the catalogue (contract 1.1.0)</li>
+    <li><a href="collector_catalogue.json">collector_catalogue.json</a> — the catalogue (contract {{contract_version}})</li>
     <li><a href="snoredex.sqlite">snoredex.sqlite</a> — the same data as an SQLite database</li>
     <li><a href="snoredex-tracker-template.sqlite">snoredex-tracker-template.sqlite</a> — a blank tracker for your own collection</li>
     <li><a href="https://github.com/m4s-ai/snoredex-data/blob/main/DATABASE.md">DATABASE.md</a> — schema and example queries</li>
