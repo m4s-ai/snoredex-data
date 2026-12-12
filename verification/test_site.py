@@ -777,6 +777,30 @@ def check_cameo_filter(browser, origin):
     page.close()
 
 
+def check_wanted_list(browser, origin):
+    """The wanted list (#1455): every point is a row, sorting and the kind filter work, it is noindex."""
+    page = browser.new_page()
+    page.goto(origin + "/wanted.html")
+    page.wait_for_selector("#w-rows tr")
+    points = page.evaluate("() => JSON.parse(document.querySelector('#wanted').textContent)")
+    check("wanted list shows one row per point", page.locator("#w-rows tr").count() == len(points) > 0
+          and len({p["id"] for p in points}) == len(points))
+    check("wanted list is noindex", page.locator('meta[name="robots"]').get_attribute("content") == "noindex, nofollow")
+    page.click('button.sort[data-key="kind"]')
+    kinds = page.locator("#w-rows tr td:first-child").all_inner_texts()
+    check("wanted list sorts by kind", kinds == sorted(kinds, key=str.casefold), kinds[:3])
+    first = page.locator("#w-kinds input").first
+    label = first.get_attribute("value")
+    first.uncheck()
+    left = page.locator("#w-rows tr td:first-child").all_inner_texts()
+    check("wanted list filters by kind", label not in left
+          and len(left) == sum(p["kind"] != label for p in points))
+    page.fill("#w-q", "zzzz-no-such-point")
+    check("wanted list search narrows", page.locator("#w-rows tr").count() == 0
+          and page.locator("#w-count").inner_text().startswith("Showing 0 of"))
+    page.close()
+
+
 def main() -> int:
     try:
         from playwright.sync_api import sync_playwright
@@ -1935,6 +1959,7 @@ def main() -> int:
         print("[ok ] inherited, explicit unknown and overridden release dates across list, grid, matrix and detail")
         check_localized_search(browser, origin)
         check_cameo_filter(browser, origin)
+        check_wanted_list(browser, origin)
         print("[ok ] Western and Japanese names, canonical name, set/language/number in list, grid and matrix")
         browser.close()
         shutil.rmtree(scratch, ignore_errors=True)

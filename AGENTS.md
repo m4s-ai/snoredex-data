@@ -85,7 +85,9 @@ threads. Bind the merge to the reviewed SHA.
   reconciliation. File exact seller and catalogue photographs as numbered specimens with provenance
   and a hash. Illustrator credits read from a retained image alone need no specimen record.
 - Edit `data/`, `templates/` or `site/`. The builder writes `collector_catalogue.json`, `index.html`,
-  `gallery.html` (legacy redirect), `snoredex.sqlite` and `snoredex-tracker-template.sqlite`. Change the retained
+  `gallery.html` (legacy redirect), `wanted.html` (the wanted list: one row per open point, published but
+  linked from nowhere, #1455; never link it from a published page or document), `snoredex.sqlite` and
+  `snoredex-tracker-template.sqlite`. Change the retained
   schema only for a contract change. Owner-only records are listed above.
 - Use the [gallery workflow](verification/GALLERY-WORKFLOW.md) for reviewed image batches. Validate
   data with `python scripts/check.py` and a new rule's negative case with `--selftest`. Run regeneration
@@ -105,7 +107,7 @@ python scripts/regen.py --photos DIR             # the gate with the photo check
 python scripts/check.py                          # validate data/ (format, schema, references, rules)
 python scripts/check.py --selftest               # each rule fires on exactly its own mutation
 python scripts/check.py --photos DIR             # also: registered photographs exist with their bytes
-python scripts/build.py                          # write the five outputs into the repository
+python scripts/build.py                          # write the outputs into the repository
 python scripts/build.py --check                  # fail if a committed output is stale; writes nothing
 python scripts/build.py --out DIR                # write them elsewhere
 python scripts/collection.py --help              # the personal tracker (DATABASE.md)

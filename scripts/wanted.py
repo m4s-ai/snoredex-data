@@ -1,0 +1,157 @@
+"""The wanted list: every open point of the catalogue as its own row (#1455).
+
+One row per point, never combined: a card with five open points has five rows. Each kind of point
+is one selector over the model `build.py` already holds; a resolved record drops out on the next
+build. The page is published but linked from nowhere (owner decision, 2026-12-12).
+"""
+from __future__ import annotations
+
+# kind -> (label, what would settle it); the evidence types follow METHODOLOGY's ladder.
+KINDS = {
+    "finish-open": ("Finish open",
+                    "an exact card photo or a checklist with finish columns; only the owner closes the list"),
+    "finish-marketplace": ("Finish only marketplace-claimed", "a photo of the exact printing or an official source"),
+    "finish-unresolved": ("Finish unit unresolved", "the source or mapping the note names"),
+    "finish-unknown": ("Finish unknown", "a photo of the exact printing showing its surface"),
+    "finish-candidate": ("Printing not verified", "positive evidence of the exact printing"),
+    "owner-attested": ("Finish rests on owner attestation", "an independent source or an owner photo record"),
+    "language-claim": ("Language claim open", "an exact-card source in that language"),
+    "hypothesis": ("Research hypothesis", "positive evidence of the hypothesised printing"),
+    "rarity": ("Rarity unknown", "the printed rarity symbol or an official card page"),
+    "date": ("Release date imprecise", "a source naming the day"),
+    "edition-date": ("Set edition undated", "a release source for this edition"),
+    "edition-code": ("Printed set code unrecorded", "a card image showing the set code"),
+    "image": ("No exact image", "a photo or scan of this exact printing"),
+    "artist": ("Artist missing", "the credit printed on the card"),
+}
+DATE_GAPS = {"approximate": "only an approximate date", "month": "only the month", "year": "only the year",
+             "unknown": "no date"}
+
+
+def point(kind: str, target: str, card: dict, missing: str, ref: str = "") -> dict:
+    label, settle = KINDS[kind]
+    return {"id": f"{kind}:{target}", "kind": label, **card, "missing": missing, "settle": settle, "ref": ref}
+
+
+def item_card(item: dict, languages: dict) -> dict:
+    """Who a point is about; a published printing links to its card page."""
+    number = "/".join(filter(None, (item["collectorNumber"], item["collectorNumberDenominator"])))
+    linked = item["itemKind"] == "verified-printing"
+    return {"card": item["localCardName"] or item["cardName"], "set": item["localSetCode"] or "",
+            "number": number, "language": languages[item["localizationId"]], "finish": item["finish"] or "",
+            "link": f"card.html?item={item['itemId']}" if linked else ""}
+
+
+def unit_card(unit: dict, model: dict) -> dict:
+    """A finish unit's card: the printed identity of one of its printings, else the unit's legacy fields
+    (a legacy set code or number can differ from the localized printing, e.g. sv4K 059 for KR 060)."""
+    linked = next((i for i in model["items"] if i["finishUnitId"] == unit["finishUnitId"]
+                   and i["itemKind"] == "verified-printing"), None)
+    if linked:
+        return dict(item_card(linked, model["languages"]), finish="")
+    languages = model["unitLanguages"]
+    return {"card": unit["cardName"], "set": unit["setCode"], "number": unit["collectorNumber"],
+            "language": languages.get(unit["languageCode"], unit["languageCode"]), "finish": "",
+            "link": ""}
+
+
+def unit_points(model: dict) -> list[dict]:
+    """Open finish units: each pending or marketplace-claimed finish of a list the owner has not closed,
+    and each unresolved note, which an owner-closed finish list does not settle (a product mapping)."""
+    found = []
+    for unit in model["claims"]["finishUnits"]:
+        if unit["applicabilityStatus"] != "applicable":
+            continue
+        card = unit_card(unit, model)
+        closed = unit["completenessStatus"] == "owner-adjudicated"
+        for finish, status in sorted(unit["finishStatus"].items()):
+            if closed:
+                break
+            kind = {"pending": "finish-open", "marketplace-claimed": "finish-marketplace"}.get(status)
+            if kind:
+                found.append(point(kind, f"{unit['finishUnitId']}:{finish}", dict(card, finish=finish),
+                                   f"{finish}: {status}, neither confirmed nor ruled out"))
+        found += [point("finish-unresolved", f"{unit['finishUnitId']}:{n}", card, note)
+                  for n, note in enumerate(unit.get("unresolved", []), start=1)]
+    return found
+
+
+ITEM_TESTS = (  # (kind, test, what is missing)
+    ("finish-unknown", lambda i: i["finish"] == "unknown", lambda i: "the finish of this printing"),
+    ("finish-candidate", lambda i: i["itemKind"] == "finish-candidate",
+     lambda i: f"{i['finish']}: {i['finishVerificationStatus']}"),
+    ("owner-attested", lambda i: i["finishVerificationStatus"] == "owner-attested",
+     lambda i: f"{i['finish']}: owner attestation only"),
+    ("rarity", lambda i: i["rarity"]["evidenceStatus"] == "unknown", lambda i: "the rarity"),
+)
+
+
+def item_points(model: dict) -> list[dict]:
+    found = []
+    for item in model["items"]:
+        card = item_card(item, model["languages"])
+        found += [point(kind, item["itemId"], card, missing(item))
+                  for kind, test, missing in ITEM_TESTS if test(item)]
+    return found
+
+
+def row_points(model: dict) -> list[dict]:
+    """Published rows: an imprecise date, no exact image, no artist."""
+    found = []
+    for row in model["rows"]:
+        card = item_card(model["byId"][row["rowId"]], model["languages"])
+        if row["dateStatus"] != "exact":
+            found.append(point("date", row["rowId"], card, f"release date: {DATE_GAPS[row['dateStatus']]}"))
+        if row["imageKind"] in ("reference", "none"):
+            found.append(point("image", row["rowId"], card, "a reference picture only" if row["image"] else "no image"))
+        if not row["artist"]:
+            found.append(point("artist", row["rowId"], card, "the illustrator credit"))
+    return found
+
+
+def claim_points(model: dict) -> list[dict]:
+    """Language claims awaiting evidence or disputed, and the gallery's research hypotheses."""
+    products = {row["productId"]: row for row in model["claims"]["legacyProducts"]}
+    found = []
+    for claim in model["claims"]["languageClaims"]:
+        if claim["applicationStatus"] in ("needs-evidence", "disputed"):
+            product = products[claim["productId"]]
+            card = {"card": product["cardName"], "set": product["setCode"], "number": product["collectorNumber"],
+                    "language": model["unitLanguages"].get(claim["languageCode"], claim["languageCode"]),
+                    "finish": product["variantName"] or product["variantToken"] or "", "link": ""}
+            found.append(point("language-claim", claim["unitId"], card,
+                               f"language: {claim['applicationStatus']}", claim["unitId"]))
+    for row in model["images"]["placeholders"]:
+        card = dict(item_card(model["byId"][row["baseItemId"]], model["languages"]), finish=row["finish"])
+        missing = ", ".join(filter(None, (row["finish"], row["distribution"], row["foilPattern"])))
+        found.append(point("hypothesis", row["id"], card, missing, " ".join(row["sources"])))
+    return found
+
+
+def edition_points(model: dict) -> list[dict]:
+    coded = {row["setEditionId"] for row in model["sets"]["setEditionCodes"]}
+    found = []
+    for edition in model["editions"]:
+        card = {"card": "", "set": edition["localSetCode"], "number": "", "finish": "", "link": "",
+                "language": model["languages"][edition["localizationId"]]}
+        if not edition["releaseDate"]:
+            found.append(point("edition-date", edition["setEditionId"], card, "the release date of this edition"))
+        if edition["setEditionId"] not in coded:
+            found.append(point("edition-code", edition["setEditionId"], card, "the set code as printed"))
+    return found
+
+
+def wanted_points(document: dict, claims: dict, images: dict, sets: dict, rows: list) -> list[dict]:
+    """Every open point, sorted by kind, set, number and language; ids are unique and stable."""
+    items = [item for item in document["items"] if item["active"]]
+    model = {"items": items, "byId": {item["itemId"]: item for item in document["items"]}, "rows": rows,
+             "claims": claims, "images": images, "sets": sets, "editions": document["setEditions"],
+             "languages": {row["localizationId"]: row["displayName"] for row in document["localizations"]},
+             # the site's language names, so a unit's row reads like the table's (cs, hu have no localization)
+             "unitLanguages": {**{row["languageCode"]: row["displayName"] for row in sets["languages"]},
+                               **{row["languageTag"]: row["displayName"] for row in document["localizations"]}}}
+    found = [*unit_points(model), *item_points(model), *row_points(model), *claim_points(model),
+             *edition_points(model)]
+    ids = [row["id"] for row in found]
+    assert len(ids) == len(set(ids)), "wanted list: a point id repeats"
+    return sorted(found, key=lambda row: (row["kind"], row["set"], row["number"], row["language"], row["id"]))

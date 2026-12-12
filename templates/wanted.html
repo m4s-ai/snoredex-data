@@ -1,0 +1,75 @@
+<!doctype html>
+{{header}}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Snoredex — wanted list</title>
+<link rel="stylesheet" href="site/app.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.kinds { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; border: 0; padding: 0; font-size: 13px; }
+.kinds label { white-space: nowrap; }
+.wanted-scroll { overflow-x: auto; }
+td.missing { min-width: 18rem; }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <h1 class="wordmark"><span class="mark" aria-hidden="true">Zz</span>Snoredex<span class="sr"> — wanted list</span></h1>
+    <p class="tagline">Wanted list: every point the catalogue still needs.</p>
+  </div>
+</header>
+
+<main class="wrap">
+<section id="wanted-list">
+  <h2>Wanted list</h2>
+  <p>One row per open point: a card with five open points has five rows. Built from the data on
+  {{generated}}; a settled point leaves with the next build.</p>
+
+  <div class="controls">
+    <div class="row">
+      <div class="field field-search">
+        <label for="w-q">Search</label>
+        <input id="w-q" type="search" placeholder="card, set, number, language…" style="width:100%">
+      </div>
+      <button type="button" class="ghost" id="w-all">All kinds</button>
+      <button type="button" class="ghost" id="w-none">No kinds</button>
+      <button type="button" class="ghost" id="w-tsv">Export TSV</button>
+    </div>
+    <fieldset class="kinds" id="w-kinds"><legend class="sr">Kinds of open point</legend></fieldset>
+    <div class="count" id="w-count" role="status" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <div class="tableframe">
+    <div class="tablewrap wanted-scroll" tabindex="0">
+      <table>
+        <caption class="sr">Open points of the Snoredex catalogue</caption>
+        <thead><tr>
+          <th scope="col" aria-sort="none"><button type="button" class="sort" data-key="kind">Kind</button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="sort" data-key="card">Card</button></th>
+          <th scope="col" aria-sort="ascending"><button type="button" class="sort" data-key="set">Set</button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="sort" data-key="number">No.</button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="sort" data-key="language">Language</button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="sort" data-key="finish">Finish</button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="sort" data-key="missing">Missing</button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="sort" data-key="settle">Settled by</button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="sort" data-key="id">Point</button></th>
+        </tr></thead>
+        <tbody id="w-rows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer class="sitefoot">
+  <p>Snoredex wanted list · generated {{generated}}. No analytics, cookies or trackers.</p>
+</footer>
+</main>
+{{block:wanted}}
+<script src="site/wanted.js"></script>
+</body>
+</html>
