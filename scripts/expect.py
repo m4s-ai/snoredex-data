@@ -1,0 +1,217 @@
+"""List the printings a card probably has, before searching for their evidence: a research guide.
+
+Given a set, a collector number and a rarity, it reports every language edition of that set and of
+the sets related to it (set relations, followed transitively), the finishes the owner's rarity pattern
+expects there, the finishes the catalogue records for the same rarity in that edition, and what the
+catalogue already holds for the number. Across a renumbered list the number and the rarity need
+looking up. It writes nothing. An expectation confirms and refutes
+nothing: only evidence makes a printing (METHODOLOGY, "The owner's rarity pattern").
+
+    python scripts/expect.py PAR 175 Common
+    python scripts/expect.py TWM 187 "Illustration Rare" --date 2024-05-24   # a set not catalogued yet
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+# Lists the same numbers, so a number carries across; any other relation needs the number looked up.
+SAME_NUMBERS = {"identical-list", "same-list-different-finish"}
+REVERSE_FROM = "2002-05-24"  # Legendary Collection: the first Western reverse holos
+SV_FROM = {"west": "2023-03-31", "asia": "2023-01-20", "cn": "2023-01-20"}  # every Rare is holo
+ASIA_REVERSE = "reverse or mirror only in high-class and special sets: check the set"
+# The owner's rarity pattern (METHODOLOGY) as a table: region, era, rarity class -> expected finishes.
+PATTERN = {
+    ("west", "early"): {"low": ["non-holo"], "rare": ["non-holo"], "holo-rare": ["holo"]},
+    ("west", "reverse"): {"low": ["non-holo", "reverse-holo"], "rare": ["non-holo", "reverse-holo"],
+                          "holo-rare": ["holo", "reverse-holo"]},
+    ("west", "sv"): {"low": ["non-holo", "reverse-holo"], "rare": ["holo", "reverse-holo"],
+                     "holo-rare": ["holo", "reverse-holo"]},
+    ("asia", "early"): {"low": ["non-holo"], "rare": ["non-holo or holo"], "holo-rare": ["holo"]},
+    ("asia", "sv"): {"low": ["non-holo"], "rare": ["holo"], "holo-rare": ["holo"]},
+    ("cn", "early"): {"low": ["non-holo", "reverse-holo"], "rare": ["holo", "reverse-holo"],
+                      "holo-rare": ["holo", "reverse-holo"]},
+}
+PATTERN[("cn", "sv")] = PATTERN[("cn", "early")]
+FAMILY = {"mirror-holo": "reverse-holo"}
+FINISHES = ("non-holo", "holo", "reverse-holo")  # the pattern's other entries are notes, not printings
+
+
+def rarity_class(rarity: str) -> str:
+    """low, rare, holo-rare, promo, or special (ex, V, GX, illustration, secret and the like)."""
+    text = rarity.strip().casefold()
+    if "promo" in text:
+        return "promo"
+    return {"common": "low", "uncommon": "low", "c": "low", "u": "low", "rare": "rare", "r": "rare",
+            "holo rare": "holo-rare", "rare holo": "holo-rare"}.get(text, "special")
+
+
+def region(locality: str) -> str:
+    return {"WEST": "west", "LATAM": "west", "CN": "cn"}.get(locality, "asia")
+
+
+def era(place: str, date: str | None) -> str | None:
+    if not date:
+        return None
+    if date >= SV_FROM[place]:
+        return "sv"
+    return "reverse" if place == "west" and date >= REVERSE_FROM else "early"
+
+
+def expected(locality: str, date: str | None, kind: str) -> list[str]:
+    """The pattern's finishes; a special rarity has one holo version and a promo needs its own source."""
+    if kind in ("special", "promo"):
+        return ["holo"] if kind == "special" else ["one version: find its source"]
+    place = region(locality)
+    found = PATTERN.get((place, era(place, date) or "?"))
+    if not found:
+        return ["unknown era: pass --date"]
+    return found[kind] + ([ASIA_REVERSE] if place == "asia" else [])
+
+
+def number_key(number: str | None) -> str:
+    return (number or "").split("/")[0].lstrip("0").casefold()
+
+
+def load(root: Path = ROOT) -> dict:
+    read = lambda name: json.loads((root / "data" / name).read_text(encoding="utf-8"))  # noqa: E731
+    sets, printings = read("sets.json"), read("printings.json")["printings"]
+    return {"sets": sets, "printings": [row for row in printings if row["active"]],
+            "languages": {row["localizationId"]: row["displayName"] for row in sets["localizations"]}}
+
+
+def find_sets(model: dict, query: str) -> list[dict]:
+    wanted = query.casefold()
+    return [row for row in model["sets"]["localSets"]
+            if wanted in {(row.get(key) or "").casefold() for key in ("localSetCode", "baseSetCode", "localSetName")}]
+
+
+def neighbours(model: dict, set_id: str) -> list[tuple[str, str]]:
+    found = []
+    for relation in model["sets"]["setRelations"]:
+        ends = (relation["fromLocalSetId"], relation["toLocalSetId"])
+        if set_id in ends:
+            found.append((ends[1] if ends[0] == set_id else ends[0], relation["relationType"]))
+    return found
+
+
+def related(model: dict, starts: list[dict]) -> list[tuple[str, str, bool]]:
+    """Every reachable local set with how it was reached and whether the number carries to it."""
+    reached = {row["localSetId"]: ("queried set", True) for row in starts}
+    queue = list(reached)
+    while queue:
+        current = queue.pop(0)
+        for other, kind in neighbours(model, current):
+            if other not in reached:
+                reached[other] = (kind, reached[current][1] and kind in SAME_NUMBERS)
+                queue.append(other)
+    return [(set_id, kind, same) for set_id, (kind, same) in reached.items()]
+
+
+def held(model: dict, edition_id: str, number: str) -> list[str]:
+    return sorted({FAMILY.get(row["finish"], row["finish"]) for row in model["printings"]
+                   if row["setEditionId"] == edition_id and number_key(row["collectorNumber"]) == number_key(number)
+                   and row["finish"]})
+
+
+def seen(model: dict, edition_id: str, kind: str) -> list[str]:
+    """Finishes the catalogue records in this edition for cards of the same rarity class."""
+    return sorted({FAMILY.get(row["finish"], row["finish"]) for row in model["printings"]
+                   if row["setEditionId"] == edition_id and row["finish"]
+                   and rarity_class(row["rarity"]["display"] or "") == kind})
+
+
+def edition_row(model: dict, edition: dict, local_set: dict, how: tuple, number: str, kind: str) -> dict:
+    relation, same = how
+    hope = expected(local_set["locality"], edition.get("releaseDate"), kind)
+    has = held(model, edition["setEditionId"], number) if same else []
+    return {"set": local_set["localSetCode"], "language": model["languages"][edition["localizationId"]],
+            "released": edition.get("releaseDate") or "?", "relation": relation,
+            "number": number if same else "look it up", "expects": hope,
+            "seen": seen(model, edition["setEditionId"], kind), "has": has,
+            "missing": [f for f in hope if f in FINISHES and f not in has]}
+
+
+def targets(model: dict, query: str, number: str, rarity: str) -> list[dict]:
+    sets = {row["localSetId"]: row for row in model["sets"]["localSets"]}
+    kind, rows = rarity_class(rarity), []
+    for set_id, relation, same in related(model, find_sets(model, query)):
+        for edition in (e for e in model["sets"]["setEditions"] if e["localSetId"] == set_id):
+            rows.append(edition_row(model, edition, sets[set_id], (relation, same), number, kind))
+    return rows
+
+
+def table(rows: list[dict]) -> str:
+    columns = ("Set", "Language", "Released", "Reached by", "Number", "Pattern expects", "Same rarity here",
+               "Catalogue has", "To find")
+    lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
+    join = lambda values: ", ".join(values) or "–"  # noqa: E731
+    lines += [f"| {r['set']} | {r['language']} | {r['released']} | {r['relation']} | {r['number']} | "
+              f"{join(r['expects'])} | {join(r['seen'])} | {join(r['has'])} | {join(r['missing'])} |" for r in rows]
+    return "\n".join(lines)
+
+
+def uncatalogued(rarity: str, date: str | None) -> str:
+    kind = rarity_class(rarity)
+    return ("The set is not in the catalogue: find its language editions first. The pattern expects "
+            + "; ".join(f"{place}: {', '.join(expected(locality, date, kind))}"
+                        for place, locality in (("Western", "WEST"), ("Japanese and Asian", "JP"),
+                                                ("Simplified Chinese", "CN"))) + ".")
+
+
+CASES = (  # (call, expected) pairs for the pure rules
+    (lambda: [rarity_class(r) for r in ("Common", "U", "Rare", "Holo Rare", "Illustration Rare", "PROMO")],
+     ["low", "low", "rare", "holo-rare", "special", "promo"]),
+    (lambda: [era("west", d) for d in ("1999-01-09", "2015-11-04", "2023-11-03", None)],
+     ["early", "reverse", "sv", None]),
+    (lambda: era("asia", "2023-01-20"), "sv"),
+    (lambda: expected("WEST", "2016-02-03", "low"), ["non-holo", "reverse-holo"]),
+    (lambda: expected("JP", "2023-09-22", "rare"), ["holo", ASIA_REVERSE]),
+    (lambda: expected("WEST", None, "low"), ["unknown era: pass --date"]),
+    (lambda: "Western: non-holo" in uncatalogued("Common", "2024-05-24"), True),
+)
+
+
+def check_catalogue(model: dict) -> None:
+    """Snorlax Doll PAR 175: held in English, renumbered in Japan, reached in Korea through Japan."""
+    rows = {(r["set"], r["language"]): r for r in targets(model, "PAR", "175", "Common")}
+    english = rows[("PAR", "English")]
+    assert english["number"] == "175", english
+    assert english["expects"] == ["non-holo", "reverse-holo"], english
+    assert "reverse-holo" in english["has"], english
+    assert set(english["missing"]) <= {"non-holo"}, english
+    assert rows[("sv4K", "Japanese")]["number"] == "look it up", "a counterpart list renumbers"
+    assert rows[("sv4K", "Korean")]["relation"] == "identical-list", "relations are followed transitively"
+    assert not targets(model, "no such set", "1", "Common")
+
+
+def selftest() -> int:
+    for call, want in CASES:
+        assert call() == want, (call(), want)
+    check_catalogue(load())
+    print("expect selftest ok")
+    return 0
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("set", nargs="?", help="set code, base set code or set name")
+    parser.add_argument("number", nargs="?", help="collector number as printed")
+    parser.add_argument("rarity", nargs="?", help='rarity as printed, e.g. Common, "Illustration Rare"')
+    parser.add_argument("--date", help="release date (YYYY-MM-DD) for a set not in the catalogue")
+    parser.add_argument("--selftest", action="store_true")
+    args = parser.parse_args()
+    if args.selftest:
+        return selftest()
+    if not (args.set and args.number and args.rarity):
+        parser.error("set, number and rarity are required")
+    rows = targets(load(), args.set, args.number, args.rarity)
+    print(table(rows) if rows else uncatalogued(args.rarity, args.date))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

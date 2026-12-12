@@ -25,6 +25,7 @@ STEPS = (
     ("scripts/check.py",),
     ("scripts/check.py", "--selftest"),
     ("scripts/collection.py", "selftest"),
+    ("scripts/expect.py", "--selftest"),
     ("scripts/build.py",),  # --check is appended under --check
     ("verification/test_build_summary.py",),
     ("verification/test_collector_fixture.py",),
