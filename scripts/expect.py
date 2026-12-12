@@ -35,17 +35,25 @@ PATTERN = {
                       "holo-rare": ["holo", "reverse-holo"]},
 }
 PATTERN[("cn", "sv")] = PATTERN[("cn", "early")]
+RARITY_CLASS = {
+    **dict.fromkeys(("common", "uncommon", "c", "u"), "low"), "rare": "rare", "r": "rare",
+    "holo rare": "holo-rare", "rare holo": "holo-rare",
+    **dict.fromkeys(("double rare", "rr", "triple rare", "rrr", "ultra rare", "illustration rare", "ir",
+                     "special illustration rare", "sir", "art rare", "ar", "special art rare", "sar",
+                     "secret rare", "rainbow rare", "hyper rare", "hr", "super rare", "sr", "ur",
+                     "shiny rare", "shiny ultra rare", "character rare", "chr", "character super rare", "csr",
+                     "ace spec rare", "ace"), "special")}
 FAMILY = {"mirror-holo": "reverse-holo"}
 FINISHES = ("non-holo", "holo", "reverse-holo")  # the pattern's other entries are notes, not printings
 
 
 def rarity_class(rarity: str) -> str:
-    """low, rare, holo-rare, promo, or special (ex, V, GX, illustration, secret and the like)."""
+    """low, rare, holo-rare, special (one holo version), promo, or unknown: a label the pattern does
+    not cover (Fixed, N, no printed rarity symbol) gets no expectation."""
     text = rarity.strip().casefold()
     if "promo" in text:
         return "promo"
-    return {"common": "low", "uncommon": "low", "c": "low", "u": "low", "rare": "rare", "r": "rare",
-            "holo rare": "holo-rare", "rare holo": "holo-rare"}.get(text, "special")
+    return RARITY_CLASS.get(text, "unknown")
 
 
 def region(locality: str) -> str:
@@ -62,8 +70,9 @@ def era(place: str, date: str | None) -> str | None:
 
 def expected(locality: str, date: str | None, kind: str) -> list[str]:
     """The pattern's finishes; a special rarity has one holo version and a promo needs its own source."""
-    if kind in ("special", "promo"):
-        return ["holo"] if kind == "special" else ["one version: find its source"]
+    if kind in ("special", "promo", "unknown"):
+        return {"special": ["holo"], "promo": ["one version: find its source"],
+                "unknown": ["rarity outside the pattern: read the set's checklist"]}[kind]
     place = region(locality)
     found = PATTERN.get((place, era(place, date) or "?"))
     if not found:
@@ -88,12 +97,15 @@ def find_sets(model: dict, query: str) -> list[dict]:
             if wanted in {(row.get(key) or "").casefold() for key in ("localSetCode", "baseSetCode", "localSetName")}]
 
 
-def neighbours(model: dict, set_id: str) -> list[tuple[str, str]]:
+def neighbours(model: dict, set_id: str) -> list[tuple[str, str, bool]]:
+    """Related sets, the relation type, and whether a number carries: only across a same-numbered list
+    whose relation has no note, since a note records numbering exceptions (Korean sv4K swaps 059/060)."""
     found = []
     for relation in model["sets"]["setRelations"]:
         ends = (relation["fromLocalSetId"], relation["toLocalSetId"])
         if set_id in ends:
-            found.append((ends[1] if ends[0] == set_id else ends[0], relation["relationType"]))
+            carries = relation["relationType"] in SAME_NUMBERS and not relation["note"]
+            found.append((ends[1] if ends[0] == set_id else ends[0], relation["relationType"], carries))
     return found
 
 
@@ -103,9 +115,9 @@ def related(model: dict, starts: list[dict]) -> list[tuple[str, str, bool]]:
     queue = list(reached)
     while queue:
         current = queue.pop(0)
-        for other, kind in neighbours(model, current):
+        for other, kind, carries in neighbours(model, current):
             if other not in reached:
-                reached[other] = (kind, reached[current][1] and kind in SAME_NUMBERS)
+                reached[other] = (kind, reached[current][1] and carries)
                 queue.append(other)
     return [(set_id, kind, same) for set_id, (kind, same) in reached.items()]
 
@@ -116,30 +128,35 @@ def held(model: dict, edition_id: str, number: str) -> list[str]:
                    and row["finish"]})
 
 
-def seen(model: dict, edition_id: str, kind: str) -> list[str]:
-    """Finishes the catalogue records in this edition for cards of the same rarity class."""
+def same_rarity(row: dict, rarity: str) -> bool:
+    """The same pattern class; a label outside the pattern matches only itself."""
+    other, kind = row["rarity"]["display"] or "", rarity_class(rarity)
+    return other.casefold() == rarity.casefold() if kind == "unknown" else rarity_class(other) == kind
+
+
+def seen(model: dict, edition_id: str, rarity: str) -> list[str]:
+    """Finishes the catalogue records in this edition for cards of the same rarity."""
     return sorted({FAMILY.get(row["finish"], row["finish"]) for row in model["printings"]
-                   if row["setEditionId"] == edition_id and row["finish"]
-                   and rarity_class(row["rarity"]["display"] or "") == kind})
+                   if row["setEditionId"] == edition_id and row["finish"] and same_rarity(row, rarity)})
 
 
-def edition_row(model: dict, edition: dict, local_set: dict, how: tuple, number: str, kind: str) -> dict:
+def edition_row(model: dict, edition: dict, local_set: dict, how: tuple, number: str, rarity: str) -> dict:
     relation, same = how
-    hope = expected(local_set["locality"], edition.get("releaseDate"), kind)
+    hope = expected(local_set["locality"], edition.get("releaseDate"), rarity_class(rarity))
     has = held(model, edition["setEditionId"], number) if same else []
     return {"set": local_set["localSetCode"], "language": model["languages"][edition["localizationId"]],
             "released": edition.get("releaseDate") or "?", "relation": relation,
             "number": number if same else "look it up", "expects": hope,
-            "seen": seen(model, edition["setEditionId"], kind), "has": has,
+            "seen": seen(model, edition["setEditionId"], rarity), "has": has,
             "missing": [f for f in hope if f in FINISHES and f not in has]}
 
 
 def targets(model: dict, query: str, number: str, rarity: str) -> list[dict]:
     sets = {row["localSetId"]: row for row in model["sets"]["localSets"]}
-    kind, rows = rarity_class(rarity), []
+    rows = []
     for set_id, relation, same in related(model, find_sets(model, query)):
         for edition in (e for e in model["sets"]["setEditions"] if e["localSetId"] == set_id):
-            rows.append(edition_row(model, edition, sets[set_id], (relation, same), number, kind))
+            rows.append(edition_row(model, edition, sets[set_id], (relation, same), number, rarity))
     return rows
 
 
@@ -162,8 +179,9 @@ def uncatalogued(rarity: str, date: str | None) -> str:
 
 
 CASES = (  # (call, expected) pairs for the pure rules
-    (lambda: [rarity_class(r) for r in ("Common", "U", "Rare", "Holo Rare", "Illustration Rare", "PROMO")],
-     ["low", "low", "rare", "holo-rare", "special", "promo"]),
+    (lambda: [rarity_class(r) for r in ("Common", "U", "Rare", "Holo Rare", "Illustration Rare", "PROMO", "Fixed")],
+     ["low", "low", "rare", "holo-rare", "special", "promo", "unknown"]),
+    (lambda: expected("WEST", "2024-05-24", "unknown"), ["rarity outside the pattern: read the set's checklist"]),
     (lambda: [era("west", d) for d in ("1999-01-09", "2015-11-04", "2023-11-03", None)],
      ["early", "reverse", "sv", None]),
     (lambda: era("asia", "2023-01-20"), "sv"),
@@ -187,10 +205,19 @@ def check_catalogue(model: dict) -> None:
     assert not targets(model, "no such set", "1", "Common")
 
 
+def check_numbering(model: dict) -> None:
+    """A relation note records numbering exceptions: Korean sv4K swaps 059 and 060 (SETREL-0011)."""
+    rows = {(r["set"], r["language"]): r for r in targets(model, "Ancient Roar", "059", "Common")}
+    assert rows[("sv4K", "Korean")]["number"] == "look it up", rows[("sv4K", "Korean")]
+    assert rows[("sv4K", "Japanese")]["number"] == "059", rows[("sv4K", "Japanese")]
+
+
 def selftest() -> int:
     for call, want in CASES:
         assert call() == want, (call(), want)
-    check_catalogue(load())
+    model = load()
+    check_catalogue(model)
+    check_numbering(model)
     print("expect selftest ok")
     return 0
 
