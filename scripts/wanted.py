@@ -42,23 +42,31 @@ def item_card(item: dict, languages: dict) -> dict:
             "link": f"card.html?item={item['itemId']}" if linked else ""}
 
 
-def unit_card(unit: dict, items: list, languages: dict) -> dict:
-    """A finish unit's card: its set, number and language, linked through one of its printings."""
-    linked = next((i for i in items if i["finishUnitId"] == unit["finishUnitId"]
+def unit_card(unit: dict, model: dict) -> dict:
+    """A finish unit's card: the printed identity of one of its printings, else the unit's legacy fields
+    (a legacy set code or number can differ from the localized printing, e.g. sv4K 059 for KR 060)."""
+    linked = next((i for i in model["items"] if i["finishUnitId"] == unit["finishUnitId"]
                    and i["itemKind"] == "verified-printing"), None)
+    if linked:
+        return dict(item_card(linked, model["languages"]), finish="")
+    languages = model["unitLanguages"]
     return {"card": unit["cardName"], "set": unit["setCode"], "number": unit["collectorNumber"],
             "language": languages.get(unit["languageCode"], unit["languageCode"]), "finish": "",
-            "link": f"card.html?item={linked['itemId']}" if linked else ""}
+            "link": ""}
 
 
 def unit_points(model: dict) -> list[dict]:
-    """Open finish units: each pending or marketplace-claimed finish, and each unresolved note."""
+    """Open finish units: each pending or marketplace-claimed finish of a list the owner has not closed,
+    and each unresolved note, which an owner-closed finish list does not settle (a product mapping)."""
     found = []
     for unit in model["claims"]["finishUnits"]:
-        if unit["applicabilityStatus"] != "applicable" or unit["completenessStatus"] == "owner-adjudicated":
+        if unit["applicabilityStatus"] != "applicable":
             continue
-        card = unit_card(unit, model["items"], model["unitLanguages"])
+        card = unit_card(unit, model)
+        closed = unit["completenessStatus"] == "owner-adjudicated"
         for finish, status in sorted(unit["finishStatus"].items()):
+            if closed:
+                break
             kind = {"pending": "finish-open", "marketplace-claimed": "finish-marketplace"}.get(status)
             if kind:
                 found.append(point(kind, f"{unit['finishUnitId']}:{finish}", dict(card, finish=finish),

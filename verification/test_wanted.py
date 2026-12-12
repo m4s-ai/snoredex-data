@@ -128,7 +128,15 @@ def main() -> int:
     docs = copy.deepcopy(base_docs)
     unit = open_unit(docs)
     unit["completenessStatus"] = "owner-adjudicated"
-    assert not any(p.startswith(("finish-open:" + unit["finishUnitId"] + ":",)) for p in points(docs))
+    unit.setdefault("unresolved", []).append("test mapping note")
+    closed = points(docs)
+    assert not any(p.startswith("finish-open:" + unit["finishUnitId"] + ":") for p in closed)
+    # ...but its unresolved notes (a product mapping) stay open
+    assert f"finish-unresolved:{unit['finishUnitId']}:{len(unit['unresolved'])}" in closed
+    # a finish unit shows its printing's localized identity, not the legacy code (KR sv4K 059 is 060)
+    korean = next(p for p in base.values() if p["id"].startswith("finish-") and p["language"] == "Korean"
+                  and p["link"] and p["set"] == "sv4K" and p["number"].startswith("060"))
+    assert korean, "sv4K 060 not shown by its printed number"
     # never combined: one printing with several open points has one row for each
     per_target = {}
     for point_id in base:
