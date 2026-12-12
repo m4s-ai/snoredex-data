@@ -109,6 +109,7 @@ python scripts/build.py                          # write the five outputs into t
 python scripts/build.py --check                  # fail if a committed output is stale; writes nothing
 python scripts/build.py --out DIR                # write them elsewhere
 python scripts/collection.py --help              # the personal tracker (DATABASE.md)
+python scripts/expect.py SET NUMBER RARITY       # printings to look for before a card search (a guide)
 python verification/test_site.py                 # browser suite (needs Chromium)
 python scripts/publish.py --out _site            # build the Pages artifact, THEN verify it
 python scripts/publish.py --out _site --verify

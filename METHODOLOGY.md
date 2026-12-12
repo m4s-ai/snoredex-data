@@ -157,6 +157,10 @@ or artwork alone never joins two cards.
 non-holo; Rares non-holo and/or holo (since Scarlet & Violet every Rare is holo); Western sets add
 reverse holos in era-specific forms; Asian languages other than Simplified Chinese carry reverses
 mostly in high-class and special sets. It ranks research; it confirms and refutes nothing.
+[`scripts/expect.py`](scripts/expect.py) holds it as a table and applies it to a card: per language
+edition of its set and of the related sets, what the pattern expects, what the catalogue records for
+the same rarity there and what it already holds, so a search starts from a target list. Its output
+stays in the research notes; only evidence adds a printing.
 
 ## Source techniques
 
