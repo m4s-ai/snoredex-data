@@ -87,14 +87,18 @@ def number_key(number: str | None) -> str:
 def load(root: Path = ROOT) -> dict:
     read = lambda name: json.loads((root / "data" / name).read_text(encoding="utf-8"))  # noqa: E731
     sets, printings = read("sets.json"), read("printings.json")["printings"]
+    owner = json.loads((root / "verification" / "owner_adjudications.json").read_text(encoding="utf-8"))
     return {"sets": sets, "printings": [row for row in printings if row["active"]],
-            "languages": {row["localizationId"]: row["displayName"] for row in sets["localizations"]}}
+            "languages": {row["localizationId"]: row["displayName"] for row in sets["localizations"]},
+            "sourceLanguages": {row["localizationId"]: row["language"] for row in sets["localizations"]},
+            "decisions": {(row["setCode"].casefold(), number_key(row["number"]), row["language"]): row
+                          for row in owner["finishDecisions"]}}
 
 
-def find_sets(model: dict, query: str) -> list[dict]:
+def find_sets(model: dict, query: str, locality: str | None = None) -> list[dict]:
     wanted = query.casefold()
-    return [row for row in model["sets"]["localSets"]
-            if wanted in {(row.get(key) or "").casefold() for key in ("localSetCode", "baseSetCode", "localSetName")}]
+    return [row for row in model["sets"]["localSets"] if locality in (None, row["locality"])
+            and wanted in {(row.get(key) or "").casefold() for key in ("localSetCode", "baseSetCode", "localSetName")}]
 
 
 def neighbours(model: dict, set_id: str) -> list[tuple[str, str, bool]]:
@@ -111,7 +115,8 @@ def neighbours(model: dict, set_id: str) -> list[tuple[str, str, bool]]:
 
 def related(model: dict, starts: list[dict]) -> list[tuple[str, str, bool]]:
     """Every reachable local set with how it was reached and whether the number carries to it."""
-    reached = {row["localSetId"]: ("queried set", True) for row in starts}
+    # A code shared by several local sets (sv4K in JP, KR and TH, SM-P) does not say whose number it is.
+    reached = {row["localSetId"]: ("queried set", len(starts) == 1) for row in starts}
     queue = list(reached)
     while queue:
         current = queue.pop(0)
@@ -140,21 +145,31 @@ def seen(model: dict, edition_id: str, rarity: str) -> list[str]:
                    if row["setEditionId"] == edition_id and row["finish"] and same_rarity(row, rarity)})
 
 
+def to_find(hope: list[str], has: list[str], decision: dict | None) -> list[str]:
+    """Expected finishes not yet held; an owner finish decision closes the list and rejects finishes."""
+    if not decision:
+        return [f for f in hope if f in FINISHES and f not in has]
+    left = [f for f in decision["availableFinishes"] if f not in has]
+    return left + [f"owner closed the list: {decision['adjudicationId']}"]
+
+
 def edition_row(model: dict, edition: dict, local_set: dict, how: tuple, number: str, rarity: str) -> dict:
     relation, same = how
     hope = expected(local_set["locality"], edition.get("releaseDate"), rarity_class(rarity))
     has = held(model, edition["setEditionId"], number) if same else []
+    decision = model["decisions"].get((local_set["localSetCode"].casefold(), number_key(number),
+                                       model["sourceLanguages"][edition["localizationId"]])) if same else None
     return {"set": local_set["localSetCode"], "language": model["languages"][edition["localizationId"]],
             "released": edition.get("releaseDate") or "?", "relation": relation,
             "number": number if same else "look it up", "expects": hope,
             "seen": seen(model, edition["setEditionId"], rarity), "has": has,
-            "missing": [f for f in hope if f in FINISHES and f not in has]}
+            "missing": to_find(hope, has, decision)}
 
 
-def targets(model: dict, query: str, number: str, rarity: str) -> list[dict]:
+def targets(model: dict, query: str, number: str, rarity: str, locality: str | None = None) -> list[dict]:
     sets = {row["localSetId"]: row for row in model["sets"]["localSets"]}
     rows = []
-    for set_id, relation, same in related(model, find_sets(model, query)):
+    for set_id, relation, same in related(model, find_sets(model, query, locality)):
         for edition in (e for e in model["sets"]["setEditions"] if e["localSetId"] == set_id):
             rows.append(edition_row(model, edition, sets[set_id], (relation, same), number, rarity))
     return rows
@@ -206,10 +221,21 @@ def check_catalogue(model: dict) -> None:
 
 
 def check_numbering(model: dict) -> None:
-    """A relation note records numbering exceptions: Korean sv4K swaps 059 and 060 (SETREL-0011)."""
-    rows = {(r["set"], r["language"]): r for r in targets(model, "Ancient Roar", "059", "Common")}
-    assert rows[("sv4K", "Korean")]["number"] == "look it up", rows[("sv4K", "Korean")]
-    assert rows[("sv4K", "Japanese")]["number"] == "059", rows[("sv4K", "Japanese")]
+    """A relation note records numbering exceptions: Korean sv4K swaps 059 and 060 (SETREL-0011). A code
+    several local sets share carries no number until --locality names the queried one."""
+    for query, locality in (("Ancient Roar", None), ("sv4K", "JP")):
+        rows = {(r["set"], r["language"]): r for r in targets(model, query, "059", "Common", locality)}
+        assert rows[("sv4K", "Korean")]["number"] == "look it up", (query, rows[("sv4K", "Korean")])
+        assert rows[("sv4K", "Japanese")]["number"] == "059", (query, rows[("sv4K", "Japanese")])
+    shared = targets(model, "sv4K", "059", "Common")
+    assert all(row["number"] == "look it up" for row in shared), "a shared code is ambiguous"
+
+
+def check_owner_decisions(model: dict) -> None:
+    """KSS 26: the owner closed the list at non-holo and rejected reverse holo (OAF-20261101-KSS-26-*)."""
+    rows = {r["language"]: r for r in targets(model, "KSS", "26", "Common")}
+    english = rows["English"]["missing"]
+    assert "reverse-holo" not in english and english[-1].endswith("OAF-20261101-KSS-26-en"), english
 
 
 def selftest() -> int:
@@ -218,6 +244,7 @@ def selftest() -> int:
     model = load()
     check_catalogue(model)
     check_numbering(model)
+    check_owner_decisions(model)
     print("expect selftest ok")
     return 0
 
@@ -229,13 +256,14 @@ def main() -> int:
     parser.add_argument("number", nargs="?", help="collector number as printed")
     parser.add_argument("rarity", nargs="?", help='rarity as printed, e.g. Common, "Illustration Rare"')
     parser.add_argument("--date", help="release date (YYYY-MM-DD) for a set not in the catalogue")
+    parser.add_argument("--locality", help="the queried set's locality (JP, KR, WEST ...) when its code is shared")
     parser.add_argument("--selftest", action="store_true")
     args = parser.parse_args()
     if args.selftest:
         return selftest()
     if not (args.set and args.number and args.rarity):
         parser.error("set, number and rarity are required")
-    rows = targets(load(), args.set, args.number, args.rarity)
+    rows = targets(load(), args.set, args.number, args.rarity, args.locality)
     print(table(rows) if rows else uncatalogued(args.rarity, args.date))
     return 0
 
