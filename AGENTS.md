@@ -151,7 +151,7 @@ clone ([working copies](README.md#working-copies)).
 - **Active instructions are one live truth.** When new research invalidates guidance, reconcile
   every contradictory active occurrence in the same change; appending a later correction does not
   repair an earlier instruction. Documents assert no counts: the page and the database compute
-  them.
+  them. Link text names the site, never the full URL. `verification/test_prose.py` checks both.
 
 ## Git and publication
 

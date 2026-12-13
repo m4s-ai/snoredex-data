@@ -25,6 +25,7 @@ def selection_checks():
     assert ("scripts/check.py",) in regen.CORE_STEPS
     assert ("scripts/build.py",) in regen.CORE_STEPS
     assert ("verification/test_links.py",) in regen.CORE_STEPS
+    assert ("verification/test_prose.py",) in regen.CORE_STEPS
     assert ("verification/publication_audit.py", "--tree-only") in regen.CORE_STEPS
 
 

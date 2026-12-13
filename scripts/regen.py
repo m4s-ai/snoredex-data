@@ -42,11 +42,12 @@ STEPS = (
     ("verification/test_inbox_ci.py",),
     ("verification/photo_inbox/test_posting.py",),
     ("verification/test_links.py",),
+    ("verification/test_prose.py",),
     ("verification/publication_audit.py", "--tree-only"),
 )
 
 CORE_STEPS = {("scripts/check.py",), ("scripts/build.py",), ("verification/test_links.py",),
-              ("scripts/expect.py", "--baseline"),
+              ("verification/test_prose.py",), ("scripts/expect.py", "--baseline"),
               ("verification/publication_audit.py", "--tree-only")}
 DATA_ONLY_PATHS = ("data/*.json", "images/**", "verification/specimens.json",
                    "verification/owner_adjudications.json", "verification/evidence/**", "*.md",
