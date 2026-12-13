@@ -1,0 +1,78 @@
+{
+  "set": {
+    "id": "italian/30th-celebration",
+    "name": "30° Anniversario",
+    "englishName": "30th Celebration",
+    "code": "30C",
+    "printedCode": "30C IT",
+    "released": {
+      "date": "2026-09-16"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "italian/30th-celebration",
+    "id": "150",
+    "name": "Pikachu ex",
+    "englishName": "Pikachu ex",
+    "number": {
+      "printed": "150/128",
+      "short": "150"
+    },
+    "rarity": "Special Illustration Rare",
+    "cardType": "pokemon",
+    "language": "it",
+    "credit": "kantaro",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "kantaro",
+        "name": "kantaro"
+      }
+    ],
+    "released": {
+      "date": "2026-09-16",
+      "sort": "2026-09-16.00 italian/30th-celebration 00149"
+    },
+    "species": [
+      {
+        "$kind": "species",
+        "id": 25,
+        "name": "Pikachu"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "30343b4d77fa5e3a7f42161a56196ebc",
+        "of": {
+          "$kind": "variant",
+          "set": "italian/30th-celebration",
+          "card": "150",
+          "id": "holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "holo",
+        "name": "Standard",
+        "role": "standard",
+        "finish": "holo",
+        "stamp": "30th_anniversary_stamp",
+        "tell": {
+          "text": "The 30th anniversary logo on the card."
+        },
+        "picture": {
+          "front": {
+            "image": "30343b4d77fa5e3a7f42161a56196ebc"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "holo",
+    "painting": {
+      "$kind": "painting",
+      "id": "pikachu-ex-icee"
+    }
+  }
+}
