@@ -274,21 +274,24 @@ def queries(model: dict) -> set[tuple]:
     return found
 
 
+def unexpected(row: dict) -> set[str]:
+    """A row's catalogued finishes that nothing expects. The pattern counts with its notes ("non-holo or
+    holo") but only where it names a finish: a promo or a label outside the pattern cannot deviate. An owner
+    exclusion is checked always and wins over a pattern note; its annotation is display text. An owner
+    finish decision on the card settles it."""
+    named = {word for entry in row["expects"] if not entry.startswith("owner excluded")
+             for word in re.split(r"[ ,]+", entry)} & set(FINISHES) - set(row["excluded"])
+    held = set(row["has"]) - {"unknown"} - set(row["owner"])
+    return (held - named if named else set()) | (held & set(row["excluded"]))
+
+
 def deviations(model: dict) -> set[str]:
     """The baseline: every catalogued set-card finish the pattern and the set's profile do not expect."""
     found = set()
     for code, locality, number, rarity in queries(model):
         for row in targets(model, code, number, rarity, locality):
-            # finishes the pattern names, notes included ("non-holo or holo"); a promo or a label outside the
-            # pattern expects nothing, so it cannot deviate
-            # a profile's owner exclusion wins over a pattern note naming the finish, and its own annotation
-            # is display text, not an expectation
-            named = {word for entry in row["expects"] if not entry.startswith("owner excluded")
-                     for word in re.split(r"[ ,]+", entry)} & set(FINISHES) - set(row["excluded"])
-            named |= set(row["owner"])  # an owner finish decision settles the card
-            if row["relation"] == "queried set" and named:
-                found |= {f"{row['set']} {number} {row['language']} ({rarity}): {finish}" for finish in row["has"]
-                          if finish != "unknown" and finish not in named}
+            if row["relation"] == "queried set":
+                found |= {f"{row['set']} {number} {row['language']} ({rarity}): {f}" for f in unexpected(row)}
     return found
 
 
@@ -335,6 +338,9 @@ def check_baseline(model: dict) -> None:
     excluded = dict(model, profiles={**model["profiles"], ("LOCALSET:KR:sv2a", "low"): {
         "expects": ["reverse-holo"], "excludes": ["non-holo", "holo"], "adjudicationId": "OAF-test"}})
     assert "sv2a 143 Korean (U): non-holo" in deviations(excluded)
+    only = dict(model, profiles={**model["profiles"], ("LOCALSET:KR:sv2a", "low"): {  # nothing positive left
+        "expects": [], "excludes": ["non-holo", "reverse-holo"], "adjudicationId": "OAF-test"}})
+    assert "sv2a 143 Korean (U): non-holo" in deviations(only)
     found = deviations(model)
     assert found == KNOWN_DEVIATIONS, {"new": sorted(found - KNOWN_DEVIATIONS),
                                        "explained, remove": sorted(KNOWN_DEVIATIONS - found)}
