@@ -1,0 +1,75 @@
+{
+  "set": {
+    "id": "japanese/team-plasma-battle-gift-set",
+    "name": "プラズマ団バトルギフトセット",
+    "englishName": "Team Plasma Battle Gift Set",
+    "code": "PBG",
+    "printedCode": "PBG",
+    "released": {
+      "date": "2012-11-16"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "japanese/team-plasma-battle-gift-set",
+    "id": "013",
+    "name": "ゲーチス",
+    "englishName": "Ghetsis",
+    "number": {
+      "printed": "013/016",
+      "short": "013"
+    },
+    "rarity": null,
+    "cardType": "trainer",
+    "language": "ja",
+    "credit": "Yusuke Ohmura",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "yusuke-ohmura",
+        "name": "Yusuke Ohmura"
+      }
+    ],
+    "released": {
+      "date": "2012-11-16",
+      "sort": "2012-11-16.00 japanese/team-plasma-battle-gift-set 00012"
+    },
+    "characters": [
+      {
+        "$kind": "character",
+        "id": "ghetsis",
+        "name": "Ghetsis",
+        "role": "subject"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "0669bf5fe31b8d4178abfd639b166010",
+        "of": {
+          "$kind": "variant",
+          "set": "japanese/team-plasma-battle-gift-set",
+          "card": "013",
+          "id": "holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "holo",
+        "name": "Standard",
+        "role": "standard",
+        "finish": "holo",
+        "picture": {
+          "front": {
+            "image": "0669bf5fe31b8d4178abfd639b166010"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "holo",
+    "painting": {
+      "$kind": "painting",
+      "id": "ghetsis-v2r1"
+    }
+  }
+}

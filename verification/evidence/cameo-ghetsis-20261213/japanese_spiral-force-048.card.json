@@ -1,0 +1,80 @@
+{
+  "set": {
+    "id": "japanese/spiral-force",
+    "name": "ラセンフォース",
+    "englishName": "Spiral Force",
+    "code": "BW8",
+    "printedCode": "BW8",
+    "released": {
+      "date": "2012-12-14"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "japanese/spiral-force",
+    "id": "048",
+    "name": "ゲーチス",
+    "englishName": "Ghetsis",
+    "number": {
+      "printed": "048/051",
+      "short": "048"
+    },
+    "rarity": "Uncommon (U)",
+    "cardType": "trainer",
+    "language": "ja",
+    "credit": "Yusuke Ohmura",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "yusuke-ohmura",
+        "name": "Yusuke Ohmura"
+      }
+    ],
+    "released": {
+      "date": "2012-12-14",
+      "sort": "2012-12-14.00 japanese/spiral-force 00047"
+    },
+    "characters": [
+      {
+        "$kind": "character",
+        "id": "ghetsis",
+        "name": "Ghetsis",
+        "role": "subject"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "4aba85fa78d87ea1279012e479f8219f",
+        "of": {
+          "$kind": "variant",
+          "set": "japanese/spiral-force",
+          "card": "048",
+          "id": "first-edition-non-holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "first-edition-non-holo",
+        "name": "Standard",
+        "role": "standard",
+        "finish": "non_holo",
+        "edition": "first_edition",
+        "editionMark": "first_edition",
+        "tell": {
+          "text": "A 1st Edition symbol, usually on the other side of the card from the set symbol (beside it on early Japanese 1st Editions)."
+        },
+        "picture": {
+          "front": {
+            "image": "4aba85fa78d87ea1279012e479f8219f"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "first-edition-non-holo",
+    "painting": {
+      "$kind": "painting",
+      "id": "ghetsis-v2r1"
+    }
+  }
+}

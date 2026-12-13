@@ -1,0 +1,101 @@
+{
+  "set": {
+    "id": "german/plasma-freeze",
+    "name": "Plasma-Frost",
+    "englishName": "Plasma Freeze",
+    "code": "PLF",
+    "printedCode": null,
+    "released": {
+      "date": "2013-08-14"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "german/plasma-freeze",
+    "id": "101",
+    "name": "G-Cis",
+    "englishName": "Ghetsis",
+    "number": {
+      "printed": "101/116",
+      "short": "101"
+    },
+    "rarity": "Holo Rare",
+    "cardType": "trainer",
+    "language": "de",
+    "credit": "Yusuke Ohmura",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "yusuke-ohmura",
+        "name": "Yusuke Ohmura"
+      }
+    ],
+    "released": {
+      "date": "2013-08-14",
+      "sort": "2013-08-14.00 german/plasma-freeze 00100"
+    },
+    "characters": [
+      {
+        "$kind": "character",
+        "id": "ghetsis",
+        "name": "Ghetsis",
+        "role": "subject"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "a4697fe7b3f54f2901d4ef256ede81a5",
+        "of": {
+          "$kind": "variant",
+          "set": "german/plasma-freeze",
+          "card": "101",
+          "id": "holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "holo",
+        "name": "Standard",
+        "role": "standard",
+        "finish": "holo",
+        "tell": {
+          "text": "The picture shines; the rest of the card doesn't."
+        },
+        "picture": {
+          "front": {
+            "image": "a4697fe7b3f54f2901d4ef256ede81a5"
+          }
+        }
+      },
+      {
+        "id": "reverse-holo",
+        "name": "Reverse holo",
+        "role": "parallel",
+        "finish": "reverse_holo",
+        "differsFromStandard": {
+          "finish": "reverse_holo"
+        },
+        "tell": {
+          "text": "Everything but the picture shines."
+        },
+        "picture": {
+          "front": {
+            "image": "a4697fe7b3f54f2901d4ef256ede81a5",
+            "of": {
+              "$kind": "variant",
+              "set": "german/plasma-freeze",
+              "card": "101",
+              "id": "holo"
+            }
+          }
+        }
+      }
+    ],
+    "defaultVariant": "holo",
+    "painting": {
+      "$kind": "painting",
+      "id": "ghetsis-v2r1"
+    }
+  }
+}
