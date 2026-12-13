@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1710,
+  "count": 1719,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -36447,6 +36447,173 @@
       "recordedAt": "2026-12-13",
       "citedBy": [
         "CLAIM:source-first:ID:M-P:138:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1719",
+      "setCode": "BKT",
+      "number": "9/162",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 600x825 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1719.png",
+      "photographSource": "https://assets.tcgdex.net/en/xy/xy8/9/high.png",
+      "photographSha256": "sha256:70524bb489aea926ee3bb05b95c4fc95983ef5f9bc42d638e454f7f63818a6bf",
+      "listingUrl": "https://api.tcgdex.net/v2/en/cards/xy8-9",
+      "observed": "Full English BKT 9/162 third-party catalogue face of Chespin (Chespin), illustrated by Kouki Saitou; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:BKT EN:9/162:base",
+        "CLAIM:source-first:WEST:BKT EN:9/162:reverse"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1720",
+      "setCode": "BKT",
+      "number": "9/162",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 600x825 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1720.png",
+      "photographSource": "https://assets.tcgdex.net/fr/xy/xy8/9/high.png",
+      "photographSha256": "sha256:13a28caa6fee37261fe43066ee1b477c36f70271ad7e35f41fdd578fbaef51be",
+      "listingUrl": "https://api.tcgdex.net/v2/fr/cards/xy8-9",
+      "observed": "Full French BKT 9/162 third-party catalogue face of Marisson (Chespin), illustrated by Kouki Saitou; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:BKT FR:9/162:base",
+        "CLAIM:source-first:WEST:BKT FR:9/162:reverse"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1721",
+      "setCode": "BKT",
+      "number": "9/162",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 600x825 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1721.png",
+      "photographSource": "https://assets.tcgdex.net/de/xy/xy8/9/high.png",
+      "photographSha256": "sha256:c91ada5bbb0dc5b2bca0d1f34fbf400f0104f98d611874e212ef8058d9429806",
+      "listingUrl": "https://api.tcgdex.net/v2/de/cards/xy8-9",
+      "observed": "Full German BKT 9/162 third-party catalogue face of Igamaro (Chespin), illustrated by Kouki Saitou; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:BKT DE:9/162:base",
+        "CLAIM:source-first:WEST:BKT DE:9/162:reverse"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1722",
+      "setCode": "BKT",
+      "number": "9/162",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 600x825 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1722.png",
+      "photographSource": "https://assets.tcgdex.net/it/xy/xy8/9/high.png",
+      "photographSha256": "sha256:cb82ea8452651a6cca8ebdfe6b24269711603369243efc38bc3bfc909c364f56",
+      "listingUrl": "https://api.tcgdex.net/v2/it/cards/xy8-9",
+      "observed": "Full Italian BKT 9/162 third-party catalogue face of Chespin (Chespin), illustrated by Kouki Saitou; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:BKT IT:9/162:base",
+        "CLAIM:source-first:WEST:BKT IT:9/162:reverse"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1723",
+      "setCode": "BKT",
+      "number": "9/162",
+      "variant": "base",
+      "language": "Portuguese",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 600x825 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1723.png",
+      "photographSource": "https://assets.tcgdex.net/pt/xy/xy8/9/high.png",
+      "photographSha256": "sha256:f026a0c0a12c9101a7c361a68d3f0681e41aadedf2ce205a1e92e57562a582ab",
+      "listingUrl": "https://api.tcgdex.net/v2/pt/cards/xy8-9",
+      "observed": "Full Portuguese BKT 9/162 third-party catalogue face of Chespin (Chespin), illustrated by Kouki Saitou; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:BKT PT:9/162:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1724",
+      "setCode": "BKT",
+      "number": "9/162",
+      "variant": "base",
+      "language": "Spanish",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 600x825 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1724.png",
+      "photographSource": "https://assets.tcgdex.net/es/xy/xy8/9/high.png",
+      "photographSha256": "sha256:f4e2811e6bae58eef09208eaf301f16a0660895968c32004f5394a84afcc487e",
+      "listingUrl": "https://api.tcgdex.net/v2/es/cards/xy8-9",
+      "observed": "Full Spanish BKT 9/162 third-party catalogue face of Chespin (Chespin), illustrated by Kouki Saitou; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:BKT ES:9/162:base",
+        "CLAIM:source-first:WEST:BKT ES:9/162:reverse"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1725",
+      "setCode": "BKT",
+      "number": "9/162",
+      "variant": "base",
+      "language": "Russian",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 738x1031 visually inspected, no GPS. image/avif original retained in round evidence and decoded pixel-identically to PNG.",
+      "photograph": "SPEC-1725.png",
+      "photographSource": "https://img.cardcorpus.com/s1/960/f1f4aa5662ad681110b56bf70969b3ac.avif",
+      "photographSha256": "sha256:1aaf335d05eed4f109f53fa2b807aa3e4e0d36fc62018d92744721f4e48111ee",
+      "listingUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/russian/breakthrough.json",
+      "observed": "Full Russian BKT 9/162 third-party catalogue face of Чеспин (Chespin), illustrated by Kouki Saitou; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:BKT RU:9/162:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1726",
+      "setCode": "XY-P",
+      "number": "148",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 748x1044 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1726.jpg",
+      "photographSource": "https://www.pokemon-card.com/assets/images/card_images/large/XYP/031157_P_HARIMARON.jpg",
+      "photographSha256": "sha256:bddf6442995f4ef8f3d4f7769ee602d8fbb88f0c6488ef0daa285d4ad4a238ad",
+      "listingUrl": "https://www.pokemon-card.com/card-search/details.php/card/31157/regu/all",
+      "observed": "Full Japanese XY-P 148 official catalogue face of ハリマロン (Chespin), illustrated by Kouki Saitou; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:JP:XY-P:148:marumiya"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1727",
+      "setCode": "XY-P",
+      "number": "148",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 748x1044 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1727.jpg",
+      "photographSource": "https://www.pokemon-card.com/assets/images/card_images/large/XYP/032304_P_HARIMARON.jpg",
+      "photographSha256": "sha256:43001879fa1976ad7526c3f67244302326d5151f28e9615a0f48dab070812310",
+      "listingUrl": "https://www.pokemon-card.com/card-search/details.php/card/32304/regu/all",
+      "observed": "Full Japanese XY-P 148 official catalogue face of ハリマロン (Chespin), illustrated by Kouki Saitou; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:JP:XY-P:148:pokemon-pan"
       ]
     }
   ]
