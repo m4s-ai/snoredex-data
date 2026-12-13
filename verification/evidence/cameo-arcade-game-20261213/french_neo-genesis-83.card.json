@@ -1,0 +1,117 @@
+{
+  "set": {
+    "id": "french/neo-genesis",
+    "name": "Neo Genesis",
+    "englishName": "Neo Genesis",
+    "code": "N1",
+    "printedCode": null,
+    "released": {
+      "date": "2001-05-20"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "french/neo-genesis",
+    "id": "83",
+    "name": "Jeu d'arcade",
+    "englishName": "Arcade Game",
+    "number": {
+      "printed": "83/111",
+      "short": "83"
+    },
+    "rarity": "Rare",
+    "cardType": "trainer",
+    "language": "fr",
+    "credit": "K. Hoshiba, CR CG gangs",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "k-hoshiba",
+        "name": "K. Hoshiba"
+      },
+      {
+        "$kind": "artist",
+        "id": "cr-cg-gangs",
+        "name": "CR CG gangs"
+      }
+    ],
+    "released": {
+      "date": "2001-05-20",
+      "sort": "2001-05-20.00 french/neo-genesis 00082"
+    },
+    "picture": {
+      "front": {
+        "image": "d355b48f32125d12e47c95de50f5245e",
+        "of": {
+          "$kind": "variant",
+          "set": "french/neo-genesis",
+          "card": "83",
+          "id": "unlimited-non-holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "unlimited-non-holo",
+        "name": "Unlimited",
+        "role": "standard",
+        "finish": "non_holo",
+        "edition": "unlimited",
+        "printRun": "unlimited",
+        "tell": {
+          "text": "No 1st Edition symbol: a later print run."
+        },
+        "picture": {
+          "front": {
+            "image": "d355b48f32125d12e47c95de50f5245e"
+          }
+        }
+      },
+      {
+        "id": "first-edition-non-holo",
+        "name": "1st Edition",
+        "role": "print_run",
+        "finish": "non_holo",
+        "edition": "first_edition",
+        "editionMark": "first_edition",
+        "printRun": "first_edition",
+        "differsFromStandard": {
+          "edition": "first_edition"
+        },
+        "tell": {
+          "text": "A 1st Edition symbol, usually on the other side of the card from the set symbol (beside it on early Japanese 1st Editions)."
+        },
+        "picture": {
+          "front": {
+            "image": "d355b48f32125d12e47c95de50f5245e",
+            "of": {
+              "$kind": "variant",
+              "set": "french/neo-genesis",
+              "card": "83",
+              "id": "unlimited-non-holo"
+            }
+          }
+        }
+      }
+    ],
+    "defaultVariant": "unlimited-non-holo",
+    "printRuns": [
+      {
+        "$kind": "variant",
+        "set": "french/neo-genesis",
+        "card": "83",
+        "id": "first-edition-non-holo"
+      },
+      {
+        "$kind": "variant",
+        "set": "french/neo-genesis",
+        "card": "83",
+        "id": "unlimited-non-holo"
+      }
+    ],
+    "painting": {
+      "$kind": "painting",
+      "id": "arcade-game-d8qt"
+    }
+  }
+}
