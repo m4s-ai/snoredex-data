@@ -41,7 +41,7 @@ RARITY_CLASS = {
     **dict.fromkeys(("double rare", "rr", "triple rare", "rrr", "ultra rare", "illustration rare", "ir",
                      "special illustration rare", "sir", "art rare", "ar", "special art rare", "sar",
                      "secret rare", "rainbow rare", "hyper rare", "hr", "super rare", "sr", "ur",
-                     "shiny rare", "shiny ultra rare", "character rare", "chr", "character super rare", "csr",
+                     "shiny rare", "s", "shiny ultra rare", "ssr", "character rare", "chr", "character super rare", "csr",
                      "ace spec rare", "ace"), "special")}
 FAMILY = {"mirror-holo": "reverse-holo"}
 FINISHES = ("non-holo", "holo", "reverse-holo")  # the pattern's other entries are notes, not printings
