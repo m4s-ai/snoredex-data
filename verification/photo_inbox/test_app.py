@@ -479,6 +479,17 @@ def posting_checks(root, repo, temp, command):
     assert len(uploader.uploads) == 3, "it goes out at its time, also after a restart: the order is on disk"
     shutil.rmtree(root / ".posts" / "SPEC-0904")
 
+    assert order(at=later).status_code == 201
+    soon = datetime.now(timezone.utc) + timedelta(hours=3)
+    posting.tick(root, uploader, assignments=lambda: {"SPEC-0904": ITEMS["ready"]})
+    assert (root / ".posts" / "SPEC-0904").is_dir(), "an order whose photo keeps its printing stays"
+    posting.tick(root, uploader, soon, assignments=lambda: {"SPEC-0904": "item-elsewhere"})
+    assert not (root / ".posts" / "SPEC-0904").exists() and len(uploader.uploads) == 3, \
+        "a photo moved to another printing withdraws its untried order instead of posting the old caption"
+    assert order(at=later).status_code == 201
+    posting.tick(root, uploader, soon, assignments=lambda: {})
+    assert not (root / ".posts" / "SPEC-0904").exists(), "and so does a photo no longer shared at all"
+
     assert order(at=later).status_code == 201 and client.delete("/posts/SPEC-0904/order").status_code == 200
     assert order(at=later).status_code == 201
     uploader.crash = True

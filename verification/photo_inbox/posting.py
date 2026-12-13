@@ -187,12 +187,30 @@ def advance(order, folder, uploader, account, cache):
     target.pop("problem", None)
 
 
-def tick(root, uploader, now=None):
+def withdrawn(path, assignments):
+    """A never-tried order whose photo now belongs to another printing, or to none, is taken back, so a
+    corrected assignment never posts the old printing's caption and link. A tried one may have arrived."""
+    order = json.loads(path.read_text(encoding="utf-8"))
+    if assignments.get(order["specimen"]) == order["itemId"]:
+        return False
+    if any(target.get("tried") or target["status"] != "pending" for target in order["targets"].values()):
+        return False
+    shutil.rmtree(path.parent)
+    print(f"Post-Auftrag {path.parent.name} zurückgezogen: das Foto gehört nicht mehr zu {order['itemId']}.",
+          flush=True)
+    return True
+
+
+def tick(root, uploader, now=None, assignments=None):
     """Send every due order and follow its jobs; a failure to reach the uploader is retried next time.
-    An order that cannot be read or processed is reported under its name, and the next one goes on (#676)."""
+    An order that cannot be read or processed is reported under its name, and the next one goes on (#676).
+    `assignments` gives each shared photo's current printing (specimenId to itemId) to withdraw against."""
     moment = now or datetime.now(timezone.utc)
+    current = assignments() if assignments else None
     for path in sorted((root / POSTS).glob("SPEC-*/order.json")):
         try:
+            if current is not None and withdrawn(path, current):
+                continue
             process(path, uploader, moment)
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
             print(f"Post-Auftrag {path.parent.name}: {type(error).__name__}: {error}", flush=True)
@@ -221,12 +239,12 @@ def process(path, uploader, moment):
             write_json(path, order)
 
 
-def run_scheduler(root, uploader, lock, every=20):
+def run_scheduler(root, uploader, lock, every=20, assignments=None):
     def loop():
         while True:
             with lock:
                 try:
-                    tick(root, uploader)
+                    tick(root, uploader, assignments=assignments)
                 except (OSError, ValueError, KeyError) as error:  # one broken order must not stop the queue
                     print(f"Post-Warteschlange: {error}", flush=True)
             time.sleep(every)
