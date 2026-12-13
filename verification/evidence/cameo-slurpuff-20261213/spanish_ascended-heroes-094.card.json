@@ -1,0 +1,94 @@
+{
+  "set": {
+    "id": "spanish/ascended-heroes",
+    "name": "Héroes Ascendentes",
+    "englishName": "Ascended Heroes",
+    "code": "ASC",
+    "printedCode": "ASC ES",
+    "released": {
+      "date": "2026-01-30"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "spanish/ascended-heroes",
+    "id": "094",
+    "name": "Slurpuff",
+    "englishName": "Slurpuff",
+    "number": {
+      "printed": "094/217",
+      "short": "094"
+    },
+    "rarity": "Uncommon",
+    "cardType": "pokemon",
+    "language": "es",
+    "credit": "Natsumi Yoshida",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "natsumi-yoshida",
+        "name": "Natsumi Yoshida"
+      }
+    ],
+    "released": {
+      "date": "2026-01-30",
+      "sort": "2026-01-30.00 spanish/ascended-heroes 00093"
+    },
+    "species": [
+      {
+        "$kind": "species",
+        "id": 685,
+        "name": "Slurpuff"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "96f7b792c1fc46165e2b2ec5537c7852",
+        "of": {
+          "$kind": "variant",
+          "set": "spanish/ascended-heroes",
+          "card": "094",
+          "id": "non-holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "non-holo",
+        "name": "Standard",
+        "role": "standard",
+        "finish": "non_holo",
+        "tell": {
+          "text": "No foil anywhere on the card."
+        },
+        "picture": {
+          "front": {
+            "image": "96f7b792c1fc46165e2b2ec5537c7852"
+          }
+        }
+      },
+      {
+        "id": "energy-symbol",
+        "name": "Energy symbol pattern",
+        "role": "parallel",
+        "finish": "energy_symbol",
+        "differsFromStandard": {
+          "finish": "energy_symbol"
+        },
+        "tell": {
+          "text": "Reverse foil with the card's Energy symbol worked into it, behind the Pokémon or large below the picture."
+        },
+        "picture": {
+          "front": {
+            "image": "96f7b792c1fc46165e2b2ec5537c7852"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "non-holo",
+    "painting": {
+      "$kind": "painting",
+      "id": "slurpuff-4n2e"
+    }
+  }
+}

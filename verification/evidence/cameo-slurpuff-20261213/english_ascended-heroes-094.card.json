@@ -1,0 +1,115 @@
+{
+  "set": {
+    "id": "english/ascended-heroes",
+    "name": "Ascended Heroes",
+    "englishName": "Ascended Heroes",
+    "code": "ASC",
+    "printedCode": "ASC EN",
+    "released": {
+      "date": "2026-01-30"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "english/ascended-heroes",
+    "id": "094",
+    "name": "Slurpuff",
+    "englishName": "Slurpuff",
+    "number": {
+      "printed": "094/217",
+      "short": "094"
+    },
+    "rarity": "Uncommon",
+    "cardType": "pokemon",
+    "language": "en",
+    "credit": "Natsumi Yoshida",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "natsumi-yoshida",
+        "name": "Natsumi Yoshida"
+      }
+    ],
+    "released": {
+      "date": "2026-01-30",
+      "sort": "2026-01-30.00 english/ascended-heroes 00093"
+    },
+    "species": [
+      {
+        "$kind": "species",
+        "id": 685,
+        "name": "Slurpuff"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "ef26e0a90d2bda09038cd6e2d6c4dc35",
+        "of": {
+          "$kind": "variant",
+          "set": "english/ascended-heroes",
+          "card": "094",
+          "id": "non-holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "non-holo",
+        "name": "Standard",
+        "role": "standard",
+        "finish": "non_holo",
+        "tell": {
+          "text": "No foil anywhere on the card."
+        },
+        "picture": {
+          "front": {
+            "image": "ef26e0a90d2bda09038cd6e2d6c4dc35"
+          }
+        }
+      },
+      {
+        "id": "energy-symbol",
+        "name": "Energy symbol pattern",
+        "role": "parallel",
+        "finish": "energy_symbol",
+        "differsFromStandard": {
+          "finish": "energy_symbol"
+        },
+        "tell": {
+          "text": "Reverse foil with the card's Energy symbol worked into it, behind the Pokémon or large below the picture."
+        },
+        "picture": {
+          "front": {
+            "image": "47c3de734ac2bf6a22921cd8855bb74d"
+          }
+        }
+      },
+      {
+        "id": "love-ball",
+        "name": "Love Ball pattern",
+        "role": "parallel",
+        "finish": "love_ball",
+        "differsFromStandard": {
+          "finish": "love_ball"
+        },
+        "tell": {
+          "text": "Reverse foil with one large Love Ball below the picture."
+        },
+        "picture": {
+          "front": {
+            "image": "bc79aa11ee5df25355738c2a086fc780"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "non-holo",
+    "painting": {
+      "$kind": "painting",
+      "id": "slurpuff-4n2e"
+    },
+    "play": {
+      "$kind": "play",
+      "id": "slurpuff-fe3a"
+    }
+  }
+}

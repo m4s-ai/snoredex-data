@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-12-11",
-    "catalogueFingerprint": "sha256:302871259a2bb713ba70fca77464062719452ab986def41623e998466977ed44",
+    "catalogueFingerprint": "sha256:eef5778288d54773ccf3769534648c485e1e4c47b4982e291e2eb6d1f3b8cfd5",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://www.snoredex.app/",
     "scope": {
@@ -3833,6 +3833,26 @@
       "sortKey": "LATAM|000000000030c la|celebración 000000000030.º aniversario|LOCALSET:LATAM:30C%20LA"
     },
     {
+      "localSetId": "LOCALSET:LATAM:ASC%20LA",
+      "locality": "LATAM",
+      "localSetCode": "ASC LA",
+      "localSetName": "Ascenso Heroico",
+      "productKind": "physical-card-set-or-product",
+      "identityState": "identified",
+      "sourceRefs": [
+        "SET-SRC-CC-LATAM-ASCLA"
+      ],
+      "baseSetCode": null,
+      "cardmarketSetCodes": [],
+      "cardmarketVariantPrefix": null,
+      "variantOfLocalSetId": null,
+      "availabilityGroupId": "LOCALSET:LATAM:ASC%20LA",
+      "knownLocalizationIds": [
+        "LOCALIZATION:LATAM:es-419"
+      ],
+      "sortKey": "LATAM|asc la|ascenso heroico|LOCALSET:LATAM:ASC%20LA"
+    },
+    {
       "localSetId": "LOCALSET:LATAM:JTG%20LA",
       "locality": "LATAM",
       "localSetCode": "JTG LA",
@@ -5554,6 +5574,31 @@
         "LOCALIZATION:WEST:pt"
       ],
       "sortKey": "WEST|000000000030c pt|celebração de 000000000030 anos|LOCALSET:WEST:30C%20PT"
+    },
+    {
+      "localSetId": "LOCALSET:WEST:ASC",
+      "locality": "WEST",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "productKind": "physical-card-set-or-product",
+      "identityState": "identified",
+      "sourceRefs": [
+        "SET-SRC-CC-WEST-ASC"
+      ],
+      "baseSetCode": null,
+      "cardmarketSetCodes": [],
+      "cardmarketVariantPrefix": null,
+      "variantOfLocalSetId": null,
+      "availabilityGroupId": "LOCALSET:WEST:ASC",
+      "knownLocalizationIds": [
+        "LOCALIZATION:WEST:de",
+        "LOCALIZATION:WEST:en",
+        "LOCALIZATION:WEST:es-ES",
+        "LOCALIZATION:WEST:fr",
+        "LOCALIZATION:WEST:it",
+        "LOCALIZATION:WEST:pt"
+      ],
+      "sortKey": "WEST|asc|ascended heroes|LOCALSET:WEST:ASC"
     },
     {
       "localSetId": "LOCALSET:WEST:B2",
@@ -16014,6 +16059,160 @@
       "sortKey": "2026-01-30|ID|ma000000000003 i|EDITION:ID:Indonesian:MA3 I"
     },
     {
+      "setEditionId": "EDITION:LATAM:Spanish:ASC LA",
+      "localSetId": "LOCALSET:LATAM:ASC%20LA",
+      "localizationId": "LOCALIZATION:LATAM:es-419",
+      "localSetCode": "ASC LA",
+      "localSetName": "Ascenso Heroico",
+      "identityState": "identified",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:LATAM:ASC LA:Spanish:launch-2026-01-30",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/latin-american-spanish/ascended-heroes.json",
+        "sourceRef": "verification/evidence/cameo-slurpuff-20261213/latin-american-spanish_ascended-heroes.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "2026-01-30|LATAM|asc la|EDITION:LATAM:Spanish:ASC LA"
+    },
+    {
+      "setEditionId": "EDITION:WEST:English:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "localizationId": "LOCALIZATION:WEST:en",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "identityState": "identified",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:WEST:ASC:English:launch-2026-01-30",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/ascended-heroes.json",
+        "sourceRef": "verification/evidence/cameo-slurpuff-20261213/english_ascended-heroes.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "2026-01-30|WEST|asc|EDITION:WEST:English:ASC"
+    },
+    {
+      "setEditionId": "EDITION:WEST:French:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "localizationId": "LOCALIZATION:WEST:fr",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "identityState": "identified",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:WEST:ASC:French:launch-2026-01-30",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/ascended-heroes.json",
+        "sourceRef": "verification/evidence/cameo-slurpuff-20261213/french_ascended-heroes.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "2026-01-30|WEST|asc|EDITION:WEST:French:ASC"
+    },
+    {
+      "setEditionId": "EDITION:WEST:German:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "localizationId": "LOCALIZATION:WEST:de",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "identityState": "identified",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:WEST:ASC:German:launch-2026-01-30",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/ascended-heroes.json",
+        "sourceRef": "verification/evidence/cameo-slurpuff-20261213/german_ascended-heroes.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "2026-01-30|WEST|asc|EDITION:WEST:German:ASC"
+    },
+    {
+      "setEditionId": "EDITION:WEST:Italian:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "localizationId": "LOCALIZATION:WEST:it",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "identityState": "identified",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:WEST:ASC:Italian:launch-2026-01-30",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/ascended-heroes.json",
+        "sourceRef": "verification/evidence/cameo-slurpuff-20261213/italian_ascended-heroes.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "2026-01-30|WEST|asc|EDITION:WEST:Italian:ASC"
+    },
+    {
+      "setEditionId": "EDITION:WEST:Portuguese:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "localizationId": "LOCALIZATION:WEST:pt",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "identityState": "identified",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:WEST:ASC:Portuguese:launch-2026-01-30",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/portuguese/ascended-heroes.json",
+        "sourceRef": "verification/evidence/cameo-slurpuff-20261213/portuguese_ascended-heroes.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "2026-01-30|WEST|asc|EDITION:WEST:Portuguese:ASC"
+    },
+    {
+      "setEditionId": "EDITION:WEST:Spanish:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "localizationId": "LOCALIZATION:WEST:es-ES",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "identityState": "identified",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:WEST:ASC:Spanish:launch-2026-01-30",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/spanish/ascended-heroes.json",
+        "sourceRef": "verification/evidence/cameo-slurpuff-20261213/spanish_ascended-heroes.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "2026-01-30|WEST|asc|EDITION:WEST:Spanish:ASC"
+    },
+    {
       "setEditionId": "EDITION:TW:T-Chinese:M3 F",
       "localSetId": "LOCALSET:TW:M3%20F",
       "localizationId": "LOCALIZATION:TW:zh-Hant",
@@ -17608,6 +17807,11 @@
       "displayName": "Rocket's Snorlax ex"
     },
     {
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "cardKey": "Slurpuff-Tackle-Magical-Shot",
+      "displayName": "Slurpuff"
+    },
+    {
       "workId": "WORK:Snorlax-Block-Collapse",
       "cardKey": "Snorlax-Block-Collapse",
       "displayName": "Snorlax"
@@ -17841,6 +18045,10 @@
     {
       "artworkGroup": "rockets-snorlax-ex",
       "cameo": false
+    },
+    {
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "cameo": true
     },
     {
       "artworkGroup": "snorlax-151-overhead",
@@ -87311,6 +87519,70 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Hop%27s+Snorlax+%E2%80%94+M2a+F+%E2%80%94+%E9%AB%98%E7%B4%9A%E6%93%B4%E5%85%85%E5%8C%85%E3%80%8C%E8%B6%85%E7%B4%9A%E9%80%B2%E5%8C%96%E5%A4%A2%E6%83%B3ex%E3%80%8D+136+%28verified-printing%29&row-id=item-212bd10c-ff9c-53ad-b9f5-5b88a4b7d8cc&card-name=Hop%27s+Snorlax&set-code=M2a+F+%E2%80%94+%E9%AB%98%E7%B4%9A%E6%93%B4%E5%85%85%E5%8C%85%E3%80%8C%E8%B6%85%E7%B4%9A%E9%80%B2%E5%8C%96%E5%A4%A2%E6%83%B3ex%E3%80%8D&card-number=136&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+colorless-energy-star+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-b1e2c5cc-ac9f-4816-8a2e-6c186f91637d",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:JP:Japanese:mC",
+      "localSetId": "LOCALSET:JP:mC",
+      "cardReleaseId": "RELEASE:JP:Japanese:mC:334/742:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:JP:mC:334/742:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:JP:mC:334/742:base"
+      ],
+      "localizationId": "LOCALIZATION:JP:ja",
+      "cardName": "Slurpuff",
+      "localCardName": "ペロリーム",
+      "localSetCode": "mC",
+      "localSetName": "MEGA Start Deck 100 Battle Collection",
+      "collectorNumber": "334",
+      "collectorNumberDenominator": "742",
+      "collectorNumberSortKey": "000000000334",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-24db3e56-641a-4aaf-9384-9f8cc7adb28c",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "no printed rarity symbol",
+        "normalizedId": null,
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:JP:mC:334/742:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2025-12-19",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2025-12-19|LOCALIZATION:JP:ja|mc|000000000334|claim:CLAIM:source-first:JP:mC:334/742:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/start-deck-100-battle-collection.json",
+        "https://www.pokemon-card.com/assets/images/card_images/large/MC/049050_P_PERORIMU.jpg",
+        "https://www.pokemon-card.com/card-search/details.php/card/49050/regu/all"
+      ],
+      "evidenceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/start-deck-100-battle-collection.json",
+        "https://www.pokemon-card.com/assets/images/card_images/large/MC/049050_P_PERORIMU.jpg",
+        "https://www.pokemon-card.com/card-search/details.php/card/49050/regu/all"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+mC+%E2%80%94+MEGA+Start+Deck+100+Battle+Collection+334+%28verified-printing%29&row-id=item-b1e2c5cc-ac9f-4816-8a2e-6c186f91637d&card-name=Slurpuff&set-code=mC+%E2%80%94+MEGA+Start+Deck+100+Battle+Collection&card-number=334&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-52f061fa-2c75-5d61-b271-ab31ce0dc840",
       "legacyChecklistIds": [
         "mc-567-japanese-none-non-holo"
@@ -89250,6 +89522,70 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Hop%27s+Snorlax+%E2%80%94+MA3+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1%E0%B9%84%E0%B8%AE%E0%B8%84%E0%B8%A5%E0%B8%B2%E0%B8%AA+%22%E0%B8%A7%E0%B8%B4%E0%B8%A7%E0%B8%B1%E0%B8%92%E0%B8%99%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%A1%E0%B8%81%E0%B9%89%E0%B8%B2+%E0%B8%94%E0%B8%A3%E0%B8%B5%E0%B8%A1ex%22+136+%28verified-printing%29&row-id=item-4a4e699a-c024-5bba-a947-10010bc74e70&card-name=Hop%27s+Snorlax&set-code=MA3+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1%E0%B9%84%E0%B8%AE%E0%B8%84%E0%B8%A5%E0%B8%B2%E0%B8%AA+%22%E0%B8%A7%E0%B8%B4%E0%B8%A7%E0%B8%B1%E0%B8%92%E0%B8%99%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%A1%E0%B8%81%E0%B9%89%E0%B8%B2+%E0%B8%94%E0%B8%A3%E0%B8%B5%E0%B8%A1ex%22&card-number=136&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-81936f77-a820-45a8-9782-f86a4bdf315c",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:TW:T-Chinese:MC F",
+      "localSetId": "LOCALSET:TW:MC%20F",
+      "cardReleaseId": "RELEASE:TW:T-Chinese:MC F:334/742:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:TW:MC F:334/742:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:TW:MC F:334/742:base"
+      ],
+      "localizationId": "LOCALIZATION:TW:zh-Hant",
+      "cardName": "Slurpuff",
+      "localCardName": "胖甜妮",
+      "localSetCode": "MC F",
+      "localSetName": "初階牌組 100對戰收藏",
+      "collectorNumber": "334",
+      "collectorNumberDenominator": "742",
+      "collectorNumberSortKey": "000000000334",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-3fd73362-1d3a-4380-bd8a-9b4786aaa001",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "no printed rarity symbol",
+        "normalizedId": null,
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:TW:MC F:334/742:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-01-16",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-01-16|LOCALIZATION:TW:zh-Hant|mc f|000000000334|claim:CLAIM:source-first:TW:MC F:334/742:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://asia.pokemon-card.com/tw/card-img/tw00016805.png",
+        "https://asia.pokemon-card.com/tw/card-search/detail/16805/",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hant/start-deck-100-battle-collection.json"
+      ],
+      "evidenceLinks": [
+        "https://asia.pokemon-card.com/tw/card-img/tw00016805.png",
+        "https://asia.pokemon-card.com/tw/card-search/detail/16805/",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hant/start-deck-100-battle-collection.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+MC+F+%E2%80%94+%E5%88%9D%E9%9A%8E%E7%89%8C%E7%B5%84+100%E5%B0%8D%E6%88%B0%E6%94%B6%E8%97%8F+334+%28verified-printing%29&row-id=item-81936f77-a820-45a8-9782-f86a4bdf315c&card-name=Slurpuff&set-code=MC+F+%E2%80%94+%E5%88%9D%E9%9A%8E%E7%89%8C%E7%B5%84+100%E5%B0%8D%E6%88%B0%E6%94%B6%E8%97%8F&card-number=334&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-c91f00af-0a3a-5425-b6fa-19889974d2e6",
       "legacyChecklistIds": [
         "mc-567-t-chinese-none-non-holo"
@@ -90017,6 +90353,966 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Hop%27s+Snorlax+%E2%80%94+MA3+I+%E2%80%94+High+Class+Booster+Pack+%22Evolusi+Mega+Impian+ex%22+136+%28verified-printing%29&row-id=item-6c61a4b5-dcf5-51d2-89b8-f7088f8f6699&card-name=Hop%27s+Snorlax&set-code=MA3+I+%E2%80%94+High+Class+Booster+Pack+%22Evolusi+Mega+Impian+ex%22&card-number=136&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-1230717a-6abe-4b05-a9b8-76540a0508b8",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:LATAM:Spanish:ASC LA",
+      "localSetId": "LOCALSET:LATAM:ASC%20LA",
+      "cardReleaseId": "RELEASE:LATAM:Spanish:ASC LA:094/217:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:LATAM:ASC LA:094/217:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:LATAM:ASC LA:094/217:base"
+      ],
+      "localizationId": "LOCALIZATION:LATAM:es-419",
+      "cardName": "Slurpuff",
+      "localCardName": "Slurpuff",
+      "localSetCode": "ASC LA",
+      "localSetName": "Ascenso Heroico",
+      "collectorNumber": "094",
+      "collectorNumberDenominator": "217",
+      "collectorNumberSortKey": "000000000094",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-5910ef4c-4a71-4f73-83a2-1132c133af25",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:LATAM:ASC LA:094/217:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-01-30|LOCALIZATION:LATAM:es-419|asc la|000000000094|claim:CLAIM:source-first:LATAM:ASC LA:094/217:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/es-mx/cards/me02.5-094",
+        "https://assets.tcgdex.net/es-mx/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/latin-american-spanish/ascended-heroes.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/es-mx/cards/me02.5-094",
+        "https://assets.tcgdex.net/es-mx/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/latin-american-spanish/ascended-heroes.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+ASC+LA+%E2%80%94+Ascenso+Heroico+094+%28verified-printing%29&row-id=item-1230717a-6abe-4b05-a9b8-76540a0508b8&card-name=Slurpuff&set-code=ASC+LA+%E2%80%94+Ascenso+Heroico&card-number=094&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-0ad3ac8f-1fbd-4f1b-89ea-9e3df239364e",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:LATAM:Spanish:ASC LA",
+      "localSetId": "LOCALSET:LATAM:ASC%20LA",
+      "cardReleaseId": "RELEASE:LATAM:Spanish:ASC LA:094/217:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:LATAM:ASC LA:094/217:reverse-energy-symbol",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:LATAM:ASC LA:094/217:reverse-energy-symbol"
+      ],
+      "localizationId": "LOCALIZATION:LATAM:es-419",
+      "cardName": "Slurpuff",
+      "localCardName": "Slurpuff",
+      "localSetCode": "ASC LA",
+      "localSetName": "Ascenso Heroico",
+      "collectorNumber": "094",
+      "collectorNumberDenominator": "217",
+      "collectorNumberSortKey": "000000000094",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "reverse-holo",
+      "finishFamily": "reverse-holo",
+      "finishGroupId": "finish-group-d2fee48e-ed0a-4726-b05a-984bf407a0be",
+      "foilPattern": "energy-symbol",
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:LATAM:ASC LA:094/217:reverse-energy-symbol"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-01-30|LOCALIZATION:LATAM:es-419|asc la|000000000094|claim:CLAIM:source-first:LATAM:ASC LA:094/217:reverse-energy-symbol",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/es-mx/cards/me02.5-094",
+        "https://assets.tcgdex.net/es-mx/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/latin-american-spanish/ascended-heroes.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/es-mx/cards/me02.5-094",
+        "https://assets.tcgdex.net/es-mx/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/latin-american-spanish/ascended-heroes.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+ASC+LA+%E2%80%94+Ascenso+Heroico+094+%28verified-printing%29&row-id=item-0ad3ac8f-1fbd-4f1b-89ea-9e3df239364e&card-name=Slurpuff&set-code=ASC+LA+%E2%80%94+Ascenso+Heroico&card-number=094&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+energy-symbol+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-6c36eccf-6ead-4ee9-8bb4-09173b373e1a",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:German:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "cardReleaseId": "RELEASE:WEST:German:ASC:094/217:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:ASC DE:094/217:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:ASC DE:094/217:base"
+      ],
+      "localizationId": "LOCALIZATION:WEST:de",
+      "cardName": "Slurpuff",
+      "localCardName": "Sabbaione",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "collectorNumber": "094",
+      "collectorNumberDenominator": "217",
+      "collectorNumberSortKey": "000000000094",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-ecc94f04-62b2-4b85-abb9-38dff804e467",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:WEST:ASC DE:094/217:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-01-30|LOCALIZATION:WEST:de|asc|000000000094|claim:CLAIM:source-first:WEST:ASC DE:094/217:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/de/cards/me02.5-094",
+        "https://assets.tcgdex.net/de/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/ascended-heroes.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/de/cards/me02.5-094",
+        "https://assets.tcgdex.net/de/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/ascended-heroes.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+ASC+%E2%80%94+Ascended+Heroes+094+%28verified-printing%29&row-id=item-6c36eccf-6ead-4ee9-8bb4-09173b373e1a&card-name=Slurpuff&set-code=ASC+%E2%80%94+Ascended+Heroes&card-number=094&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-7c576067-cb27-45e1-836f-8bb51375d772",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:German:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "cardReleaseId": "RELEASE:WEST:German:ASC:094/217:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:ASC DE:094/217:reverse-energy-symbol",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:ASC DE:094/217:reverse-energy-symbol"
+      ],
+      "localizationId": "LOCALIZATION:WEST:de",
+      "cardName": "Slurpuff",
+      "localCardName": "Sabbaione",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "collectorNumber": "094",
+      "collectorNumberDenominator": "217",
+      "collectorNumberSortKey": "000000000094",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "reverse-holo",
+      "finishFamily": "reverse-holo",
+      "finishGroupId": "finish-group-6bbccbd0-5c9b-41c2-ac25-b464a94722ea",
+      "foilPattern": "energy-symbol",
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:WEST:ASC DE:094/217:reverse-energy-symbol"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-01-30|LOCALIZATION:WEST:de|asc|000000000094|claim:CLAIM:source-first:WEST:ASC DE:094/217:reverse-energy-symbol",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/de/cards/me02.5-094",
+        "https://assets.tcgdex.net/de/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/ascended-heroes.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/de/cards/me02.5-094",
+        "https://assets.tcgdex.net/de/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/ascended-heroes.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+ASC+%E2%80%94+Ascended+Heroes+094+%28verified-printing%29&row-id=item-7c576067-cb27-45e1-836f-8bb51375d772&card-name=Slurpuff&set-code=ASC+%E2%80%94+Ascended+Heroes&card-number=094&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+energy-symbol+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-07028346-5874-4a68-9d18-8d365d830507",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:English:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "cardReleaseId": "RELEASE:WEST:English:ASC:094/217:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:ASC EN:094/217:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:ASC EN:094/217:base"
+      ],
+      "localizationId": "LOCALIZATION:WEST:en",
+      "cardName": "Slurpuff",
+      "localCardName": "Slurpuff",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "collectorNumber": "094",
+      "collectorNumberDenominator": "217",
+      "collectorNumberSortKey": "000000000094",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-1f0e0f5e-0e6a-465b-b330-e2bb51f89ce1",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:WEST:ASC EN:094/217:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-01-30|LOCALIZATION:WEST:en|asc|000000000094|claim:CLAIM:source-first:WEST:ASC EN:094/217:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/me02.5-094",
+        "https://assets.tcgdex.net/en/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/ascended-heroes.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/me02.5-094",
+        "https://assets.tcgdex.net/en/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/ascended-heroes.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+ASC+%E2%80%94+Ascended+Heroes+094+%28verified-printing%29&row-id=item-07028346-5874-4a68-9d18-8d365d830507&card-name=Slurpuff&set-code=ASC+%E2%80%94+Ascended+Heroes&card-number=094&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-41f3cc3a-489b-443b-b3fd-c2f8c85686e4",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:English:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "cardReleaseId": "RELEASE:WEST:English:ASC:094/217:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:ASC EN:094/217:reverse-energy-symbol",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:ASC EN:094/217:reverse-energy-symbol"
+      ],
+      "localizationId": "LOCALIZATION:WEST:en",
+      "cardName": "Slurpuff",
+      "localCardName": "Slurpuff",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "collectorNumber": "094",
+      "collectorNumberDenominator": "217",
+      "collectorNumberSortKey": "000000000094",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "reverse-holo",
+      "finishFamily": "reverse-holo",
+      "finishGroupId": "finish-group-03aa6a45-051e-4742-a6aa-f6daf5459dfc",
+      "foilPattern": "energy-symbol",
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:WEST:ASC EN:094/217:reverse-energy-symbol"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-01-30|LOCALIZATION:WEST:en|asc|000000000094|claim:CLAIM:source-first:WEST:ASC EN:094/217:reverse-energy-symbol",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/me02.5-094",
+        "https://assets.tcgdex.net/en/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/ascended-heroes.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/me02.5-094",
+        "https://assets.tcgdex.net/en/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/ascended-heroes.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+ASC+%E2%80%94+Ascended+Heroes+094+%28verified-printing%29&row-id=item-41f3cc3a-489b-443b-b3fd-c2f8c85686e4&card-name=Slurpuff&set-code=ASC+%E2%80%94+Ascended+Heroes&card-number=094&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+energy-symbol+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-7796b7e2-082f-4e2d-b932-18e7b773f6e4",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:English:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "cardReleaseId": "RELEASE:WEST:English:ASC:094/217:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:ASC EN:094/217:reverse-love-ball",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:ASC EN:094/217:reverse-love-ball"
+      ],
+      "localizationId": "LOCALIZATION:WEST:en",
+      "cardName": "Slurpuff",
+      "localCardName": "Slurpuff",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "collectorNumber": "094",
+      "collectorNumberDenominator": "217",
+      "collectorNumberSortKey": "000000000094",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "reverse-holo",
+      "finishFamily": "reverse-holo",
+      "finishGroupId": "finish-group-e28b6aa2-193f-4124-af94-b68e1330137e",
+      "foilPattern": "love-ball",
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:WEST:ASC EN:094/217:reverse-love-ball"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-01-30|LOCALIZATION:WEST:en|asc|000000000094|claim:CLAIM:source-first:WEST:ASC EN:094/217:reverse-love-ball",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/me02.5-094",
+        "https://assets.tcgdex.net/en/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/ascended-heroes.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/me02.5-094",
+        "https://assets.tcgdex.net/en/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/ascended-heroes.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+ASC+%E2%80%94+Ascended+Heroes+094+%28verified-printing%29&row-id=item-7796b7e2-082f-4e2d-b932-18e7b773f6e4&card-name=Slurpuff&set-code=ASC+%E2%80%94+Ascended+Heroes&card-number=094&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+love-ball+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-ccbb6afb-52e0-44e7-b0aa-099d17bcc1db",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Spanish:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "cardReleaseId": "RELEASE:WEST:Spanish:ASC:094/217:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:ASC ES:094/217:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:ASC ES:094/217:base"
+      ],
+      "localizationId": "LOCALIZATION:WEST:es-ES",
+      "cardName": "Slurpuff",
+      "localCardName": "Slurpuff",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "collectorNumber": "094",
+      "collectorNumberDenominator": "217",
+      "collectorNumberSortKey": "000000000094",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-15c0e0ed-fba9-4c6c-9cec-d5248623abd7",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:WEST:ASC ES:094/217:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-01-30|LOCALIZATION:WEST:es-ES|asc|000000000094|claim:CLAIM:source-first:WEST:ASC ES:094/217:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/es/cards/me02.5-094",
+        "https://assets.tcgdex.net/es/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/spanish/ascended-heroes.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/es/cards/me02.5-094",
+        "https://assets.tcgdex.net/es/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/spanish/ascended-heroes.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+ASC+%E2%80%94+Ascended+Heroes+094+%28verified-printing%29&row-id=item-ccbb6afb-52e0-44e7-b0aa-099d17bcc1db&card-name=Slurpuff&set-code=ASC+%E2%80%94+Ascended+Heroes&card-number=094&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-40578267-4cf3-4943-a611-0dca274900ec",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Spanish:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "cardReleaseId": "RELEASE:WEST:Spanish:ASC:094/217:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:ASC ES:094/217:reverse-energy-symbol",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:ASC ES:094/217:reverse-energy-symbol"
+      ],
+      "localizationId": "LOCALIZATION:WEST:es-ES",
+      "cardName": "Slurpuff",
+      "localCardName": "Slurpuff",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "collectorNumber": "094",
+      "collectorNumberDenominator": "217",
+      "collectorNumberSortKey": "000000000094",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "reverse-holo",
+      "finishFamily": "reverse-holo",
+      "finishGroupId": "finish-group-cef857a8-b731-43a0-a8c7-861a126bad9e",
+      "foilPattern": "energy-symbol",
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:WEST:ASC ES:094/217:reverse-energy-symbol"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-01-30|LOCALIZATION:WEST:es-ES|asc|000000000094|claim:CLAIM:source-first:WEST:ASC ES:094/217:reverse-energy-symbol",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/es/cards/me02.5-094",
+        "https://assets.tcgdex.net/es/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/spanish/ascended-heroes.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/es/cards/me02.5-094",
+        "https://assets.tcgdex.net/es/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/spanish/ascended-heroes.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+ASC+%E2%80%94+Ascended+Heroes+094+%28verified-printing%29&row-id=item-40578267-4cf3-4943-a611-0dca274900ec&card-name=Slurpuff&set-code=ASC+%E2%80%94+Ascended+Heroes&card-number=094&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+energy-symbol+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-1616518f-f95e-49a8-8f60-7556043e6c08",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:French:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "cardReleaseId": "RELEASE:WEST:French:ASC:094/217:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:ASC FR:094/217:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:ASC FR:094/217:base"
+      ],
+      "localizationId": "LOCALIZATION:WEST:fr",
+      "cardName": "Slurpuff",
+      "localCardName": "Cupcanaille",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "collectorNumber": "094",
+      "collectorNumberDenominator": "217",
+      "collectorNumberSortKey": "000000000094",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-42eecead-42d8-48f3-9c88-0be1b82b2269",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:WEST:ASC FR:094/217:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-01-30|LOCALIZATION:WEST:fr|asc|000000000094|claim:CLAIM:source-first:WEST:ASC FR:094/217:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/me02.5-094",
+        "https://assets.tcgdex.net/fr/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/ascended-heroes.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/me02.5-094",
+        "https://assets.tcgdex.net/fr/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/ascended-heroes.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+ASC+%E2%80%94+Ascended+Heroes+094+%28verified-printing%29&row-id=item-1616518f-f95e-49a8-8f60-7556043e6c08&card-name=Slurpuff&set-code=ASC+%E2%80%94+Ascended+Heroes&card-number=094&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-2bf11694-8d81-4505-bda8-b3e85fdf4299",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:French:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "cardReleaseId": "RELEASE:WEST:French:ASC:094/217:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:ASC FR:094/217:reverse-energy-symbol",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:ASC FR:094/217:reverse-energy-symbol"
+      ],
+      "localizationId": "LOCALIZATION:WEST:fr",
+      "cardName": "Slurpuff",
+      "localCardName": "Cupcanaille",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "collectorNumber": "094",
+      "collectorNumberDenominator": "217",
+      "collectorNumberSortKey": "000000000094",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "reverse-holo",
+      "finishFamily": "reverse-holo",
+      "finishGroupId": "finish-group-d8f177d8-fdc9-4284-aef6-f21b3c77daaf",
+      "foilPattern": "energy-symbol",
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:WEST:ASC FR:094/217:reverse-energy-symbol"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-01-30|LOCALIZATION:WEST:fr|asc|000000000094|claim:CLAIM:source-first:WEST:ASC FR:094/217:reverse-energy-symbol",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/me02.5-094",
+        "https://assets.tcgdex.net/fr/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/ascended-heroes.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/me02.5-094",
+        "https://assets.tcgdex.net/fr/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/ascended-heroes.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+ASC+%E2%80%94+Ascended+Heroes+094+%28verified-printing%29&row-id=item-2bf11694-8d81-4505-bda8-b3e85fdf4299&card-name=Slurpuff&set-code=ASC+%E2%80%94+Ascended+Heroes&card-number=094&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+energy-symbol+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-805d4462-0111-481e-b3d4-67beb36a5a3c",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Italian:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "cardReleaseId": "RELEASE:WEST:Italian:ASC:094/217:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:ASC IT:094/217:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:ASC IT:094/217:base"
+      ],
+      "localizationId": "LOCALIZATION:WEST:it",
+      "cardName": "Slurpuff",
+      "localCardName": "Slurpuff",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "collectorNumber": "094",
+      "collectorNumberDenominator": "217",
+      "collectorNumberSortKey": "000000000094",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-aca7577b-5469-4949-a8f1-434110ad191d",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:WEST:ASC IT:094/217:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-01-30|LOCALIZATION:WEST:it|asc|000000000094|claim:CLAIM:source-first:WEST:ASC IT:094/217:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/it/cards/me02.5-094",
+        "https://assets.tcgdex.net/it/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/ascended-heroes.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/it/cards/me02.5-094",
+        "https://assets.tcgdex.net/it/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/ascended-heroes.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+ASC+%E2%80%94+Ascended+Heroes+094+%28verified-printing%29&row-id=item-805d4462-0111-481e-b3d4-67beb36a5a3c&card-name=Slurpuff&set-code=ASC+%E2%80%94+Ascended+Heroes&card-number=094&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-8e9952a9-9815-473b-ab2f-e8c94bdbcab5",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Italian:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "cardReleaseId": "RELEASE:WEST:Italian:ASC:094/217:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:ASC IT:094/217:reverse-energy-symbol",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:ASC IT:094/217:reverse-energy-symbol"
+      ],
+      "localizationId": "LOCALIZATION:WEST:it",
+      "cardName": "Slurpuff",
+      "localCardName": "Slurpuff",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "collectorNumber": "094",
+      "collectorNumberDenominator": "217",
+      "collectorNumberSortKey": "000000000094",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "reverse-holo",
+      "finishFamily": "reverse-holo",
+      "finishGroupId": "finish-group-81090a52-8ab1-4004-b7c9-ef0db63c9460",
+      "foilPattern": "energy-symbol",
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:WEST:ASC IT:094/217:reverse-energy-symbol"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-01-30|LOCALIZATION:WEST:it|asc|000000000094|claim:CLAIM:source-first:WEST:ASC IT:094/217:reverse-energy-symbol",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/it/cards/me02.5-094",
+        "https://assets.tcgdex.net/it/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/ascended-heroes.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/it/cards/me02.5-094",
+        "https://assets.tcgdex.net/it/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/ascended-heroes.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+ASC+%E2%80%94+Ascended+Heroes+094+%28verified-printing%29&row-id=item-8e9952a9-9815-473b-ab2f-e8c94bdbcab5&card-name=Slurpuff&set-code=ASC+%E2%80%94+Ascended+Heroes&card-number=094&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+energy-symbol+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-3a143091-31f3-4e94-8681-b587bd53650c",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Portuguese:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "cardReleaseId": "RELEASE:WEST:Portuguese:ASC:094/217:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:ASC PT:094/217:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:ASC PT:094/217:base"
+      ],
+      "localizationId": "LOCALIZATION:WEST:pt",
+      "cardName": "Slurpuff",
+      "localCardName": "Slurpuff",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "collectorNumber": "094",
+      "collectorNumberDenominator": "217",
+      "collectorNumberSortKey": "000000000094",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-c71ac306-1f73-4767-adcf-95cdd35f613b",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:WEST:ASC PT:094/217:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-01-30|LOCALIZATION:WEST:pt|asc|000000000094|claim:CLAIM:source-first:WEST:ASC PT:094/217:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/pt/cards/me02.5-094",
+        "https://assets.tcgdex.net/pt/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/portuguese/ascended-heroes.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/pt/cards/me02.5-094",
+        "https://assets.tcgdex.net/pt/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/portuguese/ascended-heroes.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+ASC+%E2%80%94+Ascended+Heroes+094+%28verified-printing%29&row-id=item-3a143091-31f3-4e94-8681-b587bd53650c&card-name=Slurpuff&set-code=ASC+%E2%80%94+Ascended+Heroes&card-number=094&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-fcf44712-d46c-4734-b219-b8d30394cd52",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Portuguese:ASC",
+      "localSetId": "LOCALSET:WEST:ASC",
+      "cardReleaseId": "RELEASE:WEST:Portuguese:ASC:094/217:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:ASC PT:094/217:reverse-energy-symbol",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:ASC PT:094/217:reverse-energy-symbol"
+      ],
+      "localizationId": "LOCALIZATION:WEST:pt",
+      "cardName": "Slurpuff",
+      "localCardName": "Slurpuff",
+      "localSetCode": "ASC",
+      "localSetName": "Ascended Heroes",
+      "collectorNumber": "094",
+      "collectorNumberDenominator": "217",
+      "collectorNumberSortKey": "000000000094",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "reverse-holo",
+      "finishFamily": "reverse-holo",
+      "finishGroupId": "finish-group-d476c0cf-3050-4866-b50b-b083ece135d6",
+      "foilPattern": "energy-symbol",
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:WEST:ASC PT:094/217:reverse-energy-symbol"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-01-30",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-01-30|LOCALIZATION:WEST:pt|asc|000000000094|claim:CLAIM:source-first:WEST:ASC PT:094/217:reverse-energy-symbol",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/pt/cards/me02.5-094",
+        "https://assets.tcgdex.net/pt/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/portuguese/ascended-heroes.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/pt/cards/me02.5-094",
+        "https://assets.tcgdex.net/pt/me/me02.5/094/high.png",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/portuguese/ascended-heroes.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+ASC+%E2%80%94+Ascended+Heroes+094+%28verified-printing%29&row-id=item-fcf44712-d46c-4734-b219-b8d30394cd52&card-name=Slurpuff&set-code=ASC+%E2%80%94+Ascended+Heroes&card-number=094&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+energy-symbol+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-9bc7576c-8b7b-50d8-8145-70169f3d1eee",
       "legacyChecklistIds": [
         "m3-062-t-chinese-none-non-holo"
@@ -90083,6 +91379,70 @@
         "https://www.cardmarket.com/en/Pokemon/Products/Singles/Nihil-Zero/Snorlax-m3062"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+M3+F+%E2%80%94+%E6%93%B4%E5%85%85%E5%8C%85%E3%80%8C%E8%99%9B%E7%84%A1%E6%AD%B8%E9%9B%B6%E3%80%8D+062+%28verified-printing%29&row-id=item-9bc7576c-8b7b-50d8-8145-70169f3d1eee&card-name=Snorlax&set-code=M3+F+%E2%80%94+%E6%93%B4%E5%85%85%E5%8C%85%E3%80%8C%E8%99%9B%E7%84%A1%E6%AD%B8%E9%9B%B6%E3%80%8D&card-number=062&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-2ed02777-7089-413b-94d8-7c10645e3bd8",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:KR:Korean:mC",
+      "localSetId": "LOCALSET:KR:mC",
+      "cardReleaseId": "RELEASE:KR:Korean:mC:334/742:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:KR:mC:334/742:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:KR:mC:334/742:base"
+      ],
+      "localizationId": "LOCALIZATION:KR:ko",
+      "cardName": "Slurpuff",
+      "localCardName": "나루림",
+      "localSetCode": "mC",
+      "localSetName": "MEGA 「스타트 덱 100 배틀컬렉션」",
+      "collectorNumber": "334",
+      "collectorNumberDenominator": "742",
+      "collectorNumberSortKey": "000000000334",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-3a956085-cbf9-4713-84a2-53f1f81ffbd3",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "no printed rarity symbol",
+        "normalizedId": null,
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:KR:mC:334/742:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-02-13",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-02-13|LOCALIZATION:KR:ko|mc|000000000334|claim:CLAIM:source-first:KR:mC:334/742:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://pokemoncard.co.kr/cards/detail/BS2026001334",
+        "https://pokemoncard.co.kr/public-assets/home/data/cards.image_www/data/wmimages/MEGA/MC/MC_334.webp",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/korean/start-deck-100-battle-collection.json"
+      ],
+      "evidenceLinks": [
+        "https://pokemoncard.co.kr/cards/detail/BS2026001334",
+        "https://pokemoncard.co.kr/public-assets/home/data/cards.image_www/data/wmimages/MEGA/MC/MC_334.webp",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/korean/start-deck-100-battle-collection.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+mC+%E2%80%94+MEGA+%E3%80%8C%EC%8A%A4%ED%83%80%ED%8A%B8+%EB%8D%B1+100+%EB%B0%B0%ED%8B%80%EC%BB%AC%EB%A0%89%EC%85%98%E3%80%8D+334+%28verified-printing%29&row-id=item-2ed02777-7089-413b-94d8-7c10645e3bd8&card-name=Slurpuff&set-code=mC+%E2%80%94+MEGA+%E3%80%8C%EC%8A%A4%ED%83%80%ED%8A%B8+%EB%8D%B1+100+%EB%B0%B0%ED%8B%80%EC%BB%AC%EB%A0%89%EC%85%98%E3%80%8D&card-number=334&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-31bca5f1-0f7c-55ab-804a-a921e1ef2349",
@@ -90449,6 +91809,70 @@
         "https://www.cardmarket.com/en/Pokemon/Products/Singles/Nihil-Zero/Snorlax-m3062"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+m3+%E2%80%94+MEGA+%ED%99%95%EC%9E%A5%ED%8C%A9+%E3%80%8C%EB%8B%88%ED%9E%90%EC%A0%9C%EB%A1%9C%E3%80%8D+062+%28verified-printing%29&row-id=item-29716ae3-0746-5311-a34e-d344d758b45b&card-name=Snorlax&set-code=m3+%E2%80%94+MEGA+%ED%99%95%EC%9E%A5%ED%8C%A9+%E3%80%8C%EB%8B%88%ED%9E%90%EC%A0%9C%EB%A1%9C%E3%80%8D&card-number=062&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-0748d49d-202b-4b3c-bccd-19dc9465498f",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:TH:Thai:MA4",
+      "localSetId": "LOCALSET:TH:MA4",
+      "cardReleaseId": "RELEASE:TH:Thai:MA4:058/123:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:TH:MA4:058/123:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:TH:MA4:058/123:base"
+      ],
+      "localizationId": "LOCALIZATION:TH:th",
+      "cardName": "Slurpuff",
+      "localCardName": "เพโรรีม",
+      "localSetCode": "MA4",
+      "localSetName": "การ์ดชุดเสริม \"วอยด์บลาสต์\"",
+      "collectorNumber": "058",
+      "collectorNumberDenominator": "123",
+      "collectorNumberSortKey": "000000000058",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-1031e18b-e7b0-4f57-a5af-34f9ceeacc06",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "U",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:TH:MA4:058/123:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-03-20",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-03-20|LOCALIZATION:TH:th|ma000000000004|000000000058|claim:CLAIM:source-first:TH:MA4:058/123:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://asia.pokemon-card.com/th/card-img/th00013824.png",
+        "https://asia.pokemon-card.com/th/card-search/detail/13824/",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/void-blast.json"
+      ],
+      "evidenceLinks": [
+        "https://asia.pokemon-card.com/th/card-img/th00013824.png",
+        "https://asia.pokemon-card.com/th/card-search/detail/13824/",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/void-blast.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+MA4+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%A7%E0%B8%AD%E0%B8%A2%E0%B8%94%E0%B9%8C%E0%B8%9A%E0%B8%A5%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B9%8C%22+058+%28verified-printing%29&row-id=item-0748d49d-202b-4b3c-bccd-19dc9465498f&card-name=Slurpuff&set-code=MA4+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B8%8A%E0%B8%B8%E0%B8%94%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1+%22%E0%B8%A7%E0%B8%AD%E0%B8%A2%E0%B8%94%E0%B9%8C%E0%B8%9A%E0%B8%A5%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B9%8C%22&card-number=058&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-1ce1e9c8-8049-597e-a2c6-4cd4704ebbbc",
@@ -91445,6 +92869,70 @@
         "https://www.cardmarket.com/en/Pokemon/Products/Singles/Perfect-Order/Snorlax-POR063"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+POR+%E2%80%94+Perfect+Order+063+%28verified-printing%29&row-id=item-efa253c5-c64d-5de6-b33b-6772d8c90ea4&card-name=Snorlax&set-code=POR+%E2%80%94+Perfect+Order&card-number=063&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+plain-foil-background+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-1f8a0f26-810f-4ebf-8f09-6b2a3b5efeb8",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:ID:Indonesian:MA4 I",
+      "localSetId": "LOCALSET:ID:MA4%20I",
+      "cardReleaseId": "RELEASE:ID:Indonesian:MA4 I:058/123:Slurpuff-Tackle-Magical-Shot",
+      "artworkGroup": "slurpuff-snorlax-cookie",
+      "physicalPrintingId": "PHYSICAL:source-first:ID:MA4 I:058/123:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:ID:MA4 I:058/123:base"
+      ],
+      "localizationId": "LOCALIZATION:ID:id",
+      "cardName": "Slurpuff",
+      "localCardName": "Slurpuff",
+      "localSetCode": "MA4 I",
+      "localSetName": "Ledakan Peniada",
+      "collectorNumber": "058",
+      "collectorNumberDenominator": "123",
+      "collectorNumberSortKey": "000000000058",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-ad09a9c3-26fb-4ad1-a3e3-5e44950f0dfc",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "U",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-slurpuff:ID:MA4 I:058/123:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2026-04-03",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-04-03|LOCALIZATION:ID:id|ma000000000004 i|000000000058|claim:CLAIM:source-first:ID:MA4 I:058/123:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://asia.pokemon-card.com/id/card-img/id00018329.png",
+        "https://asia.pokemon-card.com/id/card-search/detail/18329/",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/indonesian/void-blast.json"
+      ],
+      "evidenceLinks": [
+        "https://asia.pokemon-card.com/id/card-img/id00018329.png",
+        "https://asia.pokemon-card.com/id/card-search/detail/18329/",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/indonesian/void-blast.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Slurpuff+%E2%80%94+MA4+I+%E2%80%94+Ledakan+Peniada+058+%28verified-printing%29&row-id=item-1f8a0f26-810f-4ebf-8f09-6b2a3b5efeb8&card-name=Slurpuff&set-code=MA4+I+%E2%80%94+Ledakan+Peniada&card-number=058&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-7b1b6535-b581-42a6-8be5-9aa5fc2ce590",
@@ -115371,16 +116859,16 @@
     "cardDiscoveryRun": "20261102T084220Z",
     "counts": {
       "localizations": 16,
-      "localSets": 286,
-      "setEditions": 492,
-      "works": 46,
-      "items": 1054,
-      "activeItems": 978,
+      "localSets": 288,
+      "setEditions": 499,
+      "works": 47,
+      "items": 1074,
+      "activeItems": 998,
       "inactiveItems": 76,
-      "verifiedPrintings": 977,
+      "verifiedPrintings": 997,
       "finishCandidates": 1,
       "researchPlaceholders": 0,
-      "currentKnown": 977,
+      "currentKnown": 997,
       "research": 1,
       "assets": 1432
     },
@@ -115390,8 +116878,8 @@
       "rows": 888
     },
     "graphAccounting": {
-      "cardReleases": 699,
-      "physicalPrintings": 977
+      "cardReleases": 711,
+      "physicalPrintings": 997
     },
     "candidateProgressPolicy": {
       "progressClass": "research",
