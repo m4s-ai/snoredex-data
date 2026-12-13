@@ -1346,7 +1346,7 @@ DOMAIN = {
     "PC6: a base code is carried by a printed set code of the set": (carried_bases, lambda m: edit(
         m, LS, lambda s: s["localSetId"] in plain_sets(m) and "baseSetCode" not in s).update(baseSetCode="ZZ")),
     "FP1: a finish profile's expected finishes are shown by its cited set cards of that set and rarity class": (
-        profile_support, change(PROF, expects=["holo", "non-holo"])),
+        profile_support, change(PROF, expects=["holo", "reverse-holo"])),
     "FP2: a finish profile excludes a finish only with a set-wide owner decision or a stated, retained set rule": (
         profile_exclusions, lambda m: edit(m, PROF, lambda p: not p["excludes"]).update(  # a card decision does
             excludes=["non-holo"], basis="owner-adjudication",  # not reach a set
