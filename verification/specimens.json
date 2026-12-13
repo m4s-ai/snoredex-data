@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1636,
+  "count": 1659,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -35107,6 +35107,420 @@
       },
       "citedBy": [
         "F0250-P03"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1637",
+      "setCode": "TWM",
+      "number": "187/167",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 600x825 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1637.png",
+      "photographSource": "https://assets.tcgdex.net/en/sv/sv06/187/high.png",
+      "photographSha256": "sha256:d75d3ac7ca69a33faeb07e56dd1f452041b36cb29472fe454eb3dc323fa87092",
+      "listingUrl": "https://api.tcgdex.net/v2/en/cards/sv06-187",
+      "observed": "Full English TWM 187/167 third-party catalogue face of Chansey (Chansey), illustrated by Toshinao Aoki; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:TWM EN:187/167:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1638",
+      "setCode": "TWM",
+      "number": "187/167",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 600x825 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1638.png",
+      "photographSource": "https://assets.tcgdex.net/fr/sv/sv06/187/high.png",
+      "photographSha256": "sha256:1bc881fa527f073059a027240ee5841af30a086730c0231e4ca398ff5e2b61e1",
+      "listingUrl": "https://api.tcgdex.net/v2/fr/cards/sv06-187",
+      "observed": "Full French TWM 187/167 third-party catalogue face of Leveinard (Chansey), illustrated by Toshinao Aoki; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:TWM FR:187/167:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1639",
+      "setCode": "TWM",
+      "number": "187/167",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 600x825 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1639.png",
+      "photographSource": "https://assets.tcgdex.net/de/sv/sv06/187/high.png",
+      "photographSha256": "sha256:d39de2a055a0669698160923906b2d5172383460578066ab317ce15a01bbd30f",
+      "listingUrl": "https://api.tcgdex.net/v2/de/cards/sv06-187",
+      "observed": "Full German TWM 187/167 third-party catalogue face of Chaneira (Chansey), illustrated by Toshinao Aoki; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:TWM DE:187/167:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1640",
+      "setCode": "TWM",
+      "number": "187/167",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 600x825 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1640.png",
+      "photographSource": "https://assets.tcgdex.net/it/sv/sv06/187/high.png",
+      "photographSha256": "sha256:87f48abc8beba76993a9e99142f7a6a69ec8f73940e58d02c2e2fa05dd7466b3",
+      "listingUrl": "https://api.tcgdex.net/v2/it/cards/sv06-187",
+      "observed": "Full Italian TWM 187/167 third-party catalogue face of Chansey (Chansey), illustrated by Toshinao Aoki; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:TWM IT:187/167:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1641",
+      "setCode": "TWM",
+      "number": "187/167",
+      "variant": "base",
+      "language": "Portuguese",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 600x825 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1641.png",
+      "photographSource": "https://assets.tcgdex.net/pt/sv/sv06/187/high.png",
+      "photographSha256": "sha256:9d4026dfaf8e74edeacd628ef89d012e081c13b397d6a9e8af5d4ddb62656814",
+      "listingUrl": "https://api.tcgdex.net/v2/pt/cards/sv06-187",
+      "observed": "Full Portuguese TWM 187/167 third-party catalogue face of Chansey (Chansey), illustrated by Toshinao Aoki; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:TWM PT:187/167:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1642",
+      "setCode": "TWM",
+      "number": "187/167",
+      "variant": "base",
+      "language": "Spanish",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 600x825 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1642.png",
+      "photographSource": "https://assets.tcgdex.net/es/sv/sv06/187/high.png",
+      "photographSha256": "sha256:579e82c1141edcc4e2dc2371f9874af41038ffef9defdddc5563ed7d285bf514",
+      "listingUrl": "https://api.tcgdex.net/v2/es/cards/sv06-187",
+      "observed": "Full Spanish TWM 187/167 third-party catalogue face of Chansey (Chansey), illustrated by Toshinao Aoki; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:TWM ES:187/167:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1643",
+      "setCode": "sv6",
+      "number": "113/101",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 868x1212 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1643.jpg",
+      "photographSource": "https://www.pokemon-card.com/assets/images/card_images/large/SV6/045855_P_RAKKI.jpg",
+      "photographSha256": "sha256:49ce851b1f36b2db37e8abe0563f1035d1dd43d5f062c6e47a742b15764eedf2",
+      "listingUrl": "https://www.pokemon-card.com/card-search/details.php/card/45855/regu/all",
+      "observed": "Full Japanese sv6 113/101 official catalogue face of ラッキー (Chansey), illustrated by Toshinao Aoki; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:JP:sv6:113/101:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1644",
+      "setCode": "sv6 F",
+      "number": "113/101",
+      "variant": "base",
+      "language": "T-Chinese",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 868x1212 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1644.png",
+      "photographSource": "https://asia.pokemon-card.com/tw/card-img/tw00010565.png",
+      "photographSha256": "sha256:ecdf943832ae9b58539b7bb0e920fabd2664fd59d459861302dd909c6653d82c",
+      "listingUrl": "https://asia.pokemon-card.com/tw/card-search/detail/10565/",
+      "observed": "Full T-Chinese sv6 F 113/101 official catalogue face of 吉利蛋 (Chansey), illustrated by Toshinao Aoki; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:TW:sv6 F:113/101:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1645",
+      "setCode": "sv6 T",
+      "number": "113/101",
+      "variant": "base",
+      "language": "Thai",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 868x1212 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1645.png",
+      "photographSource": "https://asia.pokemon-card.com/th/card-img/th00008295.png",
+      "photographSha256": "sha256:37e62df1781176eb204ac8a370ada1aa7a7592217b2d5997ed4070c6c6d21899",
+      "listingUrl": "https://asia.pokemon-card.com/th/card-search/detail/8295/",
+      "observed": "Full Thai sv6 T 113/101 official catalogue face of ลัคกี (Chansey), illustrated by Toshinao Aoki; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:TH:sv6 T:113/101:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1646",
+      "setCode": "SV6s I",
+      "number": "190/167",
+      "variant": "base",
+      "language": "Indonesian",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 1364x1905 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1646.png",
+      "photographSource": "https://asia.pokemon-card.com/id/card-img/id00013811.png",
+      "photographSha256": "sha256:b05a0bf81523d47149564fe9e0860c6396d00e30377985d0fa2653a8695b3b7d",
+      "listingUrl": "https://asia.pokemon-card.com/id/card-search/detail/13811/",
+      "observed": "Full Indonesian SV6s I 190/167 official catalogue face of Chansey (Chansey), illustrated by Toshinao Aoki; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:ID:SV6s I:190/167:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1647",
+      "setCode": "SV-P",
+      "number": "099",
+      "variant": "base",
+      "language": "T-Chinese",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 868x1212 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1647.png",
+      "photographSource": "https://asia.pokemon-card.com/tw/card-img/tw00010517.png",
+      "photographSha256": "sha256:0f9422030e40b039fcc92ba4c99af3b80c4acc7e378654f6d56038b2be5d7154",
+      "listingUrl": "https://asia.pokemon-card.com/tw/card-search/detail/10517/",
+      "observed": "Full T-Chinese SV-P 099 official catalogue face of 吉利蛋 (Chansey), illustrated by Toshinao Aoki; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:TW:SV-P:099:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1648",
+      "setCode": "SV-P",
+      "number": "130",
+      "variant": "base",
+      "language": "Indonesian",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 868x1212 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1648.png",
+      "photographSource": "https://asia.pokemon-card.com/id/card-img/id00013848.png",
+      "photographSha256": "sha256:74e76f039079639fe5fc96895158e235e3be0fd5e7806d399e5522230e253625",
+      "listingUrl": "https://asia.pokemon-card.com/id/card-search/detail/13848/",
+      "observed": "Full Indonesian SV-P 130 official catalogue face of Chansey (Chansey), illustrated by Toshinao Aoki; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:ID:SV-P:130:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1649",
+      "setCode": "30C EN",
+      "number": "147/128",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 660x920 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1649.png",
+      "photographSource": "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/en-us/2M6P_EN_147-2x.png",
+      "photographSha256": "sha256:f76e5f4f8d50aff52bad95bd48e798162e9d04c50e09fa343b1e0f2e82a5ee10",
+      "listingUrl": "https://tcg.pokemon.com/en-us/galleries/30th-celebration/",
+      "observed": "Full English 30C EN 147/128 official catalogue face of Fuecoco ex (Fuecoco ex), illustrated by Atsushi Furusawa; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:30C EN:147/128:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1650",
+      "setCode": "30C FR",
+      "number": "147/128",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 660x920 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1650.png",
+      "photographSource": "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/fr-fr/2M6P_FR_147-2x.png",
+      "photographSha256": "sha256:978399b5871e4d90a03e41a5a89d6a7627138666ae52936cf383e84033b99b9d",
+      "listingUrl": "https://tcg.pokemon.com/fr-fr/galleries/30th-celebration/",
+      "observed": "Full French 30C FR 147/128 official catalogue face of Chochodile ex (Fuecoco ex), illustrated by Atsushi Furusawa; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:30C FR:147/128:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1651",
+      "setCode": "30C DE",
+      "number": "147/128",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 660x920 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1651.png",
+      "photographSource": "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/de-de/2M6P_DE_147-2x.png",
+      "photographSha256": "sha256:555be75502e000d6074d50d28fa0021b8cdafb3394eaa2087749ec0bc9e140e0",
+      "listingUrl": "https://tcg.pokemon.com/de-de/galleries/30th-celebration/",
+      "observed": "Full German 30C DE 147/128 official catalogue face of Krokel ex (Fuecoco ex), illustrated by Atsushi Furusawa; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:30C DE:147/128:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1652",
+      "setCode": "30C IT",
+      "number": "147/128",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 660x920 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1652.png",
+      "photographSource": "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/it-it/2M6P_IT_147-2x.png",
+      "photographSha256": "sha256:4d90ee8b55310141a19f378d3ecf3ea612b1349b5dd8199ba8ae97a3b481fe64",
+      "listingUrl": "https://tcg.pokemon.com/it-it/galleries/30th-celebration/",
+      "observed": "Full Italian 30C IT 147/128 official catalogue face of Fuecoco ex (Fuecoco ex), illustrated by Atsushi Furusawa; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:30C IT:147/128:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1653",
+      "setCode": "30C ES",
+      "number": "147/128",
+      "variant": "base",
+      "language": "Spanish",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 660x920 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1653.png",
+      "photographSource": "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/es-es/2M6P_ES_147-2x.png",
+      "photographSha256": "sha256:bd3137b99b869e300ed71a6b19bd0616798cbb7192872869bfbde4c7db2a3b8a",
+      "listingUrl": "https://tcg.pokemon.com/es-es/galleries/30th-celebration/",
+      "observed": "Full Spanish 30C ES 147/128 official catalogue face of Fuecoco ex (Fuecoco ex), illustrated by Atsushi Furusawa; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:30C ES:147/128:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1654",
+      "setCode": "30C PT",
+      "number": "147/128",
+      "variant": "base",
+      "language": "Portuguese",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 660x920 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1654.png",
+      "photographSource": "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_147-2x.png",
+      "photographSha256": "sha256:046313e2b0492e458e1f31cca1d5990e1a9331c0485e876118303b9955feb706",
+      "listingUrl": "https://tcg.pokemon.com/pt-br/galleries/30th-celebration/",
+      "observed": "Full Portuguese 30C PT 147/128 official catalogue face of Fuecoco ex (Fuecoco ex), illustrated by Atsushi Furusawa; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:30C PT:147/128:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1655",
+      "setCode": "30C LA",
+      "number": "147/128",
+      "variant": "base",
+      "language": "Spanish",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 660x920 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1655.png",
+      "photographSource": "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/es-mx/2M6P_LA_147-2x.png",
+      "photographSha256": "sha256:81a2791378532351d775dbd1a8f6bca389a537570277b6f23343899b9cb2140d",
+      "listingUrl": "https://tcg.pokemon.com/es-mx/galleries/30th-celebration/",
+      "observed": "Full Spanish 30C LA 147/128 official catalogue face of Fuecoco ex (Fuecoco ex), illustrated by Atsushi Furusawa; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:LATAM:30C LA:147/128:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1656",
+      "setCode": "M6a",
+      "number": "124/103",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 868x1212 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1656.jpg",
+      "photographSource": "https://www.pokemon-card.com/assets/images/card_images/large/M6a/050954_P_HOGETAIEKKUSU.jpg",
+      "photographSha256": "sha256:86ced14b991de99fde03603a086cdd02844ce48f06d7ed2758cbd11a3f3b7fc6",
+      "listingUrl": "https://www.pokemon-card.com/card-search/details.php/card/50954/regu/all",
+      "observed": "Full Japanese M6a 124/103 official catalogue face of ホゲータex (Fuecoco ex), illustrated by Atsushi Furusawa; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:JP:M6a:124/103:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1657",
+      "setCode": "M6a F",
+      "number": "124/103",
+      "variant": "base",
+      "language": "T-Chinese",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 868x1212 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1657.png",
+      "photographSource": "https://asia.pokemon-card.com/tw/card-img/tw00020035.png",
+      "photographSha256": "sha256:9cbfc3186ad9c899d45bc825db5e4ee8fcd72d79af6f6b1844816449e81d225a",
+      "listingUrl": "https://asia.pokemon-card.com/tw/card-search/detail/20035/",
+      "observed": "Full T-Chinese M6a F 124/103 official catalogue face of 呆火鱷ex (Fuecoco ex), illustrated by Atsushi Furusawa; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:TW:M6a F:124/103:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1658",
+      "setCode": "MA6 T",
+      "number": "153/130",
+      "variant": "base",
+      "language": "Thai",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 868x1212 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1658.png",
+      "photographSource": "https://asia.pokemon-card.com/th/card-img/th00014871.png",
+      "photographSha256": "sha256:ce7dd98b2e1350732975b7bf4245ee905c91783ebb5e32e596fe7dd5fb3997a5",
+      "listingUrl": "https://asia.pokemon-card.com/th/card-search/detail/14871/",
+      "observed": "Full Thai MA6 T 153/130 official catalogue face of โฮเกเตอร์ex (Fuecoco ex), illustrated by Atsushi Furusawa; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:TH:MA6 T:153/130:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1659",
+      "setCode": "MA6 I",
+      "number": "153/130",
+      "variant": "base",
+      "language": "Indonesian",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 868x1212 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1659.png",
+      "photographSource": "https://asia.pokemon-card.com/id/card-img/id00019798.png",
+      "photographSha256": "sha256:4770d6d14fe461737659b1a3bed762a3e3cc69ff9ccd3947f50ebb9093fbfdb3",
+      "listingUrl": "https://asia.pokemon-card.com/id/card-search/detail/19798/",
+      "observed": "Full Indonesian MA6 I 153/130 official catalogue face of Fuecoco ex (Fuecoco ex), illustrated by Atsushi Furusawa; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:ID:MA6 I:153/130:base"
       ]
     }
   ]
