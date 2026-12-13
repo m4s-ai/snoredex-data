@@ -193,6 +193,7 @@ def edition_row(model: dict, edition: dict, local_set: dict, how: tuple, number:
             "number": number if same else "look it up", "expects": hope,
             "seen": seen(model, edition["setEditionId"], rarity), "has": has,
             "variants": variants(model, edition["setEditionId"], number) if same else [],
+            "owner": decision["availableFinishes"] if decision else [],
             "missing": to_find(hope, has, decision)}
 
 
@@ -280,6 +281,7 @@ def deviations(model: dict) -> set[str]:
             # finishes the pattern names, notes included ("non-holo or holo"); a promo or a label outside the
             # pattern expects nothing, so it cannot deviate
             named = {word for entry in row["expects"] for word in re.split(r"[ ,]+", entry)} & set(FINISHES)
+            named |= set(row["owner"])  # an owner finish decision settles the card
             if row["relation"] == "queried set" and named:
                 found |= {f"{row['set']} {number} {row['language']} ({rarity}): {finish}" for finish in row["has"]
                           if finish != "unknown" and finish not in named}
@@ -321,6 +323,10 @@ def check_paths(model: dict) -> None:
 
 
 def check_baseline(model: dict) -> None:
+    """The catalogue run matches the known deviations; an owner finish decision settles one."""
+    decided = dict(model, decisions={**model["decisions"], ("as5d", "118", "T-Chinese"): {
+        "availableFinishes": ["non-holo"], "adjudicationId": "OAF-test"}})
+    assert not any(d.startswith("AS5D 118 Chinese (Traditional)") for d in deviations(decided))
     found = deviations(model)
     assert found == KNOWN_DEVIATIONS, {"new": sorted(found - KNOWN_DEVIATIONS),
                                        "explained, remove": sorted(KNOWN_DEVIATIONS - found)}

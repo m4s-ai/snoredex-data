@@ -237,8 +237,9 @@ for `scripts/expect.py`, outside both.
   set's cards of that class show), `itemIds` (the catalogued set cards that show them, no distribution
   variant), `excludes` and `adjudicationId`, and `note`. `expects` adds to the pattern and is a guide,
   not evidence: rule FP1 holds every expected finish to a cited set card of that set and class.
-  `excludes` is an absence statement and removes a finish only with a recorded owner adjudication
-  (FP2, rule 4).
+  `excludes` is an absence statement: `adjudicationId` must name a set-wide owner finish decision
+  (`number` null) on this set's code that rejects every excluded finish (FP2, rule 4); a card's
+  decision does not reach its set.
 
 ### data/images.json
 

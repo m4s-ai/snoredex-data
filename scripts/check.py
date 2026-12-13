@@ -517,11 +517,19 @@ def profile_support(model: dict) -> tuple[int, list]:
     return len(rows(model, PROF)), errors
 
 
+def set_decision_covers(profile: dict, decision: dict | None, codes: dict) -> bool:
+    """A set-wide owner finish decision (no number) on this local set's code that rejects every excluded finish."""
+    return bool(decision) and decision["number"] is None and set(profile["excludes"]) <= set(
+        decision["rejectedFinishes"]) and decision["setCode"].casefold() == codes[profile["localSetId"]].casefold()
+
+
 def profile_exclusions(model: dict) -> tuple[int, list]:
-    """FP2: a profile excludes a finish only with a recorded owner adjudication (rule 4, E13)."""
-    decided = {row["adjudicationId"] for key in ("decisions", "finishDecisions") for row in model["owner"][key]}
+    """FP2: a profile excludes a finish only with a set-wide owner finish decision that rejects it (rule 4, E13);
+    any other owner record, a card decision included, does not reach the set."""
+    decided = {row["adjudicationId"]: row for row in model["owner"]["finishDecisions"]}
+    codes = {row["localSetId"]: row["localSetCode"] for row in rows(model, LS)}
     return failing(rows(model, PROF), lambda p: p["excludes"] and (
-        p["adjudicationId"] not in decided or not set(p["excludes"]) <= PROFILE_FINISHES
+        not set_decision_covers(p, decided.get(p["adjudicationId"]), codes)
         or set(p["excludes"]) & set(p["expects"])), lambda p: p["profileId"])
 
 
@@ -1304,7 +1312,8 @@ DOMAIN = {
     "FP1: a finish profile's expected finishes are shown by its cited set cards of that set and rarity class": (
         profile_support, change(PROF, expects=["holo", "non-holo"])),
     "FP2: a finish profile excludes a finish only with an owner adjudication": (
-        profile_exclusions, change(PROF, excludes=["non-holo"])),
+        profile_exclusions, lambda m: edit(m, PROF).update(  # an unrelated card decision does not reach a set
+            excludes=["non-holo"], adjudicationId=m["owner"]["finishDecisions"][0]["adjudicationId"])),
 }
 
 
