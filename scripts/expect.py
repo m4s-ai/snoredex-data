@@ -78,7 +78,9 @@ def expected(locality: str, date: str | None, kind: str, profile: dict | None = 
     left = [f for f in found if f not in profile["excludes"]]
     added = [f for f in profile["expects"] if f not in left]
     excluded = ", ".join(profile["excludes"])
-    note = [f"owner excluded {excluded}: {profile['adjudicationId']}"] if excluded else []
+    by = (f"owner excluded {excluded}: {profile['adjudicationId']}" if profile.get("basis") != "source-stated"
+          else f"source excludes {excluded}: {profile['providerId']}")
+    note = [by] if excluded else []
     return [f for f in left if f in FINISHES] + added + [f for f in left if f not in FINISHES] + note
 
 
@@ -279,7 +281,7 @@ def unexpected(row: dict) -> set[str]:
     holo") but only where it names a finish: a promo or a label outside the pattern cannot deviate. An owner
     exclusion is checked always and wins over a pattern note; its annotation is display text. An owner
     finish decision on the card settles it."""
-    named = {word for entry in row["expects"] if not entry.startswith("owner excluded")
+    named = {word for entry in row["expects"] if not entry.startswith(("owner excluded", "source excludes"))
              for word in re.split(r"[ ,]+", entry)} & set(FINISHES) - set(row["excluded"])
     held = set(row["has"]) - {"unknown"} - set(row["owner"])
     return (held - named if named else set()) | (held & set(row["excluded"]))

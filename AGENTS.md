@@ -77,7 +77,9 @@ threads. Bind the merge to the reviewed SHA.
   Record the provider that supports the exact field and date. A confirmed language leaves the
   finish open. An owner attestation, a physical inspection and a seller photo have distinct grades.
   E3 accepts an independently checkable URL or strong evidence. S13 and S14 enforce source references.
-- Only a recorded owner adjudication settles an absence. An omitted entry remains unknown.
+- Only a recorded owner adjudication settles an absence. An omitted entry remains unknown. One exception
+  (owner decision, 2026-12-13): a set finish profile may exclude a finish where a tier 1-2 source states
+  the set rule outright ("all Non Holofoil") and a retained capture holds it (FP2).
   `pending` stays unresolved. E9 and rule 4 guard absence claims. E13 permits closing only an
   evidenced finish list. See [absence](METHODOLOGY.md#how-absence-is-handled) and
   [finish decisions](METHODOLOGY.md#finishes-foil-patterns-and-stamps).
