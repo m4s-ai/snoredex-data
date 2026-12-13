@@ -1253,12 +1253,28 @@ def main() -> int:
               scroller.evaluate("element => element.scrollLeft") > 0)
         scroller.evaluate("element => { element.scrollLeft = 0; }")
 
-        # Thumbnails visibly react and render their large preview outside the clipped table.
-        image_trigger = page.locator(".card-preview-trigger").first
+        # A responsive thumbnail uses a smaller rendition without reducing the enlarged preview.
+        image_trigger = page.locator(".card-preview-trigger:has(img[srcset])").first
+        image_trigger.scroll_into_view_if_needed()
+        image_trigger.locator("img").evaluate("img => img.decode()")
         image_trigger.hover()
+        image_sizes = image_trigger.evaluate("""trigger => {
+          const image = trigger.querySelector("img");
+          const preview = document.querySelector(".card-preview img");
+          return {
+            thumbnail: image.currentSrc,
+            first: new URL(image.srcset.split(" ")[0], location.href).href,
+            preview: preview.src,
+            full: new URL(trigger.dataset.previewSrc, location.href).href
+          };
+        }""")
+        check("a desktop thumbnail selects its small rendition and opens the full preview",
+              image_sizes["thumbnail"] == image_sizes["first"]
+              and image_sizes["preview"] == image_sizes["full"]
+              and image_sizes["thumbnail"] != image_sizes["preview"], str(image_sizes))
         page.wait_for_timeout(120)
         preview_geometry = page.evaluate("""() => {
-          const trigger = document.querySelector('.card-preview-trigger').getBoundingClientRect();
+          const trigger = document.querySelector('.card-preview-trigger[aria-expanded="true"]').getBoundingClientRect();
           const preview = document.querySelector('.card-preview');
           const box = preview.getBoundingClientRect();
           return {hidden: preview.hidden, triggerWidth: trigger.width, previewWidth: box.width};
