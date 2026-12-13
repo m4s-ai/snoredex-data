@@ -152,7 +152,8 @@ owner's set identity, `PPS8 JTG`), and per edition the `localityMarker` and the 
 Six further collections describe sets rather than cards. The database carries each as a table
 (2.2.0). The catalogue (1.1.0) carries `setRelationTypes` and `setRelations` as they are and derives
 set fields from two others (`setEditionCodes`, `releaseEvents`, see the catalogue contract above);
-`cardmarketVariantSets` and `localityMarkers` stay out of it.
+`cardmarketVariantSets` and `localityMarkers` stay out of it. `finishProfiles` is a research guide
+for `scripts/expect.py`, outside both.
 
 - `setEditionCodes` — the set code an edition prints, at most one record per `setEditionId`:
   `printedSetCode` exactly as printed, without the regulation mark (`ma3 T`, `JTG DE`, `s2`, `XY10`
@@ -230,6 +231,16 @@ set fields from two others (`setEditionCodes`, `releaseEvents`, see the catalogu
   family of the same list across localities is a star around its Japanese set (without one, around
   the smallest id); a different numbering of the same cards stays `identical-list` with a `note`. A
   similar code, a shared Cardmarket set or a run match is only a candidate, never a relation.
+- `finishProfiles` — what a local set prints per rarity class where the owner's rarity pattern does not
+  say it (#1452): `profileId` (`FINPROF-` plus four digits), `localSetId`, `rarityClass` (`low`, `rare`,
+  `holo-rare`, `special`, `promo`, `unknown`, as `expect.py` classes a rarity), `expects` (finishes the
+  set's cards of that class show), `itemIds` (the catalogued set cards that show them, no distribution
+  variant), `excludes` and `adjudicationId`, and `note`. `expects` adds to the pattern and is a guide,
+  not evidence: rule FP1 holds every expected finish to a cited set card of that set and class.
+  `excludes` is an absence statement: `adjudicationId` must name a set-wide owner finish decision
+  (`number` null) on this set's code, in the language of each of its editions, that rejects every
+  excluded finish (FP2, rule 4); a card's decision, or one for another locality sharing the code,
+  does not reach the set.
 
 ### data/images.json
 

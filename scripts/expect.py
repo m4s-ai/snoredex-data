@@ -68,8 +68,21 @@ def era(place: str, date: str | None) -> str | None:
     return "reverse" if place == "west" and date >= REVERSE_FROM else "early"
 
 
-def expected(locality: str, date: str | None, kind: str) -> list[str]:
-    """The pattern's finishes; a special rarity has one holo version and a promo needs its own source."""
+def expected(locality: str, date: str | None, kind: str, profile: dict | None = None) -> list[str]:
+    """The pattern's finishes; a special rarity has one holo version and a promo needs its own source. A set's
+    finish profile (data/sets.json) adds the finishes its catalogued cards show and removes only what an
+    owner adjudication excludes."""
+    found = pattern(locality, date, kind)
+    if not profile:
+        return found
+    left = [f for f in found if f not in profile["excludes"]]
+    added = [f for f in profile["expects"] if f not in left]
+    excluded = ", ".join(profile["excludes"])
+    note = [f"owner excluded {excluded}: {profile['adjudicationId']}"] if excluded else []
+    return [f for f in left if f in FINISHES] + added + [f for f in left if f not in FINISHES] + note
+
+
+def pattern(locality: str, date: str | None, kind: str) -> list[str]:
     if kind in ("special", "promo", "unknown"):
         return {"special": ["holo"], "promo": ["one version: find its source"],
                 "unknown": ["rarity outside the pattern: read the set's checklist"]}[kind]
@@ -87,8 +100,11 @@ def number_key(number: str | None) -> str:
 def load(root: Path = ROOT) -> dict:
     read = lambda name: json.loads((root / "data" / name).read_text(encoding="utf-8"))  # noqa: E731
     sets, printings = read("sets.json"), read("printings.json")["printings"]
+    groups = {row["cardReleaseId"]: row["group"] for row in read("images.json")["artworkGroups"]}
     owner = json.loads((root / "verification" / "owner_adjudications.json").read_text(encoding="utf-8"))
-    return {"sets": sets, "printings": [row for row in printings if row["active"]],
+    return {"sets": sets, "printings": [row for row in printings if row["active"]], "groups": groups,
+            "profiles": {(row["localSetId"], row["rarityClass"]): row for row in sets.get("finishProfiles", [])},
+            "editionSets": {row["setEditionId"]: row["localSetId"] for row in sets["setEditions"]},
             "languages": {row["localizationId"]: row["displayName"] for row in sets["localizations"]},
             "sourceLanguages": {row["localizationId"]: row["language"] for row in sets["localizations"]},
             "decisions": {(row["setCode"].casefold(), number_key(row["number"]), row["language"]): row
@@ -127,10 +143,21 @@ def related(model: dict, starts: list[dict]) -> list[tuple[str, str, bool]]:
     return [(set_id, kind, same) for set_id, (kind, same) in reached.items()]
 
 
+def at(model: dict, edition_id: str, number: str) -> list[dict]:
+    return [row for row in model["printings"] if row["setEditionId"] == edition_id and row["finish"]
+            and number_key(row["collectorNumber"]) == number_key(number)]
+
+
 def held(model: dict, edition_id: str, number: str) -> list[str]:
-    return sorted({FAMILY.get(row["finish"], row["finish"]) for row in model["printings"]
-                   if row["setEditionId"] == edition_id and number_key(row["collectorNumber"]) == number_key(number)
-                   and row["finish"]})
+    """The set card's finishes; a distribution variant (prerelease, league, blister) is not the set card."""
+    return sorted({FAMILY.get(row["finish"], row["finish"]) for row in at(model, edition_id, number)
+                   if not row["distribution"]})
+
+
+def variants(model: dict, edition_id: str, number: str) -> list[str]:
+    return sorted({f"{row['finish']} ({row['distribution'].get('name') or row['distribution']['kind']})"
+                   for row in at(model, edition_id, number)
+                   if row["distribution"]})
 
 
 def same_rarity(row: dict, rarity: str) -> bool:
@@ -142,7 +169,8 @@ def same_rarity(row: dict, rarity: str) -> bool:
 def seen(model: dict, edition_id: str, rarity: str) -> list[str]:
     """Finishes the catalogue records in this edition for cards of the same rarity."""
     return sorted({FAMILY.get(row["finish"], row["finish"]) for row in model["printings"]
-                   if row["setEditionId"] == edition_id and row["finish"] and same_rarity(row, rarity)})
+                   if row["setEditionId"] == edition_id and row["finish"] and not row["distribution"]
+                   and same_rarity(row, rarity)})
 
 
 def to_find(hope: list[str], has: list[str], decision: dict | None) -> list[str]:
@@ -155,7 +183,8 @@ def to_find(hope: list[str], has: list[str], decision: dict | None) -> list[str]
 
 def edition_row(model: dict, edition: dict, local_set: dict, how: tuple, number: str, rarity: str) -> dict:
     relation, same = how
-    hope = expected(local_set["locality"], edition.get("releaseDate"), rarity_class(rarity))
+    profile = model["profiles"].get((local_set["localSetId"], rarity_class(rarity)))
+    hope = expected(local_set["locality"], edition.get("releaseDate"), rarity_class(rarity), profile)
     has = held(model, edition["setEditionId"], number) if same else []
     decision = model["decisions"].get((local_set["localSetCode"].casefold(), number_key(number),
                                        model["sourceLanguages"][edition["localizationId"]])) if same else None
@@ -163,6 +192,9 @@ def edition_row(model: dict, edition: dict, local_set: dict, how: tuple, number:
             "released": edition.get("releaseDate") or "?", "relation": relation,
             "number": number if same else "look it up", "expects": hope,
             "seen": seen(model, edition["setEditionId"], rarity), "has": has,
+            "variants": variants(model, edition["setEditionId"], number) if same else [],
+            "owner": decision["availableFinishes"] if decision else [],
+            "excluded": profile["excludes"] if profile else [],
             "missing": to_find(hope, has, decision)}
 
 
@@ -175,13 +207,50 @@ def targets(model: dict, query: str, number: str, rarity: str, locality: str | N
     return rows
 
 
+def card_groups(model: dict, set_ids: set, number: str) -> set:
+    """The artwork groups of the catalogued cards at this number in these sets."""
+    return {model["groups"].get(row["cardReleaseId"]) for row in model["printings"]
+            if model["editionSets"][row["setEditionId"]] in set_ids
+            and number_key(row["collectorNumber"]) == number_key(number)} - {None}
+
+
+def printed(row: dict) -> tuple[str, str]:
+    return row["collectorNumber"] or "–", row["rarity"]["display"] or "–"
+
+
+def same_artwork(model: dict, query: str, number: str, locality: str | None = None) -> list[dict]:
+    """Printings outside the related sets that show the same artwork group as the queried card: a promo in
+    one locality is a set card in another (XY-P and BKT), which no set relation links."""
+    starts = find_sets(model, query, locality)
+    reached = {set_id for set_id, _, _ in related(model, starts)}
+    groups = card_groups(model, {row["localSetId"] for row in starts}, number)
+    sets = {row["localSetId"]: row["localSetCode"] for row in model["sets"]["localSets"]}
+    language = {row["setEditionId"]: model["languages"][row["localizationId"]] for row in model["sets"]["setEditions"]}
+    found = {}
+    for row in (r for r in model["printings"] if model["groups"].get(r["cardReleaseId"]) in groups):
+        set_id = model["editionSets"][row["setEditionId"]]
+        if set_id not in reached:
+            key = (sets[set_id], language[row["setEditionId"]], *printed(row))
+            found.setdefault(key, set()).add(row["finish"] or "unknown")
+    return [{"set": key[0], "language": key[1], "number": key[2], "rarity": key[3], "finishes": sorted(finishes)}
+            for key, finishes in sorted(found.items())]
+
+
+def artwork_table(rows: list[dict]) -> str:
+    lines = ["Same artwork elsewhere (not a related set: look up each edition's own list):", "",
+             "| Set | Language | Number | Rarity | Catalogue has |", "|---|---|---|---|---|"]
+    return "\n".join(lines + [f"| {r['set']} | {r['language']} | {r['number']} | {r['rarity']} | "
+                              f"{', '.join(r['finishes'])} |" for r in rows])
+
+
 def table(rows: list[dict]) -> str:
     columns = ("Set", "Language", "Released", "Reached by", "Number", "Pattern expects", "Same rarity here",
-               "Catalogue has", "To find")
+               "Catalogue has", "Variants held", "To find")
     lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
     join = lambda values: ", ".join(values) or "–"  # noqa: E731
     lines += [f"| {r['set']} | {r['language']} | {r['released']} | {r['relation']} | {r['number']} | "
-              f"{join(r['expects'])} | {join(r['seen'])} | {join(r['has'])} | {join(r['missing'])} |" for r in rows]
+              f"{join(r['expects'])} | {join(r['seen'])} | {join(r['has'])} | {join(r['variants'])} | "
+              f"{join(r['missing'])} |" for r in rows]
     return "\n".join(lines)
 
 
@@ -191,6 +260,48 @@ def uncatalogued(rarity: str, date: str | None) -> str:
             + "; ".join(f"{place}: {', '.join(expected(locality, date, kind))}"
                         for place, locality in (("Western", "WEST"), ("Japanese and Asian", "JP"),
                                                 ("Simplified Chinese", "CN"))) + ".")
+
+
+def queries(model: dict) -> set[tuple]:
+    """One query per catalogued set card: set code, locality, number and rarity as recorded."""
+    sets = {row["localSetId"]: row for row in model["sets"]["localSets"]}
+    found = set()
+    for row in model["printings"]:
+        if row["itemKind"] == "verified-printing" and not row["distribution"]:
+            local_set = sets[model["editionSets"][row["setEditionId"]]]
+            found.add((local_set["localSetCode"], local_set["locality"], row["collectorNumber"] or "",
+                       row["rarity"]["display"] or ""))
+    return found
+
+
+def unexpected(row: dict) -> set[str]:
+    """A row's catalogued finishes that nothing expects. The pattern counts with its notes ("non-holo or
+    holo") but only where it names a finish: a promo or a label outside the pattern cannot deviate. An owner
+    exclusion is checked always and wins over a pattern note; its annotation is display text. An owner
+    finish decision on the card settles it."""
+    named = {word for entry in row["expects"] if not entry.startswith("owner excluded")
+             for word in re.split(r"[ ,]+", entry)} & set(FINISHES) - set(row["excluded"])
+    held = set(row["has"]) - {"unknown"} - set(row["owner"])
+    return (held - named if named else set()) | (held & set(row["excluded"]))
+
+
+def deviations(model: dict) -> set[str]:
+    """The baseline: every catalogued set-card finish the pattern and the set's profile do not expect."""
+    found = set()
+    for code, locality, number, rarity in queries(model):
+        for row in targets(model, code, number, rarity, locality):
+            if row["relation"] == "queried set":
+                found |= {f"{row['set']} {number} {row['language']} ({rarity}): {f}" for f in unexpected(row)}
+    return found
+
+
+# The baseline's known deviations, each with its open question; a new one fails the gate until a set profile,
+# an owner decision or a data correction explains it, and an explained one must leave this list (#1452).
+KNOWN_DEVIATIONS = {
+    # AS5D is a deck; is RR the printed rarity, and is the deck card non-holo only? (owner decision list, #1452)
+    "AS5D 118 Chinese (Traditional) (RR): non-holo",
+}
+PROFILE = {"expects": ["holo"], "excludes": ["non-holo"], "adjudicationId": "OAF-test"}
 
 
 CASES = (  # (call, expected) pairs for the pure rules
@@ -204,7 +315,35 @@ CASES = (  # (call, expected) pairs for the pure rules
     (lambda: expected("JP", "2023-09-22", "rare"), ["holo", ASIA_REVERSE]),
     (lambda: expected("WEST", None, "low"), ["unknown era: pass --date"]),
     (lambda: "Western: non-holo" in uncatalogued("Common", "2024-05-24"), True),
+    (lambda: expected("WEST", "2024-05-24", "low", PROFILE),  # a profile adds; only the owner removes
+     ["reverse-holo", "holo", "owner excluded non-holo: OAF-test"]),
 )
+
+
+def check_paths(model: dict) -> None:
+    """A distribution variant is not the set card (CL 33 prerelease holo); a promo shares its artwork with a
+    set card no relation reaches (BKT 118 and XY-P); a set profile expects what its cards show (30C)."""
+    english = next(r for r in targets(model, "CL", "33", "Rare") if r["language"] == "English")
+    assert "holo" not in english["has"] and any(v.startswith("holo (") for v in english["variants"]), english
+    assert {r["set"] for r in same_artwork(model, "BKT", "118", "WEST")} == {"XY-P"}
+    assert "holo" in next(iter(targets(model, "30C EN", "119", "Common")))["expects"]
+
+
+def check_baseline(model: dict) -> None:
+    """The catalogue run matches the known deviations; an owner finish decision settles one."""
+    decided = dict(model, decisions={**model["decisions"], ("as5d", "118", "T-Chinese"): {
+        "availableFinishes": ["non-holo"], "adjudicationId": "OAF-test"}})
+    assert not any(d.startswith("AS5D 118 Chinese (Traditional)") for d in deviations(decided))
+    # an owner exclusion the catalogue contradicts is a deviation, however the annotation reads
+    excluded = dict(model, profiles={**model["profiles"], ("LOCALSET:KR:sv2a", "low"): {
+        "expects": ["reverse-holo"], "excludes": ["non-holo", "holo"], "adjudicationId": "OAF-test"}})
+    assert "sv2a 143 Korean (U): non-holo" in deviations(excluded)
+    only = dict(model, profiles={**model["profiles"], ("LOCALSET:KR:sv2a", "low"): {  # nothing positive left
+        "expects": [], "excludes": ["non-holo", "reverse-holo"], "adjudicationId": "OAF-test"}})
+    assert "sv2a 143 Korean (U): non-holo" in deviations(only)
+    found = deviations(model)
+    assert found == KNOWN_DEVIATIONS, {"new": sorted(found - KNOWN_DEVIATIONS),
+                                       "explained, remove": sorted(KNOWN_DEVIATIONS - found)}
 
 
 def check_catalogue(model: dict) -> None:
@@ -245,7 +384,16 @@ def selftest() -> int:
     check_catalogue(model)
     check_numbering(model)
     check_owner_decisions(model)
+    check_paths(model)
     print("expect selftest ok")
+    return 0
+
+
+def baseline() -> int:
+    """The catalogue run, a data check regen keeps for data-only changes too."""
+    model = load()
+    check_baseline(model)
+    print(f"expect baseline ok: {len(queries(model))} catalogue queries, {len(KNOWN_DEVIATIONS)} known deviation(s)")
     return 0
 
 
@@ -258,13 +406,18 @@ def main() -> int:
     parser.add_argument("--date", help="release date (YYYY-MM-DD) for a set not in the catalogue")
     parser.add_argument("--locality", help="the queried set's locality (JP, KR, WEST ...) when its code is shared")
     parser.add_argument("--selftest", action="store_true")
+    parser.add_argument("--baseline", action="store_true", help="check the catalogue against the known deviations")
     args = parser.parse_args()
-    if args.selftest:
-        return selftest()
+    if args.selftest or args.baseline:
+        return selftest() if args.selftest else baseline()
     if not (args.set and args.number and args.rarity):
         parser.error("set, number and rarity are required")
-    rows = targets(load(), args.set, args.number, args.rarity, args.locality)
+    model = load()
+    rows = targets(model, args.set, args.number, args.rarity, args.locality)
     print(table(rows) if rows else uncatalogued(args.rarity, args.date))
+    elsewhere = same_artwork(model, args.set, args.number, args.locality)
+    if elsewhere:
+        print("\n" + artwork_table(elsewhere))
     return 0
 
 

@@ -26,6 +26,7 @@ STEPS = (
     ("scripts/check.py", "--selftest"),
     ("scripts/collection.py", "selftest"),
     ("scripts/expect.py", "--selftest"),
+    ("scripts/expect.py", "--baseline"),  # data-dependent: every catalogued finish is expected or known
     ("scripts/build.py",),  # --check is appended under --check
     ("verification/test_build_summary.py",),
     ("verification/test_collector_fixture.py",),
@@ -45,10 +46,11 @@ STEPS = (
 )
 
 CORE_STEPS = {("scripts/check.py",), ("scripts/build.py",), ("verification/test_links.py",),
+              ("scripts/expect.py", "--baseline"),
               ("verification/publication_audit.py", "--tree-only")}
 DATA_ONLY_PATHS = ("data/*.json", "images/**", "verification/specimens.json",
                    "verification/owner_adjudications.json", "verification/evidence/**", "*.md",
-                   "collector_catalogue.json", "index.html", "gallery.html", "snoredex.sqlite",
+                   "collector_catalogue.json", "index.html", "gallery.html", "wanted.html", "snoredex.sqlite",
                    "snoredex-tracker-template.sqlite", "publication-decisions.json")
 
 

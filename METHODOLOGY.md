@@ -159,8 +159,15 @@ reverse holos in era-specific forms; Asian languages other than Simplified Chine
 mostly in high-class and special sets. It ranks research; it confirms and refutes nothing.
 [`scripts/expect.py`](scripts/expect.py) holds it as a table and applies it to a card: per language
 edition of its set and of the related sets, what the pattern expects, what the catalogue records for
-the same rarity there and what it already holds, so a search starts from a target list. Its output
-stays in the research notes; only evidence adds a printing.
+the same rarity there and what it already holds, so a search starts from a target list. A set's
+finish profile (`finishProfiles`, DATA-GUIDE) adds what its catalogued cards show where the pattern is
+silent (30th Celebration commons are holo); only an owner adjudication excludes a finish. A
+distribution variant (prerelease, league, blister) is listed apart, never as the set card. Cards of
+the same artwork in sets no relation reaches (a promo in one locality, a set card in another) follow
+as their own table. `expect.py --baseline`, a regen step for every change, data-only included, runs
+it over the whole catalogue: a catalogued finish that neither
+the pattern nor a profile expects fails the gate until a profile, an owner decision or a correction
+explains it. Its output stays in the research notes; only evidence adds a printing.
 
 ## Source techniques
 

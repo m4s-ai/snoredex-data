@@ -26,7 +26,8 @@ markings).
   rarity, image or provenance. An unadmitted target is searchable without inventing an id.
 - For a new card, run `python scripts/expect.py SET NUMBER RARITY` (with `--date` for a set not yet
   catalogued) and take its rows as the targets: every language edition, related set and finish the
-  owner's rarity pattern expects. They are hypotheses; each row still needs its own evidence.
+  owner's rarity pattern and the set's finish profile expect, plus the same artwork in unrelated sets
+  (promo lines). They are hypotheses; each row still needs its own evidence.
 - Check retained photographs, hashes, captures and earlier queries first; "continue" resumes the
   unanswered fields instead of fetching retained images again.
 

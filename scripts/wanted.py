@@ -6,6 +6,8 @@ build. The page is published but linked from nowhere (owner decision, 2026-12-12
 """
 from __future__ import annotations
 
+from expect import KNOWN_DEVIATIONS
+
 # kind -> (label, what would settle it); the evidence types follow METHODOLOGY's ladder.
 KINDS = {
     "finish-open": ("Finish open",
@@ -23,6 +25,7 @@ KINDS = {
     "edition-code": ("Printed set code unrecorded", "a card image showing the set code"),
     "image": ("No exact image", "a photo or scan of this exact printing"),
     "artist": ("Artist missing", "the credit printed on the card"),
+    "deviation": ("Finish outside pattern and profile", "an owner decision, a set profile or a data correction"),
 }
 DATE_GAPS = {"approximate": "only an approximate date", "month": "only the month", "year": "only the year",
              "unknown": "no date"}
@@ -141,6 +144,13 @@ def edition_points(model: dict) -> list[dict]:
     return found
 
 
+def deviation_points() -> list[dict]:
+    """The catalogue baseline's unexplained deviations (expect.py, #1452)."""
+    return [point("deviation", text, {"card": "", "set": text.split(" ")[0], "number": "", "language": "",
+                                      "finish": text.rsplit(": ", 1)[1], "link": ""}, text)
+            for text in sorted(KNOWN_DEVIATIONS)]
+
+
 def wanted_points(document: dict, claims: dict, images: dict, sets: dict, rows: list) -> list[dict]:
     """Every open point, sorted by kind, set, number and language; ids are unique and stable."""
     items = [item for item in document["items"] if item["active"]]
@@ -151,7 +161,7 @@ def wanted_points(document: dict, claims: dict, images: dict, sets: dict, rows: 
              "unitLanguages": {**{row["languageCode"]: row["displayName"] for row in sets["languages"]},
                                **{row["languageTag"]: row["displayName"] for row in document["localizations"]}}}
     found = [*unit_points(model), *item_points(model), *row_points(model), *claim_points(model),
-             *edition_points(model)]
+             *edition_points(model), *deviation_points()]
     ids = [row["id"] for row in found]
     assert len(ids) == len(set(ids)), "wanted list: a point id repeats"
     return sorted(found, key=lambda row: (row["kind"], row["set"], row["number"], row["language"], row["id"]))
