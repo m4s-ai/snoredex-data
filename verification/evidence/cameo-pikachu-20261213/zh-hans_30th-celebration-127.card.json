@@ -1,0 +1,78 @@
+{
+  "set": {
+    "id": "zh-hans/30th-celebration",
+    "name": "30周年庆典",
+    "englishName": "30th Celebration",
+    "code": "30thC",
+    "printedCode": "30thC",
+    "released": {
+      "date": "2026-09-16"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "zh-hans/30th-celebration",
+    "id": "127",
+    "name": "皮卡丘ex",
+    "englishName": "Pikachu ex",
+    "number": {
+      "printed": "127/103",
+      "short": "127"
+    },
+    "rarity": "Special Art Rare (SAR)",
+    "cardType": "pokemon",
+    "language": "zh-Hans",
+    "credit": "kantaro",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "kantaro",
+        "name": "kantaro"
+      }
+    ],
+    "released": {
+      "date": "2026-09-16",
+      "sort": "2026-09-16.00 zh-hans/30th-celebration 00126"
+    },
+    "species": [
+      {
+        "$kind": "species",
+        "id": 25,
+        "name": "Pikachu"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "2d46a6f817aec9830176e5e89e709ce7",
+        "of": {
+          "$kind": "variant",
+          "set": "zh-hans/30th-celebration",
+          "card": "127",
+          "id": "holo-30th-anniversary-stamp"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "holo-30th-anniversary-stamp",
+        "name": "Standard",
+        "role": "standard",
+        "finish": "holo",
+        "stamp": "30th_anniversary_stamp",
+        "tell": {
+          "text": "The 30th anniversary logo on the card."
+        },
+        "picture": {
+          "front": {
+            "image": "2d46a6f817aec9830176e5e89e709ce7"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "holo-30th-anniversary-stamp",
+    "painting": {
+      "$kind": "painting",
+      "id": "pikachu-ex-icee"
+    }
+  }
+}
