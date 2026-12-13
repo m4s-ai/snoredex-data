@@ -524,7 +524,9 @@ def check_proxies(browser, origin):
           and page.is_enabled("#proxy-print")
           and page.get_by_text("Jumbo · 144 × 201 mm, measured on a German card", exact=False).count() == 6
           and page.get_by_text("Jumbo · 134 × 188 mm, measured on a German card", exact=False).count() == 5
-          and page.get_by_text("Jumbo · provisional 144 × 201 mm", exact=False).count() == 3, summary)
+          and page.get_by_text("Jumbo · provisional 144 × 201 mm", exact=False).count() == sum(  # every unmeasured jumbo
+              p["cardSize"] == "jumbo" for p in json.loads((ROOT / "data/printings.json").read_text(encoding="utf-8"))
+              ["printings"]) - 6 - 5, summary)
     page.click("#proxy-clear")
     cases = proxy_image_cases()
     for item_id, _ in cases.values():
