@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-12-11",
-    "catalogueFingerprint": "sha256:2d1929ca89c11948afad2a41f506c4ad2c8211256c48f2786fde6379fb3162f9",
+    "catalogueFingerprint": "sha256:aaae86075f6c207949211071e47f7b9fc73d9fb9957cc09e125013871c12ea6c",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://www.snoredex.app/",
     "scope": {
@@ -19370,6 +19370,11 @@
       "displayName": "Milcery"
     },
     {
+      "workId": "WORK:New-Century-Present",
+      "cardKey": "New-Century-Present",
+      "displayName": "New Century Present"
+    },
+    {
       "workId": "WORK:Pikachu-ex-Zip-Zap-Frenzy-Thunder",
       "cardKey": "Pikachu-ex-Zip-Zap-Frenzy-Thunder",
       "displayName": "Pikachu ex"
@@ -19578,6 +19583,16 @@
       "workId": "WORK:Snorlax-ex-Strength-Toss-and-Turn-Press",
       "cardKey": "Snorlax-ex-Strength-Toss-and-Turn-Press",
       "displayName": "Snorlax ex"
+    },
+    {
+      "workId": "WORK:Tropical-Present-1999",
+      "cardKey": "Tropical-Present-1999",
+      "displayName": "Tropical Present"
+    },
+    {
+      "workId": "WORK:Tropical-Present-2001",
+      "cardKey": "Tropical-Present-2001",
+      "displayName": "Tropical Present"
     }
   ],
   "artworks": [
@@ -19647,6 +19662,10 @@
     },
     {
       "artworkGroup": "milcery-snorlax-bowl",
+      "cameo": true
+    },
+    {
+      "artworkGroup": "new-century-present-snorlax-kite",
       "cameo": true
     },
     {
@@ -19852,6 +19871,14 @@
     {
       "artworkGroup": "snorlax-xy-hello",
       "cameo": false
+    },
+    {
+      "artworkGroup": "tropical-present-1999-snorlax-nap",
+      "cameo": true
+    },
+    {
+      "artworkGroup": "tropical-present-2001-snorlax-fireworks",
+      "cameo": true
     }
   ],
   "setRelationTypes": [
@@ -104142,6 +104169,222 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Chansey+%E2%80%94+SV-P+%E2%80%94+Kartu+Promo+130+%28verified-printing%29&row-id=item-e9388cfb-3f07-4c6d-9daf-21af2c68c4b4&card-name=Chansey&set-code=SV-P+%E2%80%94+Kartu+Promo&card-number=130&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fdistribution-promo%2FSet+Kolektor+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-dc4deead-84d5-4978-8020-10425dc1bc85",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:New-Century-Present",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:JP:Japanese:UNP",
+      "localSetId": "LOCALSET:JP:UNP",
+      "cardReleaseId": "RELEASE:JP:Japanese:UNP:unnumbered:New-Century-Present",
+      "artworkGroup": "new-century-present-snorlax-kite",
+      "physicalPrintingId": "PHYSICAL:source-first:JP:UNP:unnumbered-new-century-present:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:JP:UNP:unnumbered-new-century-present:base"
+      ],
+      "localizationId": "LOCALIZATION:JP:ja",
+      "cardName": "New Century Present",
+      "localCardName": "ニューセンチュリープレゼント",
+      "localSetCode": "UNP",
+      "localSetName": "Unnumbered Promos",
+      "collectorNumber": null,
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "pending",
+      "finish": null,
+      "finishFamily": null,
+      "finishGroupId": "finish-group-c8c32971-4564-4d99-ba93-a0242d60eba6",
+      "foilPattern": null,
+      "markings": [
+        {
+          "kind": "observed-marking",
+          "role": "distribution-promo",
+          "text": "Pokémon Card Fan Club Trainers logo"
+        }
+      ],
+      "distribution": {
+        "kind": "fan-club-mailing",
+        "name": "Pokémon Card Fan Club New Year special postcard",
+        "region": "Japan"
+      },
+      "cardSize": "jumbo",
+      "errorClass": null,
+      "rarity": {
+        "display": "no printed rarity symbol",
+        "normalizedId": null,
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-new-century-present:JP:UNP:unnumbered-new-century-present:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": null,
+      "releaseDatePrecision": null,
+      "releaseApproximate": false,
+      "releaseSortKey": "9999|LOCALIZATION:JP:ja|unp||claim:CLAIM:source-first:JP:UNP:unnumbered-new-century-present:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/bf5d352e00a7881c6a41f6f413182966.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/miscellaneous-promos.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/bf5d352e00a7881c6a41f6f413182966.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/miscellaneous-promos.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+New+Century+Present+%E2%80%94+UNP+%E2%80%94+Unnumbered+Promos+unknown+%28verified-printing%29&row-id=item-dc4deead-84d5-4978-8020-10425dc1bc85&card-name=New+Century+Present&set-code=UNP+%E2%80%94+Unnumbered+Promos&card-number=unknown&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fdistribution-promo%2FPok%C3%A9mon+Card+Fan+Club+Trainers+logo+Distribution%3A+kind%3Dfan-club-mailing%2C+name%3DPok%C3%A9mon+Card+Fan+Club+New+Year+special+postcard%2C+region%3DJapan+Card+size%3A+jumbo"
+    },
+    {
+      "itemId": "item-41edc6c4-9b45-4f6d-8485-03745603738c",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Tropical-Present-1999",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:JP:Japanese:UNP",
+      "localSetId": "LOCALSET:JP:UNP",
+      "cardReleaseId": "RELEASE:JP:Japanese:UNP:unnumbered:Tropical-Present-1999",
+      "artworkGroup": "tropical-present-1999-snorlax-nap",
+      "physicalPrintingId": "PHYSICAL:source-first:JP:UNP:unnumbered-tropical-present-1999:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:JP:UNP:unnumbered-tropical-present-1999:base"
+      ],
+      "localizationId": "LOCALIZATION:JP:ja",
+      "cardName": "Tropical Present",
+      "localCardName": "トロピカルプレゼント",
+      "localSetCode": "UNP",
+      "localSetName": "Unnumbered Promos",
+      "collectorNumber": null,
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "pending",
+      "finish": null,
+      "finishFamily": null,
+      "finishGroupId": "finish-group-d5ca7f15-fb80-44bb-a124-9774c493bc78",
+      "foilPattern": null,
+      "markings": [
+        {
+          "kind": "observed-marking",
+          "role": "distribution-promo",
+          "text": "Pokémon Card Fan Club Trainers logo"
+        }
+      ],
+      "distribution": {
+        "kind": "fan-club-mailing",
+        "name": "Pokémon Card Fan Club summer holiday special postcard (1999)",
+        "region": "Japan"
+      },
+      "cardSize": "jumbo",
+      "errorClass": null,
+      "rarity": {
+        "display": "no printed rarity symbol",
+        "normalizedId": null,
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-tropical-present-1999:JP:UNP:unnumbered-tropical-present-1999:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": null,
+      "releaseDatePrecision": null,
+      "releaseApproximate": false,
+      "releaseSortKey": "9999|LOCALIZATION:JP:ja|unp||claim:CLAIM:source-first:JP:UNP:unnumbered-tropical-present-1999:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/8247d2252d1efe01f9bd43ca52a04e60.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/miscellaneous-promos.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/8247d2252d1efe01f9bd43ca52a04e60.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/miscellaneous-promos.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Tropical+Present+%E2%80%94+UNP+%E2%80%94+Unnumbered+Promos+unknown+%28verified-printing%29&row-id=item-41edc6c4-9b45-4f6d-8485-03745603738c&card-name=Tropical+Present&set-code=UNP+%E2%80%94+Unnumbered+Promos&card-number=unknown&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fdistribution-promo%2FPok%C3%A9mon+Card+Fan+Club+Trainers+logo+Distribution%3A+kind%3Dfan-club-mailing%2C+name%3DPok%C3%A9mon+Card+Fan+Club+summer+holiday+special+postcard+%281999%29%2C+region%3DJapan+Card+size%3A+jumbo"
+    },
+    {
+      "itemId": "item-9f922be7-4430-43af-9181-56e3cf677933",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Tropical-Present-2001",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:JP:Japanese:UNP",
+      "localSetId": "LOCALSET:JP:UNP",
+      "cardReleaseId": "RELEASE:JP:Japanese:UNP:unnumbered:Tropical-Present-2001",
+      "artworkGroup": "tropical-present-2001-snorlax-fireworks",
+      "physicalPrintingId": "PHYSICAL:source-first:JP:UNP:unnumbered-tropical-present-2001:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:JP:UNP:unnumbered-tropical-present-2001:base"
+      ],
+      "localizationId": "LOCALIZATION:JP:ja",
+      "cardName": "Tropical Present",
+      "localCardName": "トロピカルプレゼント",
+      "localSetCode": "UNP",
+      "localSetName": "Unnumbered Promos",
+      "collectorNumber": null,
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "pending",
+      "finish": null,
+      "finishFamily": null,
+      "finishGroupId": "finish-group-6dbdad11-9ae7-49c1-a600-0086a0df048d",
+      "foilPattern": null,
+      "markings": [
+        {
+          "kind": "observed-marking",
+          "role": "distribution-promo",
+          "text": "Pokémon Card Fan Club Trainers logo"
+        }
+      ],
+      "distribution": {
+        "kind": "fan-club-mailing",
+        "name": "Pokémon Card Fan Club summer holiday special postcard (2001)",
+        "region": "Japan"
+      },
+      "cardSize": "jumbo",
+      "errorClass": null,
+      "rarity": {
+        "display": "no printed rarity symbol",
+        "normalizedId": null,
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-tropical-present-2001:JP:UNP:unnumbered-tropical-present-2001:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": null,
+      "releaseDatePrecision": null,
+      "releaseApproximate": false,
+      "releaseSortKey": "9999|LOCALIZATION:JP:ja|unp||claim:CLAIM:source-first:JP:UNP:unnumbered-tropical-present-2001:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/70cc798a12fc60a22875aff9bd4d1c44.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/miscellaneous-promos.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/70cc798a12fc60a22875aff9bd4d1c44.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/miscellaneous-promos.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Tropical+Present+%E2%80%94+UNP+%E2%80%94+Unnumbered+Promos+unknown+%28verified-printing%29&row-id=item-9f922be7-4430-43af-9181-56e3cf677933&card-name=Tropical+Present&set-code=UNP+%E2%80%94+Unnumbered+Promos&card-number=unknown&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fdistribution-promo%2FPok%C3%A9mon+Card+Fan+Club+Trainers+logo+Distribution%3A+kind%3Dfan-club-mailing%2C+name%3DPok%C3%A9mon+Card+Fan+Club+summer+holiday+special+postcard+%282001%29%2C+region%3DJapan+Card+size%3A+jumbo"
+    },
+    {
       "itemId": "item-87fdaf44-6e3f-438e-8027-99792fbbbb1c",
       "legacyChecklistIds": [],
       "active": true,
@@ -125886,14 +126129,14 @@
       "localizations": 16,
       "localSets": 314,
       "setEditions": 547,
-      "works": 56,
-      "items": 1172,
-      "activeItems": 1096,
+      "works": 59,
+      "items": 1175,
+      "activeItems": 1099,
       "inactiveItems": 76,
-      "verifiedPrintings": 1095,
+      "verifiedPrintings": 1098,
       "finishCandidates": 1,
       "researchPlaceholders": 0,
-      "currentKnown": 1095,
+      "currentKnown": 1098,
       "research": 1,
       "assets": 1513
     },
@@ -125903,8 +126146,8 @@
       "rows": 888
     },
     "graphAccounting": {
-      "cardReleases": 783,
-      "physicalPrintings": 1095
+      "cardReleases": 786,
+      "physicalPrintings": 1098
     },
     "candidateProgressPolicy": {
       "progressClass": "research",

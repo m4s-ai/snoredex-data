@@ -518,13 +518,16 @@ def check_proxies(browser, origin):
           page.input_value("#proxy-paper") == "letter" and page.is_disabled("#proxy-print"))
     page.click("#proxy-select-all")
     summary = page.inner_text(".proxy-summary")
+    measured_sm05, measured_pre = 6, 5  # jumbos measured on a German card, per size
     check("proxy select all includes jumbo and labels measured and provisional sizes",
           page.locator(".proxy-choice :checked").count() == EXPECTED_ROWS
           and all(f"{label} sheets" in summary for label in ("jumbo SM05", "jumbo PRE 076", "jumbo"))
           and page.is_enabled("#proxy-print")
-          and page.get_by_text("Jumbo · 144 × 201 mm, measured on a German card", exact=False).count() == 6
-          and page.get_by_text("Jumbo · 134 × 188 mm, measured on a German card", exact=False).count() == 5
-          and page.get_by_text("Jumbo · provisional 144 × 201 mm", exact=False).count() == 3, summary)
+          and page.get_by_text("Jumbo · 144 × 201 mm, measured on a German card", exact=False).count() == measured_sm05
+          and page.get_by_text("Jumbo · 134 × 188 mm, measured on a German card", exact=False).count() == measured_pre
+          and page.get_by_text("Jumbo · provisional 144 × 201 mm", exact=False).count() == sum(  # every unmeasured jumbo
+              p["cardSize"] == "jumbo" for p in json.loads((ROOT / "data/printings.json").read_text(encoding="utf-8"))
+              ["printings"]) - measured_sm05 - measured_pre, summary)
     page.click("#proxy-clear")
     cases = proxy_image_cases()
     for item_id, _ in cases.values():
