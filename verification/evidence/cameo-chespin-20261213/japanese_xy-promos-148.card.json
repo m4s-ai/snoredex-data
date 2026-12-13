@@ -1,0 +1,73 @@
+{
+  "set": {
+    "id": "japanese/xy-promos",
+    "name": "XY Promos",
+    "englishName": "XY Promos",
+    "code": "XY-P",
+    "printedCode": null,
+    "released": {
+      "date": "2013-08-01"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "japanese/xy-promos",
+    "id": "148",
+    "name": "ハリマロン",
+    "englishName": "Chespin",
+    "number": {
+      "printed": "148/XY-P",
+      "short": "148"
+    },
+    "rarity": "Promo",
+    "cardType": "pokemon",
+    "language": "ja",
+    "credit": "Kouki Saitou",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "kouki-saitou",
+        "name": "Kouki Saitou"
+      }
+    ],
+    "released": {
+      "date": "2015-07",
+      "sort": "2015-07-31.10 japanese/xy-promos 00147"
+    },
+    "species": [
+      {
+        "$kind": "species",
+        "id": 650,
+        "name": "Chespin"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "a701e952a9782182769fdf736a16758a",
+        "of": {
+          "$kind": "variant",
+          "set": "japanese/xy-promos",
+          "card": "148",
+          "id": "plain"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "plain",
+        "name": "Standard",
+        "role": "standard",
+        "picture": {
+          "front": {
+            "image": "a701e952a9782182769fdf736a16758a"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "plain",
+    "painting": {
+      "$kind": "painting",
+      "id": "chespin-a669"
+    }
+  }
+}
