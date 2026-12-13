@@ -1,0 +1,136 @@
+{
+  "set": {
+    "id": "english/plasma-freeze",
+    "name": "Plasma Freeze",
+    "englishName": "Plasma Freeze",
+    "code": "PLF",
+    "printedCode": null,
+    "released": {
+      "date": "2013-05-08"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "english/plasma-freeze",
+    "id": "101",
+    "name": "Ghetsis",
+    "englishName": "Ghetsis",
+    "number": {
+      "printed": "101/116",
+      "short": "101"
+    },
+    "rarity": "Holo Rare",
+    "cardType": "trainer",
+    "language": "en",
+    "credit": "Yusuke Ohmura",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "yusuke-ohmura",
+        "name": "Yusuke Ohmura"
+      }
+    ],
+    "released": {
+      "date": "2013-05-08",
+      "sort": "2013-05-08.00 english/plasma-freeze 00100"
+    },
+    "characters": [
+      {
+        "$kind": "character",
+        "id": "ghetsis",
+        "name": "Ghetsis",
+        "role": "subject"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "e4a6fab028a827a8311ec435feb43c2d",
+        "of": {
+          "$kind": "variant",
+          "set": "english/plasma-freeze",
+          "card": "101",
+          "id": "holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "holo",
+        "name": "Standard",
+        "role": "standard",
+        "finish": "holo",
+        "tell": {
+          "text": "The picture shines; the rest of the card doesn't."
+        },
+        "picture": {
+          "front": {
+            "image": "e4a6fab028a827a8311ec435feb43c2d"
+          }
+        }
+      },
+      {
+        "id": "reverse-holo",
+        "name": "Reverse holo",
+        "role": "parallel",
+        "finish": "reverse_holo",
+        "differsFromStandard": {
+          "finish": "reverse_holo"
+        },
+        "tell": {
+          "text": "Everything but the picture shines."
+        },
+        "picture": {
+          "front": {
+            "image": "e4a6fab028a827a8311ec435feb43c2d",
+            "of": {
+              "$kind": "variant",
+              "set": "english/plasma-freeze",
+              "card": "101",
+              "id": "holo"
+            }
+          }
+        }
+      },
+      {
+        "id": "non-holo",
+        "name": "Non-holo",
+        "role": "special",
+        "finish": "non_holo",
+        "differsFromStandard": {
+          "finish": "non_holo"
+        },
+        "tell": {
+          "text": "No foil anywhere on the card."
+        },
+        "picture": {
+          "front": {
+            "image": "af6cc4b51c4b7dbc6d816bfd2549fec2"
+          }
+        },
+        "distributions": [
+          {
+            "$kind": "distribution",
+            "id": "articuno-legendary-battle-deck",
+            "name": "Articuno Legendary Battle Deck",
+            "category": "product_promotion"
+          },
+          {
+            "$kind": "distribution",
+            "id": "moltres-legendary-battle-deck",
+            "name": "Moltres Legendary Battle Deck",
+            "category": "product_promotion"
+          }
+        ]
+      }
+    ],
+    "defaultVariant": "holo",
+    "painting": {
+      "$kind": "painting",
+      "id": "ghetsis-v2r1"
+    },
+    "play": {
+      "$kind": "play",
+      "id": "ghetsis-51c9"
+    }
+  }
+}

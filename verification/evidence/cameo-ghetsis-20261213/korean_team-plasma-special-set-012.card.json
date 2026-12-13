@@ -1,0 +1,75 @@
+{
+  "set": {
+    "id": "korean/team-plasma-special-set",
+    "name": "플라스마단 덱",
+    "englishName": "Team Plasma Special Set",
+    "code": "PSS",
+    "printedCode": "PSS",
+    "released": {
+      "date": "2013-04-22"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "korean/team-plasma-special-set",
+    "id": "012",
+    "name": "게치스",
+    "englishName": "Ghetsis",
+    "number": {
+      "printed": "012/016",
+      "short": "012"
+    },
+    "rarity": null,
+    "cardType": "trainer",
+    "language": "ko",
+    "credit": "Yusuke Ohmura",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "yusuke-ohmura",
+        "name": "Yusuke Ohmura"
+      }
+    ],
+    "released": {
+      "date": "2013-04-22",
+      "sort": "2013-04-22.00 korean/team-plasma-special-set 00011"
+    },
+    "characters": [
+      {
+        "$kind": "character",
+        "id": "ghetsis",
+        "name": "Ghetsis",
+        "role": "subject"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "cd9ba2f91944b62e518898512eb1fd0a",
+        "of": {
+          "$kind": "variant",
+          "set": "korean/team-plasma-special-set",
+          "card": "012",
+          "id": "plain"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "plain",
+        "name": "Standard",
+        "role": "standard",
+        "finish": "holo",
+        "picture": {
+          "front": {
+            "image": "cd9ba2f91944b62e518898512eb1fd0a"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "plain",
+    "painting": {
+      "$kind": "painting",
+      "id": "ghetsis-v2r1"
+    }
+  }
+}
