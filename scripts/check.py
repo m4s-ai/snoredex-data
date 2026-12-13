@@ -104,7 +104,8 @@ COLLECTIONS = {
         "requiresCoverage": B, "status": enum("active", "retired"), "addedAt": S}),
     "sets.finishProfiles": ("profileId", "profileId", {  # a set's finishes per rarity class (expect.py, #1452)
         "profileId": S, "localSetId": S, "rarityClass": enum("low", "rare", "holo-rare", "special", "promo", "unknown"),
-        "expects": L, "excludes": L, "adjudicationId": OS, "itemIds": L, "note": S}),
+        "expects": L, "excludes": L, "itemIds": L, "basis": enum("owner-adjudication", "source-stated", None),
+        "adjudicationId": OS, "providerId": OS, "sourceUrl": OS, "sourceRef": OS, "evidence": OS, "note": S}),
     "sets.setRelations": ("relationId", "relationId", {
         "relationId": S, "fromLocalSetId": S, "toLocalSetId": S, "relationType": S,
         "coverage": enum("full", "partial", None), "cardRange": OS, "note": OS, "differences": L,
@@ -526,6 +527,14 @@ def set_decision_covers(profile: dict, decision: dict | None, sets: dict) -> boo
         decision["language"]}
 
 
+def source_covers(profile: dict, tiers: dict, files: dict) -> bool:
+    """A set rule a tier 1-2 source states in so many words ("all Non Holofoil"), with its URL, a retained
+    capture under verification/evidence/ and the statement (owner decision, 2026-12-13)."""
+    return profile["basis"] == "source-stated" and tiers.get(profile["providerId"]) in (1, 2) and str(
+        profile["sourceUrl"]).startswith("http") and profile["sourceRef"] in files and len(
+        profile["evidence"] or "") >= 20
+
+
 def decision_scope_selftest() -> None:
     """FP2's scope: only a set-wide decision on this set, in all its editions' languages, rejecting the finish."""
     profile = {"localSetId": "LOCALSET:KR:sv2a", "excludes": ["non-holo"]}
@@ -534,19 +543,29 @@ def decision_scope_selftest() -> None:
     assert set_decision_covers(profile, decision, sets)
     for wrong in ({"language": "Japanese"}, {"number": "143"}, {"setCode": "sv2"}, {"rejectedFinishes": []}):
         assert not set_decision_covers(profile, {**decision, **wrong}, sets), wrong
+    stated = {"basis": "source-stated", "providerId": "bulbapedia", "sourceUrl": "https://example.org/deck",
+              "sourceRef": "verification/evidence/x/capture.json", "evidence": "The deck's cards are all non-holofoil."}
+    tiers, files = {"bulbapedia": 2, "seller": 5}, {"verification/evidence/x/capture.json": "{}"}
+    assert source_covers(stated, tiers, files)
+    for wrong in ({"providerId": "seller"}, {"sourceUrl": None}, {"sourceRef": "elsewhere.json"}, {"evidence": "all"},
+                  {"basis": "owner-adjudication"}):
+        assert not source_covers({**stated, **wrong}, tiers, files), wrong
 
 
 def profile_exclusions(model: dict) -> tuple[int, list]:
-    """FP2: a profile excludes a finish only with a set-wide owner finish decision that rejects it (rule 4, E13);
-    any other owner record, a card decision included, does not reach the set."""
+    """FP2: a profile excludes a finish only with a set-wide owner finish decision that rejects it (rule 4, E13),
+    any other owner record, a card decision included, does not reach the set; or with a set rule a tier 1-2
+    source states and a retained capture holds (owner decision, 2026-12-13)."""
     decided = {row["adjudicationId"]: row for row in model["owner"]["finishDecisions"]}
+    tiers = {row["providerId"]: row["authorityTier"] for row in rows(model, "evidence.providers")}
     language = {row["localizationId"]: row["language"] for row in rows(model, "sets.localizations")}
     spoken = {}
     for edition in rows(model, ED):  # a broken localization reference is its own rule's finding
         spoken.setdefault(edition["localSetId"], set()).add(language.get(edition["localizationId"]))
     sets = {row["localSetId"]: (row["localSetCode"], spoken.get(row["localSetId"], set())) for row in rows(model, LS)}
     return failing(rows(model, PROF), lambda p: p["excludes"] and (
-        not set_decision_covers(p, decided.get(p["adjudicationId"]), sets)
+        not (p["basis"] == "owner-adjudication" and set_decision_covers(p, decided.get(p["adjudicationId"]), sets)
+             or source_covers(p, tiers, model["evidence_files"]))
         or set(p["excludes"]) & set(p["expects"])), lambda p: p["profileId"])
 
 
@@ -1328,9 +1347,10 @@ DOMAIN = {
         m, LS, lambda s: s["localSetId"] in plain_sets(m) and "baseSetCode" not in s).update(baseSetCode="ZZ")),
     "FP1: a finish profile's expected finishes are shown by its cited set cards of that set and rarity class": (
         profile_support, change(PROF, expects=["holo", "non-holo"])),
-    "FP2: a finish profile excludes a finish only with an owner adjudication": (
-        profile_exclusions, lambda m: edit(m, PROF).update(  # an unrelated card decision does not reach a set
-            excludes=["non-holo"], adjudicationId=m["owner"]["finishDecisions"][0]["adjudicationId"])),
+    "FP2: a finish profile excludes a finish only with a set-wide owner decision or a stated, retained set rule": (
+        profile_exclusions, lambda m: edit(m, PROF, lambda p: not p["excludes"]).update(  # a card decision does
+            excludes=["non-holo"], basis="owner-adjudication",  # not reach a set
+            adjudicationId=m["owner"]["finishDecisions"][0]["adjudicationId"])),
 }
 
 

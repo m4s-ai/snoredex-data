@@ -78,7 +78,9 @@ def expected(locality: str, date: str | None, kind: str, profile: dict | None = 
     left = [f for f in found if f not in profile["excludes"]]
     added = [f for f in profile["expects"] if f not in left]
     excluded = ", ".join(profile["excludes"])
-    note = [f"owner excluded {excluded}: {profile['adjudicationId']}"] if excluded else []
+    by = (f"owner excluded {excluded}: {profile['adjudicationId']}" if profile.get("basis") != "source-stated"
+          else f"source excludes {excluded}: {profile['providerId']}")
+    note = [by] if excluded else []
     return [f for f in left if f in FINISHES] + added + [f for f in left if f not in FINISHES] + note
 
 
@@ -279,7 +281,7 @@ def unexpected(row: dict) -> set[str]:
     holo") but only where it names a finish: a promo or a label outside the pattern cannot deviate. An owner
     exclusion is checked always and wins over a pattern note; its annotation is display text. An owner
     finish decision on the card settles it."""
-    named = {word for entry in row["expects"] if not entry.startswith("owner excluded")
+    named = {word for entry in row["expects"] if not entry.startswith(("owner excluded", "source excludes"))
              for word in re.split(r"[ ,]+", entry)} & set(FINISHES) - set(row["excluded"])
     held = set(row["has"]) - {"unknown"} - set(row["owner"])
     return (held - named if named else set()) | (held & set(row["excluded"]))
@@ -297,10 +299,7 @@ def deviations(model: dict) -> set[str]:
 
 # The baseline's known deviations, each with its open question; a new one fails the gate until a set profile,
 # an owner decision or a data correction explains it, and an explained one must leave this list (#1452).
-KNOWN_DEVIATIONS = {
-    # AS5D is a deck; is RR the printed rarity, and is the deck card non-holo only? (owner decision list, #1452)
-    "AS5D 118 Chinese (Traditional) (RR): non-holo",
-}
+KNOWN_DEVIATIONS: set[str] = set()  # AS5D 118 left on 2026-12-13: a deck card without rarity symbol, not RR
 PROFILE = {"expects": ["holo"], "excludes": ["non-holo"], "adjudicationId": "OAF-test"}
 
 
@@ -331,9 +330,12 @@ def check_paths(model: dict) -> None:
 
 def check_baseline(model: dict) -> None:
     """The catalogue run matches the known deviations; an owner finish decision settles one."""
-    decided = dict(model, decisions={**model["decisions"], ("as5d", "118", "T-Chinese"): {
-        "availableFinishes": ["non-holo"], "adjudicationId": "OAF-test"}})
-    assert not any(d.startswith("AS5D 118 Chinese (Traditional)") for d in deviations(decided))
+    holo = "30C EN 119 English (Common): holo"  # without its profile, the holo common deviates
+    bare = dict(model, profiles={k: v for k, v in model["profiles"].items() if k[0] != "LOCALSET:WEST:30C%20EN"})
+    assert holo in deviations(bare)
+    decided = dict(bare, decisions={**model["decisions"], ("30c en", "119", "English"): {
+        "availableFinishes": ["holo"], "adjudicationId": "OAF-test"}})
+    assert holo not in deviations(decided)
     # an owner exclusion the catalogue contradicts is a deviation, however the annotation reads
     excluded = dict(model, profiles={**model["profiles"], ("LOCALSET:KR:sv2a", "low"): {
         "expects": ["reverse-holo"], "excludes": ["non-holo", "holo"], "adjudicationId": "OAF-test"}})

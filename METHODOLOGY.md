@@ -59,7 +59,10 @@ implies a finish.
 
 ## How absence is handled
 
-No source settles an absence, at any tier. A source that fails to list a printing has a gap;
+No source settles an absence, at any tier. The one exception is a set rule a tier 1-2 source states
+outright for a whole product ("the deck's cards are all Non Holofoil"): a set finish profile may
+exclude that finish with the source and a retained capture (owner decision, 2026-12-13; DATA-GUIDE
+`finishProfiles`). A source that fails to list a printing has a gap;
 official sources confirm only what they name for the matching language and region. Blank cells,
 dashes, missing columns, empty parameters, zero-result searches, HTTP errors and catalogue omissions
 all stay unknown.
@@ -161,7 +164,8 @@ mostly in high-class and special sets. It ranks research; it confirms and refute
 edition of its set and of the related sets, what the pattern expects, what the catalogue records for
 the same rarity there and what it already holds, so a search starts from a target list. A set's
 finish profile (`finishProfiles`, DATA-GUIDE) adds what its catalogued cards show where the pattern is
-silent (30th Celebration commons are holo); only an owner adjudication excludes a finish. A
+silent (30th Celebration commons are holo); an owner adjudication or a stated, retained set rule
+excludes a finish (AS5D, a deck: all non-holo). A
 distribution variant (prerelease, league, blister) is listed apart, never as the set card. Cards of
 the same artwork in sets no relation reaches (a promo in one locality, a set card in another) follow
 as their own table. `expect.py --baseline`, a regen step for every change, data-only included, runs
