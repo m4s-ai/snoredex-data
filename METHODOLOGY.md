@@ -164,7 +164,8 @@ finish profile (`finishProfiles`, DATA-GUIDE) adds what its catalogued cards sho
 silent (30th Celebration commons are holo); only an owner adjudication excludes a finish. A
 distribution variant (prerelease, league, blister) is listed apart, never as the set card. Cards of
 the same artwork in sets no relation reaches (a promo in one locality, a set card in another) follow
-as their own table. Its selftest runs it over the whole catalogue: a catalogued finish that neither
+as their own table. `expect.py --baseline`, a regen step for every change, data-only included, runs
+it over the whole catalogue: a catalogued finish that neither
 the pattern nor a profile expects fails the gate until a profile, an owner decision or a correction
 explains it. Its output stays in the research notes; only evidence adds a printing.
 

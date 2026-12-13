@@ -371,9 +371,15 @@ def selftest() -> int:
     check_numbering(model)
     check_owner_decisions(model)
     check_paths(model)
+    print("expect selftest ok")
+    return 0
+
+
+def baseline() -> int:
+    """The catalogue run, a data check regen keeps for data-only changes too."""
+    model = load()
     check_baseline(model)
-    print(f"expect selftest ok; baseline: {len(queries(model))} catalogue queries, "
-          f"{len(KNOWN_DEVIATIONS)} known deviation(s)")
+    print(f"expect baseline ok: {len(queries(model))} catalogue queries, {len(KNOWN_DEVIATIONS)} known deviation(s)")
     return 0
 
 
@@ -386,9 +392,10 @@ def main() -> int:
     parser.add_argument("--date", help="release date (YYYY-MM-DD) for a set not in the catalogue")
     parser.add_argument("--locality", help="the queried set's locality (JP, KR, WEST ...) when its code is shared")
     parser.add_argument("--selftest", action="store_true")
+    parser.add_argument("--baseline", action="store_true", help="check the catalogue against the known deviations")
     args = parser.parse_args()
-    if args.selftest:
-        return selftest()
+    if args.selftest or args.baseline:
+        return selftest() if args.selftest else baseline()
     if not (args.set and args.number and args.rarity):
         parser.error("set, number and rarity are required")
     model = load()
