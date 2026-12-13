@@ -1,0 +1,73 @@
+{
+  "set": {
+    "id": "english/wizards-black-star-promos",
+    "name": "Wizards Black Star Promos",
+    "englishName": "Wizards Black Star Promos",
+    "code": "PR",
+    "printedCode": null,
+    "released": {
+      "date": "1999-07-01"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "english/wizards-black-star-promos",
+    "id": "16",
+    "name": "Computer Error",
+    "englishName": "Computer Error",
+    "number": {
+      "printed": "16",
+      "short": "16"
+    },
+    "rarity": "Promo",
+    "cardType": "trainer",
+    "language": "en",
+    "credit": "Sumiyoshi Kizuki",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "sumiyoshi-kizuki",
+        "name": "Sumiyoshi Kizuki"
+      }
+    ],
+    "released": {
+      "date": "2000-05",
+      "sort": "2000-05-31.11 english/wizards-black-star-promos 00015"
+    },
+    "description": {
+      "text": "The May 2000 Pokémon League promo, from the League's first year: the trainer Computer Error, Team Rocket's secret machine. It lets you draw up to 5 cards, then your opponent may draw up to 5, and your turn ends without an attack.\n\nSumiyoshi Kizuki's card first came in Japan with the January 1998 issue of CoroCoro Comic, out in December 1997, and was reprinted with the Pokémon Song Best Collection CD."
+    },
+    "picture": {
+      "front": {
+        "image": "e55ddc9b00067b5c1632cfdd3e2615aa",
+        "of": {
+          "$kind": "variant",
+          "set": "english/wizards-black-star-promos",
+          "card": "16",
+          "id": "plain"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "plain",
+        "name": "Standard",
+        "role": "standard",
+        "picture": {
+          "front": {
+            "image": "e55ddc9b00067b5c1632cfdd3e2615aa"
+          }
+        },
+        "distributions": [
+          {
+            "$kind": "distribution",
+            "id": "pokemon-league",
+            "name": "Pokémon League",
+            "category": "program"
+          }
+        ]
+      }
+    ],
+    "defaultVariant": "plain"
+  }
+}

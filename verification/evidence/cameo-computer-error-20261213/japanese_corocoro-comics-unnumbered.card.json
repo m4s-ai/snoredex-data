@@ -1,0 +1,112 @@
+{
+  "set": {
+    "id": "japanese/corocoro-comics",
+    "name": "CoroCoro Comics",
+    "englishName": "CoroCoro Comics",
+    "code": null,
+    "printedCode": null,
+    "released": {
+      "date": "1996-10-15"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "japanese/corocoro-comics",
+    "id": "computer-error",
+    "name": "Computer Error",
+    "englishName": "Computer Error",
+    "cardType": "trainer",
+    "language": "ja",
+    "credit": "Sumiyoshi Kizuki",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "sumiyoshi-kizuki",
+        "name": "Sumiyoshi Kizuki"
+      }
+    ],
+    "released": {
+      "date": "1997-12",
+      "sort": "1997-12-31.10 japanese/corocoro-comics 00028"
+    },
+    "description": {
+      "text": "Given with the January 1998 issue of CoroCoro Comic, out in December 1997, the same issue as Meowth. Sumiyoshi Kizuki's trainer is Team Rocket's secret machine, a computer gone haywire, with Team Rocket's R as its symbol: playing it ends your turn, and each player may draw up to five cards, you first.\n\nIt came again, unchanged, with the Pokémon Song Best Collection CD, and in the December 1998 Bessatsu CoroCoro Comic special issue's draw for 2,000 readers. At the Kamex Mega Battle tournaments of summer 1998, which banned Computer Search, every player was given a matte copy and had to add it to their deck; that copy is described on its own variant. Wizards of the Coast printed the card in English as Black Star promo 16."
+    },
+    "picture": {
+      "front": {
+        "image": "689c5003463c7fc9f1ca2388afdf584e",
+        "of": {
+          "$kind": "variant",
+          "set": "japanese/corocoro-comics",
+          "card": "computer-error",
+          "id": "non-holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "non-holo",
+        "name": "Standard",
+        "role": "standard",
+        "finish": "non_holo",
+        "tell": {
+          "text": "No foil anywhere on the card."
+        },
+        "picture": {
+          "front": {
+            "image": "689c5003463c7fc9f1ca2388afdf584e"
+          }
+        },
+        "distributions": [
+          {
+            "$kind": "distribution",
+            "id": "kamex-mega-battle",
+            "name": "Kamex Mega Battle",
+            "category": "event"
+          }
+        ],
+        "description": {
+          "text": "The matte print given to every player at the Kamex Mega Battle regional tournaments in July and August 1998. Computer Search was banned there, and each player had to add this Computer Error to their deck, playing 61 cards instead of 60. It differs from the glossy print (from the January 1998 CoroCoro Comic, and later the Song Best CD) in its matte surface and the white rather than red drop shadow on the Team Rocket \"R\". From the size of the tournaments, Pokumon estimates about 896 copies."
+        }
+      },
+      {
+        "id": "glossy",
+        "name": "Glossy",
+        "role": "special",
+        "finish": "glossy",
+        "differsFromStandard": {
+          "finish": "glossy"
+        },
+        "tell": {
+          "text": "No foil, but a glossy coat that looks a little shiny when held to the light."
+        },
+        "picture": {
+          "front": {
+            "image": "483cc6d77e4db2ab4ff1ef7946712aae"
+          }
+        },
+        "distributions": [
+          {
+            "$kind": "distribution",
+            "id": "corocoro-comic",
+            "name": "CoroCoro Comic",
+            "category": "publication_promotion"
+          },
+          {
+            "$kind": "distribution",
+            "id": "bessatsu-corocoro-comic",
+            "name": "Bessatsu CoroCoro Comic",
+            "category": "publication_promotion"
+          },
+          {
+            "$kind": "distribution",
+            "id": "pokemon-song-best-collection-cd",
+            "name": "Pokémon Song Best Collection CD",
+            "category": "product_promotion"
+          }
+        ]
+      }
+    ],
+    "defaultVariant": "non-holo"
+  }
+}

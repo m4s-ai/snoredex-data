@@ -1,0 +1,36 @@
+{
+  "reviewedAt": "2026-12-13",
+  "reason": "Review of PR #1505: two finishes left pending although their sources settle them.",
+  "decisions": [
+    {
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:WP:16/WP:base",
+      "finish": "non-holo",
+      "source": {
+        "providerId": "tcgdex",
+        "url": "https://api.tcgdex.net/v2/en/cards/basep-16",
+        "sha256": "9b4b95d0fc54f6ca49dbd28ba91a0bb43510958467fcb00bc582048dec06764e",
+        "retained": "verification/evidence/cameo-computer-error-20261213/tcgdex-en-basep-16.json",
+        "field": "variants",
+        "value": {
+          "firstEdition": false,
+          "holo": false,
+          "normal": true,
+          "reverse": false,
+          "wPromo": false
+        }
+      },
+      "note": "Wizards Black Star Promo 16 is English-only, so TCGdex's language-independent variants describe this printing: normal only, no holo or reverse."
+    },
+    {
+      "physicalPrintingId": "PHYSICAL:source-first:JP:UNP:unnumbered-computer-error:glossy",
+      "finish": "non-holo",
+      "source": {
+        "providerId": "cardcorpus",
+        "retained": "verification/evidence/cameo-computer-error-20261213/japanese_corocoro-comics-unnumbered.card.json",
+        "field": "cards[].variants[id=glossy].tell.text",
+        "value": "No foil, but a glossy coat that looks a little shiny when held to the light."
+      },
+      "note": "Glossy is a surface coating, not a foil: with no foil the printing is non-holo in the finish vocabulary; the variant suffix keeps it apart from the matte print."
+    }
+  ]
+}
