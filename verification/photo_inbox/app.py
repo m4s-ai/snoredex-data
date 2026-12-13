@@ -573,14 +573,14 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
     root = private_directory(directory)
     (root / posting.POSTS).mkdir(mode=0o700, exist_ok=True)
     queue = threading.Lock()  # the scheduler and the order routes never change an order at once
-    if uploader and schedule:
-        posting.run_scheduler(root, uploader, queue, assignments=catalogue and catalogue.assignments)
     trash = root / TRASH
     trash.mkdir(mode=0o700, exist_ok=True)
     drafts = root / DRAFTS
     drafts.mkdir(mode=0o700, exist_ok=True)
     catalogue = Catalogue(repo, **({"fetch": fetch} if fetch else {})) if repo else None
     empty_trash(trash, catalogue)
+    if uploader and schedule:  # after the catalogue: the queue checks each order against it
+        posting.run_scheduler(root, uploader, queue, assignments=catalogue and catalogue.assignments)
     # catalogue thumbnails come from the published site; the page loads nothing else from outside
     image_origin = "/".join(catalogue.base.split("/")[:3]) if catalogue else ""
     code = code_version()  # a later pull into the checkout does not change the code already imported

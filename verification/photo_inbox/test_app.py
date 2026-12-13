@@ -1781,6 +1781,8 @@ def main():
             files[-1].write_bytes(body)
         browser_checks(root, files, repo, command, Path(temp))
         posting_checks(root, repo, temp, command)
+        with TemporaryDirectory() as started:  # the service as deployed: uploader and its queue thread
+            create_app(Path(started) / "data", repo, published, uploader=FakeUploader())
         queue_checks(temp)
         batch_retry_endpoint(temp)
         runs_checks(temp)
