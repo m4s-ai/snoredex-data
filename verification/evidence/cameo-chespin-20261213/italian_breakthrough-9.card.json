@@ -1,0 +1,100 @@
+{
+  "set": {
+    "id": "italian/breakthrough",
+    "name": "Turboblitz",
+    "englishName": "BREAKthrough",
+    "code": "BKT",
+    "printedCode": null,
+    "released": {
+      "date": "2015-11-04"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "italian/breakthrough",
+    "id": "9",
+    "name": "Chespin",
+    "englishName": "Chespin",
+    "number": {
+      "printed": "9/162",
+      "short": "9"
+    },
+    "rarity": "Common",
+    "cardType": "pokemon",
+    "language": "it",
+    "credit": "Kouki Saitou",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "kouki-saitou",
+        "name": "Kouki Saitou"
+      }
+    ],
+    "released": {
+      "date": "2015-11-04",
+      "sort": "2015-11-04.00 italian/breakthrough 00008"
+    },
+    "species": [
+      {
+        "$kind": "species",
+        "id": 650,
+        "name": "Chespin"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "116b05121a429c1e9a8e811c9d215a4c",
+        "of": {
+          "$kind": "variant",
+          "set": "italian/breakthrough",
+          "card": "9",
+          "id": "non-holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "non-holo",
+        "name": "Standard",
+        "role": "standard",
+        "finish": "non_holo",
+        "tell": {
+          "text": "No foil anywhere on the card."
+        },
+        "picture": {
+          "front": {
+            "image": "116b05121a429c1e9a8e811c9d215a4c"
+          }
+        }
+      },
+      {
+        "id": "reverse-holo",
+        "name": "Reverse holo",
+        "role": "parallel",
+        "finish": "reverse_holo",
+        "differsFromStandard": {
+          "finish": "reverse_holo"
+        },
+        "tell": {
+          "text": "Everything but the picture shines."
+        },
+        "picture": {
+          "front": {
+            "image": "116b05121a429c1e9a8e811c9d215a4c",
+            "of": {
+              "$kind": "variant",
+              "set": "italian/breakthrough",
+              "card": "9",
+              "id": "non-holo"
+            }
+          }
+        }
+      }
+    ],
+    "defaultVariant": "non-holo",
+    "painting": {
+      "$kind": "painting",
+      "id": "chespin-a669"
+    }
+  }
+}
