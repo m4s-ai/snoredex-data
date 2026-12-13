@@ -1,0 +1,60 @@
+{
+  "set": {
+    "id": "japanese/miscellaneous-promos",
+    "name": "Miscellaneous Promos",
+    "englishName": "Miscellaneous Promos",
+    "code": "MP",
+    "printedCode": null,
+    "released": {
+      "date": "1996-10-15"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "japanese/miscellaneous-promos",
+    "id": "new-century-present",
+    "name": "New Century Present",
+    "englishName": "New Century Present",
+    "cardType": "trainer",
+    "language": "ja",
+    "credit": "Sumiyoshi Kizuki",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "sumiyoshi-kizuki",
+        "name": "Sumiyoshi Kizuki"
+      }
+    ],
+    "released": {
+      "date": "2000",
+      "sort": "2000-12-31.20 japanese/miscellaneous-promos 00091"
+    },
+    "description": {
+      "text": "The Pokémon Card Fan Club sent its members jumbo postcards styled as Trainer cards, with the Trainers magazine logo where an expansion symbol would be. Members earned GET points by entering official events and writing in to the magazine, and traded them for exclusive cards and goods. This New Century Present is a New Year postcard, marked お正月スペシャルポストカード, whose name welcomes the new century. Receiving it added 200 GET points.\n\nSumiyoshi Kizuki drew Celebi."
+    },
+    "picture": {
+      "front": {
+        "image": "bf5d352e00a7881c6a41f6f413182966",
+        "of": {
+          "$kind": "variant",
+          "set": "japanese/miscellaneous-promos",
+          "card": "new-century-present",
+          "id": "plain"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "plain",
+        "name": "Standard",
+        "role": "standard",
+        "picture": {
+          "front": {
+            "image": "bf5d352e00a7881c6a41f6f413182966"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "plain"
+  }
+}
