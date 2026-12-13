@@ -389,6 +389,23 @@ tr.yearsep td {
   color: var(--confirmed); font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
 .matrix-gap { color: var(--muted); }
 .matrix-legend { color: var(--muted); font-size: 13px; }
+@media screen and (max-width: 720px) {
+  .matrix-wrap {
+    --matrix-card-width: min(40vw, 14rem);
+    scroll-padding-inline-start: calc(var(--matrix-card-width) + 16px);
+  }
+  .matrix th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    background: var(--panel);
+    box-shadow: inset -1px 0 var(--line);
+  }
+  /* The pinned corner sits above the other sticky headers (z-index: 2). */
+  .matrix thead th:first-child { z-index: 3; }
+  .matrix th[scope="row"] { white-space: normal; }
+  .matrix-card-title { display: block; width: var(--matrix-card-width); overflow-wrap: anywhere; }
+  .matrix th[scope="row"] small { display: block; margin-left: 0; overflow-wrap: anywhere; }
+}
 @media (max-width: 640px) { .binder-spread { grid-template-columns: 1fr; } }
 
 /* Columns the reader switched off in the Columns menu. The phone card layout picks its own cells. */

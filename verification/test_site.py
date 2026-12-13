@@ -806,6 +806,41 @@ def check_wanted_list(browser, origin):
     page.close()
 
 
+
+def check_phone_matrix(page, url):
+    page.goto(url + "?view=matrix#collection")
+    matrix = page.get_by_role("region", name="Language matrix")
+    matrix.wait_for()
+    for width in (320, 390):
+        page.set_viewport_size({"width": width, "height": 844})
+        layout = matrix.evaluate("""scroller => {
+          scroller.scrollIntoView({block: "start"});
+          scroller.scrollLeft = 0;
+          const { left } = scroller.getBoundingClientRect();
+          const right = left + scroller.clientLeft + scroller.clientWidth;
+          const [identity, ...values] = scroller.querySelector('tbody tr').cells;
+          const initial = identity.getBoundingClientRect();
+          const visible = values.filter(cell => cell.getBoundingClientRect().right <= right + 1).length;
+          scroller.scrollLeft = scroller.scrollWidth;
+          const pinned = identity.getBoundingClientRect().left;
+          const scrolled = scroller.scrollLeft > 0;
+          const header = scroller.querySelector('thead th');
+          const corner = header.getBoundingClientRect();
+          const onTop = document.elementFromPoint(corner.right - 4, corner.top + corner.height / 2) === header;
+          scroller.scrollLeft = 0;
+          return { visible, scrolled, pinned: Math.abs(pinned - initial.left) <= 1, onTop };
+        }""")
+        check(f"matrix keeps the card and at least two languages in view at {width}px",
+              layout["visible"] >= 2 and layout["scrolled"] and layout["pinned"], str(layout))
+        check(f"the pinned matrix header covers scrolling language headers at {width}px",
+              layout["onTop"], str(layout))
+    matrix.focus()
+    page.keyboard.press("Tab")
+    check("matrix language headers have full names and counts can receive keyboard focus",
+          matrix.get_by_role("columnheader", name="Japanese", exact=True).count() == 1
+          and matrix.locator(".matrix-hit:focus").count() == 1)
+
+
 def main() -> int:
     try:
         from playwright.sync_api import sync_playwright
@@ -934,6 +969,7 @@ def main() -> int:
               [c for c in code_order if c in header] == header and "view=" not in views.url
               and len(listed) == hit_count and set(listed) == {hit_language}, f"{header} {listed} {views.url[-80:]}")
         # Codex finding on #1309: other active filters stay; LC 64/110 EN non-holo counts 1, not 2.
+        check_phone_matrix(views, base)
         views.goto(base + "?setCode=LC&finish=non-holo&view=matrix")
         views.wait_for_selector(".matrix-hit")
         kept_hit = views.locator('.matrix-hit[data-language="English"]').first
@@ -943,6 +979,7 @@ def main() -> int:
         kept_rows = views.locator("#rows tr:not(.yearsep) .col-language").count()
         check("a matrix drill-down keeps the other active filters",
               kept_rows == kept_count == 1 and "finish=non-holo" in views.url, f"{kept_rows} vs {kept_count}")
+        views.set_viewport_size({"width": 1440, "height": 900})
         views.goto(base + "?view=binder")
         views.wait_for_selector(".binder-page")
         views.click('button[data-preset="4"]')
