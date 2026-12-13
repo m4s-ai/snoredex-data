@@ -13,7 +13,7 @@ from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from yourls_cards import LEGACY_BASE_URL, ROOT, SHORT_BASE, UnexpectedStatus, batch_plans, card_plan, main, provision, provision_result, run_batch, verify_public_page, verify_redirect
+from yourls_cards import LEGACY_BASE_URLS, ROOT, SHORT_BASE, UnexpectedStatus, batch_plans, card_plan, main, provision, provision_result, run_batch, verify_public_page, verify_redirect
 
 POKE = "item-b26a638d-ed89-538b-ab49-a5c879572f60"
 MASTER = "item-a2f8335e-94ff-54d2-8b10-5bdf55349451"
@@ -184,14 +184,19 @@ class YourlsTests(unittest.TestCase):
             self.assertEqual(opener.return_value.open.call_args.args[0].get_method(), "GET")
 
 
-    def test_alias_on_the_former_github_io_base_is_still_the_card(self):
-        legacy = LEGACY_BASE_URL + "cards/" + self.plan["itemId"] + "/"
+    def test_alias_on_a_former_base_is_still_the_card(self):
+        for base in LEGACY_BASE_URLS:  # github.io before #701, snoredex.app before www (2026-12-13)
+            with self.subTest(base=base):
+                self.check_former_base(base)
+
+    def check_former_base(self, base):
+        legacy = base + "cards/" + self.plan["itemId"] + "/"
         headers = Message()
         headers["Location"] = legacy
         with patch("yourls_cards.build_opener") as opener:
             opener.return_value.open.side_effect = HTTPError(SHORT_BASE, 302, "Found", headers, BytesIO())
             self.assertEqual(verify_redirect(self.plan), 302)
-        headers.replace_header("Location", LEGACY_BASE_URL + "cards/item-other/")
+        headers.replace_header("Location", base + "cards/item-other/")
         with patch("yourls_cards.build_opener") as opener:
             opener.return_value.open.side_effect = HTTPError(SHORT_BASE, 302, "Found", headers, BytesIO())
             with self.assertRaisesRegex(ValueError, "verified card"):
