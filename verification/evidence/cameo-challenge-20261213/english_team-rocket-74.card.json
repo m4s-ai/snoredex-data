@@ -1,0 +1,110 @@
+{
+  "set": {
+    "id": "english/team-rocket",
+    "name": "Team Rocket",
+    "englishName": "Team Rocket",
+    "code": "TR",
+    "printedCode": null,
+    "released": {
+      "date": "2000-04-24"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "english/team-rocket",
+    "id": "74",
+    "name": "Challenge!",
+    "englishName": "Challenge!",
+    "number": {
+      "printed": "74/82",
+      "short": "74"
+    },
+    "rarity": "Uncommon",
+    "cardType": "trainer",
+    "language": "en",
+    "credit": "Kagemaru Himeno",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "kagemaru-himeno",
+        "name": "Kagemaru Himeno"
+      }
+    ],
+    "released": {
+      "date": "2000-04-24",
+      "sort": "2000-04-24.00 english/team-rocket 00073"
+    },
+    "picture": {
+      "front": {
+        "image": "55d91925fd5dc0509df6ed322a873cfd",
+        "of": {
+          "$kind": "variant",
+          "set": "english/team-rocket",
+          "card": "74",
+          "id": "unlimited-non-holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "unlimited-non-holo",
+        "name": "Unlimited",
+        "role": "standard",
+        "finish": "non_holo",
+        "edition": "unlimited",
+        "printRun": "unlimited",
+        "tell": {
+          "text": "No 1st Edition symbol"
+        },
+        "picture": {
+          "front": {
+            "image": "55d91925fd5dc0509df6ed322a873cfd"
+          }
+        }
+      },
+      {
+        "id": "first-edition-non-holo",
+        "name": "1st Edition",
+        "role": "print_run",
+        "finish": "non_holo",
+        "edition": "first_edition",
+        "editionMark": "first_edition",
+        "printRun": "first_edition",
+        "differsFromStandard": {
+          "edition": "first_edition"
+        },
+        "tell": {
+          "text": "A 1st Edition symbol below the picture, on the left"
+        },
+        "picture": {
+          "front": {
+            "image": "d00bc9cb3a59afc5a195f08cc64dce39"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "unlimited-non-holo",
+    "printRuns": [
+      {
+        "$kind": "variant",
+        "set": "english/team-rocket",
+        "card": "74",
+        "id": "first-edition-non-holo"
+      },
+      {
+        "$kind": "variant",
+        "set": "english/team-rocket",
+        "card": "74",
+        "id": "unlimited-non-holo"
+      }
+    ],
+    "painting": {
+      "$kind": "painting",
+      "id": "challenge-ir4w"
+    },
+    "play": {
+      "$kind": "play",
+      "id": "challenge-2460"
+    }
+  }
+}

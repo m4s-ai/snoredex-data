@@ -1,0 +1,112 @@
+{
+  "set": {
+    "id": "german/team-rocket",
+    "name": "Team Rocket",
+    "englishName": "Team Rocket",
+    "code": "TR",
+    "printedCode": null,
+    "released": {
+      "date": "2000-12"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "german/team-rocket",
+    "id": "79",
+    "name": "Schlaf!",
+    "englishName": "Sleep!",
+    "number": {
+      "printed": "79/82",
+      "short": "79"
+    },
+    "rarity": "Common",
+    "cardType": "trainer",
+    "language": "de",
+    "credit": "Sumiyoshi Kizuki",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "sumiyoshi-kizuki",
+        "name": "Sumiyoshi Kizuki"
+      }
+    ],
+    "released": {
+      "date": "2000-12",
+      "sort": "2000-12-31.11 german/team-rocket 00078"
+    },
+    "picture": {
+      "front": {
+        "image": "106ba9dded251e15b6a6a83303251a63",
+        "of": {
+          "$kind": "variant",
+          "set": "german/team-rocket",
+          "card": "79",
+          "id": "first-edition-non-holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "unlimited-non-holo",
+        "name": "Unlimited",
+        "role": "standard",
+        "finish": "non_holo",
+        "edition": "unlimited",
+        "printRun": "unlimited",
+        "tell": {
+          "text": "No 1st Edition symbol: a later print run."
+        },
+        "picture": {
+          "front": {
+            "image": "106ba9dded251e15b6a6a83303251a63",
+            "of": {
+              "$kind": "variant",
+              "set": "german/team-rocket",
+              "card": "79",
+              "id": "first-edition-non-holo"
+            }
+          }
+        }
+      },
+      {
+        "id": "first-edition-non-holo",
+        "name": "1st Edition",
+        "role": "print_run",
+        "finish": "non_holo",
+        "edition": "first_edition",
+        "editionMark": "first_edition",
+        "printRun": "first_edition",
+        "differsFromStandard": {
+          "edition": "first_edition"
+        },
+        "tell": {
+          "text": "A 1st Edition symbol, usually on the other side of the card from the set symbol (beside it on early Japanese 1st Editions)."
+        },
+        "picture": {
+          "front": {
+            "image": "106ba9dded251e15b6a6a83303251a63"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "unlimited-non-holo",
+    "printRuns": [
+      {
+        "$kind": "variant",
+        "set": "german/team-rocket",
+        "card": "79",
+        "id": "first-edition-non-holo"
+      },
+      {
+        "$kind": "variant",
+        "set": "german/team-rocket",
+        "card": "79",
+        "id": "unlimited-non-holo"
+      }
+    ],
+    "painting": {
+      "$kind": "painting",
+      "id": "sleep-4tbn"
+    }
+  }
+}

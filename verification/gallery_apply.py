@@ -30,6 +30,8 @@ def normalized_number(number, set_code):
 
 
 def same_number(row, item):
+    if item["collectorNumber"] is None:  # an unnumbered card: its source says so instead of naming a number
+        return row["number"] == "unnumbered" and item["collectorNumberDenominator"] is None
     number, _, denominator = row["number"].partition("/")
     return (item["collectorNumber"].lstrip("0") == normalized_number(number, row["setCode"]) and
             item["collectorNumberDenominator"] == (denominator or None))

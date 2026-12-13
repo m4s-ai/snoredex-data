@@ -1,0 +1,91 @@
+{
+  "set": {
+    "id": "english/legendary-collection",
+    "name": "Legendary Collection",
+    "englishName": "Legendary Collection",
+    "code": "LC",
+    "printedCode": null,
+    "released": {
+      "date": "2002-05-24"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "english/legendary-collection",
+    "id": "106",
+    "name": "Challenge!",
+    "englishName": "Challenge!",
+    "number": {
+      "printed": "106/110",
+      "short": "106"
+    },
+    "rarity": "Uncommon",
+    "cardType": "trainer",
+    "language": "en",
+    "credit": "Kagemaru Himeno",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "kagemaru-himeno",
+        "name": "Kagemaru Himeno"
+      }
+    ],
+    "released": {
+      "date": "2002-05-24",
+      "sort": "2002-05-24.00 english/legendary-collection 00105"
+    },
+    "picture": {
+      "front": {
+        "image": "93891260058ced6b0d7e34196e56c26c",
+        "of": {
+          "$kind": "variant",
+          "set": "english/legendary-collection",
+          "card": "106",
+          "id": "non-holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "non-holo",
+        "name": "Standard",
+        "role": "standard",
+        "finish": "non_holo",
+        "tell": {
+          "text": "No foil anywhere on the card."
+        },
+        "picture": {
+          "front": {
+            "image": "93891260058ced6b0d7e34196e56c26c"
+          }
+        }
+      },
+      {
+        "id": "reverse-holo",
+        "name": "Reverse holo",
+        "role": "parallel",
+        "finish": "reverse_holo",
+        "differsFromStandard": {
+          "finish": "reverse_holo"
+        },
+        "tell": {
+          "text": "Everything but the picture shines."
+        },
+        "picture": {
+          "front": {
+            "image": "106fd84e8fcd9eadadb37f37ad918422"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "non-holo",
+    "painting": {
+      "$kind": "painting",
+      "id": "challenge-ir4w"
+    },
+    "play": {
+      "$kind": "play",
+      "id": "challenge-2460"
+    }
+  }
+}

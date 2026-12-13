@@ -109,6 +109,15 @@ class GalleryWorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "conflicts"):
             merge_asset(assets, dict(prior, sha256="Different bytes"))
 
+    def test_unnumbered_printing_needs_an_unnumbered_source(self):
+        item = {"setEditionId": "EDITION:JP:Japanese:PRG", "collectorNumber": None,
+                "collectorNumberDenominator": None}
+        row = {"scope": "representative", "setEditionId": item["setEditionId"], "setCode": "PRG",
+               "number": "unnumbered", "language": "Japanese"}
+        validate_targets(row, ["a"], {"a": {}}, {"a": item})
+        with self.assertRaisesRegex(ValueError, "Printed number mismatch"):
+            validate_targets(dict(row, number="74"), ["a"], {"a": {}}, {"a": item})
+
     def test_swsh_printed_number_matches_canonical_specimen(self):
         item = {"setEditionId": "EDITION:WEST:English:SWSH", "collectorNumber": "068",
                 "collectorNumberDenominator": None}

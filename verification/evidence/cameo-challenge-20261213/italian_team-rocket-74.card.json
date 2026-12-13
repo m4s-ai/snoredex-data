@@ -1,0 +1,106 @@
+{
+  "set": {
+    "id": "italian/team-rocket",
+    "name": "Team Rocket",
+    "englishName": "Team Rocket",
+    "code": "TR",
+    "printedCode": null,
+    "released": {
+      "date": "2001-02"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "italian/team-rocket",
+    "id": "74",
+    "name": "Sfida!",
+    "englishName": "Challenge!",
+    "number": {
+      "printed": "74/82",
+      "short": "74"
+    },
+    "rarity": "Uncommon",
+    "cardType": "trainer",
+    "language": "it",
+    "credit": "Kagemaru Himeno",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "kagemaru-himeno",
+        "name": "Kagemaru Himeno"
+      }
+    ],
+    "released": {
+      "date": "2001-02",
+      "sort": "2001-02-31.11 italian/team-rocket 00073"
+    },
+    "picture": {
+      "front": {
+        "image": "1907f3574842eed477c08bec0e61af30",
+        "of": {
+          "$kind": "variant",
+          "set": "italian/team-rocket",
+          "card": "74",
+          "id": "unlimited-non-holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "unlimited-non-holo",
+        "name": "Unlimited",
+        "role": "standard",
+        "finish": "non_holo",
+        "edition": "unlimited",
+        "printRun": "unlimited",
+        "tell": {
+          "text": "No 1st Edition symbol: a later print run."
+        },
+        "picture": {
+          "front": {
+            "image": "1907f3574842eed477c08bec0e61af30"
+          }
+        }
+      },
+      {
+        "id": "first-edition-non-holo",
+        "name": "1st Edition",
+        "role": "print_run",
+        "finish": "non_holo",
+        "edition": "first_edition",
+        "editionMark": "first_edition",
+        "printRun": "first_edition",
+        "differsFromStandard": {
+          "edition": "first_edition"
+        },
+        "tell": {
+          "text": "A 1st Edition symbol, usually on the other side of the card from the set symbol (beside it on early Japanese 1st Editions)."
+        },
+        "picture": {
+          "front": {
+            "image": "3f3a58cdc6e573592a1883a292e4ee55"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "unlimited-non-holo",
+    "printRuns": [
+      {
+        "$kind": "variant",
+        "set": "italian/team-rocket",
+        "card": "74",
+        "id": "first-edition-non-holo"
+      },
+      {
+        "$kind": "variant",
+        "set": "italian/team-rocket",
+        "card": "74",
+        "id": "unlimited-non-holo"
+      }
+    ],
+    "painting": {
+      "$kind": "painting",
+      "id": "challenge-ir4w"
+    }
+  }
+}

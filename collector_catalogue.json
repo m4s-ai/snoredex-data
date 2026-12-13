@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-12-11",
-    "catalogueFingerprint": "sha256:176c2534d6c4adda5850c37682645889fff1bcb3d6a8e1d681241bc802710e3b",
+    "catalogueFingerprint": "sha256:1a9e63a898717223ae347a35066244ebceed9967f259d334d74975ed9f247ec3",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://www.snoredex.app/",
     "scope": {
@@ -2203,6 +2203,26 @@
         "LOCALIZATION:JP:ja"
       ],
       "sortKey": "JP|pju|pokémon jungle|LOCALSET:JP:PJU"
+    },
+    {
+      "localSetId": "LOCALSET:JP:PRG",
+      "locality": "JP",
+      "localSetCode": "PRG",
+      "localSetName": "Rocket Gang",
+      "productKind": "physical-card-set-or-product",
+      "identityState": "identified",
+      "sourceRefs": [
+        "SET-SRC-CC-JP-PRG"
+      ],
+      "baseSetCode": null,
+      "cardmarketSetCodes": [],
+      "cardmarketVariantPrefix": null,
+      "variantOfLocalSetId": null,
+      "availabilityGroupId": "LOCALSET:JP:PRG",
+      "knownLocalizationIds": [
+        "LOCALIZATION:JP:ja"
+      ],
+      "sortKey": "JP|prg|rocket gang|LOCALSET:JP:PRG"
     },
     {
       "localSetId": "LOCALSET:JP:Pt2",
@@ -7315,6 +7335,29 @@
       "sortKey": "WEST|trr|ex team rocket returns|LOCALSET:WEST:TRR"
     },
     {
+      "localSetId": "LOCALSET:WEST:TR",
+      "locality": "WEST",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "productKind": "physical-card-set-or-product",
+      "identityState": "identified",
+      "sourceRefs": [
+        "SET-SRC-CC-WEST-TR"
+      ],
+      "baseSetCode": null,
+      "cardmarketSetCodes": [],
+      "cardmarketVariantPrefix": null,
+      "variantOfLocalSetId": null,
+      "availabilityGroupId": "LOCALSET:WEST:TR",
+      "knownLocalizationIds": [
+        "LOCALIZATION:WEST:de",
+        "LOCALIZATION:WEST:en",
+        "LOCALIZATION:WEST:fr",
+        "LOCALIZATION:WEST:it"
+      ],
+      "sortKey": "WEST|tr|team rocket|LOCALSET:WEST:TR"
+    },
+    {
       "localSetId": "LOCALSET:WEST:TWM",
       "locality": "WEST",
       "localSetCode": "TWM",
@@ -7494,6 +7537,28 @@
       "sortKey": "1997-03-05|JP|pju|EDITION:JP:Japanese:PJU"
     },
     {
+      "setEditionId": "EDITION:JP:Japanese:PRG",
+      "localSetId": "LOCALSET:JP:PRG",
+      "localizationId": "LOCALIZATION:JP:ja",
+      "localSetCode": "PRG",
+      "localSetName": "Rocket Gang",
+      "identityState": "identified",
+      "releaseDate": "1997-11-21",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:JP:PRG:Japanese:launch-1997-11-21",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/rocket-gang.json",
+        "sourceRef": "verification/evidence/cameo-challenge-20261213/japanese_rocket-gang.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "1997-11-21|JP|prg|EDITION:JP:Japanese:PRG"
+    },
+    {
       "setEditionId": "EDITION:JP:Japanese:EXS",
       "localSetId": "LOCALSET:JP:EXS",
       "localizationId": "LOCALIZATION:JP:ja",
@@ -7626,6 +7691,28 @@
       "sortKey": "2000-02-24|WEST|b000000000002|EDITION:WEST:English:B2"
     },
     {
+      "setEditionId": "EDITION:WEST:English:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "localizationId": "LOCALIZATION:WEST:en",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "identityState": "identified",
+      "releaseDate": "2000-04-24",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:WEST:TR:English:launch-2000-04-24",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/team-rocket.json",
+        "sourceRef": "verification/evidence/cameo-challenge-20261213/english_team-rocket.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "2000-04-24|WEST|tr|EDITION:WEST:English:TR"
+    },
+    {
       "setEditionId": "EDITION:WEST:French:JU",
       "localSetId": "LOCALSET:WEST:JU",
       "localizationId": "LOCALIZATION:WEST:fr",
@@ -7714,6 +7801,28 @@
       "sortKey": "2000-08-14|WEST|gh|EDITION:WEST:English:GH"
     },
     {
+      "setEditionId": "EDITION:WEST:German:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "localizationId": "LOCALIZATION:WEST:de",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "identityState": "identified",
+      "releaseDate": "2000-12-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:WEST:TR:German:launch-2000-12-01",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/team-rocket.json",
+        "sourceRef": "verification/evidence/cameo-challenge-20261213/german_team-rocket.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "2000-12-01|WEST|tr|EDITION:WEST:German:TR"
+    },
+    {
       "setEditionId": "EDITION:WEST:Spanish:JU",
       "localSetId": "LOCALSET:WEST:JU",
       "localizationId": "LOCALIZATION:WEST:es-ES",
@@ -7734,6 +7843,50 @@
         "checkedAt": "2026-11-16"
       },
       "sortKey": "2000|WEST|ju|EDITION:WEST:Spanish:JU"
+    },
+    {
+      "setEditionId": "EDITION:WEST:Italian:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "localizationId": "LOCALIZATION:WEST:it",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "identityState": "identified",
+      "releaseDate": "2001-02-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:WEST:TR:Italian:launch-2001-02-01",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/team-rocket.json",
+        "sourceRef": "verification/evidence/cameo-challenge-20261213/italian_team-rocket.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "2001-02-01|WEST|tr|EDITION:WEST:Italian:TR"
+    },
+    {
+      "setEditionId": "EDITION:WEST:French:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "localizationId": "LOCALIZATION:WEST:fr",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "identityState": "identified",
+      "releaseDate": "2001-03-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:WEST:TR:French:launch-2001-03-01",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/team-rocket.json",
+        "sourceRef": "verification/evidence/cameo-challenge-20261213/french_team-rocket.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "2001-03-01|WEST|tr|EDITION:WEST:French:TR"
     },
     {
       "setEditionId": "EDITION:WEST:English:LC",
@@ -18971,6 +19124,11 @@
   ],
   "works": [
     {
+      "workId": "WORK:Challenge",
+      "cardKey": "Challenge",
+      "displayName": "Challenge!"
+    },
+    {
       "workId": "WORK:Chansey-Lucky-Attachment-Boundless-Power",
       "cardKey": "Chansey-Lucky-Attachment-Boundless-Power",
       "displayName": "Chansey"
@@ -19039,6 +19197,11 @@
       "workId": "WORK:Rockets-Snorlax-ex-Dark-Healer-Poison-Claws-Collapse",
       "cardKey": "Rockets-Snorlax-ex-Dark-Healer-Poison-Claws-Collapse",
       "displayName": "Rocket's Snorlax ex"
+    },
+    {
+      "workId": "WORK:Sleep",
+      "cardKey": "Sleep",
+      "displayName": "Sleep!"
     },
     {
       "workId": "WORK:Slurpuff-Tackle-Magical-Shot",
@@ -19233,6 +19396,10 @@
   ],
   "artworks": [
     {
+      "artworkGroup": "challenge-snorlax",
+      "cameo": true
+    },
+    {
       "artworkGroup": "chansey-pokemon-center-snorlax",
       "cameo": true
     },
@@ -19299,6 +19466,10 @@
     {
       "artworkGroup": "rockets-snorlax-ex",
       "cameo": false
+    },
+    {
+      "artworkGroup": "sleep-snorlax",
+      "cameo": true
     },
     {
       "artworkGroup": "slurpuff-snorlax-cookie",
@@ -22559,6 +22730,130 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+PJU+%E2%80%94+Pok%C3%A9mon+Jungle+unknown+%28verified-printing%29&row-id=item-e6ea142a-6734-502c-8e69-e48935fdbc67&card-name=Snorlax&set-code=PJU+%E2%80%94+Pok%C3%A9mon+Jungle&card-number=unknown&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+cosmos+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-9d61ad11-d98a-4f20-ae86-fd4a3b807abe",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Challenge",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:JP:Japanese:PRG",
+      "localSetId": "LOCALSET:JP:PRG",
+      "cardReleaseId": "RELEASE:JP:Japanese:PRG:unnumbered:Challenge",
+      "artworkGroup": "challenge-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:JP:PRG:unnumbered-challenge:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:JP:PRG:unnumbered-challenge:base"
+      ],
+      "localizationId": "LOCALIZATION:JP:ja",
+      "cardName": "Challenge!",
+      "localCardName": "たたきつけろ！挑戦状",
+      "localSetCode": "PRG",
+      "localSetName": "Rocket Gang",
+      "collectorNumber": null,
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-76cc7006-48d4-492a-8a21-06a840010a58",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-challenge:JP:PRG:unnumbered-challenge:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "1997-11-21",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "1997-11-21|LOCALIZATION:JP:ja|prg||claim:CLAIM:source-first:JP:PRG:unnumbered-challenge:base",
+      "imageAssetId": "asset-0a837051-1778-54c8-8e09-47d46deb017d",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/31932097b780f0a7a19d0f715ee016fd.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/rocket-gang.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/31932097b780f0a7a19d0f715ee016fd.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/rocket-gang.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Challenge%21+%E2%80%94+PRG+%E2%80%94+Rocket+Gang+unknown+%28verified-printing%29&row-id=item-9d61ad11-d98a-4f20-ae86-fd4a3b807abe&card-name=Challenge%21&set-code=PRG+%E2%80%94+Rocket+Gang&card-number=unknown&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-8bac4e1a-4f13-4914-a587-f70c02e69023",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Sleep",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:JP:Japanese:PRG",
+      "localSetId": "LOCALSET:JP:PRG",
+      "cardReleaseId": "RELEASE:JP:Japanese:PRG:unnumbered:Sleep",
+      "artworkGroup": "sleep-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:JP:PRG:unnumbered-sleep:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:JP:PRG:unnumbered-sleep:base"
+      ],
+      "localizationId": "LOCALIZATION:JP:ja",
+      "cardName": "Sleep!",
+      "localCardName": "ねむれ!ねむれ!",
+      "localSetCode": "PRG",
+      "localSetName": "Rocket Gang",
+      "collectorNumber": null,
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-4dec20c6-4ff8-47c7-a5c8-f3b24878cf2f",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Common",
+        "normalizedId": "common",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-sleep:JP:PRG:unnumbered-sleep:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "1997-11-21",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "1997-11-21|LOCALIZATION:JP:ja|prg||claim:CLAIM:source-first:JP:PRG:unnumbered-sleep:base",
+      "imageAssetId": "asset-7853fb6c-7e2f-5f8d-88f3-6995116ffe0a",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/7b20afa37ef4f2d2982d0b043fc74e35.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/rocket-gang.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/7b20afa37ef4f2d2982d0b043fc74e35.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/rocket-gang.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Sleep%21+%E2%80%94+PRG+%E2%80%94+Rocket+Gang+unknown+%28verified-printing%29&row-id=item-8bac4e1a-4f13-4914-a587-f70c02e69023&card-name=Sleep%21&set-code=PRG+%E2%80%94+Rocket+Gang&card-number=unknown&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-b8ee4e09-36fe-5d18-a6cc-96bec13637ed",
       "legacyChecklistIds": [
         "unp-no-number-japanese-none-holo-speckled"
@@ -24330,6 +24625,258 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+B2+%E2%80%94+Base+Set+2+30+%28verified-printing%29&row-id=item-f36fcf4e-6844-5559-8fe3-b2f9f689fcfa&card-name=Snorlax&set-code=B2+%E2%80%94+Base+Set+2&card-number=30&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-59f7b867-d3fa-4226-b921-ccdcc4da32ef",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Challenge",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:English:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "cardReleaseId": "RELEASE:WEST:English:TR:74/82:Challenge",
+      "artworkGroup": "challenge-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:TR EN:74/82:1st-edition",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:TR EN:74/82:1st-edition"
+      ],
+      "localizationId": "LOCALIZATION:WEST:en",
+      "cardName": "Challenge!",
+      "localCardName": "Challenge!",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "collectorNumber": "74",
+      "collectorNumberDenominator": "82",
+      "collectorNumberSortKey": "000000000074",
+      "edition": "1st Edition",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-11a65a09-4b99-4016-a21a-4a24a3dace62",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-challenge:WEST:TR EN:74/82:1st-edition"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2000-04-24",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2000-04-24|LOCALIZATION:WEST:en|tr|000000000074|claim:CLAIM:source-first:WEST:TR EN:74/82:1st-edition",
+      "imageAssetId": "asset-8e059a99-c59e-5625-97d5-3b13e65196ee",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/base5-74",
+        "https://img.cardcorpus.com/s1/960/d00bc9cb3a59afc5a195f08cc64dce39.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/team-rocket.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/base5-74",
+        "https://img.cardcorpus.com/s1/960/d00bc9cb3a59afc5a195f08cc64dce39.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/team-rocket.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Challenge%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+74+%28verified-printing%29&row-id=item-59f7b867-d3fa-4226-b921-ccdcc4da32ef&card-name=Challenge%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=74&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+1st+Edition+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-59674e41-6656-4011-b6dd-db372fa5e71e",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Challenge",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:English:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "cardReleaseId": "RELEASE:WEST:English:TR:74/82:Challenge",
+      "artworkGroup": "challenge-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:TR EN:74/82:unlimited",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:TR EN:74/82:unlimited"
+      ],
+      "localizationId": "LOCALIZATION:WEST:en",
+      "cardName": "Challenge!",
+      "localCardName": "Challenge!",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "collectorNumber": "74",
+      "collectorNumberDenominator": "82",
+      "collectorNumberSortKey": "000000000074",
+      "edition": "Unlimited",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-afb8ea67-d1ca-451c-81ff-2b31c5fb4092",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-challenge:WEST:TR EN:74/82:unlimited"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2000-04-24",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2000-04-24|LOCALIZATION:WEST:en|tr|000000000074|claim:CLAIM:source-first:WEST:TR EN:74/82:unlimited",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/base5-74",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/team-rocket.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/base5-74",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/team-rocket.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Challenge%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+74+%28verified-printing%29&row-id=item-59674e41-6656-4011-b6dd-db372fa5e71e&card-name=Challenge%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=74&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-1c282606-d862-40a3-9eed-1fc73ee5131d",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Sleep",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:English:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "cardReleaseId": "RELEASE:WEST:English:TR:79/82:Sleep",
+      "artworkGroup": "sleep-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:TR EN:79/82:1st-edition",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:TR EN:79/82:1st-edition"
+      ],
+      "localizationId": "LOCALIZATION:WEST:en",
+      "cardName": "Sleep!",
+      "localCardName": "Sleep!",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "collectorNumber": "79",
+      "collectorNumberDenominator": "82",
+      "collectorNumberSortKey": "000000000079",
+      "edition": "1st Edition",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-ea15e720-8fb9-4687-b1f9-c54df3555923",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Common",
+        "normalizedId": "common",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-sleep:WEST:TR EN:79/82:1st-edition"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2000-04-24",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2000-04-24|LOCALIZATION:WEST:en|tr|000000000079|claim:CLAIM:source-first:WEST:TR EN:79/82:1st-edition",
+      "imageAssetId": "asset-f72041ec-72aa-566a-bc91-fe1324218d08",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/base5-79",
+        "https://img.cardcorpus.com/s1/960/17dae1b9b4c48a6dbd87c124b7868260.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/team-rocket.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/base5-79",
+        "https://img.cardcorpus.com/s1/960/17dae1b9b4c48a6dbd87c124b7868260.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/team-rocket.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Sleep%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+79+%28verified-printing%29&row-id=item-1c282606-d862-40a3-9eed-1fc73ee5131d&card-name=Sleep%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=79&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+1st+Edition+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-254cd659-3d02-4b14-8ef9-cbfc72e70d81",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Sleep",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:English:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "cardReleaseId": "RELEASE:WEST:English:TR:79/82:Sleep",
+      "artworkGroup": "sleep-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:TR EN:79/82:unlimited",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:TR EN:79/82:unlimited"
+      ],
+      "localizationId": "LOCALIZATION:WEST:en",
+      "cardName": "Sleep!",
+      "localCardName": "Sleep!",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "collectorNumber": "79",
+      "collectorNumberDenominator": "82",
+      "collectorNumberSortKey": "000000000079",
+      "edition": "Unlimited",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-d90676ec-4b88-40ea-a62b-01b8e39a6134",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Common",
+        "normalizedId": "common",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-sleep:WEST:TR EN:79/82:unlimited"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2000-04-24",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2000-04-24|LOCALIZATION:WEST:en|tr|000000000079|claim:CLAIM:source-first:WEST:TR EN:79/82:unlimited",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/base5-79",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/team-rocket.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/base5-79",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/team-rocket.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Sleep%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+79+%28verified-printing%29&row-id=item-254cd659-3d02-4b14-8ef9-cbfc72e70d81&card-name=Sleep%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=79&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-281888ef-db2a-5886-830a-f485df32c4bd",
       "legacyChecklistIds": [
         "ju-11-french-unl-holo"
@@ -25332,6 +25879,754 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Rocket%27s+Snorlax+%E2%80%94+GH+%E2%80%94+Gym+Heroes+33+%28verified-printing%29&row-id=item-4c0961e9-4950-5261-80d2-856955b47a85&card-name=Rocket%27s+Snorlax&set-code=GH+%E2%80%94+Gym+Heroes&card-number=33&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+1st+Edition+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-5cb3928e-6fd4-4d08-b270-0db52ad366ac",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Challenge",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:German:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "cardReleaseId": "RELEASE:WEST:German:TR:74/82:Challenge",
+      "artworkGroup": "challenge-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:TR DE:74/82:1st-edition",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:TR DE:74/82:1st-edition"
+      ],
+      "localizationId": "LOCALIZATION:WEST:de",
+      "cardName": "Challenge!",
+      "localCardName": "Herausforderung!",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "collectorNumber": "74",
+      "collectorNumberDenominator": "82",
+      "collectorNumberSortKey": "000000000074",
+      "edition": "1st Edition",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-7586a843-39b3-419c-b40f-b746b4749a59",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-challenge:WEST:TR DE:74/82:1st-edition"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2000-12-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2000-12-01|LOCALIZATION:WEST:de|tr|000000000074|claim:CLAIM:source-first:WEST:TR DE:74/82:1st-edition",
+      "imageAssetId": "asset-30d0ea6d-f094-5949-973b-96f8ce8c0460",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/269cb24e6b61b9a583d2e2b89d001285.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/team-rocket.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/269cb24e6b61b9a583d2e2b89d001285.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/team-rocket.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Challenge%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+74+%28verified-printing%29&row-id=item-5cb3928e-6fd4-4d08-b270-0db52ad366ac&card-name=Challenge%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=74&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+1st+Edition+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-0a16835c-6106-4b86-8361-122785849dc6",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Challenge",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:German:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "cardReleaseId": "RELEASE:WEST:German:TR:74/82:Challenge",
+      "artworkGroup": "challenge-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:TR DE:74/82:unlimited",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:TR DE:74/82:unlimited"
+      ],
+      "localizationId": "LOCALIZATION:WEST:de",
+      "cardName": "Challenge!",
+      "localCardName": "Herausforderung!",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "collectorNumber": "74",
+      "collectorNumberDenominator": "82",
+      "collectorNumberSortKey": "000000000074",
+      "edition": "Unlimited",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-30e5b836-011d-4e2f-bc01-c1bb73b8d7c7",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-challenge:WEST:TR DE:74/82:unlimited"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2000-12-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2000-12-01|LOCALIZATION:WEST:de|tr|000000000074|claim:CLAIM:source-first:WEST:TR DE:74/82:unlimited",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/team-rocket.json"
+      ],
+      "evidenceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/team-rocket.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Challenge%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+74+%28verified-printing%29&row-id=item-0a16835c-6106-4b86-8361-122785849dc6&card-name=Challenge%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=74&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-725031ed-43a5-46f8-ba4d-195badba744b",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Sleep",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:German:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "cardReleaseId": "RELEASE:WEST:German:TR:79/82:Sleep",
+      "artworkGroup": "sleep-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:TR DE:79/82:1st-edition",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:TR DE:79/82:1st-edition"
+      ],
+      "localizationId": "LOCALIZATION:WEST:de",
+      "cardName": "Sleep!",
+      "localCardName": "Schlaf!",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "collectorNumber": "79",
+      "collectorNumberDenominator": "82",
+      "collectorNumberSortKey": "000000000079",
+      "edition": "1st Edition",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-27ecc287-db2b-41ea-a790-3d1eaad7790c",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Common",
+        "normalizedId": "common",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-sleep:WEST:TR DE:79/82:1st-edition"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2000-12-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2000-12-01|LOCALIZATION:WEST:de|tr|000000000079|claim:CLAIM:source-first:WEST:TR DE:79/82:1st-edition",
+      "imageAssetId": "asset-4ca4d581-491f-5d21-b84f-1aad0deee706",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/106ba9dded251e15b6a6a83303251a63.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/team-rocket.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/106ba9dded251e15b6a6a83303251a63.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/team-rocket.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Sleep%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+79+%28verified-printing%29&row-id=item-725031ed-43a5-46f8-ba4d-195badba744b&card-name=Sleep%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=79&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+1st+Edition+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-f0db1084-a656-4228-a3ad-a11bd2909f9d",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Sleep",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:German:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "cardReleaseId": "RELEASE:WEST:German:TR:79/82:Sleep",
+      "artworkGroup": "sleep-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:TR DE:79/82:unlimited",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:TR DE:79/82:unlimited"
+      ],
+      "localizationId": "LOCALIZATION:WEST:de",
+      "cardName": "Sleep!",
+      "localCardName": "Schlaf!",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "collectorNumber": "79",
+      "collectorNumberDenominator": "82",
+      "collectorNumberSortKey": "000000000079",
+      "edition": "Unlimited",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-df222d4e-e145-4ee7-a9c1-ab8dbe817193",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Common",
+        "normalizedId": "common",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-sleep:WEST:TR DE:79/82:unlimited"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2000-12-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2000-12-01|LOCALIZATION:WEST:de|tr|000000000079|claim:CLAIM:source-first:WEST:TR DE:79/82:unlimited",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/team-rocket.json"
+      ],
+      "evidenceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/team-rocket.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Sleep%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+79+%28verified-printing%29&row-id=item-f0db1084-a656-4228-a3ad-a11bd2909f9d&card-name=Sleep%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=79&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-d071f771-301f-4815-a949-e53bc1ba7cac",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Challenge",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Italian:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "cardReleaseId": "RELEASE:WEST:Italian:TR:74/82:Challenge",
+      "artworkGroup": "challenge-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:TR IT:74/82:1st-edition",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:TR IT:74/82:1st-edition"
+      ],
+      "localizationId": "LOCALIZATION:WEST:it",
+      "cardName": "Challenge!",
+      "localCardName": "Sfida!",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "collectorNumber": "74",
+      "collectorNumberDenominator": "82",
+      "collectorNumberSortKey": "000000000074",
+      "edition": "1st Edition",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-9a7f2b5f-93f1-45e6-b4cf-ea68539b206a",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-challenge:WEST:TR IT:74/82:1st-edition"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2001-02-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2001-02-01|LOCALIZATION:WEST:it|tr|000000000074|claim:CLAIM:source-first:WEST:TR IT:74/82:1st-edition",
+      "imageAssetId": "asset-a735f60d-e826-5319-8035-0c7b78e94c9b",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/3f3a58cdc6e573592a1883a292e4ee55.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/team-rocket.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/3f3a58cdc6e573592a1883a292e4ee55.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/team-rocket.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Challenge%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+74+%28verified-printing%29&row-id=item-d071f771-301f-4815-a949-e53bc1ba7cac&card-name=Challenge%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=74&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+1st+Edition+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-d1075aeb-f8c8-4cdd-bdaa-b5fde341ee2b",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Challenge",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Italian:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "cardReleaseId": "RELEASE:WEST:Italian:TR:74/82:Challenge",
+      "artworkGroup": "challenge-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:TR IT:74/82:unlimited",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:TR IT:74/82:unlimited"
+      ],
+      "localizationId": "LOCALIZATION:WEST:it",
+      "cardName": "Challenge!",
+      "localCardName": "Sfida!",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "collectorNumber": "74",
+      "collectorNumberDenominator": "82",
+      "collectorNumberSortKey": "000000000074",
+      "edition": "Unlimited",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-031a0294-4bf8-404c-8403-60c8c19c7f0f",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-challenge:WEST:TR IT:74/82:unlimited"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2001-02-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2001-02-01|LOCALIZATION:WEST:it|tr|000000000074|claim:CLAIM:source-first:WEST:TR IT:74/82:unlimited",
+      "imageAssetId": "asset-258366c9-2955-5e6a-9e7b-8b3fdbd0ab73",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/1907f3574842eed477c08bec0e61af30.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/team-rocket.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/1907f3574842eed477c08bec0e61af30.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/team-rocket.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Challenge%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+74+%28verified-printing%29&row-id=item-d1075aeb-f8c8-4cdd-bdaa-b5fde341ee2b&card-name=Challenge%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=74&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-683a348a-96b7-4380-b844-2fb0125cefd0",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Sleep",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Italian:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "cardReleaseId": "RELEASE:WEST:Italian:TR:79/82:Sleep",
+      "artworkGroup": "sleep-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:TR IT:79/82:1st-edition",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:TR IT:79/82:1st-edition"
+      ],
+      "localizationId": "LOCALIZATION:WEST:it",
+      "cardName": "Sleep!",
+      "localCardName": "Dormi!",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "collectorNumber": "79",
+      "collectorNumberDenominator": "82",
+      "collectorNumberSortKey": "000000000079",
+      "edition": "1st Edition",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-553ac61e-6d9e-46e4-b2f0-b86447c1a9c6",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Common",
+        "normalizedId": "common",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-sleep:WEST:TR IT:79/82:1st-edition"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2001-02-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2001-02-01|LOCALIZATION:WEST:it|tr|000000000079|claim:CLAIM:source-first:WEST:TR IT:79/82:1st-edition",
+      "imageAssetId": "asset-7200fcc6-bddf-5f7e-8ffe-49e4a69e2937",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/ffe0471ffc91cd62b85ff12400bd29c5.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/team-rocket.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/ffe0471ffc91cd62b85ff12400bd29c5.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/team-rocket.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Sleep%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+79+%28verified-printing%29&row-id=item-683a348a-96b7-4380-b844-2fb0125cefd0&card-name=Sleep%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=79&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+1st+Edition+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-acab9dde-99e7-4898-8966-ead6798ef486",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Sleep",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Italian:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "cardReleaseId": "RELEASE:WEST:Italian:TR:79/82:Sleep",
+      "artworkGroup": "sleep-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:TR IT:79/82:unlimited",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:TR IT:79/82:unlimited"
+      ],
+      "localizationId": "LOCALIZATION:WEST:it",
+      "cardName": "Sleep!",
+      "localCardName": "Dormi!",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "collectorNumber": "79",
+      "collectorNumberDenominator": "82",
+      "collectorNumberSortKey": "000000000079",
+      "edition": "Unlimited",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-efc0be99-d032-4635-8be3-d2489697d654",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Common",
+        "normalizedId": "common",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-sleep:WEST:TR IT:79/82:unlimited"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2001-02-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2001-02-01|LOCALIZATION:WEST:it|tr|000000000079|claim:CLAIM:source-first:WEST:TR IT:79/82:unlimited",
+      "imageAssetId": "asset-037ffcb6-0304-53aa-922c-6e598e67451b",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/48b3e7f982e5be179dddd0218b78aedc.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/team-rocket.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/48b3e7f982e5be179dddd0218b78aedc.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/team-rocket.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Sleep%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+79+%28verified-printing%29&row-id=item-acab9dde-99e7-4898-8966-ead6798ef486&card-name=Sleep%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=79&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-110bdaa7-aec5-46d7-8024-785a39c7c08b",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Challenge",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:French:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "cardReleaseId": "RELEASE:WEST:French:TR:74/82:Challenge",
+      "artworkGroup": "challenge-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:TR FR:74/82:1st-edition",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:TR FR:74/82:1st-edition"
+      ],
+      "localizationId": "LOCALIZATION:WEST:fr",
+      "cardName": "Challenge!",
+      "localCardName": "Défi !",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "collectorNumber": "74",
+      "collectorNumberDenominator": "82",
+      "collectorNumberSortKey": "000000000074",
+      "edition": "1st Edition",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-93d067cf-dd32-4e18-b322-7f73d650a33d",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-challenge:WEST:TR FR:74/82:1st-edition"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2001-03-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2001-03-01|LOCALIZATION:WEST:fr|tr|000000000074|claim:CLAIM:source-first:WEST:TR FR:74/82:1st-edition",
+      "imageAssetId": "asset-639d96ce-313f-5674-a19b-ddca5c507cf6",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/base5-74",
+        "https://img.cardcorpus.com/s1/960/590e944f0e41a5fcf73054d4e3487b85.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/team-rocket.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/base5-74",
+        "https://img.cardcorpus.com/s1/960/590e944f0e41a5fcf73054d4e3487b85.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/team-rocket.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Challenge%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+74+%28verified-printing%29&row-id=item-110bdaa7-aec5-46d7-8024-785a39c7c08b&card-name=Challenge%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=74&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+1st+Edition+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-459c22ed-8603-4468-9836-0043632649e1",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Challenge",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:French:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "cardReleaseId": "RELEASE:WEST:French:TR:74/82:Challenge",
+      "artworkGroup": "challenge-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:TR FR:74/82:unlimited",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:TR FR:74/82:unlimited"
+      ],
+      "localizationId": "LOCALIZATION:WEST:fr",
+      "cardName": "Challenge!",
+      "localCardName": "Défi !",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "collectorNumber": "74",
+      "collectorNumberDenominator": "82",
+      "collectorNumberSortKey": "000000000074",
+      "edition": "Unlimited",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-03ea1bfb-505f-4bc9-a154-214bdb494724",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-challenge:WEST:TR FR:74/82:unlimited"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2001-03-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2001-03-01|LOCALIZATION:WEST:fr|tr|000000000074|claim:CLAIM:source-first:WEST:TR FR:74/82:unlimited",
+      "imageAssetId": "asset-6aead676-485f-5208-b3b3-95da36326aa8",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/base5-74",
+        "https://img.cardcorpus.com/s1/960/49e38e90edf449817b402632f372f633.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/team-rocket.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/base5-74",
+        "https://img.cardcorpus.com/s1/960/49e38e90edf449817b402632f372f633.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/team-rocket.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Challenge%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+74+%28verified-printing%29&row-id=item-459c22ed-8603-4468-9836-0043632649e1&card-name=Challenge%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=74&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-d0f0ca1b-d9af-4917-8437-e82c05d8913a",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Sleep",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:French:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "cardReleaseId": "RELEASE:WEST:French:TR:79/82:Sleep",
+      "artworkGroup": "sleep-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:TR FR:79/82:1st-edition",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:TR FR:79/82:1st-edition"
+      ],
+      "localizationId": "LOCALIZATION:WEST:fr",
+      "cardName": "Sleep!",
+      "localCardName": "Bonne nuit, les petits !",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "collectorNumber": "79",
+      "collectorNumberDenominator": "82",
+      "collectorNumberSortKey": "000000000079",
+      "edition": "1st Edition",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-d4955662-66c9-4031-813a-a1041b8210b0",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Common",
+        "normalizedId": "common",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-sleep:WEST:TR FR:79/82:1st-edition"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2001-03-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2001-03-01|LOCALIZATION:WEST:fr|tr|000000000079|claim:CLAIM:source-first:WEST:TR FR:79/82:1st-edition",
+      "imageAssetId": "asset-5e0980a2-6b2c-5e76-9fce-86df9cd8b88c",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/base5-79",
+        "https://img.cardcorpus.com/s1/960/c72b0dd50c893c67562dd8f6ca92538d.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/team-rocket.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/base5-79",
+        "https://img.cardcorpus.com/s1/960/c72b0dd50c893c67562dd8f6ca92538d.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/team-rocket.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Sleep%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+79+%28verified-printing%29&row-id=item-d0f0ca1b-d9af-4917-8437-e82c05d8913a&card-name=Sleep%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=79&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+1st+Edition+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-9852eff6-7782-4b67-8567-baf5203f1c89",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Sleep",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:French:TR",
+      "localSetId": "LOCALSET:WEST:TR",
+      "cardReleaseId": "RELEASE:WEST:French:TR:79/82:Sleep",
+      "artworkGroup": "sleep-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:TR FR:79/82:unlimited",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:TR FR:79/82:unlimited"
+      ],
+      "localizationId": "LOCALIZATION:WEST:fr",
+      "cardName": "Sleep!",
+      "localCardName": "Bonne nuit, les petits !",
+      "localSetCode": "TR",
+      "localSetName": "Team Rocket",
+      "collectorNumber": "79",
+      "collectorNumberDenominator": "82",
+      "collectorNumberSortKey": "000000000079",
+      "edition": "Unlimited",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-74318e44-1334-4d28-b680-490fa3efa60f",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Common",
+        "normalizedId": "common",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-sleep:WEST:TR FR:79/82:unlimited"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2001-03-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2001-03-01|LOCALIZATION:WEST:fr|tr|000000000079|claim:CLAIM:source-first:WEST:TR FR:79/82:unlimited",
+      "imageAssetId": "asset-1d229399-e83c-533e-b1b6-5e916aad0f4d",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/base5-79",
+        "https://img.cardcorpus.com/s1/960/1def254c6ecc0d1c7e883fea13777414.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/team-rocket.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/base5-79",
+        "https://img.cardcorpus.com/s1/960/1def254c6ecc0d1c7e883fea13777414.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/team-rocket.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Sleep%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+79+%28verified-printing%29&row-id=item-9852eff6-7782-4b67-8567-baf5203f1c89&card-name=Sleep%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=79&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-d18ec309-20a8-5d79-b91b-761009116f8d",
       "legacyChecklistIds": [
         "lc-64-english-unl-non-holo"
@@ -25470,6 +26765,134 @@
         "https://www.ebay.com/itm/336427991363"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+LC+%E2%80%94+Legendary+Collection+64+%28verified-printing%29&row-id=item-26cd8964-0f76-56ed-bc35-76bb929a67cc&card-name=Snorlax&set-code=LC+%E2%80%94+Legendary+Collection&card-number=64&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+fireworks+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-f7f23944-9cd1-4f69-b806-8f85b0666aa2",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Challenge",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:English:LC",
+      "localSetId": "LOCALSET:WEST:LC",
+      "cardReleaseId": "RELEASE:WEST:English:LC:106/110:Challenge",
+      "artworkGroup": "challenge-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:LC:106/110:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:LC:106/110:base"
+      ],
+      "localizationId": "LOCALIZATION:WEST:en",
+      "cardName": "Challenge!",
+      "localCardName": "Challenge!",
+      "localSetCode": "LC",
+      "localSetName": "Legendary Collection",
+      "collectorNumber": "106",
+      "collectorNumberDenominator": "110",
+      "collectorNumberSortKey": "000000000106",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-a608af61-5403-405e-ba13-8730da980a0c",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-challenge:WEST:LC:106/110:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2002-05-24",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2002-05-24|LOCALIZATION:WEST:en|lc|000000000106|claim:CLAIM:source-first:WEST:LC:106/110:base",
+      "imageAssetId": "asset-5b0811a0-22ae-5f1c-ba60-087d059a72c6",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/lc-106",
+        "https://img.cardcorpus.com/s1/960/93891260058ced6b0d7e34196e56c26c.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/legendary-collection.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/lc-106",
+        "https://img.cardcorpus.com/s1/960/93891260058ced6b0d7e34196e56c26c.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/legendary-collection.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Challenge%21+%E2%80%94+LC+%E2%80%94+Legendary+Collection+106+%28verified-printing%29&row-id=item-f7f23944-9cd1-4f69-b806-8f85b0666aa2&card-name=Challenge%21&set-code=LC+%E2%80%94+Legendary+Collection&card-number=106&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-49d3b57f-5ef7-4988-bf1f-735968711089",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Challenge",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:English:LC",
+      "localSetId": "LOCALSET:WEST:LC",
+      "cardReleaseId": "RELEASE:WEST:English:LC:106/110:Challenge",
+      "artworkGroup": "challenge-snorlax",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:LC:106/110:reverse",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:LC:106/110:reverse"
+      ],
+      "localizationId": "LOCALIZATION:WEST:en",
+      "cardName": "Challenge!",
+      "localCardName": "Challenge!",
+      "localSetCode": "LC",
+      "localSetName": "Legendary Collection",
+      "collectorNumber": "106",
+      "collectorNumberDenominator": "110",
+      "collectorNumberSortKey": "000000000106",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "reverse-holo",
+      "finishFamily": "reverse-holo",
+      "finishGroupId": "finish-group-63cea7fa-fd94-4bec-9cea-3077f29f4888",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Uncommon",
+        "normalizedId": "uncommon",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-challenge:WEST:LC:106/110:reverse"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2002-05-24",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2002-05-24|LOCALIZATION:WEST:en|lc|000000000106|claim:CLAIM:source-first:WEST:LC:106/110:reverse",
+      "imageAssetId": "asset-5b0811a0-22ae-5f1c-ba60-087d059a72c6",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/lc-106",
+        "https://img.cardcorpus.com/s1/960/93891260058ced6b0d7e34196e56c26c.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/legendary-collection.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/lc-106",
+        "https://img.cardcorpus.com/s1/960/93891260058ced6b0d7e34196e56c26c.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/legendary-collection.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Challenge%21+%E2%80%94+LC+%E2%80%94+Legendary+Collection+106+%28verified-printing%29&row-id=item-49d3b57f-5ef7-4988-bf1f-735968711089&card-name=Challenge%21&set-code=LC+%E2%80%94+Legendary+Collection&card-number=106&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-54e67d3a-bd70-56f4-bd8b-699581e95aaa",
@@ -102349,6 +103772,20 @@
       }
     },
     {
+      "assetId": "asset-037ffcb6-0304-53aa-922c-6e598e67451b",
+      "path": "verification/specimens/SPEC-1750.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1750.png",
+      "sha256": "sha256:4176647bbfbc2b0778d9bd3e4c5047896a916115b5fccd01b6d1ea84918f45b6",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "Italian Sleep! — TR 79/82; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-038ff0bb-e522-5065-ba56-9e1c0fe90c2d",
       "path": "verification/specimens/SPEC-0323.jpg",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-0323.jpg",
@@ -102888,6 +104325,20 @@
       "mimeType": "image/jpeg",
       "imageScope": "exact-printing",
       "altTextBasis": "Snorlax — Call of Legends; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-0a837051-1778-54c8-8e09-47d46deb017d",
+      "path": "verification/specimens/SPEC-1744.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1744.png",
+      "sha256": "sha256:b4d0d98cc8d94931c3252a135f1922edaa3f0240529a2c337d7c3bc6ad669d70",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "Japanese Challenge! — PRG unnumbered; card-release",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -104351,6 +105802,20 @@
       }
     },
     {
+      "assetId": "asset-1d229399-e83c-533e-b1b6-5e916aad0f4d",
+      "path": "verification/specimens/SPEC-1747.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1747.png",
+      "sha256": "sha256:00fedf8a1bcec16fade78477b506c40f8518057bc42415bf68d92339ce5902e0",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "French Sleep! — TR 79/82; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-1daa2a01-d599-5c44-90b5-576676297c1e",
       "path": "verification/specimens/SPEC-0909.png",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-0909.png",
@@ -105016,6 +106481,20 @@
       "mimeType": "image/png",
       "imageScope": "exact-printing",
       "altTextBasis": "Snorlax — 初階牌組 100對戰收藏; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-258366c9-2955-5e6a-9e7b-8b3fdbd0ab73",
+      "path": "verification/specimens/SPEC-1742.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1742.png",
+      "sha256": "sha256:3895d17a5d24f33fac6a75e7bcdca16ee311a87216531ff9c599060ac9d77674",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "Italian Challenge! — TR 74/82; card-release",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -105870,6 +107349,20 @@
       "mimeType": "image/png",
       "imageScope": "exact-printing",
       "altTextBasis": "Spanish Snorlax ex — PRE 076/131; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-30d0ea6d-f094-5949-973b-96f8ce8c0460",
+      "path": "verification/specimens/SPEC-1740.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1740.png",
+      "sha256": "sha256:a1ca0382e4caff65e69e5cb24601a1c1edca4cbe134b541f6f0163966ba23e7e",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "German Challenge! — TR 74/82; card-release",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -108215,6 +109708,20 @@
       }
     },
     {
+      "assetId": "asset-4ca4d581-491f-5d21-b84f-1aad0deee706",
+      "path": "verification/specimens/SPEC-1748.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1748.png",
+      "sha256": "sha256:1dbb25fd4f172697e03d7052042fb3abe4d2d4600e3eb906c7f15ee688523cd6",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "German Sleep! — TR 79/82; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-4d0115eb-7765-5f1b-999e-4efd875e6e19",
       "path": "verification/specimens/SPEC-0637.jpg",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-0637.jpg",
@@ -109405,6 +110912,20 @@
       }
     },
     {
+      "assetId": "asset-5b0811a0-22ae-5f1c-ba60-087d059a72c6",
+      "path": "verification/specimens/SPEC-1743.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1743.png",
+      "sha256": "sha256:727737f81883382ecaa6ae4a0fe9f8c2332b50846316549825be742ea18aa096",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "English Challenge! — LC 106/110; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-5b230599-f880-51c2-9359-9cf2401c19f5",
       "path": "verification/specimens/SPEC-0978.png",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-0978.png",
@@ -109734,6 +111255,20 @@
       "mimeType": "image/jpeg",
       "imageScope": "exact-printing",
       "altTextBasis": "French Snorlax — HIF 50/68; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-5e0980a2-6b2c-5e76-9fce-86df9cd8b88c",
+      "path": "verification/specimens/SPEC-1746.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1746.png",
+      "sha256": "sha256:99ef12153d6da28e7a637d5f36a458e13c8a235a5432bb6600a2492d9d46a3d1",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "French Sleep! — TR 79/82; card-release",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -110280,6 +111815,20 @@
       "mimeType": "image/jpeg",
       "imageScope": "legacy-product",
       "altTextBasis": "Snorlax — Play! Pokémon Prize Pack Series One; legacy-product",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-639d96ce-313f-5674-a19b-ddca5c507cf6",
+      "path": "verification/specimens/SPEC-1738.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1738.png",
+      "sha256": "sha256:f5404ec22a5a1ac0e0ba7020925deefaf805a3a035e88159b7b004536b920c78",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "French Challenge! — TR 74/82; card-release",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -111001,6 +112550,20 @@
       }
     },
     {
+      "assetId": "asset-6aead676-485f-5208-b3b3-95da36326aa8",
+      "path": "verification/specimens/SPEC-1739.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1739.png",
+      "sha256": "sha256:1bed20c51f2ae47c8c53d0406e5c8ac8a298b1cd8b3faf3a41d029f9ef57bb20",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "French Challenge! — TR 74/82; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-6b0e56b7-5271-551f-8c08-bf8899a1bb97",
       "path": "images/SVP_184_Hop_s_Snorlax_V2_817775.jpg",
       "url": "https://www.snoredex.app/images/SVP_184_Hop_s_Snorlax_V2_817775.jpg",
@@ -111596,6 +113159,20 @@
       "mimeType": "image/jpeg",
       "imageScope": "exact-printing",
       "altTextBasis": "French Snorlax — SVP 051; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-7200fcc6-bddf-5f7e-8ffe-49e4a69e2937",
+      "path": "verification/specimens/SPEC-1749.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1749.png",
+      "sha256": "sha256:f719813c7eecf9a44bf03cea050de1be6c53a6e4e1c38ffb3829834a388c0184",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "Italian Sleep! — TR 79/82; card-release",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -112282,6 +113859,20 @@
       "mimeType": "image/jpeg",
       "imageScope": "legacy-product",
       "altTextBasis": "Snorlax — 151; legacy-product",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-7853fb6c-7e2f-5f8d-88f3-6995116ffe0a",
+      "path": "verification/specimens/SPEC-1751.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1751.png",
+      "sha256": "sha256:d4931f74115703648ee2a869acff9d08b09d31d4eeb8f660f46817d927c11920",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "Japanese Sleep! — PRG unnumbered; card-release",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -113696,6 +115287,20 @@
       "mimeType": "image/png",
       "imageScope": "card-release",
       "altTextBasis": "Snorlax — 소드&실드 강화 확장팩 「Pokémon GO」; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-8e059a99-c59e-5625-97d5-3b13e65196ee",
+      "path": "verification/specimens/SPEC-1737.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1737.png",
+      "sha256": "sha256:4dbef59eef4d37c25e482ec31e330f457ae57589132deb35cf6b9fb9c98c7e66",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "English Challenge! — TR 74/82; card-release",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -115796,6 +117401,20 @@
       "mimeType": "image/png",
       "imageScope": "card-release",
       "altTextBasis": "French Snorlax — SVP 051; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-a735f60d-e826-5319-8035-0c7b78e94c9b",
+      "path": "verification/specimens/SPEC-1741.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1741.png",
+      "sha256": "sha256:9dfdc12ab526be86635ba1ec968feb3481b832bfdcf4b7833f4b54e6d685986c",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "Italian Challenge! — TR 74/82; card-release",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -122453,6 +124072,20 @@
       }
     },
     {
+      "assetId": "asset-f72041ec-72aa-566a-bc91-fe1324218d08",
+      "path": "verification/specimens/SPEC-1745.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1745.png",
+      "sha256": "sha256:522e9a21c56c2a4e9f01a484510690362bac8cd49399c3a7e0d4a0467bb2df1b",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "English Sleep! — TR 79/82; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-f723ec46-48bd-57a7-8627-5965f88f63af",
       "path": "verification/specimens/SPEC-0498.png",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-0498.png",
@@ -123063,18 +124696,18 @@
     "cardDiscoveryRun": "20261102T084220Z",
     "counts": {
       "localizations": 16,
-      "localSets": 310,
-      "setEditions": 536,
-      "works": 52,
-      "items": 1138,
-      "activeItems": 1062,
+      "localSets": 312,
+      "setEditions": 541,
+      "works": 54,
+      "items": 1158,
+      "activeItems": 1082,
       "inactiveItems": 76,
-      "verifiedPrintings": 1061,
+      "verifiedPrintings": 1081,
       "finishCandidates": 1,
       "researchPlaceholders": 0,
-      "currentKnown": 1061,
+      "currentKnown": 1081,
       "research": 1,
-      "assets": 1489
+      "assets": 1504
     },
     "predecessor": {
       "schema": "snoredex-checklist",
@@ -123082,8 +124715,8 @@
       "rows": 888
     },
     "graphAccounting": {
-      "cardReleases": 764,
-      "physicalPrintings": 1061
+      "cardReleases": 775,
+      "physicalPrintings": 1081
     },
     "candidateProgressPolicy": {
       "progressClass": "research",
