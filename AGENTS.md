@@ -67,9 +67,11 @@ and report the run. Publishing cannot be undone.
 Enabling Auto-fix for a PR or requesting its review-fix loop authorizes in-scope
 fast-forward fixes, review requests, replies and resolution of addressed threads on that PR.
 Request an independent Codex review of each new head. A clean review must cover the current SHA.
-If the reviewer is unavailable, report the pending review. Before merging a PR in this loop,
-verify merge authorization, passing required checks, a clean independent review and zero unresolved
-threads. Bind the merge to the reviewed SHA.
+If Codex is unavailable, a complete review of that head following the
+[PR review skill](.agents/skills/snoredex-pr-review/SKILL.md), posted as a GitHub review on that
+SHA, takes its place (owner decision, 2026-12-13). If neither is available, report the pending review.
+Before merging a PR in this loop, verify merge authorization, passing required checks, a clean
+review of the current head by either route and zero unresolved threads. Bind the merge to the reviewed SHA.
 
 ## Evidence and generated files
 

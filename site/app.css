@@ -493,6 +493,49 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
 
 /* Stack filter fields on narrow screens. */
 @media (max-width: 480px) {
+  header.masthead .wrap { padding-block: 12px; position: relative; container-type: inline-size; }
+  .wordmark { font-size: 21px; padding-right: 110px; overflow-wrap: anywhere; }
+  .mark { width: 32px; height: 32px; font-size: 15px; }
+  nav.sections .nav-toggle {
+    position: absolute; top: 12px; right: 10px; font-size: 13px;
+    color: inherit; background: transparent; padding: 8px;
+  }
+  @container (max-width: 270px) {
+    .wordmark { padding-right: 0; }
+    nav.sections .nav-toggle { position: static; margin-top: 8px; }
+  }
+  .masthead .tagline { margin: 9px 0; font-size: 14px; line-height: 1.4; }
+  .stats.headline { align-items: center; gap: 5px 12px; margin: 0; }
+  .stats.headline .stat .n { font-size: 15px; }
+  .stats.headline .stat .k { margin-left: 4px; font-size: 12px; }
+  .headline .phone-panel { margin-left: auto; font-size: 13px; }
+  .headline .phone-panel[open] { width: 100%; }
+  .headline .latest { margin-top: 8px; grid-template-columns: 35% minmax(0, 1fr); overflow-wrap: anywhere; }
+  .headline .latest img { max-width: 100%; }
+  #collection { padding-top: 14px; }
+  #collection h2 { display: inline-block; margin: 0; }
+  #collection > .count { float: right; margin: 6px 0; }
+  #collection .controls { clear: both; padding: 0; border: 0; background: transparent; }
+  #collection .field-search label { position: absolute; clip-path: inset(100%); }
+  #f-q { font-size: 16px; height: 44px; background: var(--panel); }
+  .view-switch { width: 100%; font-size: 14px; }
+  .view-switch button { padding: 9px 5px; }
+  .phone-tools { display: flex; gap: 7px; margin-top: 9px; }
+  .phone-panel > summary { overflow-wrap: anywhere; cursor: pointer; list-style: none; }
+  .phone-panel > summary::-webkit-details-marker { display: none; }
+  .phone-panel > summary::after { content: " ▾"; }
+  .phone-panel[open] > summary::after { content: " ▴"; }
+  .phone-tools > details { flex: 1; min-width: 0; }
+  .phone-tools:has(> details[open]) { flex-direction: column; }
+  .phone-tools > details > summary {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 7px;
+    text-align: center; padding: 9px 2px; color: var(--accent); font-size: 14px; font-weight: 600;
+    white-space: nowrap;
+  }
+  .phone-tools > details > :is(.field, button) { margin-top: 8px; }
+  .phone-tools .mobile-sort .field { min-width: 0; }
+  .chips:empty { display: none; }
+  .chip { max-width: 100%; overflow-wrap: anywhere; }
   .controls .row { flex-direction: column; align-items: stretch; gap: 8px; }
   .field, .field-search { width: 100%; flex: none; }
   .field input, .field select { width: 100%; min-width: 0; }
@@ -514,15 +557,14 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   #collection-table thead { display: none; }
   #rows > tr:not(.yearsep):not(.rowdetail) {
     display: grid;
-    grid-template-columns: 50px minmax(0, auto) minmax(0, 1fr);
+    grid-template-columns: 58px minmax(0, auto) minmax(0, 1fr) auto;
     grid-template-areas:
-      "image card card"
-      "image expansion expansion"
-      "image set number"
-      "language language edition"
-      "finish finish finish"
-      "evidence evidence evidence"
-      "more more more";
+      "image card card more"
+      "image expansion expansion more"
+      "image set number more"
+      "image language edition edition"
+      "image finish finish finish"
+      "evidence evidence evidence evidence";
     gap: 3px 8px; margin: 0 0 10px; padding: 10px;
     border: 1px solid var(--line); border-radius: 8px; background: var(--bg); position: relative;
   }
@@ -534,7 +576,7 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   #rows .card-link::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
   #rows .card-preview-trigger, #rows .lang-evidence-trigger, #rows .rowmore { position: relative; z-index: 1; }
   #rows > tr:not(.yearsep):not(.rowdetail) > td {
-    padding: 0; border: 0; white-space: normal; background: transparent;
+    padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere; background: transparent;
   }
   #rows td.img { display: block; grid-area: image; }
   #rows .col-card {
@@ -547,14 +589,14 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   #rows .col-finish { display: block; grid-area: finish; }
   #rows .col-evidence { display: block; grid-area: evidence; max-width: none; }
   #rows .col-evidence.is-usual { display: none; }
-  #rows .col-finish::before, #rows .col-evidence::before {
+  #rows .col-evidence::before {
     display: block; margin: 3px 0 1px; color: var(--muted); font-size: 10px;
     font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
   }
-  #rows .col-finish::before { content: "Finish"; }
+  #rows .col-finish::before { content: "Finish "; color: var(--muted); font-size: 12px; }
   #rows .col-evidence::before { content: "Evidence"; }
-  #rows .col-more { display: block; grid-area: more; margin-top: 5px; }
-  #rows .card-preview-trigger img { width: 46px; max-height: 66px; }
+  #rows .col-more { display: block; grid-area: more; width: auto; margin: 0; }
+  #rows .card-preview-trigger img { width: 58px; max-height: 84px; }
   #rows .cell-clip { contain: none; overflow: visible; text-overflow: clip; white-space: normal; }
   #rows .cell-clip[data-clipped="true"] { cursor: auto; }
   #rows .cell-clip[data-clipped="true"]:hover { text-decoration: none; }
@@ -602,7 +644,8 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
 
   /* ponytail: print is a seven-column summary; use TSV for the full matrix.
    * Add a dedicated print layout only if a full paper audit is needed. */
-  header.masthead, main > section:not(#collection), .controls, details, .collection-view, .view-switch,
+  header.masthead, main > section:not(#collection), .controls, #collection > .count, details,
+  .collection-view, .view-switch,
   .card-preview, .lang-evidence-popover, .language-legend,
   .secondary, td.img, th.img,
   .col-more, tr.rowdetail { display: none !important; }
