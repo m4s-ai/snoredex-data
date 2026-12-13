@@ -1,0 +1,111 @@
+{
+  "set": {
+    "id": "english/neo-genesis",
+    "name": "Neo Genesis",
+    "englishName": "Neo Genesis",
+    "code": "N1",
+    "printedCode": null,
+    "released": {
+      "date": "2000-12-16"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "english/neo-genesis",
+    "id": "83",
+    "name": "Arcade Game",
+    "englishName": "Arcade Game",
+    "number": {
+      "printed": "83/111",
+      "short": "83"
+    },
+    "rarity": "Rare",
+    "cardType": "trainer",
+    "language": "en",
+    "credit": "K. Hoshiba, CR CG gangs",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "k-hoshiba",
+        "name": "K. Hoshiba"
+      },
+      {
+        "$kind": "artist",
+        "id": "cr-cg-gangs",
+        "name": "CR CG gangs"
+      }
+    ],
+    "released": {
+      "date": "2000-12-16",
+      "sort": "2000-12-16.00 english/neo-genesis 00082"
+    },
+    "picture": {
+      "front": {
+        "image": "b397e34a9bf6b55b224e392a2c1fdcf8",
+        "of": {
+          "$kind": "variant",
+          "set": "english/neo-genesis",
+          "card": "83",
+          "id": "unlimited-non-holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "unlimited-non-holo",
+        "name": "Unlimited",
+        "role": "standard",
+        "finish": "non_holo",
+        "edition": "unlimited",
+        "printRun": "unlimited",
+        "tell": {
+          "text": "No 1st Edition symbol"
+        },
+        "picture": {
+          "front": {
+            "image": "b397e34a9bf6b55b224e392a2c1fdcf8"
+          }
+        }
+      },
+      {
+        "id": "first-edition-non-holo",
+        "name": "1st Edition",
+        "role": "print_run",
+        "finish": "non_holo",
+        "edition": "first_edition",
+        "editionMark": "first_edition",
+        "printRun": "first_edition",
+        "differsFromStandard": {
+          "edition": "first_edition"
+        },
+        "tell": {
+          "text": "A 1st Edition symbol below the picture, on the left"
+        },
+        "picture": {
+          "front": {
+            "image": "9a91aa5840d6b0b24fa56c9ef3cf8972"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "unlimited-non-holo",
+    "printRuns": [
+      {
+        "$kind": "variant",
+        "set": "english/neo-genesis",
+        "card": "83",
+        "id": "first-edition-non-holo"
+      },
+      {
+        "$kind": "variant",
+        "set": "english/neo-genesis",
+        "card": "83",
+        "id": "unlimited-non-holo"
+      }
+    ],
+    "painting": {
+      "$kind": "painting",
+      "id": "arcade-game-d8qt"
+    }
+  }
+}

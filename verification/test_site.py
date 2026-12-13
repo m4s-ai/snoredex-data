@@ -674,6 +674,8 @@ def check_release_dates(browser, origin):
         for view, selector in (("list", "#rows .col-release"), ("grid", ".view-group-head span"),
                                ("matrix", ".matrix tbody th small")):
             page.goto(f"{origin}/index.html?view={view}")
+            # The views fill their headers after load; reading at once raced the grid's ('unknown', 'grid', '').
+            page.wait_for_function("s => document.querySelector(s)?.innerText.trim()", arg=selector)
             text = page.locator(selector).first.inner_text()
             assert expected in text and "9999" not in text, (state, view, text)
         page.unroute("**/index.html?view=*")
