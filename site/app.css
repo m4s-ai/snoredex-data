@@ -510,7 +510,6 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   .stats.headline .stat .k { margin-left: 4px; font-size: 12px; }
   .headline .phone-panel { margin-left: auto; font-size: 13px; }
   .headline .phone-panel[open] { width: 100%; }
-  .headline .language-legend { color: inherit; }
   .headline .latest { margin-top: 8px; grid-template-columns: 35% minmax(0, 1fr); overflow-wrap: anywhere; }
   .headline .latest img { max-width: 100%; }
   #collection { padding-top: 14px; }
@@ -562,7 +561,7 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
       "image card card more"
       "image expansion expansion more"
       "image set number more"
-      "image language language edition"
+      "image language edition edition"
       "image finish finish finish"
       "evidence evidence evidence evidence";
     gap: 3px 8px; margin: 0 0 10px; padding: 10px;
@@ -644,7 +643,8 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
 
   /* ponytail: print is a seven-column summary; use TSV for the full matrix.
    * Add a dedicated print layout only if a full paper audit is needed. */
-  header.masthead, main > section:not(#collection), .controls, details, .collection-view, .view-switch,
+  header.masthead, main > section:not(#collection), .controls, #collection > .count, details,
+  .collection-view, .view-switch,
   .card-preview, .lang-evidence-popover, .language-legend,
   .secondary, td.img, th.img,
   .col-more, tr.rowdetail { display: none !important; }
