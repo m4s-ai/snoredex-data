@@ -1,0 +1,86 @@
+{
+  "set": {
+    "id": "indonesian/scarlet-violet-promos",
+    "name": "Kartu Promo",
+    "englishName": "Scarlet & Violet Promos",
+    "code": "SV-P",
+    "printedCode": null,
+    "released": {
+      "date": "2023-03-03"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "indonesian/scarlet-violet-promos",
+    "id": "130",
+    "name": "Chansey",
+    "englishName": "Chansey",
+    "number": {
+      "printed": "130/SV-P",
+      "short": "130"
+    },
+    "rarity": "Promo",
+    "cardType": "pokemon",
+    "language": "id",
+    "credit": "Toshinao Aoki",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "toshinao-aoki",
+        "name": "Toshinao Aoki"
+      }
+    ],
+    "released": {
+      "date": "2024",
+      "sort": "2024-12-31.21 indonesian/scarlet-violet-promos 00121",
+      "inferred": true
+    },
+    "species": [
+      {
+        "$kind": "species",
+        "id": 113,
+        "name": "Chansey"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "594338444d6d9c681059d91853702264",
+        "of": {
+          "$kind": "variant",
+          "set": "indonesian/scarlet-violet-promos",
+          "card": "130",
+          "id": "plain"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "plain",
+        "name": "Standard",
+        "role": "standard",
+        "picture": {
+          "front": {
+            "image": "594338444d6d9c681059d91853702264"
+          }
+        },
+        "distributions": [
+          {
+            "$kind": "distribution",
+            "id": "transfiguration-mask-collector-s-set-asia",
+            "name": "Transfiguration Mask Collector's Set (Asia)",
+            "category": "product_promotion",
+            "region": "Indonesia"
+          }
+        ],
+        "description": {
+          "text": "How this Indonesian promo was given out: Transfiguration Mask Collector's Set stamp exclusive."
+        }
+      }
+    ],
+    "defaultVariant": "plain",
+    "painting": {
+      "$kind": "painting",
+      "id": "chansey-o45l"
+    }
+  }
+}

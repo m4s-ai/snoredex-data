@@ -1,0 +1,85 @@
+{
+  "set": {
+    "id": "zh-hant/scarlet-violet-promos",
+    "name": "特典卡 朱&紫",
+    "englishName": "Scarlet & Violet Promos",
+    "code": "SV-P",
+    "printedCode": null,
+    "released": {
+      "date": "2023-01-26"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "zh-hant/scarlet-violet-promos",
+    "id": "099",
+    "name": "吉利蛋",
+    "englishName": "Chansey",
+    "number": {
+      "printed": "099/SV-P",
+      "short": "099"
+    },
+    "rarity": "Promo",
+    "cardType": "pokemon",
+    "language": "zh-Hant",
+    "credit": "Toshinao Aoki",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "toshinao-aoki",
+        "name": "Toshinao Aoki"
+      }
+    ],
+    "released": {
+      "date": "2024-05-10",
+      "sort": "2024-05-10.00 zh-hant/scarlet-violet-promos 00098"
+    },
+    "species": [
+      {
+        "$kind": "species",
+        "id": 113,
+        "name": "Chansey"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "8d264d9c7887efb3a6bada8a71b50e91",
+        "of": {
+          "$kind": "variant",
+          "set": "zh-hant/scarlet-violet-promos",
+          "card": "099",
+          "id": "plain"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "plain",
+        "name": "Standard",
+        "role": "standard",
+        "picture": {
+          "front": {
+            "image": "8d264d9c7887efb3a6bada8a71b50e91"
+          }
+        },
+        "distributions": [
+          {
+            "$kind": "distribution",
+            "id": "transfiguration-mask-collector-s-set-asia",
+            "name": "Transfiguration Mask Collector's Set (Asia)",
+            "category": "product_promotion",
+            "region": "Taiwan and Hong Kong"
+          }
+        ],
+        "description": {
+          "text": "How this Traditional Chinese promo was given out: Transformation Mask Collector's Set (May 10, 2024)."
+        }
+      }
+    ],
+    "defaultVariant": "plain",
+    "painting": {
+      "$kind": "painting",
+      "id": "chansey-o45l"
+    }
+  }
+}
