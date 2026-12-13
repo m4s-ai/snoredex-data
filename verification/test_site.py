@@ -1722,6 +1722,11 @@ def main() -> int:
               and mobile_cards["finishBelowIdentity"]
               and mobile_cards["evidenceBelowFinish"], str(mobile_cards))
 
+        page.evaluate("window.scrollTo(0, 0)")
+        first_card = page.locator("#rows tr:not(.yearsep):not(.rowdetail)").first
+        check("a complete first card fits below phone search and tools",
+              first_card.evaluate("row => row.getBoundingClientRect().bottom <= innerHeight"))
+        page.locator(".phone-tools > details > summary", has_text="Sort").click()
         page.select_option("#mobile-sort-key", "name")
         mobile_names = page.locator("#rows tr:not(.yearsep):not(.rowdetail) .col-card").all_text_contents()
         check("the mobile sort control replaces sortable column headings",
@@ -1823,8 +1828,10 @@ def main() -> int:
         # --- #122/#128: filters stack on a phone ---
         page.evaluate("scrollTo(0, 0)")
         page.wait_for_timeout(120)
+        filters = page.locator(".phone-tools > details > summary", has_text="Filters")
+        filters.press("Enter")
         narrow_controls = page.evaluate("""() => {
-          const fields = [...document.querySelectorAll('#collection .controls .row > .field')];
+          const fields = [...document.querySelectorAll('.phone-tools > details[open] > .field')];
           const boxes = fields.map((field) => field.getBoundingClientRect());
           return {
             fields: boxes.length,
@@ -1836,6 +1843,14 @@ def main() -> int:
         check("narrow viewport stacks the collection filter fields",
               narrow_controls["fields"] > 1 and narrow_controls["sameLeft"]
               and narrow_controls["distinctRows"], str(narrow_controls))
+        page.fill("#f-yearFrom", "2019")
+        page.locator("#f-yearFrom").press("Escape")
+        check("Escape returns focus to the phone filter disclosure",
+              filters.evaluate("el => !el.parentElement.open && document.activeElement === el"))
+        year_chip = page.locator("#chips .chip", has_text="2019")
+        year_chip.wait_for()
+        check("the year constraint stays visible outside the closed filters", year_chip.is_visible())
+        year_chip.locator("button").click()
         # UI audit 2026-12-01 (D2): a flex-basis meant as width became a 260px height once stacked.
         search_height = page.evaluate("document.querySelector('#f-q').closest('.field').getBoundingClientRect().height")
         check("the stacked search field keeps its natural height", search_height < 90, f"{search_height}px")
