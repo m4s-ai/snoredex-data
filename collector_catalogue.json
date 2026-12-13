@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-12-11",
-    "catalogueFingerprint": "sha256:1a9e63a898717223ae347a35066244ebceed9967f259d334d74975ed9f247ec3",
+    "catalogueFingerprint": "sha256:8d23416fd55362a442d5dc85705269af6bd6b7a74e82a62b01c83ffa4b2c5346",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://www.snoredex.app/",
     "scope": {
@@ -2203,6 +2203,26 @@
         "LOCALIZATION:JP:ja"
       ],
       "sortKey": "JP|pju|pokémon jungle|LOCALSET:JP:PJU"
+    },
+    {
+      "localSetId": "LOCALSET:JP:PN1",
+      "locality": "JP",
+      "localSetCode": "PN1",
+      "localSetName": "Gold, Silver, to a New World...",
+      "productKind": "physical-card-set-or-product",
+      "identityState": "identified",
+      "sourceRefs": [
+        "SET-SRC-CC-JP-PN1"
+      ],
+      "baseSetCode": null,
+      "cardmarketSetCodes": [],
+      "cardmarketVariantPrefix": null,
+      "variantOfLocalSetId": null,
+      "availabilityGroupId": "LOCALSET:JP:PN1",
+      "knownLocalizationIds": [
+        "LOCALIZATION:JP:ja"
+      ],
+      "sortKey": "JP|pn000000000001|gold, silver, to a new world...|LOCALSET:JP:PN1"
     },
     {
       "localSetId": "LOCALSET:JP:PRG",
@@ -6706,6 +6726,30 @@
       "sortKey": "WEST|mew|000000000151|LOCALSET:WEST:MEW"
     },
     {
+      "localSetId": "LOCALSET:WEST:N1",
+      "locality": "WEST",
+      "localSetCode": "N1",
+      "localSetName": "Neo Genesis",
+      "productKind": "physical-card-set-or-product",
+      "identityState": "identified",
+      "sourceRefs": [
+        "SET-SRC-CC-WEST-N1"
+      ],
+      "baseSetCode": null,
+      "cardmarketSetCodes": [],
+      "cardmarketVariantPrefix": null,
+      "variantOfLocalSetId": null,
+      "availabilityGroupId": "LOCALSET:WEST:N1",
+      "knownLocalizationIds": [
+        "LOCALIZATION:WEST:de",
+        "LOCALIZATION:WEST:en",
+        "LOCALIZATION:WEST:es-ES",
+        "LOCALIZATION:WEST:fr",
+        "LOCALIZATION:WEST:it"
+      ],
+      "sortKey": "WEST|n000000000001|neo genesis|LOCALSET:WEST:N1"
+    },
+    {
       "localSetId": "LOCALSET:WEST:PAF",
       "locality": "WEST",
       "localSetCode": "PAF",
@@ -7669,6 +7713,28 @@
       "sortKey": "2000-02-01|WEST|ju|EDITION:WEST:Portuguese:JU"
     },
     {
+      "setEditionId": "EDITION:JP:Japanese:PN1",
+      "localSetId": "LOCALSET:JP:PN1",
+      "localizationId": "LOCALIZATION:JP:ja",
+      "localSetCode": "PN1",
+      "localSetName": "Gold, Silver, to a New World...",
+      "identityState": "identified",
+      "releaseDate": "2000-02-04",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:JP:PN1:Japanese:launch-2000-02-04",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/gold-silver-to-a-new-world-neo-genesis.json",
+        "sourceRef": "verification/evidence/cameo-arcade-game-20261213/japanese_gold-silver-to-a-new-world-neo-genesis.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "2000-02-04|JP|pn000000000001|EDITION:JP:Japanese:PN1"
+    },
+    {
       "setEditionId": "EDITION:WEST:English:B2",
       "localSetId": "LOCALSET:WEST:B2",
       "localizationId": "LOCALIZATION:WEST:en",
@@ -7823,6 +7889,28 @@
       "sortKey": "2000-12-01|WEST|tr|EDITION:WEST:German:TR"
     },
     {
+      "setEditionId": "EDITION:WEST:English:N1",
+      "localSetId": "LOCALSET:WEST:N1",
+      "localizationId": "LOCALIZATION:WEST:en",
+      "localSetCode": "N1",
+      "localSetName": "Neo Genesis",
+      "identityState": "identified",
+      "releaseDate": "2000-12-16",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:WEST:N1:English:launch-2000-12-16",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/neo-genesis.json",
+        "sourceRef": "verification/evidence/cameo-arcade-game-20261213/english_neo-genesis.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "2000-12-16|WEST|n000000000001|EDITION:WEST:English:N1"
+    },
+    {
       "setEditionId": "EDITION:WEST:Spanish:JU",
       "localSetId": "LOCALSET:WEST:JU",
       "localizationId": "LOCALIZATION:WEST:es-ES",
@@ -7887,6 +7975,94 @@
         "checkedAt": "2026-12-13"
       },
       "sortKey": "2001-03-01|WEST|tr|EDITION:WEST:French:TR"
+    },
+    {
+      "setEditionId": "EDITION:WEST:German:N1",
+      "localSetId": "LOCALSET:WEST:N1",
+      "localizationId": "LOCALIZATION:WEST:de",
+      "localSetCode": "N1",
+      "localSetName": "Neo Genesis",
+      "identityState": "identified",
+      "releaseDate": "2001-05-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:WEST:N1:German:launch-2001-05-01",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/neo-genesis.json",
+        "sourceRef": "verification/evidence/cameo-arcade-game-20261213/german_neo-genesis.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "2001-05-01|WEST|n000000000001|EDITION:WEST:German:N1"
+    },
+    {
+      "setEditionId": "EDITION:WEST:French:N1",
+      "localSetId": "LOCALSET:WEST:N1",
+      "localizationId": "LOCALIZATION:WEST:fr",
+      "localSetCode": "N1",
+      "localSetName": "Neo Genesis",
+      "identityState": "identified",
+      "releaseDate": "2001-05-20",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:WEST:N1:French:launch-2001-05-20",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/neo-genesis.json",
+        "sourceRef": "verification/evidence/cameo-arcade-game-20261213/french_neo-genesis.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "2001-05-20|WEST|n000000000001|EDITION:WEST:French:N1"
+    },
+    {
+      "setEditionId": "EDITION:WEST:Italian:N1",
+      "localSetId": "LOCALSET:WEST:N1",
+      "localizationId": "LOCALIZATION:WEST:it",
+      "localSetCode": "N1",
+      "localSetName": "Neo Genesis",
+      "identityState": "identified",
+      "releaseDate": "2001-06-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:WEST:N1:Italian:launch-2001-06-01",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/neo-genesis.json",
+        "sourceRef": "verification/evidence/cameo-arcade-game-20261213/italian_neo-genesis.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "2001-06-01|WEST|n000000000001|EDITION:WEST:Italian:N1"
+    },
+    {
+      "setEditionId": "EDITION:WEST:Spanish:N1",
+      "localSetId": "LOCALSET:WEST:N1",
+      "localizationId": "LOCALIZATION:WEST:es-ES",
+      "localSetCode": "N1",
+      "localSetName": "Neo Genesis",
+      "identityState": "identified",
+      "releaseDate": "2001-06-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseEventId": "EVENT:WEST:N1:Spanish:launch-2001-06-01",
+      "printedSetCode": null,
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "cardcorpus",
+        "sourceUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/spanish/neo-genesis.json",
+        "sourceRef": "verification/evidence/cameo-arcade-game-20261213/spanish_neo-genesis.set.json",
+        "checkedAt": "2026-12-13"
+      },
+      "sortKey": "2001-06-01|WEST|n000000000001|EDITION:WEST:Spanish:N1"
     },
     {
       "setEditionId": "EDITION:WEST:English:LC",
@@ -19124,6 +19300,11 @@
   ],
   "works": [
     {
+      "workId": "WORK:Arcade-Game",
+      "cardKey": "Arcade-Game",
+      "displayName": "Arcade Game"
+    },
+    {
       "workId": "WORK:Challenge",
       "cardKey": "Challenge",
       "displayName": "Challenge!"
@@ -19142,6 +19323,11 @@
       "workId": "WORK:Chespin-Tree-Climb-Seed-Bomb",
       "cardKey": "Chespin-Tree-Climb-Seed-Bomb",
       "displayName": "Chespin"
+    },
+    {
+      "workId": "WORK:Computer-Error",
+      "cardKey": "Computer-Error",
+      "displayName": "Computer Error"
     },
     {
       "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
@@ -19396,6 +19582,10 @@
   ],
   "artworks": [
     {
+      "artworkGroup": "arcade-game-snorlax-reel",
+      "cameo": true
+    },
+    {
       "artworkGroup": "challenge-snorlax",
       "cameo": true
     },
@@ -19409,6 +19599,10 @@
     },
     {
       "artworkGroup": "chespin-sleeping-snorlax",
+      "cameo": true
+    },
+    {
+      "artworkGroup": "computer-error-snorlax-foot",
       "cameo": true
     },
     {
@@ -22854,6 +23048,130 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Sleep%21+%E2%80%94+PRG+%E2%80%94+Rocket+Gang+unknown+%28verified-printing%29&row-id=item-8bac4e1a-4f13-4914-a587-f70c02e69023&card-name=Sleep%21&set-code=PRG+%E2%80%94+Rocket+Gang&card-number=unknown&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-baee4e2b-b436-4531-a41a-af3184de3e6e",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Computer-Error",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:JP:Japanese:UNP",
+      "localSetId": "LOCALSET:JP:UNP",
+      "cardReleaseId": "RELEASE:JP:Japanese:UNP:unnumbered:Computer-Error",
+      "artworkGroup": "computer-error-snorlax-foot",
+      "physicalPrintingId": "PHYSICAL:source-first:JP:UNP:unnumbered-computer-error:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:JP:UNP:unnumbered-computer-error:base"
+      ],
+      "localizationId": "LOCALIZATION:JP:ja",
+      "cardName": "Computer Error",
+      "localCardName": "Computer Error",
+      "localSetCode": "UNP",
+      "localSetName": "Unnumbered Promos",
+      "collectorNumber": null,
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-c5bb9f95-8ebb-48c1-850e-e3bda93c157e",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Promo",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-computer-error:JP:UNP:unnumbered-computer-error:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "1997-12-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "1997-12-01|LOCALIZATION:JP:ja|unp||claim:CLAIM:source-first:JP:UNP:unnumbered-computer-error:base",
+      "imageAssetId": "asset-f894f912-c336-5c21-af82-5b4c7dc0f34a",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/689c5003463c7fc9f1ca2388afdf584e.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/corocoro-comics.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/689c5003463c7fc9f1ca2388afdf584e.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/corocoro-comics.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Computer+Error+%E2%80%94+UNP+%E2%80%94+Unnumbered+Promos+unknown+%28verified-printing%29&row-id=item-baee4e2b-b436-4531-a41a-af3184de3e6e&card-name=Computer+Error&set-code=UNP+%E2%80%94+Unnumbered+Promos&card-number=unknown&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-808dff15-87d9-4c2e-ae99-2916f5a3a265",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Computer-Error",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:JP:Japanese:UNP",
+      "localSetId": "LOCALSET:JP:UNP",
+      "cardReleaseId": "RELEASE:JP:Japanese:UNP:unnumbered:Computer-Error",
+      "artworkGroup": "computer-error-snorlax-foot",
+      "physicalPrintingId": "PHYSICAL:source-first:JP:UNP:unnumbered-computer-error:glossy",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:JP:UNP:unnumbered-computer-error:glossy"
+      ],
+      "localizationId": "LOCALIZATION:JP:ja",
+      "cardName": "Computer Error",
+      "localCardName": "Computer Error",
+      "localSetCode": "UNP",
+      "localSetName": "Unnumbered Promos",
+      "collectorNumber": null,
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "pending",
+      "finish": null,
+      "finishFamily": null,
+      "finishGroupId": "finish-group-18e0247e-6258-4574-889a-4090a4090584",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Promo",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-computer-error:JP:UNP:unnumbered-computer-error:glossy"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "1997-12-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "1997-12-01|LOCALIZATION:JP:ja|unp||claim:CLAIM:source-first:JP:UNP:unnumbered-computer-error:glossy",
+      "imageAssetId": "asset-68b858c4-d870-5f80-8cb4-338e4b3b8b05",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/483cc6d77e4db2ab4ff1ef7946712aae.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/corocoro-comics.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/483cc6d77e4db2ab4ff1ef7946712aae.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/corocoro-comics.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Computer+Error+%E2%80%94+UNP+%E2%80%94+Unnumbered+Promos+unknown+%28verified-printing%29&row-id=item-808dff15-87d9-4c2e-ae99-2916f5a3a265&card-name=Computer+Error&set-code=UNP+%E2%80%94+Unnumbered+Promos&card-number=unknown&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-b8ee4e09-36fe-5d18-a6cc-96bec13637ed",
       "legacyChecklistIds": [
         "unp-no-number-japanese-none-holo-speckled"
@@ -24560,6 +24878,66 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+JU+%E2%80%94+Jungle+27+%28verified-printing%29&row-id=item-fcce88c2-780c-50f5-97df-4d96989c6bf4&card-name=Snorlax&set-code=JU+%E2%80%94+Jungle&card-number=27&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-a1821ef0-815b-4c38-b3b8-cf419b75d6e1",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Arcade-Game",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:JP:Japanese:PN1",
+      "localSetId": "LOCALSET:JP:PN1",
+      "cardReleaseId": "RELEASE:JP:Japanese:PN1:unnumbered:Arcade-Game",
+      "artworkGroup": "arcade-game-snorlax-reel",
+      "physicalPrintingId": "PHYSICAL:source-first:JP:PN1:unnumbered-arcade-game:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:JP:PN1:unnumbered-arcade-game:base"
+      ],
+      "localizationId": "LOCALIZATION:JP:ja",
+      "cardName": "Arcade Game",
+      "localCardName": "スロットゲーム",
+      "localSetCode": "PN1",
+      "localSetName": "Gold, Silver, to a New World...",
+      "collectorNumber": null,
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-57566ace-f61b-4d98-9824-d2da8ed1a385",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Rare",
+        "normalizedId": "rare",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-arcade-game:JP:PN1:unnumbered-arcade-game:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2000-02-04",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2000-02-04|LOCALIZATION:JP:ja|pn000000000001||claim:CLAIM:source-first:JP:PN1:unnumbered-arcade-game:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/gold-silver-to-a-new-world-neo-genesis.json"
+      ],
+      "evidenceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/gold-silver-to-a-new-world-neo-genesis.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Arcade+Game+%E2%80%94+PN1+%E2%80%94+Gold%2C+Silver%2C+to+a+New+World...+unknown+%28verified-printing%29&row-id=item-a1821ef0-815b-4c38-b3b8-cf419b75d6e1&card-name=Arcade+Game&set-code=PN1+%E2%80%94+Gold%2C+Silver%2C+to+a+New+World...&card-number=unknown&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-f36fcf4e-6844-5559-8fe3-b2f9f689fcfa",
       "legacyChecklistIds": [
         "b2-30-english-unl-non-holo"
@@ -24875,6 +25253,70 @@
         "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/team-rocket.json"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Sleep%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+79+%28verified-printing%29&row-id=item-254cd659-3d02-4b14-8ef9-cbfc72e70d81&card-name=Sleep%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=79&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-87c0346d-c2bc-4725-a871-53735608abcf",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Computer-Error",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:English:WP",
+      "localSetId": "LOCALSET:WEST:WP",
+      "cardReleaseId": "RELEASE:WEST:English:WP:16:Computer-Error",
+      "artworkGroup": "computer-error-snorlax-foot",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:WP:16/WP:base",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:WP:16:base"
+      ],
+      "localizationId": "LOCALIZATION:WEST:en",
+      "cardName": "Computer Error",
+      "localCardName": "Computer Error",
+      "localSetCode": "WP",
+      "localSetName": "Wizards Black Star Promos",
+      "collectorNumber": "16",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000016",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "pending",
+      "finish": null,
+      "finishFamily": null,
+      "finishGroupId": "finish-group-b57f38eb-8335-4c49-934c-676baada7b89",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Promo",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-computer-error:WEST:WP:16/WP:base"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2000-05-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2000-05-01|LOCALIZATION:WEST:en|wp|000000000016|claim:CLAIM:source-first:WEST:WP:16:base",
+      "imageAssetId": "asset-677ee48b-65dd-5063-9237-a59f76f2298a",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/basep-16",
+        "https://img.cardcorpus.com/s1/960/e55ddc9b00067b5c1632cfdd3e2615aa.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/wizards-black-star-promos.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/basep-16",
+        "https://img.cardcorpus.com/s1/960/e55ddc9b00067b5c1632cfdd3e2615aa.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/wizards-black-star-promos.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Computer+Error+%E2%80%94+WP+%E2%80%94+Wizards+Black+Star+Promos+16+%28verified-printing%29&row-id=item-87c0346d-c2bc-4725-a871-53735608abcf&card-name=Computer+Error&set-code=WP+%E2%80%94+Wizards+Black+Star+Promos&card-number=16&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-281888ef-db2a-5886-830a-f485df32c4bd",
@@ -26123,6 +26565,132 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Sleep%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+79+%28verified-printing%29&row-id=item-f0db1084-a656-4228-a3ad-a11bd2909f9d&card-name=Sleep%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=79&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-e0f9aae5-4dfd-4fdb-b2a4-32fefde0cc9a",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Arcade-Game",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:English:N1",
+      "localSetId": "LOCALSET:WEST:N1",
+      "cardReleaseId": "RELEASE:WEST:English:N1:83/111:Arcade-Game",
+      "artworkGroup": "arcade-game-snorlax-reel",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:N1 EN:83/111:1st-edition",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:N1 EN:83/111:1st-edition"
+      ],
+      "localizationId": "LOCALIZATION:WEST:en",
+      "cardName": "Arcade Game",
+      "localCardName": "Arcade Game",
+      "localSetCode": "N1",
+      "localSetName": "Neo Genesis",
+      "collectorNumber": "83",
+      "collectorNumberDenominator": "111",
+      "collectorNumberSortKey": "000000000083",
+      "edition": "1st Edition",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-5ea96ec8-0fda-47a7-82bb-710096d388a0",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Rare",
+        "normalizedId": "rare",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-arcade-game:WEST:N1 EN:83/111:1st-edition"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2000-12-16",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2000-12-16|LOCALIZATION:WEST:en|n000000000001|000000000083|claim:CLAIM:source-first:WEST:N1 EN:83/111:1st-edition",
+      "imageAssetId": "asset-7cda6b9a-db2f-531f-912f-5eb723f3df63",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/neo1-83",
+        "https://img.cardcorpus.com/s1/960/9a91aa5840d6b0b24fa56c9ef3cf8972.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/neo-genesis.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/neo1-83",
+        "https://img.cardcorpus.com/s1/960/9a91aa5840d6b0b24fa56c9ef3cf8972.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/neo-genesis.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Arcade+Game+%E2%80%94+N1+%E2%80%94+Neo+Genesis+83+%28verified-printing%29&row-id=item-e0f9aae5-4dfd-4fdb-b2a4-32fefde0cc9a&card-name=Arcade+Game&set-code=N1+%E2%80%94+Neo+Genesis&card-number=83&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+1st+Edition+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-6b0c9400-f68a-4b96-9e24-af9f17450326",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Arcade-Game",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:English:N1",
+      "localSetId": "LOCALSET:WEST:N1",
+      "cardReleaseId": "RELEASE:WEST:English:N1:83/111:Arcade-Game",
+      "artworkGroup": "arcade-game-snorlax-reel",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:N1 EN:83/111:unlimited",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:N1 EN:83/111:unlimited"
+      ],
+      "localizationId": "LOCALIZATION:WEST:en",
+      "cardName": "Arcade Game",
+      "localCardName": "Arcade Game",
+      "localSetCode": "N1",
+      "localSetName": "Neo Genesis",
+      "collectorNumber": "83",
+      "collectorNumberDenominator": "111",
+      "collectorNumberSortKey": "000000000083",
+      "edition": "Unlimited",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-d5eb8724-5de4-408b-afc1-6242b90446e0",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Rare",
+        "normalizedId": "rare",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-arcade-game:WEST:N1 EN:83/111:unlimited"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2000-12-16",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2000-12-16|LOCALIZATION:WEST:en|n000000000001|000000000083|claim:CLAIM:source-first:WEST:N1 EN:83/111:unlimited",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/neo1-83",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/neo-genesis.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/neo1-83",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/neo-genesis.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Arcade+Game+%E2%80%94+N1+%E2%80%94+Neo+Genesis+83+%28verified-printing%29&row-id=item-6b0c9400-f68a-4b96-9e24-af9f17450326&card-name=Arcade+Game&set-code=N1+%E2%80%94+Neo+Genesis&card-number=83&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-d071f771-301f-4815-a949-e53bc1ba7cac",
       "legacyChecklistIds": [],
       "active": true,
@@ -26625,6 +27193,500 @@
         "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/team-rocket.json"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Sleep%21+%E2%80%94+TR+%E2%80%94+Team+Rocket+79+%28verified-printing%29&row-id=item-9852eff6-7782-4b67-8567-baf5203f1c89&card-name=Sleep%21&set-code=TR+%E2%80%94+Team+Rocket&card-number=79&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-3d99a417-e14d-4c3e-a5fc-af94e8ee8822",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Arcade-Game",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:German:N1",
+      "localSetId": "LOCALSET:WEST:N1",
+      "cardReleaseId": "RELEASE:WEST:German:N1:83/111:Arcade-Game",
+      "artworkGroup": "arcade-game-snorlax-reel",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:N1 DE:83/111:1st-edition",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:N1 DE:83/111:1st-edition"
+      ],
+      "localizationId": "LOCALIZATION:WEST:de",
+      "cardName": "Arcade Game",
+      "localCardName": "Spielautomat",
+      "localSetCode": "N1",
+      "localSetName": "Neo Genesis",
+      "collectorNumber": "83",
+      "collectorNumberDenominator": "111",
+      "collectorNumberSortKey": "000000000083",
+      "edition": "1st Edition",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-b3c8729d-c823-464f-b369-e441a07b590f",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Rare",
+        "normalizedId": "rare",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-arcade-game:WEST:N1 DE:83/111:1st-edition"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2001-05-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2001-05-01|LOCALIZATION:WEST:de|n000000000001|000000000083|claim:CLAIM:source-first:WEST:N1 DE:83/111:1st-edition",
+      "imageAssetId": "asset-ea67bd75-3c49-55e5-a694-5152e620a514",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/2f8f6f29566ea5cef91ef1751f43d589.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/neo-genesis.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/2f8f6f29566ea5cef91ef1751f43d589.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/neo-genesis.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Arcade+Game+%E2%80%94+N1+%E2%80%94+Neo+Genesis+83+%28verified-printing%29&row-id=item-3d99a417-e14d-4c3e-a5fc-af94e8ee8822&card-name=Arcade+Game&set-code=N1+%E2%80%94+Neo+Genesis&card-number=83&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+1st+Edition+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-c8056c29-e951-47ac-be75-88f19343c268",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Arcade-Game",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:German:N1",
+      "localSetId": "LOCALSET:WEST:N1",
+      "cardReleaseId": "RELEASE:WEST:German:N1:83/111:Arcade-Game",
+      "artworkGroup": "arcade-game-snorlax-reel",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:N1 DE:83/111:unlimited",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:N1 DE:83/111:unlimited"
+      ],
+      "localizationId": "LOCALIZATION:WEST:de",
+      "cardName": "Arcade Game",
+      "localCardName": "Spielautomat",
+      "localSetCode": "N1",
+      "localSetName": "Neo Genesis",
+      "collectorNumber": "83",
+      "collectorNumberDenominator": "111",
+      "collectorNumberSortKey": "000000000083",
+      "edition": "Unlimited",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-0dee4b0a-cddc-41fc-907f-e9887a5fc3d6",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Rare",
+        "normalizedId": "rare",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-arcade-game:WEST:N1 DE:83/111:unlimited"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2001-05-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2001-05-01|LOCALIZATION:WEST:de|n000000000001|000000000083|claim:CLAIM:source-first:WEST:N1 DE:83/111:unlimited",
+      "imageAssetId": "asset-a056ed92-c21b-551c-a847-8600aa7b5a9b",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/8e1af109bf9bab14e7e97e7c0309891f.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/neo-genesis.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/8e1af109bf9bab14e7e97e7c0309891f.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/neo-genesis.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Arcade+Game+%E2%80%94+N1+%E2%80%94+Neo+Genesis+83+%28verified-printing%29&row-id=item-c8056c29-e951-47ac-be75-88f19343c268&card-name=Arcade+Game&set-code=N1+%E2%80%94+Neo+Genesis&card-number=83&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-87bf534e-7593-4904-8787-84ec096867ea",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Arcade-Game",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:French:N1",
+      "localSetId": "LOCALSET:WEST:N1",
+      "cardReleaseId": "RELEASE:WEST:French:N1:83/111:Arcade-Game",
+      "artworkGroup": "arcade-game-snorlax-reel",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:N1 FR:83/111:1st-edition",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:N1 FR:83/111:1st-edition"
+      ],
+      "localizationId": "LOCALIZATION:WEST:fr",
+      "cardName": "Arcade Game",
+      "localCardName": "Jeu d'arcade",
+      "localSetCode": "N1",
+      "localSetName": "Neo Genesis",
+      "collectorNumber": "83",
+      "collectorNumberDenominator": "111",
+      "collectorNumberSortKey": "000000000083",
+      "edition": "1st Edition",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-ce9a5b36-52af-44d4-8277-a501c86801d6",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Rare",
+        "normalizedId": "rare",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-arcade-game:WEST:N1 FR:83/111:1st-edition"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2001-05-20",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2001-05-20|LOCALIZATION:WEST:fr|n000000000001|000000000083|claim:CLAIM:source-first:WEST:N1 FR:83/111:1st-edition",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/neo1-83",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/neo-genesis.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/neo1-83",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/neo-genesis.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Arcade+Game+%E2%80%94+N1+%E2%80%94+Neo+Genesis+83+%28verified-printing%29&row-id=item-87bf534e-7593-4904-8787-84ec096867ea&card-name=Arcade+Game&set-code=N1+%E2%80%94+Neo+Genesis&card-number=83&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+1st+Edition+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-5bc3ce91-f97d-4a9d-88a8-b74464e12e28",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Arcade-Game",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:French:N1",
+      "localSetId": "LOCALSET:WEST:N1",
+      "cardReleaseId": "RELEASE:WEST:French:N1:83/111:Arcade-Game",
+      "artworkGroup": "arcade-game-snorlax-reel",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:N1 FR:83/111:unlimited",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:N1 FR:83/111:unlimited"
+      ],
+      "localizationId": "LOCALIZATION:WEST:fr",
+      "cardName": "Arcade Game",
+      "localCardName": "Jeu d'arcade",
+      "localSetCode": "N1",
+      "localSetName": "Neo Genesis",
+      "collectorNumber": "83",
+      "collectorNumberDenominator": "111",
+      "collectorNumberSortKey": "000000000083",
+      "edition": "Unlimited",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-d4df58d0-a8d6-46b2-bdbf-2e80a74893b0",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Rare",
+        "normalizedId": "rare",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-arcade-game:WEST:N1 FR:83/111:unlimited"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2001-05-20",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2001-05-20|LOCALIZATION:WEST:fr|n000000000001|000000000083|claim:CLAIM:source-first:WEST:N1 FR:83/111:unlimited",
+      "imageAssetId": "asset-63fa14c3-8580-506f-a4e4-5984e40613a6",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/neo1-83",
+        "https://img.cardcorpus.com/s1/960/d355b48f32125d12e47c95de50f5245e.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/neo-genesis.json"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/neo1-83",
+        "https://img.cardcorpus.com/s1/960/d355b48f32125d12e47c95de50f5245e.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/neo-genesis.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Arcade+Game+%E2%80%94+N1+%E2%80%94+Neo+Genesis+83+%28verified-printing%29&row-id=item-5bc3ce91-f97d-4a9d-88a8-b74464e12e28&card-name=Arcade+Game&set-code=N1+%E2%80%94+Neo+Genesis&card-number=83&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-f637d2c8-9e38-4558-a1c0-b5d4b84a4339",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Arcade-Game",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Spanish:N1",
+      "localSetId": "LOCALSET:WEST:N1",
+      "cardReleaseId": "RELEASE:WEST:Spanish:N1:83/111:Arcade-Game",
+      "artworkGroup": "arcade-game-snorlax-reel",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:N1 ES:83/111:1st-edition",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:N1 ES:83/111:1st-edition"
+      ],
+      "localizationId": "LOCALIZATION:WEST:es-ES",
+      "cardName": "Arcade Game",
+      "localCardName": "Juego Electrónico",
+      "localSetCode": "N1",
+      "localSetName": "Neo Genesis",
+      "collectorNumber": "83",
+      "collectorNumberDenominator": "111",
+      "collectorNumberSortKey": "000000000083",
+      "edition": "1st Edition",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-792bcd36-0e87-4eaa-bb3c-a50334d4e56b",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Rare",
+        "normalizedId": "rare",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-arcade-game:WEST:N1 ES:83/111:1st-edition"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2001-06-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2001-06-01|LOCALIZATION:WEST:es-ES|n000000000001|000000000083|claim:CLAIM:source-first:WEST:N1 ES:83/111:1st-edition",
+      "imageAssetId": "asset-b55e4a7a-2a4f-58af-ab08-031c5ffdb5fc",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/15dadede4b97a5bd7a276932a882a567.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/spanish/neo-genesis.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/15dadede4b97a5bd7a276932a882a567.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/spanish/neo-genesis.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Arcade+Game+%E2%80%94+N1+%E2%80%94+Neo+Genesis+83+%28verified-printing%29&row-id=item-f637d2c8-9e38-4558-a1c0-b5d4b84a4339&card-name=Arcade+Game&set-code=N1+%E2%80%94+Neo+Genesis&card-number=83&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+1st+Edition+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-944d5b50-eb5c-4dc3-8791-e3b9a9e366a3",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Arcade-Game",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Spanish:N1",
+      "localSetId": "LOCALSET:WEST:N1",
+      "cardReleaseId": "RELEASE:WEST:Spanish:N1:83/111:Arcade-Game",
+      "artworkGroup": "arcade-game-snorlax-reel",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:N1 ES:83/111:unlimited",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:N1 ES:83/111:unlimited"
+      ],
+      "localizationId": "LOCALIZATION:WEST:es-ES",
+      "cardName": "Arcade Game",
+      "localCardName": "Juego Electrónico",
+      "localSetCode": "N1",
+      "localSetName": "Neo Genesis",
+      "collectorNumber": "83",
+      "collectorNumberDenominator": "111",
+      "collectorNumberSortKey": "000000000083",
+      "edition": "Unlimited",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-5fb082ff-7267-4aa7-98c2-f4597d4e0ac6",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Rare",
+        "normalizedId": "rare",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-arcade-game:WEST:N1 ES:83/111:unlimited"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2001-06-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2001-06-01|LOCALIZATION:WEST:es-ES|n000000000001|000000000083|claim:CLAIM:source-first:WEST:N1 ES:83/111:unlimited",
+      "imageAssetId": "asset-fc17f805-90ec-5873-a79c-07e457f84735",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://img.cardcorpus.com/s1/960/d490f6ee6dff41d8af99a1e9a8b2e83f.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/spanish/neo-genesis.json"
+      ],
+      "evidenceLinks": [
+        "https://img.cardcorpus.com/s1/960/d490f6ee6dff41d8af99a1e9a8b2e83f.avif",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/spanish/neo-genesis.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Arcade+Game+%E2%80%94+N1+%E2%80%94+Neo+Genesis+83+%28verified-printing%29&row-id=item-944d5b50-eb5c-4dc3-8791-e3b9a9e366a3&card-name=Arcade+Game&set-code=N1+%E2%80%94+Neo+Genesis&card-number=83&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-772cddc0-5ccd-4032-8d4a-a554c7567fb5",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Arcade-Game",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Italian:N1",
+      "localSetId": "LOCALSET:WEST:N1",
+      "cardReleaseId": "RELEASE:WEST:Italian:N1:83/111:Arcade-Game",
+      "artworkGroup": "arcade-game-snorlax-reel",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:N1 IT:83/111:1st-edition",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:N1 IT:83/111:1st-edition"
+      ],
+      "localizationId": "LOCALIZATION:WEST:it",
+      "cardName": "Arcade Game",
+      "localCardName": "Gioco Arcade",
+      "localSetCode": "N1",
+      "localSetName": "Neo Genesis",
+      "collectorNumber": "83",
+      "collectorNumberDenominator": "111",
+      "collectorNumberSortKey": "000000000083",
+      "edition": "1st Edition",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-0897a078-9af5-435f-962f-0580d88d147a",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Rare",
+        "normalizedId": "rare",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-arcade-game:WEST:N1 IT:83/111:1st-edition"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2001-06-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2001-06-01|LOCALIZATION:WEST:it|n000000000001|000000000083|claim:CLAIM:source-first:WEST:N1 IT:83/111:1st-edition",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/neo-genesis.json"
+      ],
+      "evidenceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/neo-genesis.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Arcade+Game+%E2%80%94+N1+%E2%80%94+Neo+Genesis+83+%28verified-printing%29&row-id=item-772cddc0-5ccd-4032-8d4a-a554c7567fb5&card-name=Arcade+Game&set-code=N1+%E2%80%94+Neo+Genesis&card-number=83&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+1st+Edition+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-b3b879c3-8e5a-4c3e-8547-1d1790c9f639",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Arcade-Game",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Italian:N1",
+      "localSetId": "LOCALSET:WEST:N1",
+      "cardReleaseId": "RELEASE:WEST:Italian:N1:83/111:Arcade-Game",
+      "artworkGroup": "arcade-game-snorlax-reel",
+      "physicalPrintingId": "PHYSICAL:source-first:WEST:N1 IT:83/111:unlimited",
+      "sourcePrintingId": null,
+      "finishUnitId": null,
+      "sourceClaimRefs": [
+        "CLAIM:source-first:WEST:N1 IT:83/111:unlimited"
+      ],
+      "localizationId": "LOCALIZATION:WEST:it",
+      "cardName": "Arcade Game",
+      "localCardName": "Gioco Arcade",
+      "localSetCode": "N1",
+      "localSetName": "Neo Genesis",
+      "collectorNumber": "83",
+      "collectorNumberDenominator": "111",
+      "collectorNumberSortKey": "000000000083",
+      "edition": "Unlimited",
+      "editionAssignmentStatus": "assigned",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-9cfc74bd-f1d8-423c-a5d8-055a8bd7d835",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Rare",
+        "normalizedId": "rare",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-arcade-game:WEST:N1 IT:83/111:unlimited"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2001-06-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": false,
+      "releaseSortKey": "2001-06-01|LOCALIZATION:WEST:it|n000000000001|000000000083|claim:CLAIM:source-first:WEST:N1 IT:83/111:unlimited",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/neo-genesis.json"
+      ],
+      "evidenceLinks": [
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/neo-genesis.json"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Arcade+Game+%E2%80%94+N1+%E2%80%94+Neo+Genesis+83+%28verified-printing%29&row-id=item-b3b879c3-8e5a-4c3e-8547-1d1790c9f639&card-name=Arcade+Game&set-code=N1+%E2%80%94+Neo+Genesis&card-number=83&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-d18ec309-20a8-5d79-b91b-761009116f8d",
@@ -111878,6 +112940,20 @@
       }
     },
     {
+      "assetId": "asset-63fa14c3-8580-506f-a4e4-5984e40613a6",
+      "path": "verification/specimens/SPEC-1756.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1756.png",
+      "sha256": "sha256:4ac80693d75a6fb6c140f3f54befd651ac7399dc5a1845770b5d816c55e20a4c",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "French Arcade Game — N1 83/111; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-640d9e20-9da8-51b8-93e8-8665b1834413",
       "path": "verification/specimens/SPEC-0200.jpg",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-0200.jpg",
@@ -112158,6 +113234,20 @@
       }
     },
     {
+      "assetId": "asset-677ee48b-65dd-5063-9237-a59f76f2298a",
+      "path": "verification/specimens/SPEC-1752.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1752.png",
+      "sha256": "sha256:cdd5e4ac0b38e24c1d2f7478a4c998343dc6f809f762605603a8574b6bc2c1de",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "English Computer Error — WP 16; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-6787d51a-a4fe-50d1-bb35-dc29604e777f",
       "path": "verification/specimens/SPEC-0861.png",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-0861.png",
@@ -112361,6 +113451,20 @@
       "mimeType": "image/png",
       "imageScope": "exact-printing",
       "altTextBasis": "Snorlax — VMAX ไคลแมกซ์; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-68b858c4-d870-5f80-8cb4-338e4b3b8b05",
+      "path": "verification/specimens/SPEC-1754.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1754.png",
+      "sha256": "sha256:ba968dfd4e909eb2c5a65a2927ef345df791022756dd975a393dc866e1816ff1",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "Japanese Computer Error — UNP unnumbered; card-release",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -114125,6 +115229,20 @@
       "mimeType": "image/jpeg",
       "imageScope": "card-release",
       "altTextBasis": "Snorlax — Shiny Treasure ex; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-7cda6b9a-db2f-531f-912f-5eb723f3df63",
+      "path": "verification/specimens/SPEC-1755.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1755.png",
+      "sha256": "sha256:208af32984dbb426c55561a223e75c977054c1ad40e76de5eeb0d6538402083f",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "English Arcade Game — N1 83/111; card-release",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -116862,6 +117980,20 @@
       }
     },
     {
+      "assetId": "asset-a056ed92-c21b-551c-a847-8600aa7b5a9b",
+      "path": "verification/specimens/SPEC-1758.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1758.png",
+      "sha256": "sha256:e90a08af123b45d0550fdfda4e8fab55b5a465d99e5607bda65905b5fa063a69",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "German Arcade Game — N1 83/111; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-a05cf000-a0eb-5d53-ad44-f9efe58ff5cf",
       "path": "verification/specimens/SPEC-0440.png",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-0440.png",
@@ -118675,6 +119807,20 @@
       "mimeType": "image/jpeg",
       "imageScope": "exact-printing",
       "altTextBasis": "German Snorlax VMAX — SSH 142/202; exact-printing",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-b55e4a7a-2a4f-58af-ab08-031c5ffdb5fc",
+      "path": "verification/specimens/SPEC-1759.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1759.png",
+      "sha256": "sha256:f9cdb6dc9dbeb1196cced8dff0164eb48bbb9c4d3be31283ab368fae560339e2",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "Spanish Arcade Game — N1 83/111; card-release",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -122910,6 +124056,20 @@
       }
     },
     {
+      "assetId": "asset-ea67bd75-3c49-55e5-a694-5152e620a514",
+      "path": "verification/specimens/SPEC-1757.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1757.png",
+      "sha256": "sha256:476be8418ad620a5d0995494829e3cf9f486f7e81bba3caa3cdb724404d536a6",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "German Arcade Game — N1 83/111; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-eaae94a9-3141-56d9-9331-b1c0a12645c8",
       "path": "verification/specimens/SPEC-1667.jpg",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1667.jpg",
@@ -124226,6 +125386,20 @@
       }
     },
     {
+      "assetId": "asset-f894f912-c336-5c21-af82-5b4c7dc0f34a",
+      "path": "verification/specimens/SPEC-1753.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1753.png",
+      "sha256": "sha256:475bfb64333472b1c293846c59694fbd30a46677777d5981e556078cc69295d7",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "Japanese Computer Error — UNP unnumbered; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
       "assetId": "asset-f950ef9e-1f62-5b8c-8f51-0da8558a1eed",
       "path": "verification/specimens/SPEC-1084.png",
       "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1084.png",
@@ -124415,6 +125589,20 @@
       "mimeType": "image/jpeg",
       "imageScope": "card-release",
       "altTextBasis": "Italian Snorlax — LOR TG10/TG30; card-release",
+      "attribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "assetId": "asset-fc17f805-90ec-5873-a79c-07e457f84735",
+      "path": "verification/specimens/SPEC-1760.png",
+      "url": "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/verification/specimens/SPEC-1760.png",
+      "sha256": "sha256:e44d3cb7c297ddfae43ef1dac998a98ad9d2dc5235dc928e671e2e70f51fe46f",
+      "mimeType": "image/png",
+      "imageScope": "card-release",
+      "altTextBasis": "Spanish Arcade Game — N1 83/111; card-release",
       "attribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
         "licenceRef": "LICENSE.md",
@@ -124696,18 +125884,18 @@
     "cardDiscoveryRun": "20261102T084220Z",
     "counts": {
       "localizations": 16,
-      "localSets": 312,
-      "setEditions": 541,
-      "works": 54,
-      "items": 1158,
-      "activeItems": 1082,
+      "localSets": 314,
+      "setEditions": 547,
+      "works": 56,
+      "items": 1172,
+      "activeItems": 1096,
       "inactiveItems": 76,
-      "verifiedPrintings": 1081,
+      "verifiedPrintings": 1095,
       "finishCandidates": 1,
       "researchPlaceholders": 0,
-      "currentKnown": 1081,
+      "currentKnown": 1095,
       "research": 1,
-      "assets": 1504
+      "assets": 1513
     },
     "predecessor": {
       "schema": "snoredex-checklist",
@@ -124715,8 +125903,8 @@
       "rows": 888
     },
     "graphAccounting": {
-      "cardReleases": 775,
-      "physicalPrintings": 1081
+      "cardReleases": 783,
+      "physicalPrintings": 1095
     },
     "candidateProgressPolicy": {
       "progressClass": "research",
