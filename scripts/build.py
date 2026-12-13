@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 
 REPOSITORY = "https://github.com/m4s-ai/snoredex-data"
-ASSET_BASE_URL = "https://snoredex.app/"
+ASSET_BASE_URL = "https://www.snoredex.app/"
 # Specimen originals live in the photo repository under the same path (verification/specimens/...).
 SPECIMEN_ASSET_BASE_URL = "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/"
 SPECIMEN_BLOB = "https://github.com/m4s-ai/snoredex-photos/blob/main/"

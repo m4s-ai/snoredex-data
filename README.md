@@ -5,8 +5,8 @@ Snoredex documents physical Snorlax Pokémon TCG printings, including localized 
 Relaxo and Ronflex. Use the catalogue to distinguish languages, editions, finishes and stamps
 and inspect the evidence for a particular card.
 
-[Browse the collection](https://snoredex.app/) ·
-[Open the grid](https://snoredex.app/index.html?view=grid#collection) ·
+[Browse the collection](https://www.snoredex.app/) ·
+[Open the grid](https://www.snoredex.app/index.html?view=grid#collection) ·
 [Report a correction](CONTRIBUTING.md#report-a-correction)
 
 ## Find a printing
@@ -90,10 +90,10 @@ the corresponding publish is tagged `v<N>`. The collector contract carries its o
 `schemaVersion`. The publisher stamps script and stylesheet URLs with a content digest.
 
 Applications, dashboards and other consumers read the published files, not the repository:
-<https://snoredex.app/collector_catalogue.json>, <https://snoredex.app/snoredex.sqlite> and
-<https://snoredex.app/snoredex-tracker-template.sqlite>, served with
+<https://www.snoredex.app/collector_catalogue.json>, <https://www.snoredex.app/snoredex.sqlite> and
+<https://www.snoredex.app/snoredex-tracker-template.sqlite>, served with
 `Access-Control-Allow-Origin: *`. Their freshness is the last approved publication.
-<https://snoredex.app/collector_deployment.json> names its commit, time and catalogue fingerprint.
+<https://www.snoredex.app/collector_deployment.json> names its commit, time and catalogue fingerprint.
 A consumer of more than one file checks that their fingerprints match and keeps its last matching
 set while a CDN serves a mix (owner decision, 2026-12-10, #1416).
 
