@@ -517,19 +517,36 @@ def profile_support(model: dict) -> tuple[int, list]:
     return len(rows(model, PROF)), errors
 
 
-def set_decision_covers(profile: dict, decision: dict | None, codes: dict) -> bool:
-    """A set-wide owner finish decision (no number) on this local set's code that rejects every excluded finish."""
+def set_decision_covers(profile: dict, decision: dict | None, sets: dict) -> bool:
+    """A set-wide owner finish decision (no number) on this local set's code, in the language of every one of
+    its editions (a code can be shared across localities), that rejects every excluded finish."""
+    code, languages = sets.get(profile["localSetId"], ("", set()))
     return bool(decision) and decision["number"] is None and set(profile["excludes"]) <= set(
-        decision["rejectedFinishes"]) and decision["setCode"].casefold() == codes[profile["localSetId"]].casefold()
+        decision["rejectedFinishes"]) and decision["setCode"].casefold() == code.casefold() and languages == {
+        decision["language"]}
+
+
+def decision_scope_selftest() -> None:
+    """FP2's scope: only a set-wide decision on this set, in all its editions' languages, rejecting the finish."""
+    profile = {"localSetId": "LOCALSET:KR:sv2a", "excludes": ["non-holo"]}
+    sets = {"LOCALSET:KR:sv2a": ("sv2a", {"Korean"})}
+    decision = {"number": None, "setCode": "sv2a", "language": "Korean", "rejectedFinishes": ["non-holo"]}
+    assert set_decision_covers(profile, decision, sets)
+    for wrong in ({"language": "Japanese"}, {"number": "143"}, {"setCode": "sv2"}, {"rejectedFinishes": []}):
+        assert not set_decision_covers(profile, {**decision, **wrong}, sets), wrong
 
 
 def profile_exclusions(model: dict) -> tuple[int, list]:
     """FP2: a profile excludes a finish only with a set-wide owner finish decision that rejects it (rule 4, E13);
     any other owner record, a card decision included, does not reach the set."""
     decided = {row["adjudicationId"]: row for row in model["owner"]["finishDecisions"]}
-    codes = {row["localSetId"]: row["localSetCode"] for row in rows(model, LS)}
+    language = {row["localizationId"]: row["language"] for row in rows(model, "sets.localizations")}
+    spoken = {}
+    for edition in rows(model, ED):  # a broken localization reference is its own rule's finding
+        spoken.setdefault(edition["localSetId"], set()).add(language.get(edition["localizationId"]))
+    sets = {row["localSetId"]: (row["localSetCode"], spoken.get(row["localSetId"], set())) for row in rows(model, LS)}
     return failing(rows(model, PROF), lambda p: p["excludes"] and (
-        not set_decision_covers(p, decided.get(p["adjudicationId"]), codes)
+        not set_decision_covers(p, decided.get(p["adjudicationId"]), sets)
         or set(p["excludes"]) & set(p["expects"])), lambda p: p["profileId"])
 
 
@@ -1349,6 +1366,7 @@ def selftest(base: dict) -> int:
         assert fired(model) == {name}, (name, fired(model))
     bom = dict(base, raw=dict(base["raw"], sets=b"\xef\xbb\xbf" + base["raw"]["sets"]))  # load() tolerates it
     assert fired(bom) == {"format: canonical serialization"}, fired(bom)
+    decision_scope_selftest()
     print(f"selftest ok: each of {len(RULES)} rules fires on exactly its own mutation")
     return 0
 
