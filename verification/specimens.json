@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1700,
+  "count": 1710,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -36267,6 +36267,186 @@
       "recordedAt": "2026-12-13",
       "citedBy": [
         "CLAIM:source-first:ID:SV5s I:156/142:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1701",
+      "setCode": "MEP",
+      "number": "038",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 733x1024 visually inspected, no GPS. image/avif original retained in round evidence and decoded pixel-identically to PNG.",
+      "photograph": "SPEC-1701.png",
+      "photographSource": "https://img.cardcorpus.com/s1/960/c1804058c8ac9c57a6e5fccd183010f4.avif",
+      "photographSha256": "sha256:74c5a2c493c8810e8f165b266d14c88f01b03caf0534679221387a42883b6865",
+      "listingUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/english/me-black-star-promos.json",
+      "observed": "Full English MEP 038 third-party catalogue face of Charmander (Charmander), illustrated by Saboteri; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:MEP EN:038:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1702",
+      "setCode": "MEP",
+      "number": "038",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 733x1024 visually inspected, no GPS. image/avif original retained in round evidence and decoded pixel-identically to PNG.",
+      "photograph": "SPEC-1702.png",
+      "photographSource": "https://img.cardcorpus.com/s1/960/d92f34157edc7207e2559505b5a1ee86.avif",
+      "photographSha256": "sha256:6db90bb0821f0ce4d3d5f2804bbba053650bb9f02018e800bcc40b67366de19f",
+      "listingUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/french/me-black-star-promos.json",
+      "observed": "Full French MEP 038 third-party catalogue face of Salamèche (Charmander), illustrated by Saboteri; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:MEP FR:038:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1703",
+      "setCode": "MEP",
+      "number": "038",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 733x1024 visually inspected, no GPS. image/avif original retained in round evidence and decoded pixel-identically to PNG.",
+      "photograph": "SPEC-1703.png",
+      "photographSource": "https://img.cardcorpus.com/s1/960/6fe29cfb7f85ba2a38fcf041054ba4d2.avif",
+      "photographSha256": "sha256:4d17a85afe5008a2bc954a702a088eb9fd7bbc51ed6676c464205efdc3d9f1aa",
+      "listingUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/german/me-black-star-promos.json",
+      "observed": "Full German MEP 038 third-party catalogue face of Glumanda (Charmander), illustrated by Saboteri; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:MEP DE:038:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1704",
+      "setCode": "MEP",
+      "number": "038",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 733x1024 visually inspected, no GPS. image/avif original retained in round evidence and decoded pixel-identically to PNG.",
+      "photograph": "SPEC-1704.png",
+      "photographSource": "https://img.cardcorpus.com/s1/960/a5ee7037f0bc5d4027e70abb7310a877.avif",
+      "photographSha256": "sha256:787a83eaa1c09f06a023c34f9b3b145c7444f3f4747518a172dc57eab8ff4986",
+      "listingUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/italian/me-black-star-promos.json",
+      "observed": "Full Italian MEP 038 third-party catalogue face of Charmander (Charmander), illustrated by Saboteri; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:MEP IT:038:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1705",
+      "setCode": "MEP",
+      "number": "038",
+      "variant": "base",
+      "language": "Portuguese",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 733x1024 visually inspected, no GPS. image/avif original retained in round evidence and decoded pixel-identically to PNG.",
+      "photograph": "SPEC-1705.png",
+      "photographSource": "https://img.cardcorpus.com/s1/960/9b5699aa99f14e773830b06d5a42b72b.avif",
+      "photographSha256": "sha256:82a60f7612ce9e9da2f53fe7b60d2ddadc609174395b5117529b919f58dde6a6",
+      "listingUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/portuguese/me-black-star-promos.json",
+      "observed": "Full Portuguese MEP 038 third-party catalogue face of Charmander (Charmander), illustrated by Saboteri; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:MEP PT:038:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1706",
+      "setCode": "MEP",
+      "number": "038",
+      "variant": "base",
+      "language": "Spanish",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "Original 733x1024 visually inspected, no GPS. image/avif original retained in round evidence and decoded pixel-identically to PNG.",
+      "photograph": "SPEC-1706.png",
+      "photographSource": "https://img.cardcorpus.com/s1/960/fff57d6bc27b81cb6598aab8a9716e24.avif",
+      "photographSha256": "sha256:eb49539e0ee48b56629ba418bfd1f04b5f93aac972c66cef009d2ba5617cf9ea",
+      "listingUrl": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/spanish/me-black-star-promos.json",
+      "observed": "Full Spanish MEP 038 third-party catalogue face of Charmander (Charmander), illustrated by Saboteri; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:WEST:MEP ES:038:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1707",
+      "setCode": "M-P",
+      "number": "102",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 868x1212 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1707.jpg",
+      "photographSource": "https://www.pokemon-card.com/assets/images/card_images/large/M-P/050786_P_HITOKAGE.jpg",
+      "photographSha256": "sha256:5ff58b5d37f05a57d72208fcec0eb7d233d0effd5f4fb9d57fca02fc78085ff4",
+      "listingUrl": "https://www.pokemon-card.com/card-search/details.php/card/50786/regu/all",
+      "observed": "Full Japanese M-P 102 official catalogue face of ヒトカゲ (Charmander), illustrated by Saboteri; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:JP:M-P:102:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1708",
+      "setCode": "M-P",
+      "number": "174",
+      "variant": "base",
+      "language": "T-Chinese",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 868x1212 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1708.png",
+      "photographSource": "https://asia.pokemon-card.com/tw/card-img/tw00019721.png",
+      "photographSha256": "sha256:b124bb85ae2f452a98737bf3d6e724d455c0a19cd27bfb0bf013f2cccc15bf10",
+      "listingUrl": "https://asia.pokemon-card.com/tw/card-search/detail/19721/",
+      "observed": "Full T-Chinese M-P 174 official catalogue face of 小火龍 (Charmander), illustrated by Saboteri; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:TW:M-P:174:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1709",
+      "setCode": "M-P",
+      "number": "114",
+      "variant": "base",
+      "language": "Thai",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 868x1212 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1709.png",
+      "photographSource": "https://asia.pokemon-card.com/th/card-img/th00014495.png",
+      "photographSha256": "sha256:6b2becccad22314494d76b27bdf3f4e3ec4c5d4cbdae0e12bf9c4c2ff95ca2d8",
+      "listingUrl": "https://asia.pokemon-card.com/th/card-search/detail/14495/",
+      "observed": "Full Thai M-P 114 official catalogue face of ฮิโตคาเงะ (Charmander), illustrated by Saboteri; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:TH:M-P:114:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1710",
+      "setCode": "M-P",
+      "number": "138",
+      "variant": "base",
+      "language": "Indonesian",
+      "heldBy": "official catalogue",
+      "inspectedFrom": "Original 868x1212 visually inspected, no GPS. Bytes filed unchanged.",
+      "photograph": "SPEC-1710.png",
+      "photographSource": "https://asia.pokemon-card.com/id/card-img/id00019148.png",
+      "photographSha256": "sha256:dc93244356a93fcd452960bc092685b109ec79b9375c2202a053fc842e025dbc",
+      "listingUrl": "https://asia.pokemon-card.com/id/card-search/detail/19148/",
+      "observed": "Full Indonesian M-P 138 official catalogue face of Charmander (Charmander), illustrated by Saboteri; Snorlax is visible in the artwork. Card number, language and artwork are legible. A render does not establish finish, so the gallery association is representative.",
+      "recordedAt": "2026-12-13",
+      "citedBy": [
+        "CLAIM:source-first:ID:M-P:138:base"
       ]
     }
   ]
