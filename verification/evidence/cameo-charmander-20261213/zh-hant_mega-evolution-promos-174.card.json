@@ -1,0 +1,93 @@
+{
+  "set": {
+    "id": "zh-hant/mega-evolution-promos",
+    "name": "特典卡 超級進化",
+    "englishName": "Mega Evolution Promos",
+    "code": "M-P",
+    "printedCode": null,
+    "released": {
+      "date": "2025-08-07"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "zh-hant/mega-evolution-promos",
+    "id": "174",
+    "name": "小火龍",
+    "englishName": "Charmander",
+    "number": {
+      "printed": "174/M-P",
+      "short": "174"
+    },
+    "rarity": "Promo",
+    "cardType": "pokemon",
+    "language": "zh-Hant",
+    "credit": "Saboteri",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "saboteri",
+        "name": "Saboteri"
+      }
+    ],
+    "released": {
+      "date": "2026",
+      "sort": "2026-12-31.21 zh-hant/mega-evolution-promos 00160",
+      "inferred": true
+    },
+    "species": [
+      {
+        "$kind": "species",
+        "id": 4,
+        "name": "Charmander"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "30009d730e18d55b8ac9297a9b9f5e6a",
+        "of": {
+          "$kind": "variant",
+          "set": "zh-hant/mega-evolution-promos",
+          "card": "174",
+          "id": "plain"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "plain",
+        "name": "Standard",
+        "role": "standard",
+        "picture": {
+          "front": {
+            "image": "30009d730e18d55b8ac9297a9b9f5e6a"
+          }
+        },
+        "distributions": [
+          {
+            "$kind": "distribution",
+            "id": "pokemon-card-game-mega-30th-celebration-chain-card-holder-set-asia",
+            "name": "Pokémon Card Game MEGA: 30th CELEBRATION Chain Card Holder Set (Asia)",
+            "category": "product_promotion",
+            "region": "Taiwan and Hong Kong"
+          },
+          {
+            "$kind": "distribution",
+            "id": "pokemon-card-game-mega-30th-celebration-special-first-partner-card-set-asia",
+            "name": "Pokémon Card Game MEGA: 30th CELEBRATION Special First Partner Card Set (Asia)",
+            "category": "product_promotion",
+            "region": "Taiwan and Hong Kong"
+          }
+        ],
+        "description": {
+          "text": "How this Traditional Chinese promo was given out: Pokémon Card Game MEGA: \"30th CELEBRATION\" Chain Card Holder Set (1 card); Pokémon Card Game MEGA: \"30th CELEBRATION\" Special First Partner Card Set (1 set containing 3 cards of the same region)."
+        }
+      }
+    ],
+    "defaultVariant": "plain",
+    "painting": {
+      "$kind": "painting",
+      "id": "charmander-1thx"
+    }
+  }
+}
