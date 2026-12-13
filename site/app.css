@@ -529,7 +529,8 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   .phone-tools:has(> details[open]) { flex-direction: column; }
   .phone-tools > details > summary {
     background: var(--panel); border: 1px solid var(--line); border-radius: 7px;
-    text-align: center; padding: 9px 3px; color: var(--accent); font-size: 14px; font-weight: 600;
+    text-align: center; padding: 9px 2px; color: var(--accent); font-size: 14px; font-weight: 600;
+    white-space: nowrap;
   }
   .phone-tools > details > :is(.field, button) { margin-top: 8px; }
   .phone-tools .mobile-sort .field { min-width: 0; }
