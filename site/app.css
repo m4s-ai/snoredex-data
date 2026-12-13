@@ -400,7 +400,8 @@ tr.yearsep td {
     background: var(--panel);
     box-shadow: inset -1px 0 var(--line);
   }
-  .matrix thead th:first-child { z-index: 1; }
+  /* The pinned corner sits above the other sticky headers (z-index: 2). */
+  .matrix thead th:first-child { z-index: 3; }
   .matrix th[scope="row"] { white-space: normal; }
   .matrix-card-title { display: block; width: var(--matrix-card-width); overflow-wrap: anywhere; }
   .matrix th[scope="row"] small { display: block; margin-left: 0; overflow-wrap: anywhere; }

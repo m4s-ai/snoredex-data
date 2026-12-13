@@ -814,6 +814,7 @@ def check_phone_matrix(page, url):
     for width in (320, 390):
         page.set_viewport_size({"width": width, "height": 844})
         layout = matrix.evaluate("""scroller => {
+          scroller.scrollIntoView({block: "start"});
           scroller.scrollLeft = 0;
           const { left } = scroller.getBoundingClientRect();
           const right = left + scroller.clientLeft + scroller.clientWidth;
@@ -823,11 +824,16 @@ def check_phone_matrix(page, url):
           scroller.scrollLeft = scroller.scrollWidth;
           const pinned = identity.getBoundingClientRect().left;
           const scrolled = scroller.scrollLeft > 0;
+          const header = scroller.querySelector('thead th');
+          const corner = header.getBoundingClientRect();
+          const onTop = document.elementFromPoint(corner.right - 4, corner.top + corner.height / 2) === header;
           scroller.scrollLeft = 0;
-          return { visible, scrolled, pinned: Math.abs(pinned - initial.left) <= 1 };
+          return { visible, scrolled, pinned: Math.abs(pinned - initial.left) <= 1, onTop };
         }""")
         check(f"matrix keeps the card and at least two languages in view at {width}px",
               layout["visible"] >= 2 and layout["scrolled"] and layout["pinned"], str(layout))
+        check(f"the pinned matrix header covers scrolling language headers at {width}px",
+              layout["onTop"], str(layout))
     matrix.focus()
     page.keyboard.press("Tab")
     check("matrix language headers have full names and counts can receive keyboard focus",
