@@ -1,0 +1,106 @@
+{
+  "set": {
+    "id": "italian/team-rocket",
+    "name": "Team Rocket",
+    "englishName": "Team Rocket",
+    "code": "TR",
+    "printedCode": null,
+    "released": {
+      "date": "2001-02"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "italian/team-rocket",
+    "id": "79",
+    "name": "Dormi!",
+    "englishName": "Sleep!",
+    "number": {
+      "printed": "79/82",
+      "short": "79"
+    },
+    "rarity": "Common",
+    "cardType": "trainer",
+    "language": "it",
+    "credit": "Sumiyoshi Kizuki",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "sumiyoshi-kizuki",
+        "name": "Sumiyoshi Kizuki"
+      }
+    ],
+    "released": {
+      "date": "2001-02",
+      "sort": "2001-02-31.11 italian/team-rocket 00078"
+    },
+    "picture": {
+      "front": {
+        "image": "48b3e7f982e5be179dddd0218b78aedc",
+        "of": {
+          "$kind": "variant",
+          "set": "italian/team-rocket",
+          "card": "79",
+          "id": "unlimited-non-holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "unlimited-non-holo",
+        "name": "Unlimited",
+        "role": "standard",
+        "finish": "non_holo",
+        "edition": "unlimited",
+        "printRun": "unlimited",
+        "tell": {
+          "text": "No 1st Edition symbol: a later print run."
+        },
+        "picture": {
+          "front": {
+            "image": "48b3e7f982e5be179dddd0218b78aedc"
+          }
+        }
+      },
+      {
+        "id": "first-edition-non-holo",
+        "name": "1st Edition",
+        "role": "print_run",
+        "finish": "non_holo",
+        "edition": "first_edition",
+        "editionMark": "first_edition",
+        "printRun": "first_edition",
+        "differsFromStandard": {
+          "edition": "first_edition"
+        },
+        "tell": {
+          "text": "A 1st Edition symbol, usually on the other side of the card from the set symbol (beside it on early Japanese 1st Editions)."
+        },
+        "picture": {
+          "front": {
+            "image": "ffe0471ffc91cd62b85ff12400bd29c5"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "unlimited-non-holo",
+    "printRuns": [
+      {
+        "$kind": "variant",
+        "set": "italian/team-rocket",
+        "card": "79",
+        "id": "first-edition-non-holo"
+      },
+      {
+        "$kind": "variant",
+        "set": "italian/team-rocket",
+        "card": "79",
+        "id": "unlimited-non-holo"
+      }
+    ],
+    "painting": {
+      "$kind": "painting",
+      "id": "sleep-4tbn"
+    }
+  }
+}
