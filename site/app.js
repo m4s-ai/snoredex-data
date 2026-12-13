@@ -791,10 +791,11 @@
   function matrixHTML(rows) {
     const languages = [...new Map(rows.slice().sort(byLanguage).map((row) => [row.languageLabel, row])).values()];
     const head = '<tr><th scope="col">Card</th>' + languages.map((row) => '<th scope="col" title="' +
-      escapeHTML(row.languageLabel) + '">' + escapeHTML(row.langCodes[0] || row.languageLabel) + "</th>").join("") + "</tr>";
+      escapeHTML(row.languageLabel) + '" aria-label="' + escapeHTML(row.languageLabel) + '">' +
+      escapeHTML(row.langCodes[0] || row.languageLabel) + "</th>").join("") + "</tr>";
     const body = cardGroups(rows).map((members) => {
       const row = members[0];
-      return '<tr><th scope="row">' + escapeHTML(groupTitle(row)) + "<small>" + escapeHTML(groupRelease(members)) +
+      return '<tr><th scope="row"><span class="matrix-card-title">' + escapeHTML(groupTitle(row)) + "</span><small>" + escapeHTML(groupRelease(members)) +
         "</small></th>" + languages.map((language) => {
           const hits = members.filter((member) => member.languageLabel === language.languageLabel);
           return hits.length ? '<td><button type="button" class="matrix-hit" data-row="' + escapeHTML(row.rowId) +
@@ -803,7 +804,7 @@
             : '<td class="matrix-gap" title="No evidence yet">·</td>';
         }).join("") + "</tr>";
     }).join("");
-    return '<div class="matrix-wrap" tabindex="0"><table class="matrix"><thead>' + head + "</thead><tbody>" + body +
+    return '<div class="matrix-wrap" tabindex="0" role="region" aria-label="Language matrix"><table class="matrix"><thead>' + head + "</thead><tbody>" + body +
       '</tbody></table></div><p class="matrix-legend">One row per card and category (1st Edition, Unlimited, Error). ' +
       "A number counts documented printings; select it to list them. · means no evidence yet, never that a " +
       "printing does not exist.</p>";
