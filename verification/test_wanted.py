@@ -124,6 +124,8 @@ def main() -> int:
     kinds = {p.split(":")[0] for p in base}
     assert {"finish-marketplace", "finish-candidate", "image"} <= kinds, kinds
     assert set(KINDS) >= kinds
+    from expect import KNOWN_DEVIATIONS
+    assert {f"deviation:{text}" for text in KNOWN_DEVIATIONS} <= set(base), "a baseline deviation is missing"
     # settled: an owner decision closes a unit, and its open finishes leave the list
     docs = copy.deepcopy(base_docs)
     unit = open_unit(docs)

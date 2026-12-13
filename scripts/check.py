@@ -27,6 +27,7 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
+from expect import FAMILY, rarity_class
 from owner_photo import photographer_problem
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -101,6 +102,9 @@ COLLECTIONS = {
     "sets.setRelationTypes": ("relationTypeId", "relationTypeId", {  # rules read these properties, not names
         "relationTypeId": S, "label": S, "description": S, "symmetric": B, "mergesAvailability": B,
         "requiresCoverage": B, "status": enum("active", "retired"), "addedAt": S}),
+    "sets.finishProfiles": ("profileId", "profileId", {  # a set's finishes per rarity class (expect.py, #1452)
+        "profileId": S, "localSetId": S, "rarityClass": enum("low", "rare", "holo-rare", "special", "promo", "unknown"),
+        "expects": L, "excludes": L, "adjudicationId": OS, "itemIds": L, "note": S}),
     "sets.setRelations": ("relationId", "relationId", {
         "relationId": S, "fromLocalSetId": S, "toLocalSetId": S, "relationType": S,
         "coverage": enum("full", "partial", None), "cardRange": OS, "note": OS, "differences": L,
@@ -333,6 +337,8 @@ def replace(file: str, **collections):
 REL, VAR, MARK = "sets.setRelations", "sets.cardmarketVariantSets", "sets.localityMarkers"
 RTYPE, LS, ED, EV = "sets.setRelationTypes", "sets.localSets", "sets.setEditions", "sets.releaseEvents"
 CODE = "sets.setEditionCodes"
+PROF = "sets.finishProfiles"
+PROFILE_FINISHES = frozenset(("non-holo", "holo", "reverse-holo"))
 DIFFERENCES = frozenset(("finish", "card-list", "features"))  # what a relation may name as differing
 
 
@@ -422,6 +428,8 @@ SIMPLE_REFS = (
     (CODE, "setEditionId", ED, None, lambda: add_row(  # a copy: break_ref would strip a set of its carrier (PC6)
         CODE, lambda m: [dict(rows(m, CODE)[0], setEditionId="EDITION:~none")])),
     (VAR, "variantOfLocalSetId", LS, None, None),
+    (PROF, "localSetId", LS, None, lambda: add_row(PROF, lambda m: [dict(
+        rows(m, PROF)[0], profileId="FINPROF-~", localSetId="LOCALSET:~none", expects=[], itemIds=[])])),
     (MARK, "localizationId", "sets.localizations", None, lambda: add_row(
         MARK, lambda m: [dict(rows(m, MARK)[0], localizationId="LOCALIZATION:~none")])),
 )
@@ -485,6 +493,36 @@ def specimen_originals(model: dict) -> tuple[int, list]:
     errors += [f"{a['assetId']}: sha256 differs from the register" for a in rows(model, "images.assets")
                if a["path"] in photographs and a["sha256"] != photographs[a["path"]]]
     return len(paths) + len(photographs), errors
+
+
+def profile_item_error(profile: dict, item: dict | None, edition_sets: dict) -> bool:
+    return (not item or not item["active"] or item["itemKind"] != "verified-printing" or bool(item["distribution"])
+            or edition_sets[item["setEditionId"]] != profile["localSetId"]
+            or rarity_class(item["rarity"]["display"] or "") != profile["rarityClass"])
+
+
+def profile_support(model: dict) -> tuple[int, list]:
+    """FP1: a profile's expected finishes are shown by the set cards it cites, of its set and rarity class."""
+    items = {row["itemId"]: row for row in rows(model, P)}
+    edition_sets = {row["setEditionId"]: row["localSetId"] for row in rows(model, ED)}
+    errors, seen = [], set()
+    for profile in rows(model, PROF):
+        cited = [items.get(item_id) for item_id in profile["itemIds"]]
+        shown = {FAMILY.get(item["finish"], item["finish"]) for item in cited if item}
+        bad = [i for i, item in zip(profile["itemIds"], cited) if profile_item_error(profile, item, edition_sets)]
+        key = (profile["localSetId"], profile["rarityClass"])
+        if bad or not set(profile["expects"]) <= shown & PROFILE_FINISHES or key in seen:
+            errors.append(f"{profile['profileId']}: unsupported {sorted(set(profile['expects']) - shown)} {bad}")
+        seen.add(key)
+    return len(rows(model, PROF)), errors
+
+
+def profile_exclusions(model: dict) -> tuple[int, list]:
+    """FP2: a profile excludes a finish only with a recorded owner adjudication (rule 4, E13)."""
+    decided = {row["adjudicationId"] for key in ("decisions", "finishDecisions") for row in model["owner"][key]}
+    return failing(rows(model, PROF), lambda p: p["excludes"] and (
+        p["adjudicationId"] not in decided or not set(p["excludes"]) <= PROFILE_FINISHES
+        or set(p["excludes"]) & set(p["expects"])), lambda p: p["profileId"])
 
 
 def owner_links(model: dict) -> tuple[int, list]:
@@ -1263,6 +1301,10 @@ DOMAIN = {
     "PC5: a base code carries no marker and no regulation mark": (base_codes, marked_base),
     "PC6: a base code is carried by a printed set code of the set": (carried_bases, lambda m: edit(
         m, LS, lambda s: s["localSetId"] in plain_sets(m) and "baseSetCode" not in s).update(baseSetCode="ZZ")),
+    "FP1: a finish profile's expected finishes are shown by its cited set cards of that set and rarity class": (
+        profile_support, change(PROF, expects=["holo", "non-holo"])),
+    "FP2: a finish profile excludes a finish only with an owner adjudication": (
+        profile_exclusions, change(PROF, excludes=["non-holo"])),
 }
 
 
