@@ -1,0 +1,75 @@
+{
+  "set": {
+    "id": "korean/spiral-force",
+    "name": "스파이럴포스",
+    "englishName": "Spiral Force",
+    "code": "BW8",
+    "printedCode": "BW8",
+    "released": {
+      "date": "2013-05-01"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "korean/spiral-force",
+    "id": "048",
+    "name": "게치스",
+    "englishName": "Ghetsis",
+    "number": {
+      "printed": "048/051",
+      "short": "048"
+    },
+    "rarity": "Uncommon (U)",
+    "cardType": "trainer",
+    "language": "ko",
+    "credit": "Yusuke Ohmura",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "yusuke-ohmura",
+        "name": "Yusuke Ohmura"
+      }
+    ],
+    "released": {
+      "date": "2013-05-01",
+      "sort": "2013-05-01.00 korean/spiral-force 00047"
+    },
+    "characters": [
+      {
+        "$kind": "character",
+        "id": "ghetsis",
+        "name": "Ghetsis",
+        "role": "subject"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "47b7b30e39cbd8b7ead5c2fbab12bd0b",
+        "of": {
+          "$kind": "variant",
+          "set": "korean/spiral-force",
+          "card": "048",
+          "id": "plain"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "plain",
+        "name": "Standard",
+        "role": "standard",
+        "finish": "non_holo",
+        "picture": {
+          "front": {
+            "image": "47b7b30e39cbd8b7ead5c2fbab12bd0b"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "plain",
+    "painting": {
+      "$kind": "painting",
+      "id": "ghetsis-v2r1"
+    }
+  }
+}
