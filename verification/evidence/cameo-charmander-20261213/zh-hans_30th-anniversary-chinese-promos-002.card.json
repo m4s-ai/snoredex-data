@@ -1,0 +1,89 @@
+{
+  "set": {
+    "id": "zh-hans/30th-anniversary-chinese-promos",
+    "name": "30周年庆典 特典卡",
+    "englishName": "30th Anniversary Chinese Promos",
+    "code": "30th-P",
+    "printedCode": null,
+    "released": {
+      "date": "2026-03-20"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "zh-hans/30th-anniversary-chinese-promos",
+    "id": "002",
+    "name": "小火龙",
+    "englishName": "Charmander",
+    "number": {
+      "printed": "002/30th-P",
+      "short": "002"
+    },
+    "rarity": "Promo",
+    "cardType": "pokemon",
+    "language": "zh-Hans",
+    "credit": "Saboteri",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "saboteri",
+        "name": "Saboteri"
+      }
+    ],
+    "released": {
+      "date": "2026-03-20",
+      "sort": "2026-03-20.00 zh-hans/30th-anniversary-chinese-promos 00001"
+    },
+    "description": {
+      "text": "One of nine First Partner special illustration holos in the 30th Celebration First Partner Special Illustration Holo Set Vol. 1 (30周年庆典 最初的伙伴特别插画闪卡套装 Vol.1), on sale in mainland China from 20 March 2026. Each set held one of the nine at random, all printed in equal numbers, with an acrylic magnetic card display frame and a 5-card Brilliant Illusions pack. Side by side, this card and the Bulbasaur and Squirtle of Vol. 1 make one long picture of Kanto, full of places and things from its games."
+    },
+    "species": [
+      {
+        "$kind": "species",
+        "id": 4,
+        "name": "Charmander"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "6e3f78df95a18ea64273e1d5b4c09057",
+        "of": {
+          "$kind": "variant",
+          "set": "zh-hans/30th-anniversary-chinese-promos",
+          "card": "002",
+          "id": "30th-anniversary-stamp"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "30th-anniversary-stamp",
+        "name": "Standard",
+        "role": "standard",
+        "stamp": "30th_anniversary_stamp",
+        "tell": {
+          "text": "The 30th anniversary logo on the card."
+        },
+        "picture": {
+          "front": {
+            "image": "6e3f78df95a18ea64273e1d5b4c09057"
+          }
+        },
+        "distributions": [
+          {
+            "$kind": "distribution",
+            "id": "30th-celebration-first-partner-special-illustration-holo-set-vol-1",
+            "name": "30th Celebration First Partner Special Illustration Holo Set Vol. 1",
+            "category": "product_promotion",
+            "region": "Mainland China"
+          }
+        ]
+      }
+    ],
+    "defaultVariant": "30th-anniversary-stamp",
+    "painting": {
+      "$kind": "painting",
+      "id": "charmander-1thx"
+    }
+  }
+}

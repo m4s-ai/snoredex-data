@@ -1,0 +1,90 @@
+{
+  "set": {
+    "id": "spanish/me-black-star-promos",
+    "name": "Megaevolución-Cartas Promo",
+    "englishName": "ME Black Star Promos",
+    "code": "MEP",
+    "printedCode": "MEP ES",
+    "released": {
+      "date": "2025-10-10"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "spanish/me-black-star-promos",
+    "id": "038",
+    "name": "Charmander",
+    "englishName": "Charmander",
+    "number": {
+      "printed": "038",
+      "short": "038"
+    },
+    "rarity": "Promo",
+    "cardType": "pokemon",
+    "language": "es",
+    "credit": "Saboteri",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "saboteri",
+        "name": "Saboteri"
+      }
+    ],
+    "released": {
+      "date": "2026",
+      "sort": "2026-12-31.21 spanish/me-black-star-promos 00036",
+      "inferred": true
+    },
+    "description": {
+      "text": "One of nine illustration rare–style promos in the First Partner Illustration Collection—Series 1, launched 20 March 2026. Each collection held a pack of three of the nine, the first partners of Kanto, Sinnoh and Alola, with two more booster packs and a sticker sheet. Side by side, this card and the Bulbasaur and Squirtle promos make one long picture of Kanto."
+    },
+    "species": [
+      {
+        "$kind": "species",
+        "id": 4,
+        "name": "Charmander"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "fff57d6bc27b81cb6598aab8a9716e24",
+        "of": {
+          "$kind": "variant",
+          "set": "spanish/me-black-star-promos",
+          "card": "038",
+          "id": "holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "holo",
+        "name": "Standard",
+        "role": "standard",
+        "finish": "holo",
+        "stamp": "30th_anniversary_stamp",
+        "tell": {
+          "text": "The 30th anniversary logo on the card."
+        },
+        "picture": {
+          "front": {
+            "image": "fff57d6bc27b81cb6598aab8a9716e24"
+          }
+        },
+        "distributions": [
+          {
+            "$kind": "distribution",
+            "id": "first-partner-illustration-collection-series-1",
+            "name": "First Partner Illustration Collection—Series 1",
+            "category": "product_promotion"
+          }
+        ]
+      }
+    ],
+    "defaultVariant": "holo",
+    "painting": {
+      "$kind": "painting",
+      "id": "charmander-1thx"
+    }
+  }
+}

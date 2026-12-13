@@ -1,0 +1,88 @@
+{
+  "set": {
+    "id": "japanese/mega-evolution-promos",
+    "name": "Mega Evolution Promos",
+    "englishName": "Mega Evolution Promos",
+    "code": "M-P",
+    "printedCode": null,
+    "released": {
+      "date": "2025-08-01"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "japanese/mega-evolution-promos",
+    "id": "102",
+    "name": "ヒトカゲ",
+    "englishName": "Charmander",
+    "number": {
+      "printed": "102/M-P",
+      "short": "102"
+    },
+    "rarity": "Promo",
+    "cardType": "pokemon",
+    "language": "ja",
+    "credit": "Saboteri",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "saboteri",
+        "name": "Saboteri"
+      }
+    ],
+    "released": {
+      "date": "2026-10-16",
+      "sort": "2026-10-16.00 japanese/mega-evolution-promos 00093"
+    },
+    "description": {
+      "text": "Came in the 30th CELEBRATION Card Set フシギダネ・ヒトカゲ・ゼニガメ (Bulbasaur, Charmander and Squirtle), released on 16 October 2026, one of nine card sets each built around one region's first partners. It held a holo promo of each of the three, two 30th CELEBRATION booster packs and a paper stand for three cards; side by side, the three cards make one long picture of Kanto."
+    },
+    "species": [
+      {
+        "$kind": "species",
+        "id": 4,
+        "name": "Charmander"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "84c287593bffc3b35585a66cdb7c9793",
+        "of": {
+          "$kind": "variant",
+          "set": "japanese/mega-evolution-promos",
+          "card": "102",
+          "id": "30th-anniversary-stamp"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "30th-anniversary-stamp",
+        "name": "Standard",
+        "role": "standard",
+        "stamp": "30th_anniversary_stamp",
+        "tell": {
+          "text": "The 30th anniversary logo on the card."
+        },
+        "picture": {
+          "front": {
+            "image": "84c287593bffc3b35585a66cdb7c9793"
+          }
+        },
+        "distributions": [
+          {
+            "$kind": "distribution",
+            "id": "30th-celebration-card-set-bulbasaur-charmander-squirtle",
+            "name": "30th CELEBRATION Card Set (Bulbasaur, Charmander, Squirtle)",
+            "category": "product_promotion"
+          }
+        ]
+      }
+    ],
+    "defaultVariant": "30th-anniversary-stamp",
+    "painting": {
+      "$kind": "painting",
+      "id": "charmander-1thx"
+    }
+  }
+}
