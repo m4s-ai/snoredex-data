@@ -1,0 +1,74 @@
+{
+  "set": {
+    "id": "portuguese/pokemon-go",
+    "name": "Pokémon GO",
+    "englishName": "Pokemon Go",
+    "code": "PGO",
+    "printedCode": null,
+    "released": {
+      "date": "2022-07-01"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "portuguese/pokemon-go",
+    "id": "072",
+    "name": "Mewtwo V",
+    "englishName": "Mewtwo V",
+    "number": {
+      "printed": "072/078",
+      "short": "072"
+    },
+    "rarity": "Ultra Rare",
+    "cardType": "pokemon",
+    "language": "pt",
+    "credit": "N-DESIGN Inc.",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "n-design-inc",
+        "name": "N-DESIGN Inc."
+      }
+    ],
+    "released": {
+      "date": "2022-07-01",
+      "sort": "2022-07-01.00 portuguese/pokemon-go 00071"
+    },
+    "species": [
+      {
+        "$kind": "species",
+        "id": 150,
+        "name": "Mewtwo"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "8c6281d78052d8d8974d10269ccc1f05",
+        "of": {
+          "$kind": "variant",
+          "set": "portuguese/pokemon-go",
+          "card": "072",
+          "id": "holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "holo",
+        "name": "Standard",
+        "role": "standard",
+        "finish": "holo",
+        "picture": {
+          "front": {
+            "image": "8c6281d78052d8d8974d10269ccc1f05"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "holo",
+    "painting": {
+      "$kind": "painting",
+      "id": "mewtwo-v-i2l1"
+    }
+  }
+}
