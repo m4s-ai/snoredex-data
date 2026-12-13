@@ -1,6 +1,6 @@
 ---
 name: snoredex-specimen-intake
-description: File physical Snoredex card or seller-listing photographs as stable specimen records in verification/specimens.json, cite them from data/, and prepare an item's table preview and gallery images from them. Use for local images, issue attachments, scans or listing photos; not for source pages without a card image.
+description: File physical Snoredex card or seller-listing photographs as stable specimen records in verification/specimens.json, cite them from data/, and prepare an item's table preview and gallery images from them. Use for local images, issue attachments, scans or listing photos, and for moving a filed photograph that shows another printing; not for source pages without a card image.
 ---
 
 <!-- doc: role=specimen-intake workflow skill; stage=task -->
@@ -145,6 +145,33 @@ source and the reopened PNG in the same mode. Record the original URL, retrieval
 size, dimensions and SHA-256, plus the PNG's path and SHA-256, the decoder and version and the
 equality result, in that folder's `sources.json`. File the PNG as the specimen: it goes to the
 photo repository (step 6), while the untouched WebP stays under `verification/evidence/` here.
+
+## Move a filed photograph to its true printing
+
+When a filed owner photograph turns out to show another printing, only the owner's word moves it:
+in chat or recorded by Hermes. The photo's bytes, SPEC number and archive copy stay; one data PR
+moves its records (owner decision, 2026-12-13, SPEC-1227 from CSVE2C 122 to CS1DC 152):
+
+1. `verification/specimens.json`: `setCode` and `number` as printed, `citedBy` the new printing, and
+   `observed` and `physicalObservation.basis` naming the old and the corrected assignment with dates.
+2. `data/claims.json`: move the `owner-attestation` identity source with `sourceRef: specimen:SPEC-n`
+   to the new printing, quoting the owner's correction; drop it from the old one.
+3. `data/images.json`: the asset's `altTextBasis` names the new printing. Remove the old printing's
+   gallery faces cut from this photo, and `git rm` their WebP files. In `data/printings.json`, point
+   the old printing's `imageAssetId` to another of its photographs, if one exists. Point the new
+   printing's `imageAssetId` to this photo only if it has no owner photo yet.
+4. `data/social.json`: the row moves to the new `itemId` **without** `shortAlias`. An alias stays on
+   its item and is never reused (DATA-GUIDE). The old printing keeps no row unless another owner
+   photograph with a documented photographer can carry it. Its alias is derived from its itemId, so
+   provisioning recreates it there. The new printing needs a provisioning run before it can be
+   posted.
+5. Close or rewrite any `unresolved` note that named the mismatch. Run the gate and
+   `python verification/test_site.py` (social rows are page inputs).
+
+The inbox follows the merged checkout. A filed job takes its printing from it, and the post queue
+withdraws a planned post of the photo that was never sent once the photo belongs to another printing
+(`posting.withdrawn`). A post that already went out stays; tell the owner its permalink and the
+wrong caption.
 
 ## Specimen-intake table and gallery images
 

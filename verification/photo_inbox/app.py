@@ -574,7 +574,7 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
     (root / posting.POSTS).mkdir(mode=0o700, exist_ok=True)
     queue = threading.Lock()  # the scheduler and the order routes never change an order at once
     if uploader and schedule:
-        posting.run_scheduler(root, uploader, queue)
+        posting.run_scheduler(root, uploader, queue, assignments=catalogue and catalogue.assignments)
     trash = root / TRASH
     trash.mkdir(mode=0o700, exist_ok=True)
     drafts = root / DRAFTS

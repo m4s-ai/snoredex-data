@@ -191,6 +191,11 @@ class Catalogue:
                 "shortUrl": SHORT_BASE + social["shortAlias"] if social.get("shortAlias") else None,
                 "posts": social.get("instagramPosts", [])}
 
+    def assignments(self):
+        """Each shared owner photo's current printing, the one a placed post order must still match."""
+        self.refresh()
+        return {share["specimenId"]: item_id for item_id, share in self.social.items()}
+
     def shares(self):
         """The printings with a verified short link, ready for Instagram or posted, newest SPEC first."""
         self.refresh()
