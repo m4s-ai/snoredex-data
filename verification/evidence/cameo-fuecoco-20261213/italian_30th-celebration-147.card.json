@@ -1,0 +1,78 @@
+{
+  "set": {
+    "id": "italian/30th-celebration",
+    "name": "30° Anniversario",
+    "englishName": "30th Celebration",
+    "code": "30C",
+    "printedCode": "30C IT",
+    "released": {
+      "date": "2026-09-16"
+    }
+  },
+  "card": {
+    "$kind": "card",
+    "set": "italian/30th-celebration",
+    "id": "147",
+    "name": "Fuecoco ex",
+    "englishName": "Fuecoco ex",
+    "number": {
+      "printed": "147/128",
+      "short": "147"
+    },
+    "rarity": "Special Illustration Rare",
+    "cardType": "pokemon",
+    "language": "it",
+    "credit": "Atsushi Furusawa",
+    "artists": [
+      {
+        "$kind": "artist",
+        "id": "atsushi-furusawa",
+        "name": "Atsushi Furusawa"
+      }
+    ],
+    "released": {
+      "date": "2026-09-16",
+      "sort": "2026-09-16.00 italian/30th-celebration 00146"
+    },
+    "species": [
+      {
+        "$kind": "species",
+        "id": 909,
+        "name": "Fuecoco"
+      }
+    ],
+    "picture": {
+      "front": {
+        "image": "41b732ee0333d76846906aff7021e11e",
+        "of": {
+          "$kind": "variant",
+          "set": "italian/30th-celebration",
+          "card": "147",
+          "id": "holo"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "holo",
+        "name": "Standard",
+        "role": "standard",
+        "finish": "holo",
+        "stamp": "30th_anniversary_stamp",
+        "tell": {
+          "text": "The 30th anniversary logo on the card."
+        },
+        "picture": {
+          "front": {
+            "image": "41b732ee0333d76846906aff7021e11e"
+          }
+        }
+      }
+    ],
+    "defaultVariant": "holo",
+    "painting": {
+      "$kind": "painting",
+      "id": "fuecoco-ex-oqfm"
+    }
+  }
+}
