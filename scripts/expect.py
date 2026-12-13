@@ -194,6 +194,7 @@ def edition_row(model: dict, edition: dict, local_set: dict, how: tuple, number:
             "seen": seen(model, edition["setEditionId"], rarity), "has": has,
             "variants": variants(model, edition["setEditionId"], number) if same else [],
             "owner": decision["availableFinishes"] if decision else [],
+            "excluded": profile["excludes"] if profile else [],
             "missing": to_find(hope, has, decision)}
 
 
@@ -280,7 +281,10 @@ def deviations(model: dict) -> set[str]:
         for row in targets(model, code, number, rarity, locality):
             # finishes the pattern names, notes included ("non-holo or holo"); a promo or a label outside the
             # pattern expects nothing, so it cannot deviate
-            named = {word for entry in row["expects"] for word in re.split(r"[ ,]+", entry)} & set(FINISHES)
+            # a profile's owner exclusion wins over a pattern note naming the finish, and its own annotation
+            # is display text, not an expectation
+            named = {word for entry in row["expects"] if not entry.startswith("owner excluded")
+                     for word in re.split(r"[ ,]+", entry)} & set(FINISHES) - set(row["excluded"])
             named |= set(row["owner"])  # an owner finish decision settles the card
             if row["relation"] == "queried set" and named:
                 found |= {f"{row['set']} {number} {row['language']} ({rarity}): {finish}" for finish in row["has"]
@@ -327,6 +331,10 @@ def check_baseline(model: dict) -> None:
     decided = dict(model, decisions={**model["decisions"], ("as5d", "118", "T-Chinese"): {
         "availableFinishes": ["non-holo"], "adjudicationId": "OAF-test"}})
     assert not any(d.startswith("AS5D 118 Chinese (Traditional)") for d in deviations(decided))
+    # an owner exclusion the catalogue contradicts is a deviation, however the annotation reads
+    excluded = dict(model, profiles={**model["profiles"], ("LOCALSET:KR:sv2a", "low"): {
+        "expects": ["reverse-holo"], "excludes": ["non-holo", "holo"], "adjudicationId": "OAF-test"}})
+    assert "sv2a 143 Korean (U): non-holo" in deviations(excluded)
     found = deviations(model)
     assert found == KNOWN_DEVIATIONS, {"new": sorted(found - KNOWN_DEVIATIONS),
                                        "explained, remove": sorted(KNOWN_DEVIATIONS - found)}
