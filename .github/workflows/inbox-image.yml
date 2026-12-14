@@ -9,10 +9,15 @@ on:
   pull_request:
     paths:
       - verification/photo_inbox/**
+      # Shared modules feed the renderer and the intake's local release audit.
       - verification/*.py
       - scripts/**
+      - images/previews/SPEC-1125.png
       - requirements.txt
       - .github/workflows/inbox-image.yml
+      # The required release gate runs the documentation checks on every pull request.
+      - "!verification/test_links.py"
+      - "!verification/test_prose.py"
       - "!**/*.md"
   workflow_dispatch:
 
