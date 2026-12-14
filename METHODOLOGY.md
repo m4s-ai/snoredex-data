@@ -355,4 +355,4 @@ The historical Cardmarket harvest and its original pipeline are preserved at the
 `refactor-reference-20261109`. The [legacy baseline](legacy-cardmarket-baseline.json) freezes
 its candidate universe. Current records and their sources live in `data/`.
 See the [data guide](DATA-GUIDE.md) for field definitions and the
-[build and check instructions](README.md#build-and-check) for reproducing the current outputs.
+[build and check instructions](CONTRIBUTING.md#build-and-check) for reproducing the current outputs.

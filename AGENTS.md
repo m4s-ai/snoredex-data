@@ -108,8 +108,8 @@ python verification/publication_audit.py         # once on the final commit, bef
 ```
 
 After changing `data/`, `templates/` or `site/`, `python scripts/regen.py` rebuilds and validates the
-generated files. The [full command list](README.md#commands), with what `--base` skips and why the
-history audit needs a full clone, lives in the README.
+generated files. The [full command list](CONTRIBUTING.md#commands), with what `--base` skips and why the
+history audit needs a full clone, lives in CONTRIBUTING.md.
 
 ## Conventions
 
