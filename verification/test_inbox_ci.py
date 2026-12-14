@@ -25,18 +25,31 @@ STARTS = [
     "verification/photo_inbox/static/inbox.js",     # the page's JavaScript
     "verification/photo_inbox/templates/index.html",
     "verification/photo_inbox/docker/Dockerfile",   # the container
+    "verification/photo_inbox/docker/Dockerfile.dockerignore",
+    "verification/photo_inbox/docker/compose.yaml",
+    "verification/photo_inbox/docker/env.example",
     "verification/photo_inbox/requirements.txt",
     "verification/photo_inbox/requirements.lock",   # what the image installs
     "verification/photo_inbox/test_app.py",         # the suites themselves
+    "verification/photo_inbox/test_night_batch.py",
+    "verification/photo_inbox/test_backup_restore.py",  # recovery code stays in scope
     "verification/instagram_package.py",            # the exporter
     "verification/test_instagram_package.py",
+    "verification/gallery_prepare.py",             # shared photo processing
+    "verification/publication_audit.py",            # intake's pre-push audit
+    "verification/sensitive_scan.py",
+    "images/previews/SPEC-1125.png",                 # retained intake colour profile
     "scripts/build.py",                             # imported by intake and the exporter
     "scripts/card_pages.py",
+    "scripts/regen.py",                             # intake runs the local gate
+    "scripts/yourls_cards.py",                      # nightly batch provisions links
     "requirements.txt",                             # Playwright for test_app.py
     ".github/workflows/inbox-image.yml",            # the workflow itself
 ]
 SKIPS = [
     "README.md",
+    "verification/test_links.py",
+    "verification/test_prose.py",
     "verification/photo_inbox/README.md",            # documentation alone
     "verification/photo_inbox/PUBLISHING.md",
     "data/social.json",                              # data: the release gate checks it
@@ -50,13 +63,16 @@ def pull_request_paths(workflow):
     start = lines.index("  pull_request:")
     paths, inside = [], False
     for line in lines[start + 1:]:
-        if line and not line.startswith("    "):
+        entry = line.strip()
+        if not entry or entry.startswith("#"):
+            continue
+        if not line.startswith("    "):
             break  # the next trigger or key of `on`
-        if line.strip() == "paths:":
+        if entry == "paths:":
             inside = True
-        elif inside and line.strip().startswith("- "):
-            paths.append(line.strip()[2:].strip("\"'"))
-        elif inside and line.strip():
+        elif inside and entry.startswith("- "):
+            paths.append(entry[2:].strip("\"'"))
+        elif inside:
             inside = False
     return paths or None
 
@@ -137,13 +153,22 @@ def toolchain_checks():
 def main():
     toolchain_checks()
     workflow = (WORKFLOWS / "inbox-image.yml").read_text(encoding="utf-8")
-    assert "verification/photo_inbox/toolchain.py --check" in workflow
+    for entry_point in (
+        "verification/photo_inbox/toolchain.py --check",
+        "verification/photo_inbox/test_runner.py",
+        "verification/photo_inbox/test_night_batch.py",
+        "verification/photo_inbox/docker/smoke.py",
+    ):
+        assert entry_point in workflow, entry_point
     paths = pull_request_paths("inbox-image.yml")
     assert paths, "the inbox image workflow filters its pull requests"
     wrong = [p for p in STARTS if not starts(paths, [p])] + [p for p in SKIPS if starts(paths, [p])]
     assert not wrong, f"inbox-image.yml paths decide wrongly for: {wrong}"
     assert starts(paths, ["verification/photo_inbox/README.md", "verification/photo_inbox/app.py"]), \
         "documentation beside code still starts it"
+    assert not starts(paths, ["verification/test_prose.py", "AGENTS.md"])
+    assert starts(paths, ["verification/test_prose.py", "scripts/regen.py"])
+    assert starts(paths, ["verification/test_links.py", ".github/workflows/inbox-image.yml"])
     assert pattern("**/*.md").match("README.md") and not pattern("scripts/*").match("scripts/a/b.py")
     assert pull_request_paths("release-gate.yml") is None, "the required release gate runs on every pull request"
     print(f"inbox CI filter: {len(STARTS)} changes start it, {len(SKIPS)} do not; the release gate is unfiltered; "

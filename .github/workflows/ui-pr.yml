@@ -9,11 +9,18 @@ on:
       - templates/index.html
       - templates/card.html
       - templates/wanted.html
+      - templates/schema.sql
       - card.html
       - 404.html
       - comparison.html
       - scripts/card_pages.py
+      - scripts/cardcorpus_snapshot.py
+      - scripts/check.py
+      - scripts/collection.py
+      - scripts/expect.py
+      - scripts/owner_photo.py
       - scripts/publish.py
+      - scripts/wanted.py
       - data/social.json
       - site/**
       - scripts/build.py
@@ -23,6 +30,7 @@ on:
       - verification/gallery_workflow.py
       - verification/gallery_browser.py
       - requirements.txt
+      - .github/ISSUE_TEMPLATE/config.yml
       - .github/workflows/ui-pr.yml
   workflow_dispatch:
 

@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 from gate_manifest import build_manifest, manifest_fingerprint, validate_directory, validate_manifest
+from test_inbox_ci import pull_request_paths, starts
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -77,7 +78,8 @@ def main() -> int:
         step, = (part for part in steps if command in part)
         return step
 
-    assert "if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'" in step_with(steps, "python -m pip install")
+    for command in ("python -m pip install", "python verification/test_site.py"):
+        assert "if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'" in step_with(steps, command)
     assert "matrix:\n        os: [ubuntu-latest, windows-latest]" in release
     assert "runner.os == 'Linux' && github.event_name != 'pull_request'" in release
     regen = step_with(steps, "python scripts/regen.py --check")
@@ -153,7 +155,16 @@ def main() -> int:
     for module in re.findall(r"^\s*from (\w+) import", suite, re.M):
         if (ROOT / "verification" / f"{module}.py").exists():
             assert f"      - verification/{module}.py\n" in ui, module
-    assert "      - comparison.html\n" in ui
+    ui_paths = pull_request_paths("ui-pr.yml")
+    assert ui_paths, "the browser gate filters its pull requests"
+    for path in (
+        "comparison.html", "scripts/cardcorpus_snapshot.py", "scripts/check.py", "scripts/collection.py",
+        "scripts/expect.py", "scripts/owner_photo.py", "scripts/wanted.py", "templates/schema.sql",
+        ".github/ISSUE_TEMPLATE/config.yml", ".github/workflows/ui-pr.yml",
+    ):
+        assert starts(ui_paths, [path]), path
+    assert not starts(ui_paths, ["README.md", "verification/test_prose.py"])
+    assert starts(ui_paths, ["README.md", "scripts/wanted.py"])
     print("gate handoff contract passed: PR=L3, push=P6/P7, Pages=L4 artifact handoff")
     return 0
 
