@@ -1,7 +1,7 @@
 name: Inbox image
 
-# Builds the photo inbox's container image and checks it runs: Tesseract's languages, the number
-# guard's tests and a smoke test of the started inbox against this checkout (#626, #657, #658).
+# Builds the photo inbox's container image, checks the accepted tools including Tesseract's languages,
+# and runs the number guard tests and the inbox smoke test (#626, #657, #658, #681).
 # Beside it the inbox's own suites run: the page, intake on synthetic data and the Instagram
 # exporter (#677). Documentation alone starts neither; the release gate runs on every pull request
 # and stays the required check. verification/test_inbox_ci.py checks this filter.
@@ -38,13 +38,7 @@ jobs:
             --build-arg GIT_COMMIT="$(git rev-parse HEAD)" --build-arg BUILT_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)" .
       - name: The .env with the uploader key stays out of the image
         run: docker run --rm --entrypoint sh snoredex-inbox -c '! find / -xdev -name .env 2>/dev/null | grep -q .'
-      - name: Tesseract has the collection's languages
-        run: |
-          docker run --rm --entrypoint tesseract snoredex-inbox --list-langs > langs.txt
-          for lang in eng jpn deu chi_sim chi_tra kor fra ita spa por ind tha rus pol nld; do
-            grep -qx "$lang" langs.txt || { echo "missing language: $lang"; exit 1; }
-          done
-      - name: The image has the accepted tools (#681)
+      - name: The image has the accepted tools and OCR languages (#681)
         run: docker run --rm --entrypoint python snoredex-inbox verification/photo_inbox/toolchain.py --check
       - name: Number guard tests in the image
         run: docker run --rm --entrypoint python snoredex-inbox verification/photo_inbox/test_number_check.py

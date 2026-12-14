@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import ast
-import json
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_CEILING = 10
+CEILING = 10
 
 
 @dataclass(frozen=True)
@@ -121,40 +120,19 @@ def collect_metrics(path: Path, root: Path) -> list[FunctionMetric]:
     return collector.metrics
 
 
-def load_baseline(path: Path) -> dict[str, int]:
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    return {str(key): int(value) for key, value in payload["exceptions"].items()}
-
-
-def scan(root: Path) -> tuple[list[FunctionMetric], list[str], list[str], list[str]]:
-    baseline = load_baseline(root / "verification" / "complexity_baseline.json")
+def scan(root: Path) -> tuple[list[FunctionMetric], list[str]]:
     metrics = [metric for path in active_paths(root) for metric in collect_metrics(path, root)]
-    current = {metric.key: metric.complexity for metric in metrics}
     failures = [
-        f"{metric.key} CC {metric.complexity} exceeds "
-        f"{baseline.get(metric.key, DEFAULT_CEILING)}"
+        f"{metric.key} CC {metric.complexity} exceeds {CEILING}"
         for metric in metrics
-        if metric.complexity > baseline.get(metric.key, DEFAULT_CEILING)
+        if metric.complexity > CEILING
     ]
-    tightening = [
-        f"{key}: {value} -> {current[key]}"
-        for key, value in sorted(baseline.items())
-        if key in current and current[key] < value
-    ]
-    removed = [f"{key}: removed" for key in sorted(set(baseline) - set(current))]
-    return metrics, failures, tightening, removed
+    return metrics, failures
 
 
-def format_report(
-    metrics: list[FunctionMetric], failures: list[str], tightening: list[str], removed: list[str]
-) -> list[str]:
-    active = [metric for metric in metrics if metric.complexity > DEFAULT_CEILING]
-    lines = [
+def format_report(metrics: list[FunctionMetric], failures: list[str]) -> list[str]:
+    return [
         f"complexity guard: {len(metrics)} active functions; "
-        f"max CC={max((metric.complexity for metric in metrics), default=0)}; "
-        f"exceptions={len(active)}",
+        f"max CC={max((metric.complexity for metric in metrics), default=0)}; ceiling={CEILING}",
+        *(f"[FAIL] {failure}" for failure in failures),
     ]
-    lines.extend(f"[FAIL] {failure}" for failure in failures)
-    lines.extend(f"[TIGHTEN] {note}" for note in tightening)
-    lines.extend(f"[REMOVED] {note}" for note in removed)
-    return lines

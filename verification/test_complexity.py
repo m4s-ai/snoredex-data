@@ -6,7 +6,7 @@ import ast
 import pathlib
 import tempfile
 
-from complexity import DEFAULT_CEILING, FunctionMetric, _ComplexityVisitor, format_report, scan
+from complexity import CEILING, _ComplexityVisitor, format_report, scan
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -62,7 +62,7 @@ def outer(value, rows):
     # 12 with every branch form counted once; folding in `inner` or the lambda would raise it
     check("all AST branch forms are counted, nested functions and lambdas apart", metric(fixture, "outer") == 12)
     check("nested function score is independent", metric(fixture, "inner") == 2)
-    check("default ceiling is ten", DEFAULT_CEILING == 10)
+    check("the ceiling is ten", CEILING == 10)
 
     with tempfile.TemporaryDirectory() as directory:
         root = pathlib.Path(directory)
@@ -93,46 +93,25 @@ def outer(value, rows):
         (root / "verification" / "passes" / "old.py").write_text(
             nested_ifs("old", 20), encoding="utf-8", newline="\n"
         )
-        (root / "verification" / "complexity_baseline.json").write_text(
-            '{"exceptions": {}}', encoding="utf-8", newline="\n"
+
+        (root / "verification" / "helper.py").write_text(
+            nested_ifs("ten", 9), encoding="utf-8", newline="\n"
         )
-        _, failures, _, _ = scan(root)
-        check("new CC 11 fails, in the photo inbox too; test, archive, pass and evidence files are excluded",
+        metrics, failures = scan(root)
+        check("active scripts, verification modules and inbox code are measured",
+              [(value.key, value.complexity) for value in metrics] == [
+                  ("scripts/active.py::eleven", 11),
+                  ("verification/helper.py::ten", 10),
+                  ("verification/photo_inbox/docker/smoke.py::inbox", 11),
+              ])
+        check("CC 10 passes and CC 11 fails, including in the inbox",
               failures == ["scripts/active.py::eleven CC 11 exceeds 10",
                            "verification/photo_inbox/docker/smoke.py::inbox CC 11 exceeds 10"])
-        (root / "verification" / "photo_inbox" / "docker" / "smoke.py").unlink()
 
-        (root / "verification" / "complexity_baseline.json").write_text(
-            '{"exceptions": {"scripts/active.py::eleven": 11}}', encoding="utf-8", newline="\n"
-        )
-        _, failures, _, _ = scan(root)
-        check("allowlisted score passes", not failures)
-        (root / "scripts" / "active.py").write_text(
-            nested_ifs("eleven", 11), encoding="utf-8", newline="\n"
-        )
-        _, failures, _, _ = scan(root)
-        check("allowlisted score increase fails", any("exceeds 11" in failure for failure in failures))
-        (root / "verification" / "complexity_baseline.json").write_text(
-            '{"exceptions": {"scripts/active.py::eleven": 12, "scripts/gone.py::gone": 11}}',
-            encoding="utf-8", newline="\n",
-        )
-        (root / "scripts" / "active.py").write_text(
-            nested_ifs("eleven", 10), encoding="utf-8", newline="\n"
-        )
-        _, failures, tightening, removed = scan(root)
-        check("lower score is non-blocking", not failures)
-        check("lowered and removed exceptions are reported", tightening and removed)
-
-    check("CC 10 passes", metric("def ten(x):\n" + "    if x: pass\n" * 9, "ten") == 10)
-    report = format_report(
-        [FunctionMetric("x.py", "f", 2)], [], ["x.py::f: 4 -> 2"], ["y.py::gone: removed"]
-    )
-    check("tightening and removal are reported", "[TIGHTEN]" in "\n".join(report)
-          and "[REMOVED]" in "\n".join(report))
-    metrics, failures, tightening, removed = scan(ROOT)
-    for line in format_report(metrics, failures, tightening, removed):
+    metrics, failures = scan(ROOT)
+    for line in format_report(metrics, failures):
         print(line)
-    check("active baseline has no regressions", not failures)
+    check("active functions meet the complexity ceiling", not failures)
     print("complexity guard fixtures passed")
     return 0
 

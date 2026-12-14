@@ -30,93 +30,121 @@ def main() -> int:
             commit=commit, gate_level="L4", runner_os="Windows", workflow="test", run_id="test-run",
             generated_at="2026-01-01T00:00:01Z", catalogue=committed_catalogue,
         )
-        assert not validate_manifest(
-            linux, catalogue=committed_catalogue, expected_commit=commit, expected_gate="L4"
-        )
-        (temp / "gate-manifest-Linux.json").write_text(json.dumps(linux), encoding="utf-8", newline="\n")
-        (temp / "gate-manifest-Windows.json").write_text(json.dumps(windows), encoding="utf-8", newline="\n")
-        assert not validate_directory(
-            temp, catalogue=committed_catalogue,
-            expected_commit=commit, expected_gate="L4", minimum=2,
-        )
+        expected = {"catalogue": committed_catalogue, "expected_commit": commit, "expected_gate": "L4"}
+        assert not validate_manifest(linux, **expected)
+        other_commit = ("1" if commit[0] == "0" else "0") + commit[1:]
+        assert validate_manifest(linux, **(expected | {"expected_commit": other_commit})) == [
+            "commit differs from the checked-out publication commit",
+        ]
+        assert validate_manifest(linux, **(expected | {"expected_gate": "L3"})) == [
+            "gateLevel differs from expected L3",
+        ]
 
-        tampered = dict(linux)
-        tampered["gateResult"] = "failed"
-        assert "gateResult is not passed" in validate_manifest(
-            tampered, catalogue=committed_catalogue, expected_commit=commit
-        )
-        # re-signed after the change, so the catalogue check alone must catch it
+        (temp / "gate-manifest-Linux.json").write_text(json.dumps(linux), encoding="utf-8", newline="\n")
+        assert validate_directory(temp, **expected, minimum=2) == ["expected at least 2 gate manifests, found 1"]
+        (temp / "gate-manifest-Windows.json").write_text(json.dumps(windows), encoding="utf-8", newline="\n")
+        assert not validate_directory(temp, **expected, minimum=2)
+
+        tampered = dict(linux, gateResult="failed")
+        assert "manifestFingerprint does not match the manifest bytes" in validate_manifest(tampered, **expected)
+        tampered["manifestFingerprint"] = manifest_fingerprint(tampered)
+        assert validate_manifest(tampered, **expected) == ["gateResult is not passed"]
+
         tampered = dict(linux, catalogueFingerprint="sha256:stale")
         tampered["manifestFingerprint"] = manifest_fingerprint(tampered)
-        assert validate_manifest(tampered, catalogue=committed_catalogue, expected_commit=commit,
-                                 expected_gate="L4") == ["catalogueFingerprint differs from the checked-out catalogue"]
+        assert validate_manifest(tampered, **expected) == [
+            "catalogueFingerprint differs from the checked-out catalogue",
+        ]
+
+        # Preserve the JSON and its semantic fingerprint while changing the downloaded bytes.
+        downloaded_catalogue = temp / "downloaded-catalogue.json"
+        downloaded_catalogue.write_bytes(committed_catalogue.read_bytes() + b"\n")
+        assert validate_manifest(linux, **(expected | {"catalogue": downloaded_catalogue})) == [
+            "catalogueDigest differs from the checked-out catalogue",
+            "checked commit does not contain the exact collector catalogue bytes",
+        ]
 
     release = (ROOT / ".github" / "workflows" / "release-gate.yml").read_text(encoding="utf-8")
     pages = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
     assert "push:" in release and "branches: [main]" in release
-    assert "github.event_name != 'pull_request'" in release
-    assert "python scripts/regen.py --check" in release
     # Data PRs keep live-data checks; L4 and the weekly run execute every selftest.
-    assert "--memo" not in release and release.count("path: .git/snoredex-memo") == 2, "release gate memo scope"
     gate, post_push = release.split("\n  post-push:\n", 1)
+    assert "--memo" not in release
+    assert all("path: .git/snoredex-memo" in job for job in (gate, post_push))
     steps = gate.split("\n      - ")
 
-    def step_with(command):
+    def step_with(steps, command):
         step, = (part for part in steps if command in part)
         return step
 
-    assert "if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'" in step_with("python -m pip install")
+    assert "if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'" in step_with(steps, "python -m pip install")
     assert "matrix:\n        os: [ubuntu-latest, windows-latest]" in release
     assert "runner.os == 'Linux' && github.event_name != 'pull_request'" in release
-    assert "post-push" in release and "P6/P7" in release
-    assert "python verification/publication_audit.py --published 2>&1" in release
-    assert 'python scripts/regen.py --check --base "${PR_BASE}"' in release
+    regen = step_with(steps, "python scripts/regen.py --check")
+    assert 'python scripts/regen.py --check --base "${PR_BASE}"' in regen
+    assert "python scripts/regen.py --check" in {line.strip() for line in regen.splitlines()}
     assert "  schedule:\n" in release
     assert "steps.scanner.outputs.key" in release and "hashFiles('verification/sensitive_scan.py')" not in release
     assert "steps.scanner.outputs.key }}-${{ runner.os }}" in release, "a tree-only Windows cache cannot win the Linux history save"
-    history = step_with('python verification/publication_audit.py --candidate')
-    assert "if: runner.os == 'Linux'\n" in history
+    history = step_with(steps, "python verification/publication_audit.py --candidate")
+    assert "if: runner.os == 'Linux'" in {line.strip() for line in history.splitlines()}
     assert "python verification/publication_audit.py --published" in history
     assert 'python verification/publication_audit.py --candidate "${PR_HEAD}"' in history
-    manifest = step_with("python verification/gate_manifest.py")
-    upload_manifest = step_with("path: _gate/gate-manifest-")
+    manifest = step_with(steps, "python verification/gate_manifest.py")
+    upload_manifest = step_with(steps, "path: _gate/gate-manifest-")
     for step in (manifest, upload_manifest):
-        assert "if: env.GATE_LEVEL == 'L4'\n" in step
+        assert "if: env.GATE_LEVEL == 'L4'" in {line.strip() for line in step.splitlines()}
     assert steps.index(history) < steps.index(manifest) < steps.index(upload_manifest)
     # #467: audit GitHub's published PR heads after fetching them.
     fetch = "git fetch --no-tags origin '+refs/pull/*/head:refs/remotes/origin/pull/*/head'"
     assert post_push.index(fetch) < post_push.index("python verification/publication_audit.py --published")
-    assert "actions/upload-artifact@v7" in release
-    assert "name: pages-artifact\n          path: _site\n          include-hidden-files: true" in release
-    assert "actions/download-artifact@v8" in pages
+    release_upload = step_with(steps, "name: pages-artifact")
+    assert "uses: actions/upload-artifact@" in release_upload
+    assert {"path: _site", "include-hidden-files: true"} <= {line.strip() for line in release_upload.splitlines()}
     # #681: one generation of each artifact action across every workflow, so the gate, Pages and the
     # YOURLS run hand over artifacts the same way (ZIP, dotfiles, digest check on download)
     every = "".join(path.read_text(encoding="utf-8") for path in (ROOT / ".github" / "workflows").glob("*.yml"))
     for action in ("upload-artifact", "download-artifact"):
         versions = set(re.findall(rf"actions/{action}@(v[0-9.]+)", every))
         assert len(versions) == 1, (action, versions)
+    approval, gate_and_delivery = pages.split("\n  gate:\n", 1)
+    pages_gate, delivery = gate_and_delivery.split("\n  package:\n", 1)
+    assert 'python verification/publication_gate.py --actual-visibility "${actual}"' in approval
+    assert {"needs: approval", "uses: ./.github/workflows/release-gate.yml"} <= {
+        line.strip() for line in pages_gate.splitlines()
+    }
     # Finishing the artifact job before deploying also lets a deploy-only retry reuse its output.
-    assert "\n  package:\n" in pages, "the Pages artifact must be uploaded in a separate job"
-    package, deploy = pages.split("\n  package:\n", 1)[1].split("\n  deploy:\n", 1)
-    assert "    needs: gate\n" in package and "    needs: package\n" in deploy
-    assert "    env:\n      PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}" in package
-    assert "    outputs:\n      artifact_name: ${{ env.PAGES_ARTIFACT }}" in package
-    upload = "actions/upload-pages-artifact@v5\n        with:\n          name: ${{ env.PAGES_ARTIFACT }}"
-    assert upload + "\n          path: _site\n          include-hidden-files: true" in package
-    assert package.index("python verification/gate_manifest.py") < package.index(upload)
+    package, deploy = delivery.split("\n  deploy:\n", 1)
+    package_lines = {line.strip() for line in package.splitlines()}
+    assert {"needs: gate", "PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}",
+            "artifact_name: ${{ env.PAGES_ARTIFACT }}"} <= package_lines
+    package_steps = package.split("\n      - ")
+    download = step_with(package_steps, "name: pages-artifact")
+    manifests = step_with(package_steps, "pattern: gate-manifest-*")
+    assert "uses: actions/download-artifact@" in download and "path: _site" in download
+    assert "uses: actions/download-artifact@" in manifests and "path: _gate" in manifests
+    verify = step_with(package_steps, "python verification/gate_manifest.py")
+    assert all(argument in verify for argument in (
+        "--check-dir _gate", '--commit "${GITHUB_SHA}"', "--expected-gate L4", "--minimum 2",
+        "python scripts/publish.py --out _site --verify", "collector_deployment.py", "publication_gate.py",
+    ))
+    upload = step_with(package_steps, "uses: actions/upload-pages-artifact@")
+    assert {"name: ${{ env.PAGES_ARTIFACT }}", "path: _site", "include-hidden-files: true"} <= {
+        line.strip() for line in upload.splitlines()
+    }
+    assert max(map(package_steps.index, (download, manifests))) < package_steps.index(verify) < package_steps.index(upload)
+    assert "needs: package" in deploy
     assert "actions/upload-pages-artifact" not in deploy
-    assert "actions/deploy-pages@v5\n        with:\n          artifact_name: ${{ needs.package.outputs.artifact_name }}" in deploy
-    assert "pages-artifact" in pages
-    assert "--check-dir" in pages and "--expected-gate L4" in pages
+    deploy_step = step_with(deploy.split("\n      - "), "uses: actions/deploy-pages@")
+    assert "artifact_name: ${{ needs.package.outputs.artifact_name }}" in deploy_step
     assert "python scripts/build.py" not in package and "python scripts/regen.py" not in package
-    assert "collector_deployment.py" in pages and "publication_gate.py" in pages
     # #673: the photo inbox's intake run finds its own dispatched run by the request token in its title
     yourls = (ROOT / ".github" / "workflows" / "yourls-pilot.yml").read_text(encoding="utf-8")
     for workflow, title in ((pages, "Publish site"), (yourls, "Provision Snoredex short links")):
         assert f"\nrun-name: {title} ${{{{ inputs.request }}}}\n" in workflow, title
         assert "      request:\n" in workflow.split("\npermissions:", 1)[0], title
     # #679: a failed neighbour must not discard successful per-item results.
-    assert re.search(r"- uses: actions/upload-artifact@v7\n        if: always\(\)", yourls)
+    assert re.search(r"- uses: actions/upload-artifact@[^\n]+\n\s+if: always\(\)", yourls)
     ui = (ROOT / ".github" / "workflows" / "ui-pr.yml").read_text(encoding="utf-8")
     assert "ui-browser (chromium)" in ui
     assert "python verification/test_site.py" in ui
