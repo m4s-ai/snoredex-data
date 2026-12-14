@@ -47,6 +47,12 @@ function imageFor(item, images, social) {
   return {path: path?.startsWith("images/") ? path : null, exact: asset?.imageScope === "exact-printing"};
 }
 
+// A local name that differs from the English one carries the English name with it (#1517).
+function cardName(item) {
+  const local = item.localCardName;
+  return local && local !== item.cardName ? `${local} (${item.cardName})` : item.cardName;
+}
+
 function showImage({path, exact, stamp}, name) {
   const photo = select("#card-photo");
   const caption = select("#image-caption");
@@ -94,7 +100,7 @@ function showCard(item, sets, evidence) {
   const set = sets.localSets.find((entry) => entry.localSetId === edition?.localSetId);
   const code = sets.setEditionCodes.find((entry) => entry.setEditionId === item.setEditionId);
   const language = sets.localizations.find((entry) => entry.localizationId === edition?.localizationId);
-  const name = item.localCardName || item.cardName;
+  const name = cardName(item);
   const number = [item.collectorNumber, item.collectorNumberDenominator].filter(Boolean).join("/");
   title.textContent = [name, number, language?.displayName, displayValue(item.finish), displayValue(item.foilPattern)]
     .filter(Boolean).join(" · ");
@@ -153,7 +159,7 @@ async function loadCard() {
   }
   showCard(item, sets, evidence.printings.find((entry) => entry.itemId === itemId));
   showSiblings(item, printings.printings, sets);
-  const name = item.localCardName || item.cardName;
+  const name = cardName(item);
   const image = imageFor(item, images);
   showImage(image, name);
   status.hidden = true;

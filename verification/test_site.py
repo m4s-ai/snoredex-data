@@ -1144,11 +1144,24 @@ def main() -> int:
                     + "/card.html?item=item-b1542cca-9f6c-5862-be65-b18d4e791919")
         detail.wait_for_selector("#card-siblings:not([hidden]) li")
         card_view = detail.evaluate("""() => ({
+          title: document.querySelector('main h1').textContent, tab: document.title,
           terms: [...document.querySelectorAll('#card-facts dt')].map((dt) => dt.textContent),
           siblings: [...document.querySelectorAll('#card-siblings li')].map((li) => li.textContent),
           current: document.querySelector('#card-siblings li[aria-current="page"]')?.textContent,
           links: document.querySelectorAll('#card-siblings a[href^="card.html?item="]').length,
         })""")
+        # #1517: a local name that differs from the English one carries the English name with it.
+        detail.goto(detail.url.split("?", 1)[0] + "?item=item-304c80bb-14b9-49e2-8c07-9c36ccccd426")
+        detail.wait_for_selector("#card-content:not([hidden])")
+        local_view = detail.evaluate("""() => ({title: document.querySelector('main h1').textContent,
+          tab: document.title, alt: document.querySelector('#card-photo').alt})""")
+        check("a Japanese printing's card page also names the card in English",
+              local_view["title"].startswith("ハリマロン (Chespin) · ")
+              and local_view["tab"].startswith("ハリマロン (Chespin) · ")
+              and local_view["alt"] == "Card front: ハリマロン (Chespin)", str(local_view))
+        check("an English printing's card page names the card once",
+              card_view["title"].startswith("Snorlax · ") and card_view["title"].count("Snorlax") == 1
+              and card_view["tab"].startswith(card_view["title"]), str(card_view["title"]))
         detail.close()
         order = ["Set", "Set code / number", "Language", "Release", "Edition", "Finish", "Foil pattern",
                  "Rarity", "Artist", "Stamp / marking", "Distribution", "Card size", "Evidence status"]
