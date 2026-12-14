@@ -27,7 +27,7 @@ from datetime import date
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 from threading import Thread
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -843,6 +843,51 @@ def check_set_number_search(browser, origin):
     page.close()
 
 
+def check_retained_search_rows(browser, origin):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.goto(f"{origin}/index.html?q=PGO+055%2F078")
+    more = page.locator("#rows .rowmore").first
+    more.click()
+    panel = page.locator("#" + more.get_attribute("aria-controls"))
+    ids = shown_ids(page, "#rows .rowmore")
+    assert len(ids) > 1 and panel.is_visible()
+    more.focus()
+
+    # Dispatch an input without focusing the field to see whether render removes row focus.
+    page.evaluate("""() => {
+      const field = document.querySelector('#f-q');
+      field.value = '055 pgo';
+      field.dispatchEvent(new Event('input', {bubbles: true}));
+    }""")
+    page.wait_for_function("() => new URLSearchParams(location.search).get('q') === '055 pgo'")
+    assert more.evaluate("button => document.activeElement === button")
+    assert panel.is_visible() and shown_ids(page, "#rows .rowmore") == ids
+    for link in (page.locator(".card-link").first, panel.get_by_role("link", name="Card detail page")):
+        href = urlsplit(link.get_attribute("href"))
+        assert "q=055+pgo" in parse_qs(href.query)["return"][0]
+    assert page.get_by_text('search "055 pgo"', exact=False).is_visible()
+
+    page.locator(".phone-tools > details > summary", has_text="Filters").click()
+    page.locator(".facet-menu", has=page.locator("#f-language")).locator("summary").click()
+    english = page.locator("#f-language .facet-option", has=page.locator('input[value="English"]'))
+    count = page.locator("#rows .col-language").filter(has_text="English").count()
+    page.wait_for_function("""expected => Number(document.querySelector(
+      '#f-language input[value="English"]').closest('label').querySelector('.facet-count').textContent) === expected""",
+                           arg=count)
+    assert count > 0
+    english.locator("input").check()
+    assert len(shown_ids(page, "#rows .rowmore")) == count
+    assert int(english.locator(".facet-count").inner_text()) == count
+    # More filters holds several fieldsets: opening it fills the counts of each, not only the first.
+    page.locator(".facet-menu.morefilters > summary").click()
+    blank = page.evaluate("""() => [...document.querySelectorAll('.morefilters .facet')]
+      .filter((set) => set.querySelector('.facet-option')
+        && [...set.querySelectorAll('.facet-count')].every((label) => label.textContent === ''))
+      .map((set) => set.id)""")
+    assert blank == [], blank
+    page.close()
+
+
 def check_cameo_filter(browser, origin):
     """Show cameo: No hides and Only keeps exactly the cameo rows, in every view and its count (#1452)."""
     page = browser.new_page()
@@ -989,6 +1034,9 @@ def main() -> int:
               and layout["edition"] == "—", str(layout))
 
         # --- UI audit phase 3 (#1304): checkbox facets with counts, column menu ---
+        page.locator(".facet-menu", has=page.locator("#f-language")).locator("summary").click()
+        page.wait_for_function("""() => document.querySelector(
+          '#f-language input[value="German"]').closest('label').querySelector('.facet-count').textContent""")
         facets = page.evaluate("""() => {
           const rows = JSON.parse(document.getElementById('data-rows').textContent);
           const german = document.querySelector('#f-language input[value="German"]').closest('.facet-option');
@@ -2134,6 +2182,7 @@ def main() -> int:
         print("[ok ] inherited, explicit unknown and overridden release dates across list, grid, matrix and detail")
         check_localized_search(browser, origin)
         check_set_number_search(browser, origin)
+        check_retained_search_rows(browser, origin)
         check_cameo_filter(browser, origin)
         check_wanted_list(browser, origin)
         print("[ok ] Western and Japanese names, canonical name, set/language/number in list, grid and matrix")

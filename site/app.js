@@ -285,18 +285,21 @@
     });
   }
 
-  // How many rows each option would show, given every other active filter.
-  function refreshFacetCounts(searchRows) {
-    MULTI.forEach((field) => {
-      const counts = new Map();
-      searchRows.filter((row) => matchesFilters(row, field)).forEach((row) =>
-        ROW_FIELD[field](row).forEach((value) => counts.set(value, (counts.get(value) || 0) + 1)));
-      $$(".facet-option", document.getElementById("f-" + field)).forEach((option) => {
-        const box = option.querySelector("input");
-        const count = counts.get(box.value) || 0;
-        option.querySelector(".facet-count").textContent = count;
-        option.classList.toggle("is-empty", count === 0 && !box.checked);
-      });
+  // A closed menu needs only its selection summary. Update option counts when it opens.
+  let facetSearchRows = ROWS;
+  function refreshFacet(fieldset) {
+    const field = fieldset.id.slice(2);
+    const counts = new Map();
+    for (const row of facetSearchRows) {
+      if (!matchesFilters(row, field)) continue;
+      for (const value of ROW_FIELD[field](row)) counts.set(value, (counts.get(value) || 0) + 1);
+    }
+    $$(".facet-option", fieldset).forEach((option) => {
+      const box = option.querySelector("input");
+      const count = counts.get(box.value) || 0;
+      const label = option.querySelector(".facet-count");
+      if (label.textContent !== String(count)) label.textContent = count;
+      option.classList.toggle("is-empty", count === 0 && !box.checked);
     });
   }
 
@@ -314,7 +317,10 @@
   function initMenus() {
     const menus = $$(".facet-menu, .columns-menu");
     menus.forEach((menu) => menu.addEventListener("toggle", () => {
-      if (menu.open) menus.forEach((other) => { if (other !== menu) other.open = false; });
+      if (!menu.open) return;
+      menus.forEach((other) => { if (other !== menu) other.open = false; });
+      // More filters holds several fieldsets; refresh every one it contains.
+      $$(".facet", menu).forEach(refreshFacet);
     }));
     document.addEventListener("click", (event) => {
       menus.forEach((menu) => { if (menu.open && !menu.contains(event.target)) menu.open = false; });
@@ -516,7 +522,7 @@
       .map(([term, value]) => "<dt>" + term + "</dt><dd>" + value + "</dd>").join("") + "</dl>";
   }
 
-  function rowHTML(row, index) {
+  function rowHTML(row, index, cardURL) {
     const detailId = "rowdetail-" + index;
     // The printed code where one is recorded, else the catalogue's legacy code; sorting stays on the latter.
     const shownCode = row.printedSetCode || row.setCode;
@@ -546,7 +552,7 @@
       // app.css pins exactly these five columns, so the two must not drift apart (#124).
       '<td class="img">' + image + "</td>" +
       '<td class="col-release">' + release + "</td>" +
-      '<td class="col-card"><a class="card-link" href="' + escapeHTML(cardDetailURL(row.rowId, location.href)) + '">' +
+      '<td class="col-card"><a class="card-link" href="' + escapeHTML(cardURL) + '">' +
         escapeHTML(row.name) + "</a></td>" +
       '<td class="col-set">' + escapeHTML(shownCode) + "</td>" +
       '<td class="col-number">' + escapeHTML(row.number || "—") + "</td>" +
@@ -574,8 +580,30 @@
     );
   }
 
+  let renderedList = null;
+
+  function clearList() {
+    $("#rows").replaceChildren();
+    renderedList = null;
+  }
+
   function renderList() {
     const body = $("#rows");
+    const chronological = sortKey === "release";
+    const returnTo = location.href;
+    const linkToCard = cardDetailLinker(returnTo);
+    if (renderedList?.chronological === chronological && renderedList.rows.length === visibleRows.length
+        && visibleRows.every((row, i) => row === renderedList.rows[i])) {
+      // Keep focus and disclosures. The existing card links still need the current return URL.
+      if (renderedList.returnTo !== returnTo) {
+        $$('a[href^="card.html?"]', body).forEach((link) => {
+          link.href = linkToCard(new URL(link.href).searchParams.get("item"));
+        });
+        renderedList.returnTo = returnTo;
+      }
+      return;
+    }
+    renderedList = {rows: visibleRows, chronological, returnTo};
     if (!visibleRows.length) {
       body.innerHTML = '<tr><td class="empty" colspan="' + DETAIL_SPAN +
         '">No rows match these filters. Use <strong>Reset all</strong> to start over.</td></tr>';
@@ -583,7 +611,6 @@
       // Year separators are only meaningful in chronological order. Under any other sort they
       // would attach a heading to cards that are not from that year, so they are omitted and
       // restored automatically when the release sort returns.
-      const chronological = sortKey === "release";
       let previousYear = null;
       const parts = [];
       visibleRows.forEach((row) => {
@@ -595,7 +622,7 @@
               (year === "9999" ? "Undated" : year) + "</td></tr>");
           }
         }
-        parts.push(rowHTML(row, parts.length));
+        parts.push(rowHTML(row, parts.length, linkToCard(row.rowId)));
       });
       body.innerHTML = parts.join("");
     }
@@ -615,11 +642,12 @@
     });
 
     if (state.view === "list") renderList();
-    else $("#rows").replaceChildren();
+    else clearList();
 
     $("#count").textContent = "Showing " + visibleRows.length + " of " + ROWS.length + " rows";
     renderChips();
-    refreshFacetCounts(searchRows);
+    facetSearchRows = searchRows;
+    $$(".facet-menu[open] .facet").forEach(refreshFacet);
     refreshMenuSummaries();
     applyColumns();
     renderView();
@@ -1435,10 +1463,8 @@
 
   /* Per-row disclosure for the narrow breakpoint (#121).
    *
-   * Delegated from the tbody rather than bound per row, because render() replaces the whole body on
-   * every filter and sort — per-row listeners would be rebound hundreds of times and any open panel
-   * would be lost. The rows are re-rendered collapsed, which is intended: after a re-sort the panel
-   * would otherwise belong to whichever row happened to land in that position. */
+   * Delegate from the tbody to cover both retained rows and rows replaced after a filter or sort.
+   * Replaced rows start collapsed because panel IDs encode the row's position. */
   function initRowDetails() {
     const body = $("#rows");
     const byRowId = new Map(ROWS.map((row) => [row.rowId, row]));
@@ -1535,7 +1561,7 @@
     if (state.view !== "list" && state.view !== "proxies") renderList();
   });
   window.addEventListener("afterprint", () => {
-    if (state.view !== "list") $("#rows").replaceChildren();
+    if (state.view !== "list") clearList();
   });
 
   initSectionNav();

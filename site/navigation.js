@@ -13,6 +13,14 @@ function collectionReturnURL(value) {
   return fallback.href;
 }
 
+function cardDetailLinker(returnTo) {
+  const params = new URLSearchParams({item: "", return: collectionReturnURL(returnTo)});
+  return (item) => {
+    params.set("item", item);
+    return "card.html?" + params;
+  };
+}
+
 function cardDetailURL(item, returnTo) {
-  return "card.html?" + new URLSearchParams({item, return: collectionReturnURL(returnTo)});
+  return cardDetailLinker(returnTo)(item);
 }
