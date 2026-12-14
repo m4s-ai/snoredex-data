@@ -937,7 +937,45 @@ def check_wanted_list(browser, origin):
     page.fill("#w-q", "zzzz-no-such-point")
     check("wanted list search narrows", page.locator("#w-rows tr").count() == 0
           and page.locator("#w-count").inner_text().startswith("Showing 0 of"))
+    page.fill("#w-q", "")
+    page.locator("#w-kinds input").first.check()
+    check_wanted_phone(page, len(points))
     page.close()
+
+
+def check_wanted_phone(page, total):
+    """#1480: on a phone each point shows its card and question together, with no sideways scroll;
+    how to settle it opens on demand by keyboard; the desktop keeps the full table."""
+    for width in (320, 390):
+        page.set_viewport_size({"width": width, "height": 844})
+        box = page.evaluate("""() => {
+          const row = document.querySelector('#w-rows tr'), box = (s) => row.querySelector(s).getBoundingClientRect();
+          return {wide: document.documentElement.scrollWidth, card: box('td.card').toJSON(), missing: box('td.missing').toJSON(),
+                  settle: getComputedStyle(row.querySelector('td.settle')).display};
+        }""")
+        check(f"wanted list fits {width} px without sideways scroll", box["wide"] <= width, str(box["wide"]))
+        check(f"wanted list shows card and question together at {width} px",
+              box["card"]["right"] <= width and box["missing"]["right"] <= width
+              and 0 < box["missing"]["top"] - box["card"]["top"] < 200 and box["settle"] == "none", str(box))
+        check(f"wanted list keeps every point at {width} px", page.locator("#w-rows tr").count() == total)
+    summary = page.locator("#w-rows tr").first.locator("td.more summary")
+    summary.focus()
+    page.keyboard.press("Enter")
+    check("wanted list opens how to settle a point by keyboard",
+          page.locator("#w-rows tr").first.locator("td.more details").get_attribute("open") is not None
+          and page.locator("#w-rows tr").first.locator("td.more").inner_text().count("Point ") == 1)
+    page.click('button.sort[data-key="card"]')
+    cards = page.locator("#w-rows tr td.card").all_inner_texts()
+    order = page.evaluate("(c) => c.slice().sort(new Intl.Collator(undefined, {numeric: true, sensitivity: 'base'}).compare)", cards)
+    check("wanted list sorts on a phone", cards == order, cards[:3])
+    page.fill("#w-q", "zzzz-no-such-point")
+    check("wanted list shows a zero-result filter on a phone", page.locator("#w-rows tr").count() == 0
+          and page.locator("#w-count").is_visible())
+    page.fill("#w-q", "")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    check("wanted list keeps the full table on a desktop",
+          page.locator("#w-rows tr").first.locator("td.settle").is_visible()
+          and not page.locator("#w-rows tr").first.locator("td.more").is_visible())
 
 
 

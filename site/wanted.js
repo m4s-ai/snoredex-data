@@ -30,8 +30,9 @@
   function render() {
     const rows = shown();
     document.getElementById("w-rows").innerHTML = rows.map((p) =>
-      `<tr data-point="${escapeHTML(p.id)}">` + KEYS.map((k) =>
-        `<td${k === "missing" ? ' class="missing"' : ""}>${cell(p, k)}</td>`).join("") + "</tr>").join("");
+      `<tr data-point="${escapeHTML(p.id)}">` + KEYS.map((k) => `<td class="${k}">${cell(p, k)}</td>`).join("")
+      + `<td class="more"><details><summary>How to settle it</summary>${cell(p, "settle")}<br>Point ${cell(p, "id")}</details></td>`
+      + "</tr>").join("");
     document.getElementById("w-count").textContent = `Showing ${rows.length} of ${POINTS.length} open points`;
     document.querySelectorAll("th").forEach((th) => {
       const key = th.querySelector("button").dataset.key;
