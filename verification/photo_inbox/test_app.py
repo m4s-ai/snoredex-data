@@ -1078,6 +1078,35 @@ def api(page, path, body):
                              headers={"Content-Type": "application/octet-stream" if photo else "application/json"})
 
 
+def two_views(page, item, job_id):
+    """Another view saves a note; this one then saves its SPEC and shows the stored note, so its next save
+    does not take the old note it displayed for an edit (#1470)."""
+    def stored(wanted=None):
+        for _ in range(50):
+            job = next(job for job in page.request.get(page.url.split("#")[0] + "jobs").json()["jobs"]
+                       if job["id"] == job_id)
+            if wanted is None or (job["note"], job["specimenHint"]) == wanted:
+                return job
+            page.wait_for_timeout(100)
+        raise AssertionError(f"the job never stored {wanted}: {job}")
+
+    other = stored()
+    shown = {key: other.get(key) for key in ("specimenHint", "note", "itemId")}
+    assert api(page, f"/jobs/{job_id}", {"specimen": "", "note": "aus Ansicht B", "itemId": other["itemId"],
+                                          "base": shown}).ok
+    note, spec, save = item.locator("textarea"), item.locator('input[name="specimen"]'), item.locator('button[type="submit"]')
+    spec.fill("SPEC-0998")
+    save.click()
+    wait_until(note, "area => area.value === 'aus Ansicht B'", "the saved view shows the note stored meanwhile")
+    save.click()  # unchanged: it keeps the other view's note
+    page.wait_for_timeout(300)
+    stored(("aus Ansicht B", "SPEC-0998"))
+    note.fill(other["note"])  # back to this view's description for the checks after it
+    spec.fill(other["specimenHint"] or "")
+    save.click()
+    stored((other["note"], other["specimenHint"]))
+
+
 def refuses_checkout():
     with TemporaryDirectory() as temp:
         subprocess.run(["git", "init", "-q", temp], check=True)
@@ -1148,6 +1177,7 @@ def browser_checks(root, files, repo, command, photos):
             item.locator('button[type="submit"]').click()
             item.locator(".saved.ok").wait_for()
             assert item.locator(".state").text_content() == "beschrieben"
+            two_views(page, item, new)
             page.click("#tab-uebersicht")
             none_row = page.locator(f'li.row[data-item="{ITEMS["none"]}"]')
             none_row.locator(f'a[href="#job-{new}"]').click()

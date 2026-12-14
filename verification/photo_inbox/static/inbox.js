@@ -635,6 +635,7 @@ async function describe(event, item) {
     // a filed job keeps the catalogue's SPEC and printing, so show what was stored
     form.specimen.value = reply.specimenHint || "";
     form.item.value = itemLabel(reply.itemId);
+    form.note.value = reply.note || "";  // what was stored, so the next save starts from it (#1470)
     showBase(form, reply);
     showItemSuggestion(item, reply);
     resetCorners(item, reply);
