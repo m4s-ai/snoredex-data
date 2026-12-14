@@ -319,8 +319,8 @@
     menus.forEach((menu) => menu.addEventListener("toggle", () => {
       if (!menu.open) return;
       menus.forEach((other) => { if (other !== menu) other.open = false; });
-      const facet = menu.querySelector(".facet");
-      if (facet) refreshFacet(facet);
+      // More filters holds several fieldsets; refresh every one it contains.
+      $$(".facet", menu).forEach(refreshFacet);
     }));
     document.addEventListener("click", (event) => {
       menus.forEach((menu) => { if (menu.open && !menu.contains(event.target)) menu.open = false; });

@@ -878,6 +878,13 @@ def check_retained_search_rows(browser, origin):
     english.locator("input").check()
     assert len(shown_ids(page, "#rows .rowmore")) == count
     assert int(english.locator(".facet-count").inner_text()) == count
+    # More filters holds several fieldsets: opening it fills the counts of each, not only the first.
+    page.locator(".facet-menu.morefilters > summary").click()
+    blank = page.evaluate("""() => [...document.querySelectorAll('.morefilters .facet')]
+      .filter((set) => set.querySelector('.facet-option')
+        && [...set.querySelectorAll('.facet-count')].every((label) => label.textContent === ''))
+      .map((set) => set.id)""")
+    assert blank == [], blank
     page.close()
 
 
