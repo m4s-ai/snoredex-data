@@ -358,7 +358,7 @@ def check_card_without_posts(browser, origin, item, serve_share):
         assert page.locator("#back-to-collection").get_attribute("href") == f"{origin}/index.html#collection"
         page.unroute(social)
     pending = []
-    page.route(social, pending.append)
+    page.route(social, lambda route: pending.append(route))
     with page.expect_event("request", predicate=lambda request: request.url.endswith("data/social.json")):
         page.goto(detail, wait_until="domcontentloaded")
     page.locator("#card-content").wait_for()
