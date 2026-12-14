@@ -443,7 +443,9 @@ What each suite covers:
   can differ between zlib implementations even when these facts match. This check compares
   generated pixels without rewriting the retained preview.
 - `test_number_check.py`: the misreadings seen in #655 as verdicts, and when the guard stops intake.
-- `test_posting.py`: the uploader client's error messages (#741); it runs in `regen.py`.
+- `test_posting.py`: the uploader client's error messages (#741), and that a photo moved to another printing,
+  or an unreadable catalogue, sends no account the old caption: mixed targets, a retry, a restart (#1469);
+  it runs in `regen.py`.
 - `test_app.py`: uploads (JPEG with GPS kept privately, DNGs in both byte orders, refused files,
   limits, repeats), the dashboard, the trash, the overview for every stage, restart, the card
   corners and the number read (with Tesseract installed, else it says so), the Posts tab with a

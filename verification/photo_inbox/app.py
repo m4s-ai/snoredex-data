@@ -580,7 +580,7 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
     catalogue = Catalogue(repo, **({"fetch": fetch} if fetch else {})) if repo else None
     empty_trash(trash, catalogue)
     if uploader and schedule:  # after the catalogue: the queue checks each order against it
-        posting.run_scheduler(root, uploader, queue, assignments=catalogue and catalogue.assignments)
+        posting.run_scheduler(root, uploader, queue, assignments=catalogue.assignments if catalogue else lambda: None)
     # catalogue thumbnails come from the published site; the page loads nothing else from outside
     image_origin = "/".join(catalogue.base.split("/")[:3]) if catalogue else ""
     code = code_version()  # a later pull into the checkout does not change the code already imported

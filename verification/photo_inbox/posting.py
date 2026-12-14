@@ -201,33 +201,70 @@ def withdrawn(path, assignments):
     return True
 
 
+def current_assignments(assignments):
+    """Each shared photo's printing now; None when unchecked (no `assignments`), False when the catalogue
+    cannot be read: then nothing new is sent, and running jobs are still followed (#1469)."""
+    if assignments is None:
+        return None
+    try:
+        current = assignments()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        print(f"Post-Warteschlange: Katalog nicht lesbar ({type(error).__name__}), nichts Neues gesendet.", flush=True)
+        return False
+    return False if current is None else current
+
+
+def stale(order, current):
+    """Why a new send of `order` would be stale, or None. Only the printing the owner approved may go out:
+    a first send and a new attempt both need its photo still assigned to it (#1469)."""
+    if current is None:
+        return None
+    if current is False:
+        return "Nicht gesendet: der Katalog ist gerade nicht lesbar. Nächster Versuch beim nächsten Durchlauf."
+    if current.get(order["specimen"]) != order["itemId"]:
+        return "Nicht gesendet: das Foto gehört nicht mehr zu diesem Druck. Der Post braucht eine neue Freigabe."
+    return None
+
+
 def tick(root, uploader, now=None, assignments=None):
     """Send every due order and follow its jobs; a failure to reach the uploader is retried next time.
     An order that cannot be read or processed is reported under its name, and the next one goes on (#676).
-    `assignments` gives each shared photo's current printing (specimenId to itemId) to withdraw against."""
+    `assignments` gives each shared photo's current printing (specimenId to itemId): an untried order whose
+    photo moved is withdrawn, and in a partly sent one no further account is sent (#1469)."""
     moment = now or datetime.now(timezone.utc)
-    current = assignments() if assignments else None
+    current = current_assignments(assignments)
     for path in sorted((root / POSTS).glob("SPEC-*/order.json")):
         try:
-            if current is not None and withdrawn(path, current):
+            if isinstance(current, dict) and withdrawn(path, current):
                 continue
-            process(path, uploader, moment)
+            process(path, uploader, moment, current)
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
             print(f"Post-Auftrag {path.parent.name}: {type(error).__name__}: {error}", flush=True)
 
 
-def process(path, uploader, moment):
+def process(path, uploader, moment, current=None):
     """One order: only its pending and running targets are sent or followed, and the order is written
-    only when a target changed. A published or failed target costs no call and no write (#676)."""
+    only when a target changed. A published or failed target costs no call and no write (#676).
+    A target never sent waits while the order is stale; a tried one is resent under its old clientRef,
+    which the uploader answers with the job it already has, and a running one is followed (#1469)."""
     order = json.loads(path.read_text(encoding="utf-8"))
     if datetime.fromisoformat(order["dueAt"]) > moment:
         return
-    cache = {}
+    cache, held = {}, stale(order, current)
     for account, target in order["targets"].items():
-        if target["status"] != "pending" and target["status"] not in ACTIVE:
-            continue
-        before = dict(target)
-        if target["status"] == "pending" and not target.get("tried"):
+        if target["status"] == "pending" or target["status"] in ACTIVE:
+            step(path, order, uploader, account, cache, held)
+
+
+def step(path, order, uploader, account, cache, held):
+    """One pending or running target; `held` says why it may not be sent for the first time now."""
+    target = order["targets"][account]
+    before = dict(target)
+    fresh = target["status"] == "pending" and not target.get("tried")
+    if fresh and held:
+        target["problem"] = held  # shown at the account; written once, cleared by the next good send
+    else:
+        if fresh:
             target["tried"] = True  # recorded before the uploader is called, so a crash cannot hide it
             write_json(path, order)
             before = dict(target)
@@ -235,8 +272,8 @@ def process(path, uploader, moment):
             advance(order, path.parent, uploader, account, cache)
         except UploaderError as error:
             target["problem"] = str(error)
-        if target != before:
-            write_json(path, order)
+    if target != before:
+        write_json(path, order)
 
 
 def run_scheduler(root, uploader, lock, every=20, assignments=None):
