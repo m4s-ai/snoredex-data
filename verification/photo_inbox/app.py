@@ -195,6 +195,7 @@ def read_job(folder):
     with JOB_LOCK:  # never while it is replaced: Windows refuses to replace a file open for reading
         return json.loads((folder / "job.json").read_text(encoding="utf-8"))
 
+
 PRINTING_BOUND = ("corners", "cornersApprovedAt", "numberCheck", "numberConfirmedAt", "ownerPhoto")
 
 
@@ -741,6 +742,7 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
         def approve(job):  # read off the face for the printing shown; refused if it changed meanwhile
             if job.get("itemId") != printing:
                 raise PermissionError("Der Druck hat sich inzwischen geändert. Bitte die Ecken neu prüfen.")
+            refuse_if_locked(folder)  # again: a run may have started while the number was read
             job.update(corners=quad, cornersApprovedAt=now())
             job.pop("numberConfirmedAt", None)  # a new frame is read again, and confirmed again if it must be
             if reading:
@@ -800,13 +802,12 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
 
         def confirm(job):
             if (job.get("numberCheck") or {}).get("result") != "mismatch":
-                raise ValueError("Es gibt keine abweichende Nummer zu bestätigen.")
+                return False
             job["numberConfirmedAt"] = now()
+            return None
 
-        try:
-            update_job(folder, confirm)
-        except ValueError as error:
-            return jsonify(error=str(error)), 400
+        if (update_job(folder, confirm).get("numberCheck") or {}).get("result") != "mismatch":
+            return jsonify(error="Es gibt keine abweichende Nummer zu bestätigen."), 400
         return jsonify(with_intake(job_summary(folder, catalogue), folder, runner))
 
     @app.post("/jobs/<job_id>/owner-photo")

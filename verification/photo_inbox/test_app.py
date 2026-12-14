@@ -348,9 +348,10 @@ def concurrent_edit_checks(root, repo):
     assert record()["note"] == "first view"
 
     def bump(_):
+        lister = create_app(root, repo, published).test_client()  # one client per thread
         for _ in range(25):
             inbox.update_job(root / job, lambda data: data.update(count=data.get("count", 0) + 1))
-            client.get("/jobs")
+            lister.get("/jobs")
     threads = [threading.Thread(target=bump, args=(n,)) for n in range(4)]
     for thread in threads:
         thread.start()
