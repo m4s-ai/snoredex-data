@@ -46,6 +46,6 @@ ARG BUILT_AT=
 ENV PYTHONUNBUFFERED=1 PORT=8765 INBOX_COMMIT=${GIT_COMMIT} INBOX_BUILT_AT=${BUILT_AT}
 EXPOSE 8765
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/', timeout=4)"
+  CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/health', timeout=4)"
 
 ENTRYPOINT ["sh", "verification/photo_inbox/docker/entrypoint.sh"]

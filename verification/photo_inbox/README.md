@@ -115,7 +115,7 @@ A job that has not been filed as a specimen can be moved to
 the trash after a confirmation. The trash is the folder `.trash` inside the data folder: intake
 reads only job folders named by their hash, so it never sees it. A trashed job can be restored, or
 deleted for good at once after a second confirmation; after 30 days it is deleted for good on its
-own. A filed job is never lost here: its archive copy is already in the public photo archive, and
+own, at the next start or hourly sweep. A filed job is never lost here: its archive copy is already in the public photo archive, and
 taking back a SPEC is a catalogue change. The same check guards all three ways a job goes: into the
 trash, for good from it, and the 30-day sweep. A job intake files after it was trashed stays there
 until it is restored. Each check reads the checkout as it is at that moment. Uploading a deleted

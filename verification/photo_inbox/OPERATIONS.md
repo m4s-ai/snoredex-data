@@ -19,6 +19,7 @@ A JPEG is decoded completely. A DNG is checked at header level only (a TIFF whos
 
 | Request | Does |
 |---|---|
+| `GET /health` | 200 `{"ok": true}` while the data folder and the trash exist and the data folder is writable, else 503; the container's health check, which neither renders the page nor reads Git (#1477) |
 | `GET /version` | the running code, the mounted checkouts and the tools (#666, #681) |
 | `POST /uploads` | one photo as `application/octet-stream`; 201 new, 200 already there |
 | `GET /jobs` | every job, newest first |
@@ -33,7 +34,7 @@ A JPEG is decoded completely. A DNG is checked at header level only (a TIFF whos
 | `POST /jobs/<id>/number` | the owner confirms the printing although the number read differs; 400 without a mismatch |
 | `GET /jobs/<id>/cover?c=x1,y1,…` | the post's title image from these corners |
 | `DELETE /jobs/<id>` | moves an unfiled job to the trash; 409 when filed or without catalogue |
-| `GET /trash` | the trashed jobs; anything older than 30 days is deleted first |
+| `GET /trash` | the trashed jobs; it deletes nothing: anything older than 30 days is deleted at startup and then hourly (#1477) |
 | `GET /trash/<id>/preview?size=400\|1600` | the preview of a trashed job |
 | `POST /trash/<id>/restore` | puts a trashed job back |
 | `DELETE /trash/<id>` | deletes a trashed job for good; 409 when filed or without catalogue |
@@ -171,7 +172,7 @@ python verification/photo_inbox/test_backup_restore.py
 It archives and restores a synthetic private tree and verifies all file bytes, the restored job
 listing, approved corners, a failed intake checkpoint with its batch and nightly record, and a
 frozen order plus media. The fixture uses no credentials, disables worker startup, and blocks
-socket connections. Live host permissions, storage retention, Git alternates and remote state
+socket connections. CI runs it in the inbox suites. Live host permissions, storage retention, Git alternates and remote state
 reconciliation still require the operator's verification.
 
 ## Intake access

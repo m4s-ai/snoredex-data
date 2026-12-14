@@ -19,6 +19,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import threading
+import time
 from unittest.mock import patch
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
@@ -171,6 +172,7 @@ def api_checks(root):
     page = client.get("/")
     assert page.status_code == 200 and page.headers["Cache-Control"] == "no-store"
     assert "frame-ancestors 'none'" in page.headers["Content-Security-Policy"]
+    assert client.get("/health").json == {"ok": True}, "the container's probe reads no page and no Git (#1477)"
     restarted = create_app(root).test_client()
     again = [job for job in restarted.get("/jobs").json["jobs"] if job["id"] == digest]
     assert again and again[0]["note"] == "Relaxo, korrigiert", "jobs and descriptions survive a restart"
@@ -272,8 +274,18 @@ def guard_checks(root, repo):
     age(root / ".trash" / blind / "job.json")
     create_app(root)  # a restart without catalogue cannot tell, so it keeps the trash
     assert (root / ".trash" / blind).is_dir()
-    create_app(root, repo, published).test_client().get("/trash")
+    assert blind in {job["id"] for job in client.get("/trash").json["jobs"]}, "listing expires nothing (#1477)"
+    create_app(root, repo, published, schedule=False)  # the sweep at start expires it
     assert not (root / ".trash" / blind).exists()
+    swept = post(client, jpeg((12, 34, 56))).json["id"]
+    client.delete(f"/jobs/{swept}")
+    age(root / ".trash" / swept / "job.json")
+    inbox.sweep_trash(root / ".trash", inbox.Catalogue(repo, fetch=published), every=timedelta(seconds=0.05))
+    for _ in range(100):  # the running inbox's own sweep expires it, with no one listing the trash
+        if not (root / ".trash" / swept).exists():
+            break
+        time.sleep(0.05)
+    assert not (root / ".trash" / swept).exists(), "the scheduled sweep empties the trash after 30 days"
 
     rewrite(repo / "collector_catalogue.json",
             lambda doc: doc["items"].append(dict(item("none"), itemId="item-99999999-0000-0000-0000-000000000000")))
@@ -633,6 +645,11 @@ def runs_checks(temp):
                 for done in (["intake", "merge", "publish", "alias"], ["intake", "merge", "publish"]))]
     for job_id, state in zip(ids, states):
         runner.write_state(root / job_id, state)
+    post(client, jpeg((3, 3, 3)))  # a job that never ran: the Läufe tab does not read it (#1477)
+    reads = []
+    with patch.object(inbox, "read_job", lambda folder: reads.append(folder.name) or read_job(folder)):
+        assert len(client.get("/runs").json["runs"]) == len(states)
+    assert sorted(reads) == sorted(ids), "only the jobs with a run are read"
     (root / runner.WORK).mkdir(exist_ok=True)
     (root / runner.WORK / runner.NIGHT).write_text(json.dumps({"at": at, "jobs": [ids[0]]}),
                                                                  encoding="utf-8", newline="\n")
@@ -1059,7 +1076,8 @@ def trash_checks(root, client, digest, filed):
     post(client, jpeg(gps=True))
     client.delete(f"/jobs/{digest}")
     age(root / ".trash" / digest / "job.json")
-    assert client.get("/trash").json["jobs"] == [] and not (root / ".trash" / digest).exists(), "emptied after 30 days"
+    assert [job["id"] for job in client.get("/trash").json["jobs"]] == [digest], "the sweep, not the list, expires"
+    assert client.delete(f"/trash/{digest}").json["status"] == "gone"
     post(client, jpeg(gps=True))
 
 
