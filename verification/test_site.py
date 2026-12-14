@@ -155,6 +155,13 @@ def ties_keep_default_order(shown) -> bool:
     return all(a[1] < b[1] for a, b in zip(shown, shown[1:]) if a[0] == b[0])
 
 
+def settle(page):
+    """Wait until the page has drawn what the last action changed (#1483). The app renders a search on
+    the next animation frame and places clipped cells, evidence and previews on the frame after; every
+    other change renders synchronously. Two frames therefore cover each, without a fixed delay."""
+    page.evaluate("() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))")
+
+
 def choose(page, field, values):
     """Tick exactly `values` in a checkbox facet and let the page re-render, as a click would."""
     page.evaluate("""([field, values]) => {
@@ -1088,12 +1095,12 @@ def main() -> int:
               facets["count"] == facets["expected"] > 0 and facets["setLabel"] == "Jungle · JU", str(facets))
         page.locator("#columns-menu > summary").click()
         page.locator('#column-choices input[value="size"]').check()
-        page.wait_for_timeout(120)
+        settle(page)
         shown_size = page.evaluate("getComputedStyle(document.querySelector('#rows td.col-size')).display")
         check("the Columns menu shows a hidden column and keeps the choice in the URL",
               facets["sizeHidden"] and shown_size != "none" and "cols=" in page.url, page.url[-90:])
         page.click("#reset")
-        page.wait_for_timeout(120)
+        settle(page)
         check("reset restores the default columns", "cols=" not in page.url, page.url[-90:])
 
         # --- UI audit phase 5 (#1304): list, grid, binder and matrix share one filtered row set ---
@@ -1136,7 +1143,7 @@ def main() -> int:
         hit_language = hit.get_attribute("data-language")
         hit_count = int(hit.inner_text())
         hit.click()
-        views.wait_for_timeout(150)
+        settle(views)
         listed = views.evaluate("""() => [...document.querySelectorAll('#rows tr:not(.yearsep) .col-language')]
           .map((cell) => cell.textContent)""")
         code_order = ["JA", "EN", "DE", "IT", "FR", "ES", "ES-LA", "PT", "KO", "ZH-T", "ZH-S", "TH", "ID", "RU", "PL", "NL"]
@@ -1150,7 +1157,7 @@ def main() -> int:
         kept_hit = views.locator('.matrix-hit[data-language="English"]').first
         kept_count = int(kept_hit.inner_text())
         kept_hit.click()
-        views.wait_for_timeout(150)
+        settle(views)
         kept_rows = views.locator("#rows tr:not(.yearsep) .col-language").count()
         check("a matrix drill-down keeps the other active filters",
               kept_rows == kept_count == 1 and "finish=non-holo" in views.url, f"{kept_rows} vs {kept_count}")
@@ -1162,7 +1169,7 @@ def main() -> int:
         views.fill("#binder-rows", "2")
         views.fill("#binder-cols", "6")
         views.select_option("#binder-fill", "row")
-        views.wait_for_timeout(150)
+        settle(views)
         free = views.evaluate("document.querySelectorAll('.binder-page')[0].children.length")
         check("the binder offers 3×3 to 5×5 presets, free rows and columns and a fill order",
               slots == 16 and free == 12 and "view=binder" in views.url, f"preset={slots} free={free}")
@@ -1177,7 +1184,7 @@ def main() -> int:
         views.wait_for_selector(".view-group")
         # Codex finding on #1309: without table headers the views keep a sort control at every width.
         views.select_option("#mobile-sort-key", "name")
-        views.wait_for_timeout(150)
+        settle(views)
         check("grid, binder and matrix keep a sort control above the phone breakpoint",
               views.locator("#collection-mobile-sort").is_visible() and "sort=name" in views.url, views.url[-60:])
         check("another collection view does not build an inactive list",
@@ -1274,7 +1281,7 @@ def main() -> int:
             # language filters live in a collapsed disclosure.
             theme_page.eval_on_selector_all("details", "els => els.forEach(d => d.open = true)")
             theme_page.fill("#f-q", "holo")
-            theme_page.wait_for_timeout(150)
+            settle(theme_page)
             theme_metrics = theme_page.evaluate("""() => {
               const primary = getComputedStyle(document.querySelector('button.ghost'));
               const control = getComputedStyle(document.querySelector('.field select'));
@@ -1329,7 +1336,7 @@ def main() -> int:
                   f"{'; '.join(surface_failures[:6])}")
 
             theme_page.fill("#f-q", "")
-            theme_page.wait_for_timeout(150)
+            settle(theme_page)
             focus_target = theme_page.locator("#rows .rowmore").nth(20)
             focus_target.focus()
             focus_geometry = focus_target.evaluate("""element => {
@@ -1381,7 +1388,7 @@ def main() -> int:
               f"overflow={wide_layout['overflow']}")
 
         page.set_viewport_size({"width": 3072, "height": 1200})
-        page.wait_for_timeout(120)
+        settle(page)
         clipping = page.evaluate("""() => {
           const cells = [...document.querySelectorAll('.cell-clip')].map((cell) => {
             const parent = cell.parentElement;
@@ -1436,7 +1443,7 @@ def main() -> int:
         scroller = page.locator("#collection-table-scroll")
         scroller.focus()
         scroller.press("ArrowRight")
-        page.wait_for_timeout(150)
+        page.wait_for_function("() => document.querySelector('#collection-table-scroll').scrollLeft > 0", timeout=2000)
         check("native table overflow is keyboard-scrollable",
               scroller.evaluate("element => element.scrollLeft") > 0)
         scroller.evaluate("element => { element.scrollLeft = 0; }")
@@ -1460,7 +1467,7 @@ def main() -> int:
               image_sizes["thumbnail"] == image_sizes["first"]
               and image_sizes["preview"] == image_sizes["full"]
               and image_sizes["thumbnail"] != image_sizes["preview"], str(image_sizes))
-        page.wait_for_timeout(120)
+        settle(page)
         preview_geometry = page.evaluate("""() => {
           const trigger = document.querySelector('.card-preview-trigger[aria-expanded="true"]').getBoundingClientRect();
           const preview = document.querySelector('.card-preview');
@@ -1478,12 +1485,12 @@ def main() -> int:
         image_trigger.click()  # pins the preview; fill() below types without clicking
         pinned_open = not page.locator(".card-preview").evaluate("element => element.hidden")
         page.fill("#f-q", "no-such-card-zzz")
-        page.wait_for_timeout(200)
+        settle(page)
         check("a pinned card preview closes when filtering removes its row",
               pinned_open and page.locator(".card-preview").evaluate("element => element.hidden"),
               "preview stayed open over a row that no longer exists")
         page.fill("#f-q", "")
-        page.wait_for_timeout(200)
+        settle(page)
 
         count_text = page.text_content("#count")
         check("shown/total count is displayed", str(EXPECTED_ROWS) in (count_text or ""), count_text or "")
@@ -1515,7 +1522,7 @@ def main() -> int:
               release_projection_ok, str(sourced_dates))
 
         page.fill("#f-q", "challenge from the darkness")
-        page.wait_for_timeout(120)
+        settle(page)
         date_cell = page.locator("#rows tr:not(.yearsep) .col-release").first.text_content()
         page.locator("#rows tr:not(.yearsep) button.rowmore").first.click()
         release_link = page.locator("#rows .rowdetail .release-source")
@@ -1525,16 +1532,16 @@ def main() -> int:
               f"date={date_cell} links={release_link.count()}")
         page.locator("#rows tr:not(.yearsep) button.rowmore").first.click()
         page.fill("#f-q", "")
-        page.wait_for_timeout(120)
+        settle(page)
 
         # --- filtering ---
         page.fill("#f-q", "jungle")
-        page.wait_for_timeout(120)
+        settle(page)
         filtered = page.eval_on_selector_all("#rows tr:not(.yearsep)", "els => els.length")
         check("global search filters rows", 0 < filtered < EXPECTED_ROWS, f"{filtered} rows for 'jungle'")
 
         page.fill("#f-q", "")
-        page.wait_for_timeout(120)
+        settle(page)
 
         localized = page.evaluate("""() => JSON.parse(document.getElementById('data-rows').textContent)
           .filter(row => ['30C EN','30C LA','30thC','M6a'].includes(row.setCode))""")
@@ -1565,7 +1572,7 @@ def main() -> int:
               set_view["groupOption"] and not set_view["legacyOption"] and set_view["ma3Languages"] > 1,
               str(set_view))
         page.fill("#f-q", "primordial arts")
-        page.wait_for_timeout(120)
+        settle(page)
         cell = page.locator("#rows tr:not(.yearsep) td.col-set").first
         check("the Set cell shows the printed code; the set name stays in the Expansion column only",
               cell.text_content() == "cs3D C", cell.inner_html())
@@ -1575,7 +1582,7 @@ def main() -> int:
               "cs3D C (printed)" in detail and "cs3D" in detail and "CS3DC" in detail, detail[:300])
         page.locator("#rows tr:not(.yearsep) button.rowmore").first.click()
         page.fill("#f-q", "")
-        page.wait_for_timeout(120)
+        settle(page)
 
         # --- UI audit 2026-12-01 (D1): Info sits past the right edge, so the reader has scrolled
         # sideways to reach it; the opened details must still start inside the visible table. ---
@@ -1583,7 +1590,7 @@ def main() -> int:
               page.evaluate("() => !document.querySelector('#scroll-hint').hidden"), "scroll hint hidden")
         page.evaluate("document.querySelector('#collection-table-scroll').scrollLeft = 99999")
         page.locator("#rows tr:not(.yearsep) button.rowmore").nth(4).click()
-        page.wait_for_timeout(120)
+        settle(page)
         placed = page.evaluate("""() => {
           const wrap = document.querySelector('#collection-table-scroll').getBoundingClientRect();
           const list = document.querySelector('#rows tr.rowdetail:not([hidden]) .rowdetail-list').getBoundingClientRect();
@@ -1631,40 +1638,40 @@ def main() -> int:
               f"technical mirror rows: {[(r['rowId'], r['finishes']) for r in technical_mirror_rows]}")
 
         choose(page, "finish", ["reverse-holo"])
-        page.wait_for_timeout(120)
+        settle(page)
         visible_mirrors = page.eval_on_selector_all(
             "#rows .rowmore", "els => els.map(e => e.dataset.rowId)")
         check("Reverse Holo filter includes every canonical mirror printing",
               known_mirror_rows <= set(visible_mirrors),
               f"missing={sorted(known_mirror_rows - set(visible_mirrors))}")
         choose(page, "finish", [])
-        page.wait_for_timeout(120)
+        settle(page)
 
         choose(page, "dateStatus", ["approximate"])
-        page.wait_for_timeout(120)
+        settle(page)
         approximate = page.eval_on_selector_all("#rows tr:not(.yearsep)", "els => els.length")
         check("exact/approximate release status is filterable", 0 < approximate < EXPECTED_ROWS,
               f"{approximate} approximate rows")
         choose(page, "dateStatus", ["month"])
-        page.wait_for_timeout(120)
+        settle(page)
         month_rows = page.eval_on_selector_all(
             "#rows tr:not(.yearsep)", r"els => els.map(e => /\d{4}-\d{2}-01/.test(e.textContent))")
         check("month release status lists only month-precision dates, never a stated day",
               bool(month_rows) and all(month_rows), f"{len(month_rows)} rows, {month_rows.count(False)} without a 1st")
         choose(page, "dateStatus", [])
-        page.wait_for_timeout(120)
+        settle(page)
 
         page.fill("#f-q", "hungry snorlax")
-        page.wait_for_timeout(120)
+        settle(page)
         named = page.eval_on_selector_all("#rows tr:not(.yearsep)", "els => els.length")
         check("card names are found by search; Card and Collector number have no facet",
               0 < named < EXPECTED_ROWS and page.locator("#f-name, #f-number").count() == 0,
               f"{named} rows for 'hungry snorlax'")
         page.fill("#f-q", "")
-        page.wait_for_timeout(120)
+        settle(page)
 
         choose(page, "language", ["Japanese"])
-        page.wait_for_timeout(120)
+        settle(page)
         check("language filter selects exact language", page.locator("#rows .col-language").count() > 0
               and all(t == "Japanese" for t in page.locator("#rows .col-language").all_text_contents()))
         choose(page, "language", [])
@@ -1688,7 +1695,7 @@ def main() -> int:
         evidence_label = evidence_trigger.get_attribute("aria-label") or ""
         evidence_trigger.focus()
         evidence_trigger.press("Enter")
-        page.wait_for_timeout(80)
+        settle(page)
         evidence_popover = page.evaluate("""() => {
           const popover = document.querySelector('#collection-language-evidence');
           const trigger = document.querySelector('.lang-evidence-trigger[aria-expanded="true"]');
@@ -1707,16 +1714,16 @@ def main() -> int:
 
         # --- no-results state ---
         page.fill("#f-q", "zzzzzznotacard")
-        page.wait_for_timeout(120)
+        settle(page)
         check("no-results state appears", page.locator("#rows .empty").count() == 1,
               "expected a single empty-state cell")
         page.fill("#f-q", "")
-        page.wait_for_timeout(120)
+        settle(page)
 
         # --- sorting ---
         check_default_order(page)
         page.click('th[data-key="number"] button.sort')
-        page.wait_for_timeout(150)
+        settle(page)
         aria = page.get_attribute('th[data-key="number"]', "aria-sort")
         check("sorting sets aria-sort", aria == "ascending", f"aria-sort={aria}")
 
@@ -1737,7 +1744,7 @@ def main() -> int:
         check("language sorts in the owner order", in_owner_order(language_values))
 
         page.click('th[data-key="release"] button.sort')
-        page.wait_for_timeout(150)
+        settle(page)
         seps = page.eval_on_selector_all("#rows tr.yearsep", "els => els.length")
         check("year headings return under release sort", seps > 0, f"{seps} separators")
 
@@ -1745,7 +1752,7 @@ def main() -> int:
         # --- URL round-trip ---
         choose(page, "edition", ["1st Edition"])
         page.click('th[data-key="name"] button.sort')
-        page.wait_for_timeout(150)
+        settle(page)
         identity_mismatches = page.evaluate("""() => {
           const rows = new Map(JSON.parse(document.querySelector('#data-rows').textContent)
             .map(row => [row.rowId, row]));
@@ -1774,7 +1781,7 @@ def main() -> int:
 
         # --- reset ---
         page.click("#reset")
-        page.wait_for_timeout(150)
+        settle(page)
         reset_rows = page.eval_on_selector_all("#rows tr:not(.yearsep)", "els => els.length")
         check("reset restores the unfiltered chronological view", reset_rows == EXPECTED_ROWS,
               f"{reset_rows} rows after reset")
@@ -1818,7 +1825,7 @@ def main() -> int:
 
         # Native printing uses the current filter without building another document.
         page.fill("#f-q", "EXS")
-        page.wait_for_timeout(150)
+        settle(page)
         page.evaluate("window.print = () => { window.__printRequested = true; }")
         page.get_by_role("button", name="Print filtered view").click()
         check("print action uses the browser on the current filtered view",
@@ -1832,7 +1839,7 @@ def main() -> int:
         for paper, width in PAPER.items():
             page.emulate_media(media="print", color_scheme="dark")
             page.set_viewport_size({"width": width, "height": 1000})
-            page.wait_for_timeout(120)
+            settle(page)
             overflow = page.evaluate(
                 "() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
             check(f"collection page prints without horizontal overflow ({paper})",
@@ -1900,14 +1907,14 @@ def main() -> int:
 
         page.emulate_media(media="screen", color_scheme="light")
         page.click("#reset")
-        page.wait_for_timeout(150)
+        settle(page)
         page.set_viewport_size({"width": 1280, "height": 900})
 
         # --- mobile layout ---
         check_table_breakpoint(page)
 
         page.set_viewport_size({"width": 320, "height": 700})
-        page.wait_for_timeout(120)
+        settle(page)
         narrow_mobile = page.evaluate("""() => ({
           bodyOverflow: document.documentElement.scrollWidth
             - document.documentElement.clientWidth,
@@ -1925,7 +1932,7 @@ def main() -> int:
 
         page.set_viewport_size({"width": 390, "height": 844})
         page.evaluate("() => { document.querySelector('#collection-table-scroll').scrollLeft = 0; }")
-        page.wait_for_timeout(120)
+        settle(page)
         body_overflow = page.evaluate(
             "() => document.body.scrollWidth - document.body.clientWidth")
         mobile_offenders = page.evaluate("""() => [...document.querySelectorAll('body *')]
@@ -1990,7 +1997,7 @@ def main() -> int:
 
         mobile_trigger = page.locator(".card-preview-trigger").first
         mobile_trigger.click()
-        page.wait_for_timeout(120)
+        settle(page)
         mobile_preview = page.evaluate("""() => {
           const preview = document.querySelector('.card-preview');
           const box = preview.getBoundingClientRect();
@@ -2043,7 +2050,7 @@ def main() -> int:
 
         first_more = page.locator("#rows .rowmore").first
         first_more.click()
-        page.wait_for_timeout(120)
+        settle(page)
         detail_open = page.evaluate("""() => {
           const button = document.querySelector('#rows .rowmore');
           const panel = document.getElementById(button.getAttribute('aria-controls'));
@@ -2062,7 +2069,7 @@ def main() -> int:
               and len(detail_open["terms"]) >= 10, str(detail_open))
 
         first_more.click()
-        page.wait_for_timeout(120)
+        settle(page)
         check("closing a row disclosure hides it again",
               page.evaluate("""() => {
                 const button = document.querySelector('#rows .rowmore');
@@ -2073,7 +2080,7 @@ def main() -> int:
 
         # --- #122/#128: filters stack on a phone ---
         page.evaluate("scrollTo(0, 0)")
-        page.wait_for_timeout(120)
+        settle(page)
         filters = page.locator(".phone-tools > details > summary", has_text="Filters")
         filters.press("Enter")
         narrow_controls = page.evaluate("""() => {
@@ -2111,7 +2118,7 @@ def main() -> int:
               and not nav_collapsed["open"], str(nav_collapsed))
 
         page.locator("#nav-toggle").click()
-        page.wait_for_timeout(80)
+        settle(page)
         nav_opened = page.evaluate("""() => ({
           listShown: getComputedStyle(document.querySelector('#section-nav-list')).display !== 'none',
           open: document.querySelector('#section-nav-disclosure').open,
@@ -2120,7 +2127,7 @@ def main() -> int:
               nav_opened["listShown"] and nav_opened["open"], str(nav_opened))
 
         page.locator('#section-nav-list a[href="#methodology"]').click()
-        page.wait_for_timeout(80)
+        settle(page)
         check("following a section link closes the navigation again",
               page.evaluate(
                   "() => document.querySelector('#section-nav-disclosure').open")
@@ -2131,7 +2138,7 @@ def main() -> int:
         # could not undo a collapsed state.
         check_desktop_sources(page)
         page.set_viewport_size({"width": 1280, "height": 900})
-        page.wait_for_timeout(120)
+        settle(page)
         nav_wide = page.evaluate("""() => ({
           toggleShown: getComputedStyle(document.querySelector('#nav-toggle')).display !== 'none',
           listShown: getComputedStyle(document.querySelector('#section-nav-list')).display !== 'none',
@@ -2144,7 +2151,7 @@ def main() -> int:
               str(nav_wide))
 
         page.locator('#section-nav-list a[href="#about"]').click()
-        page.wait_for_timeout(80)
+        settle(page)
         check("a desktop section link keeps the navigation open",
               page.evaluate("""() => {
                 const disclosure = document.querySelector('#section-nav-disclosure');
@@ -2171,7 +2178,7 @@ def main() -> int:
           input.dispatchEvent(new Event('input', {bubbles: true}));
           return {renders, rows};
         }""")
-        page.wait_for_timeout(150)
+        settle(page)
         check("search keystrokes within one frame coalesce into a single render of the last value",
               coalesced["renders"] == 1 and 0 < coalesced["rows"] < EXPECTED_ROWS, str(coalesced))
 
@@ -2180,7 +2187,7 @@ def main() -> int:
           document.querySelector('#f-q').value = 'Jungle';
           document.querySelector('#f-q').dispatchEvent(new Event('input', {bubbles: true}));
         }""")
-        page.wait_for_timeout(200)
+        settle(page)
         with page.expect_download() as download_info:
             page.locator("#export-tsv").click()
         download = download_info.value
