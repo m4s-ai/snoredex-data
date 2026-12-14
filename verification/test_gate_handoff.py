@@ -85,6 +85,14 @@ def main() -> int:
     regen = step_with(steps, "python scripts/regen.py --check")
     assert 'python scripts/regen.py --check --base "${PR_BASE}"' in regen
     assert "python scripts/regen.py --check" in {line.strip() for line in regen.splitlines()}
+    # #1481: only a Windows PR gate is shallow, and it fetches the real PR base before regen.py diffs it;
+    # L4, the weekly run and Linux (the history audit) keep the full history.
+    checkout = step_with(steps, "uses: actions/checkout@")
+    assert ("fetch-depth: ${{ (github.event_name == 'pull_request' && matrix.os == 'windows-latest') && 1 || 0 }}"
+            in checkout)
+    base = step_with(steps, 'git fetch --no-tags --depth=1 origin "${PR_BASE}"')
+    assert "if: github.event_name == 'pull_request' && runner.os == 'Windows'" in base
+    assert steps.index(checkout) < steps.index(base) < steps.index(regen)
     assert "  schedule:\n" in release
     assert "steps.scanner.outputs.key" in release and "hashFiles('verification/sensitive_scan.py')" not in release
     assert "steps.scanner.outputs.key }}-${{ runner.os }}" in release, "a tree-only Windows cache cannot win the Linux history save"

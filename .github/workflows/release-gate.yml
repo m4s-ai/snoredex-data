@@ -34,9 +34,19 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
+      # A Windows PR gate checks the tree and its paths, never the history (Linux audits that), so it
+      # takes only the merge commit and then the PR base by its SHA (#1481). Without the base,
+      # regen.py --base fails instead of skipping tests. Every other run keeps the full history.
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          fetch-depth: ${{ (github.event_name == 'pull_request' && matrix.os == 'windows-latest') && 1 || 0 }}
+
+      - name: Fetch the pull-request base
+        if: github.event_name == 'pull_request' && runner.os == 'Windows'
+        shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: git fetch --no-tags --depth=1 origin "${PR_BASE}"
 
       - uses: actions/setup-python@v7
         with:
