@@ -536,8 +536,9 @@
     const departures = evidenceDepartures(row);
     const image = row.image
       ? '<button type="button" class="card-preview-trigger" aria-expanded="false" ' +
+        'data-preview-src="' + escapeHTML(row.imageRenditions?.at(-1)?.[0] || row.image) + '" ' +
         'aria-label="Enlarge card image: ' + escapeHTML(row.name) + '" title="Enlarge card image">' +
-        '<img loading="lazy" src="' + escapeHTML(row.image) + '" alt="' + escapeHTML(row.name) + '">' +
+        responsiveImageHTML(row, row.name, "(max-width: 480px) 58px, (max-width: 720px) 34px, 40px") +
         "</button>"
       : "";
     const patternBadges = row.patterns.map((pattern) =>
@@ -690,8 +691,15 @@
   // An owner photo or exact image of the printing needs none, whatever the gallery record says.
   const stampHTML = (row) => row.imageStamp && row.imageKind === "reference" ? '<span class="image-stamp">' + escapeHTML(row.imageStamp) + "</span>" : "";
 
+  function responsiveImageHTML(row, alt, sizes) {
+    // Keep the existing medium rendition as the ceiling for inline images.
+    const srcset = row.imageRenditions?.slice(0, 2).map(([path, width]) => path + " " + width + "w").join(", ");
+    const responsive = srcset ? ' srcset="' + escapeHTML(srcset) + '" sizes="' + sizes + '"' : "";
+    return '<img loading="lazy" src="' + escapeHTML(row.image) + '"' + responsive + ' alt="' + escapeHTML(alt) + '">';
+  }
+
   function pictureHTML(row) {
-    if (row.image) return '<img loading="lazy" src="' + escapeHTML(row.image) + '" alt="">' + stampHTML(row);
+    if (row.image) return responsiveImageHTML(row, "", "auto, 100vw") + stampHTML(row);
     return '<span class="view-placeholder"><strong>' + escapeHTML(codeAndNumber(row)) + "</strong><span>" +
       escapeHTML(row.languageLabel) + "</span><span>No image yet</span></span>";
   }
@@ -1313,7 +1321,7 @@
       active = trigger;
       pinned = Boolean(keepOpen);
       const image = $("img", trigger);
-      previewImage.src = image.currentSrc || image.src;
+      previewImage.src = trigger.dataset.previewSrc;
       caption.textContent = image.alt;
       trigger.setAttribute("aria-expanded", "true");
       preview.hidden = false;

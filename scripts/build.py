@@ -546,6 +546,7 @@ def with_stamps(images: dict, rows: list[dict]) -> list[dict]:
         face = faces.get(row["rowId"])
         if row["image"] and face and Path(face["source"]).stem == Path(row["image"]).stem:
             row["image"] = face["images"][1]["path"]
+            row["imageRenditions"] = [[size["path"], size["width"]] for size in face["images"]]
             if face["scope"] != "exact-printing":
                 row["imageKind"] = "reference"
         if row["rowId"] in stamps:
@@ -785,8 +786,10 @@ def latest_photo_html(rows: list, owner_items: dict) -> str:
         return ""
     row = max(photographed, key=lambda row: owner_items[row["rowId"]])
     where = " · ".join(filter(None, (row["setName"], row["number"], row["languageLabel"])))
+    renditions = ", ".join(f"{path} {width}w" for path, width in row.get("imageRenditions", ())[:2])
+    responsive = f' srcset="{html.escape(renditions)}" sizes="84px"' if renditions else ""
     return (f'<a class="latest" href="card.html?item={html.escape(row["rowId"])}">'
-            f'<img src="{html.escape(row["image"])}" alt="{html.escape("Owner photo: " + row["name"] + ", " + where)}">'
+            f'<img src="{html.escape(row["image"])}"{responsive} alt="{html.escape("Owner photo: " + row["name"] + ", " + where)}">'
             f'<span><small>Latest owner photo</small><strong>{html.escape(row["name"])}</strong>'
             f'{html.escape(where)}</span></a>')
 
