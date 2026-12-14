@@ -332,6 +332,49 @@ def check_collection_navigation(browser, origin):
     check("old gallery URLs open the collection grid and retain a link without JavaScript", True)
 
 
+def check_card_without_posts(browser, origin, item, serve_share):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.route("**/cards/item-*/", serve_share)
+    social = "**/data/social.json"
+    failure = "Published posts could not be loaded."
+    detail = f"{origin}/card.html?item={item}"
+    image = next(row["images"][-1]["path"] for row in
+                 json.loads((ROOT / "data/images.json").read_text(encoding="utf-8"))["galleryImages"]
+                 if row["itemId"] == item)
+
+    for intercept, url in (
+        (lambda route: route.abort(), f"{origin}/cards/{item}/"),
+        (lambda route: route.fulfill(content_type="application/json", body="["), detail),
+        (lambda route: route.fulfill(json={"posts": []}), detail),
+        (lambda route: route.fulfill(json=[{"itemId": item, "specimenId": "SPEC-0001"}]), detail),
+    ):
+        page.route(social, intercept)
+        page.goto(url)
+        page.get_by_text(failure, exact=True).wait_for()
+        assert page.locator("#card-facts dd").count() > 0
+        assert page.locator("#card-evidence a").count() > 0
+        assert page.locator("#card-posts").is_hidden()
+        assert page.locator("#card-photo").get_attribute("src") == image
+        assert page.locator("#back-to-collection").get_attribute("href") == f"{origin}/index.html#collection"
+        page.unroute(social)
+    pending = []
+    page.route(social, pending.append)
+    with page.expect_event("request", predicate=lambda request: request.url.endswith("data/social.json")):
+        page.goto(detail, wait_until="domcontentloaded")
+    page.locator("#card-content").wait_for()
+    pending[0].abort()
+    page.get_by_text(failure, exact=True).wait_for()
+    page.unroute(social)
+    for name in ("printings", "sets", "images", "evidence"):
+        required = f"**/data/{name}.json"
+        page.route(required, lambda route: route.abort())
+        page.goto(detail)
+        page.get_by_text("Card details could not be loaded. Try reloading this page.", exact=True).wait_for()
+        assert page.locator("#card-content").is_hidden()
+        page.unroute(required)
+    page.close()
+
+
 def check_card_pages(browser, origin):
     from card_pages import read_social, render_pages
 
@@ -393,6 +436,7 @@ def check_card_pages(browser, origin):
         previews.append(image)
     assert previews[0] != previews[1]
     crawler.close()
+    check_card_without_posts(browser, origin, poke, serve_share)
 
     page = browser.new_page(viewport={"width": 393, "height": 852})
     page.route("**/cards/item-*/", serve_share)
