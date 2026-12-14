@@ -9,10 +9,13 @@ filter: it is the required check and must run on every pull request.
     python verification/test_inbox_ci.py
 """
 
+from contextlib import redirect_stdout
+from io import StringIO
 import os
 from pathlib import Path
 import re
 import sys
+from unittest.mock import patch
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
 
@@ -108,6 +111,12 @@ def toolchain_checks():
     have = {"python": want["python"], "tesseract": want["tesseract"], "languages": ["osd", *want["languages"]],
             "packages": dict(want["packages"])}
     assert toolchain.drift(want, have) == [], "the accepted tools match themselves"
+    missing_language = dict(have, languages=have["languages"][:-1])
+    output = StringIO()
+    with patch.object(toolchain, "running", return_value=missing_language), redirect_stdout(output):
+        assert toolchain.main(["--check"]) == 1, "an otherwise accepted image fails with a missing OCR language"
+    assert f"Tesseract-Sprache fehlt: {want['languages'][-1]}" in output.getvalue()
+
     moved = dict(have, packages=dict(have["packages"], pillow="12.0.0"), languages=want["languages"][1:])
     assert toolchain.drift(want, moved) == [f"Tesseract-Sprache fehlt: {want['languages'][0]}",
                                             f"pillow: 12.0.0 statt {want['packages']['pillow']}"]
@@ -127,6 +136,8 @@ def toolchain_checks():
 
 def main():
     toolchain_checks()
+    workflow = (WORKFLOWS / "inbox-image.yml").read_text(encoding="utf-8")
+    assert "verification/photo_inbox/toolchain.py --check" in workflow
     paths = pull_request_paths("inbox-image.yml")
     assert paths, "the inbox image workflow filters its pull requests"
     wrong = [p for p in STARTS if not starts(paths, [p])] + [p for p in SKIPS if starts(paths, [p])]

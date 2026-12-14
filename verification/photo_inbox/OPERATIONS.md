@@ -124,9 +124,9 @@ same base by digest and the same locked packages. Only a Debian package can have
 the version line shows it. A renewed lock or base is its own change, with the inbox suites and the
 image's smoke test, never a side effect.
 
-The workflow `Inbox image` builds the image on every pull request that touches the inbox. It checks
-Tesseract's languages, that the image has the accepted tools (`toolchain.py --check`) and the number
-guard's tests, starts the inbox against the repository and runs `docker/smoke.py` inside it. The
+The workflow `Inbox image` builds the image on every pull request that touches the inbox.
+`toolchain.py --check` verifies the accepted tools and required OCR languages. The workflow runs
+the number guard's tests, starts the inbox against the repository and runs `docker/smoke.py` inside it. The
 smoke test covers the page, the catalogue, suggested corners, a printed number read, and a version
 line naming the commit just built with the accepted tools.
 

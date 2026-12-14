@@ -148,8 +148,7 @@ clone ([working copies](README.md#working-copies)).
   data came to be; never rerun or edit it.
 - **LF line endings** (every text writer passes `newline="\n"`; publication audit X7), **no UTF-8
   BOM**, and only paths a Windows checkout can represent (X6).
-- **Complexity ceiling 10 per function** (`verification/test_complexity.py`); its baseline lists the
-  few existing exceptions and may only shrink.
+- **Complexity ceiling 10 per function** (`verification/test_complexity.py`).
 - **Active instructions are one live truth.** When new research invalidates guidance, reconcile
   every contradictory active occurrence in the same change; appending a later correction does not
   repair an earlier instruction. Documents assert no counts: the page and the database compute
