@@ -139,39 +139,49 @@ def own_preview(root: Path, model: dict, item: dict, photos: dict) -> str:
         return ""
 
 
+def sibling_group(item_id: str, printings: list, sets: dict) -> list:
+    """The printing and the active verified printings of its base set, number and work, in file order."""
+    editions = {row["setEditionId"]: row for row in sets["setEditions"]}
+    base = {row["localSetId"]: row.get("baseSetCode") for row in sets["localSets"]}
+
+    def key(row):
+        return base.get((editions.get(row["setEditionId"]) or {}).get("localSetId")), row["collectorNumber"], row["workId"]
+
+    item = next(row for row in printings if row["itemId"] == item_id)
+    return [row for row in printings if row["itemId"] == item_id
+            or (row["active"] and row["itemKind"] == "verified-printing" and key(row) == key(item))]
+
+
+def set_rows(group: list, sets: dict) -> dict:
+    """The set editions, local sets, codes and languages the group's printings name, in file order."""
+    used = {row["setEditionId"] for row in group}
+    editions = [row for row in sets["setEditions"] if row["setEditionId"] in used]
+    local = {row["localSetId"] for row in editions}
+    languages = {row["localizationId"] for row in editions}
+    return {"setEditions": editions,
+            "localSets": [row for row in sets["localSets"] if row["localSetId"] in local],
+            "setEditionCodes": [row for row in sets["setEditionCodes"] if row["setEditionId"] in used],
+            "localizations": [row for row in sets["localizations"] if row["localizationId"] in languages]}
+
+
 def card_facts(item_id: str, data: dict, social: dict) -> dict:
     """The rows site/card.js reads for one printing, in the shape and order of the full files (#1479).
 
-    The printing and its sibling group (active verified printings of the same base set, number and
-    work), their set editions, local sets, codes and languages, its gallery entry, its image asset and
-    its owner photo's assets, and its evidence entry. A card page reads this one file instead of four."""
-    printings, sets, images, evidence = (data[name] for name in ("printings", "sets", "images", "evidence"))
-    editions = {row["setEditionId"]: row for row in sets["setEditions"]}
-    local_sets = {row["localSetId"]: row for row in sets["localSets"]}
-    item = next(row for row in printings["printings"] if row["itemId"] == item_id)
-
-    def key(row):
-        edition = editions.get(row["setEditionId"]) or {}
-        return (local_sets.get(edition.get("localSetId"), {}).get("baseSetCode"), row["collectorNumber"], row["workId"])
-
-    group = [row for row in printings["printings"] if row["itemId"] == item_id
-             or (row["active"] and row["itemKind"] == "verified-printing" and key(row) == key(item))]
-    used = {row["setEditionId"] for row in group}
-    shown = [editions[edition] for edition in used if edition in editions]
+    Its sibling group's printings and set rows, its gallery entry, its image asset and its owner
+    photo's assets, and its evidence entry. A card page reads this one file instead of four."""
+    group = sibling_group(item_id, data["printings"]["printings"], data["sets"])
+    asset_id = next(row for row in group if row["itemId"] == item_id).get("imageAssetId")
     owner = social.get(item_id, {}).get("specimenId")
+    owned = f"verification/specimens/{owner}." if owner else None
+    images = data["images"]
     return {
         "printings": {"printings": group},
-        "sets": {"setEditions": [row for row in sets["setEditions"] if row["setEditionId"] in used],
-                 "localSets": [row for row in sets["localSets"] if row["localSetId"] in {e["localSetId"] for e in shown}],
-                 "setEditionCodes": [row for row in sets["setEditionCodes"] if row["setEditionId"] in used],
-                 "localizations": [row for row in sets["localizations"]
-                                   if row["localizationId"] in {e["localizationId"] for e in shown}]},
+        "sets": set_rows(group, data["sets"]),
         "images": {"galleryImages": [row for row in images["galleryImages"] if row["itemId"] == item_id],
-                   "assets": [row for row in images["assets"] if row["assetId"] == item.get("imageAssetId")
-                              or (owner and row["path"].startswith(f"verification/specimens/{owner}."))]},
-        "evidence": {"printings": [row for row in evidence["printings"] if row["itemId"] == item_id]},
+                   "assets": [row for row in images["assets"] if row["assetId"] == asset_id
+                              or (owned and row["path"].startswith(owned))]},
+        "evidence": {"printings": [row for row in data["evidence"]["printings"] if row["itemId"] == item_id]},
     }
-
 
 def facts_files(root: Path, social: dict) -> dict[str, str]:
     """cards/<itemId>/facts.json for every printing, from the published data files (#1479)."""

@@ -271,6 +271,12 @@ def verify_card_outputs(out: Path, pages: dict) -> list[str]:
     return errors
 
 
+def foreign_rows(facts: dict, canonical: dict) -> list[str]:
+    """The tables of a card's facts that hold a row the full files do not hold unchanged."""
+    return [f"{name}.{table}" for name, doc in facts.items() for table, rows in doc.items()
+            if any(json.dumps(row, sort_keys=True) not in canonical.get((name, table), ()) for row in rows)]
+
+
 def facts_problems(out: Path) -> list[str]:
     """Each cards/<itemId>/facts.json holds its own printing and only rows the full files hold, unchanged (#1479)."""
     full = {name: json.loads((out / f"data/{name}.json").read_text(encoding="utf-8"))
@@ -279,14 +285,11 @@ def facts_problems(out: Path) -> list[str]:
                  for name, doc in full.items() for table, rows in doc.items() if isinstance(rows, list)}
     problems = []
     for path in sorted(out.glob("cards/*/facts.json")):
-        facts, item_id = json.loads(path.read_text(encoding="utf-8")), path.parent.name
-        if not any(row["itemId"] == item_id for row in facts["printings"]["printings"]):
-            problems.append(f"{path.relative_to(out).as_posix()}: lacks its own printing")
-        problems += [f"{path.relative_to(out).as_posix()}: {name}.{table} row not in the full file"
-                     for name, doc in facts.items() for table, rows in doc.items()
-                     for row in rows if json.dumps(row, sort_keys=True) not in canonical.get((name, table), ())][:1]
+        facts, name = json.loads(path.read_text(encoding="utf-8")), path.relative_to(out).as_posix()
+        if not any(row["itemId"] == path.parent.name for row in facts["printings"]["printings"]):
+            problems.append(f"{name}: lacks its own printing")
+        problems += [f"{name}: {table} row not in the full file" for table in foreign_rows(facts, canonical)]
     return problems
-
 
 def allowlist_problems(out: Path, allowed: set[str]) -> tuple[list[str], list[str]]:
     """The artifact's files, and a problem for each one forbidden or off the allowlist, or allowlisted but absent."""
