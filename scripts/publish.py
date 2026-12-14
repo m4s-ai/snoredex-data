@@ -150,8 +150,10 @@ def filter_previews(paths: list[str], pages: dict[str, str]) -> list[str]:
 
     Every specimen keeps a preview in the repository, but hundreds are shown nowhere; shipping
     them grew the Pages artifact past 500 MB, where deploys began to stall."""
-    texts = list(pages.values()) + [(ROOT / path).read_text(encoding="utf-8") for path in paths
-                                    if path.endswith((".html", ".json", ".md")) and path != PREVIEW_REGISTER]
+    # A card's facts.json copies register rows, so like the register it names no preview (#1479).
+    texts = [text for name, text in pages.items() if not name.endswith("/facts.json")] + [
+        (ROOT / path).read_text(encoding="utf-8") for path in paths
+        if path.endswith((".html", ".json", ".md")) and path != PREVIEW_REGISTER]
     named = set(re.findall(re.escape(PREVIEW_DIR) + r"[\w.-]+", "\n".join(texts)))
     return [path for path in paths if not path.startswith(PREVIEW_DIR) or path in named]
 
@@ -269,6 +271,26 @@ def verify_card_outputs(out: Path, pages: dict) -> list[str]:
     return errors
 
 
+def foreign_rows(facts: dict, canonical: dict) -> list[str]:
+    """The tables of a card's facts that hold a row the full files do not hold unchanged."""
+    return [f"{name}.{table}" for name, doc in facts.items() for table, rows in doc.items()
+            if any(json.dumps(row, sort_keys=True) not in canonical.get((name, table), ()) for row in rows)]
+
+
+def facts_problems(out: Path) -> list[str]:
+    """Each cards/<itemId>/facts.json holds its own printing and only rows the full files hold, unchanged (#1479)."""
+    full = {name: json.loads((out / f"data/{name}.json").read_text(encoding="utf-8"))
+            for name in ("printings", "sets", "images", "evidence")}
+    canonical = {(name, table): {json.dumps(row, sort_keys=True) for row in rows}
+                 for name, doc in full.items() for table, rows in doc.items() if isinstance(rows, list)}
+    problems = []
+    for path in sorted(out.glob("cards/*/facts.json")):
+        facts, name = json.loads(path.read_text(encoding="utf-8")), path.relative_to(out).as_posix()
+        if not any(row["itemId"] == path.parent.name for row in facts["printings"]["printings"]):
+            problems.append(f"{name}: lacks its own printing")
+        problems += [f"{name}: {table} row not in the full file" for table in foreign_rows(facts, canonical)]
+    return problems
+
 def allowlist_problems(out: Path, allowed: set[str]) -> tuple[list[str], list[str]]:
     """The artifact's files, and a problem for each one forbidden or off the allowlist, or allowlisted but absent."""
     present = sorted(path.relative_to(out).as_posix() for path in out.rglob("*") if path.is_file())
@@ -320,7 +342,7 @@ def verify(out: Path) -> int:
     allowed = set(collect(pages)) | pages.keys() | {".nojekyll"}
     allowed.update(name for name in RUNTIME_FILES if (out / name).is_file())
     present, problems = allowlist_problems(out, allowed)
-    problems += link_problems(out) + verify_card_outputs(out, pages) + stale_asset_links(out)
+    problems += link_problems(out) + verify_card_outputs(out, pages) + stale_asset_links(out) + facts_problems(out)
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     problems += size_problems(size)
 

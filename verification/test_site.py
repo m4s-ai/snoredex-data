@@ -257,7 +257,21 @@ def contrast_ratio(foreground: str, background: str) -> float:
 
 @contextmanager
 def serve_site(directory: Path = ROOT):
+    from card_pages import facts_files, read_social
+    facts = facts_files(directory, read_social(directory))  # published, not committed (#1479)
+
     class Handler(SimpleHTTPRequestHandler):
+        def do_GET(self):
+            body = facts.get(urlsplit(self.path).path.lstrip("/"))
+            if body is None:
+                return super().do_GET()
+            data = body.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
         def translate_path(self, path):
             # Serve a Pages-style prefix directly, including images and lazy requests.
             if path.startswith("/preview/"):
@@ -372,6 +386,14 @@ def check_card_without_posts(browser, origin, item, serve_share):
     pending[0].abort()
     page.get_by_text(failure, exact=True).wait_for()
     page.unroute(social)
+    # A failed facts.json read fails the page; a missing one (local preview) falls back to the full
+    # files, each of which is then required (#1479).
+    page.route("**/facts.json", lambda route: route.abort())
+    page.goto(detail)
+    page.get_by_text("Card details could not be loaded. Try reloading this page.", exact=True).wait_for()
+    assert page.locator("#card-content").is_hidden()
+    page.unroute("**/facts.json")
+    page.route("**/facts.json", lambda route: route.fulfill(status=404))
     for name in ("printings", "sets", "images", "evidence"):
         required = f"**/data/{name}.json"
         page.route(required, lambda route: route.abort())
@@ -379,7 +401,53 @@ def check_card_without_posts(browser, origin, item, serve_share):
         page.get_by_text("Card details could not be loaded. Try reloading this page.", exact=True).wait_for()
         assert page.locator("#card-content").is_hidden()
         page.unroute(required)
+    page.unroute("**/facts.json")
     page.close()
+
+
+def check_card_facts(browser, origin):
+    """#1479: a card read from its facts.json shows exactly what the full data files show, for sibling
+    groups, an owner photo, a retired printing and an unknown id."""
+    printings = json.loads((ROOT / "data/printings.json").read_text(encoding="utf-8"))["printings"]
+    social = json.loads((ROOT / "data/social.json").read_text(encoding="utf-8"))
+    groups = {}
+    for row in printings:
+        if row["active"] and row["itemKind"] == "verified-printing":
+            groups.setdefault((row["setEditionId"][:8], row["collectorNumber"], row["workId"]), []).append(row["itemId"])
+    sample = [ids[0] for ids in sorted(groups.values(), key=len, reverse=True)[:12]]
+    sample += [row["itemId"] for row in social[:4]] + [row["itemId"] for row in printings if not row["active"]][:2]
+    sample += ["item-00000000-0000-0000-0000-000000000000"]
+    shown = """() => [document.querySelector('#card-status').textContent, document.title,
+      document.querySelector('#card-content').hidden ? '' : document.querySelector('#card-content').innerText,
+      document.querySelector('#card-photo').getAttribute('src'),
+      [...document.querySelectorAll('#card-siblings a')].map((a) => a.getAttribute('href')).join(' ')]"""
+    settled = ("() => !document.querySelector('#card-content').hidden || "
+               "/not found|no longer|could not/.test(document.querySelector('#card-status').textContent)")
+    page, full = browser.new_page(), browser.new_page()
+    reads = []
+    page.on("request", lambda request: reads.append(urlsplit(request.url).path))
+    full.route("**/facts.json", lambda route: route.fulfill(status=404))
+    differ = []
+    for item in dict.fromkeys(sample):
+        views = []
+        for view in (page, full):
+            view.goto(f"{origin}/card.html?item={item}")
+            view.wait_for_function(settled, timeout=10000)
+            view.wait_for_load_state("networkidle")
+            views.append(view.evaluate(shown))
+        if views[0] != views[1]:
+            differ.append((item, views))
+    check(f"cards read from facts.json match the full data files ({len(set(sample))} cards)", not differ, str(differ[:1]))
+    reads.clear()
+    page.goto(f"{origin}/card.html?item={sample[0]}")
+    page.wait_for_function(settled, timeout=10000)
+    page.wait_for_load_state("networkidle")
+    check("a card with facts reads its facts.json and no full catalogue file",
+          f"/cards/{sample[0]}/facts.json" in reads and not any(
+              path in reads for path in ("/data/printings.json", "/data/sets.json", "/data/images.json",
+                                         "/data/evidence.json")), str([p for p in reads if "json" in p]))
+    page.close()
+    full.close()
 
 
 def check_card_pages(browser, origin):
@@ -723,6 +791,7 @@ def check_release_dates(browser, origin):
             altered = [dict(entry, releaseDate=None, releaseDatePrecision=None, releaseApproximate=False)
                        if entry["itemId"] == item_id else entry for entry in raw]
             page.route("**/data/printings.json", lambda route: route.fulfill(json={"printings": altered}))
+            page.route("**/facts.json", lambda route: route.fulfill(status=404))  # read the altered full file
         single = re.sub(pattern, lambda m: m[1] + json.dumps([row]) + m[3], index, flags=re.S)
         page.route("**/index.html?view=*", lambda route: route.fulfill(content_type="text/html", body=single))
         for view, selector in (("list", "#rows .col-release"), ("grid", ".view-group-head span"),
@@ -738,6 +807,7 @@ def check_release_dates(browser, origin):
         assert term.locator("xpath=following-sibling::dd[1]").inner_text() == shown, state
         if state == "unknown":
             page.unroute("**/data/printings.json")
+            page.unroute("**/facts.json")
     page.close()
 
 
@@ -2265,6 +2335,7 @@ def main() -> int:
         check_collection_navigation(browser, origin)
         print("[ok ] collection return navigation and legacy gallery redirect")
         check_card_pages(browser, origin)
+        check_card_facts(browser, origin)
         print("[ok ] card detail pages, own previews and per-print social links")
         check_release_dates(browser, origin)
         print("[ok ] inherited, explicit unknown and overridden release dates across list, grid, matrix and detail")
