@@ -337,7 +337,7 @@ def imaging(data, specimen, item, facts, corners, archive):
                                      [gallery_row(item["itemId"], specimen, path, renditions)],
                                      key=lambda g: g["itemId"])
     item["imageAssetId"] = asset_id
-    data["printings"]["meta"].update(dataAsOf=today(), siteGenerated=today())
+    data["printings"]["meta"].update(dataAsOf=today())
     share = next((r for r in data["social"] if r["itemId"] == item["itemId"]), None)
     if share is None:
         data["social"].append({"itemId": item["itemId"], "specimenId": specimen, "instagramPosts": [],

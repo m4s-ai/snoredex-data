@@ -130,9 +130,10 @@ distribution rarities are exempt. A date known only to its month is stored on th
 `releaseDatePrecision: month` and shown as that day (rule D1, owner decision #581); a year date stays
 the bare year. The table's `dateStatus` says how far to trust the day: `exact` is a source-stated
 day, `month` and `year` carry a placeholder day or none, `approximate` is a flagged estimate,
-`unknown` has no date. `meta` carries the data date (`dataAsOf`) and the page date
-(`siteGenerated`), both bumped by hand with a data change, and frozen fields of the previous
-pipeline.
+`unknown` has no date. `meta` carries the data cutoff (`dataAsOf`), bumped by hand with a data
+change, and frozen fields of the previous pipeline. The pages state no build time: the published
+site reads its publication time and commit from `collector_deployment.json`, and a local preview
+says it has none.
 
 ### data/sets.json
 
