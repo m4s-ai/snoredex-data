@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 import sys
 from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -98,6 +99,13 @@ def check_views(browser, origin, out, raw, dated, representative, retired):
     page = browser.new_page()
     page.route("**/index.html?view=grid", lambda route: route.fulfill(path=out / "index.html"))
     page.route("**/data/printings.json", lambda route: route.fulfill(json=raw))
+    # card pages read their facts.json (#1479): cut it from the same fixture
+    from card_pages import card_facts, read_social
+    data = {name: json.loads((ROOT / f"data/{name}.json").read_text(encoding="utf-8"))
+            for name in ("sets", "images", "evidence")} | {"printings": raw}
+    social = read_social(ROOT)
+    page.route("**/cards/*/facts.json", lambda route: route.fulfill(
+        json=card_facts(urlsplit(route.request.url).path.split("/")[-2], data, social)))
     page.goto(origin + "/index.html?view=grid")
     def tile(item):
         return page.locator(f'.view-tile[href*="{item}"]')

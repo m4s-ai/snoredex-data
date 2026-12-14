@@ -1,4 +1,4 @@
-"""Share pages for every printing, and validation of the post links and aliases in data/social.json."""
+"""Share pages and their facts for every printing, and validation of the post links and aliases in data/social.json."""
 from html import escape
 from pathlib import Path
 from string import Template
@@ -139,6 +139,49 @@ def own_preview(root: Path, model: dict, item: dict, photos: dict) -> str:
         return ""
 
 
+def card_facts(item_id: str, data: dict, social: dict) -> dict:
+    """The rows site/card.js reads for one printing, in the shape and order of the full files (#1479).
+
+    The printing and its sibling group (active verified printings of the same base set, number and
+    work), their set editions, local sets, codes and languages, its gallery entry, its image asset and
+    its owner photo's assets, and its evidence entry. A card page reads this one file instead of four."""
+    printings, sets, images, evidence = (data[name] for name in ("printings", "sets", "images", "evidence"))
+    editions = {row["setEditionId"]: row for row in sets["setEditions"]}
+    local_sets = {row["localSetId"]: row for row in sets["localSets"]}
+    item = next(row for row in printings["printings"] if row["itemId"] == item_id)
+
+    def key(row):
+        edition = editions.get(row["setEditionId"]) or {}
+        return (local_sets.get(edition.get("localSetId"), {}).get("baseSetCode"), row["collectorNumber"], row["workId"])
+
+    group = [row for row in printings["printings"] if row["itemId"] == item_id
+             or (row["active"] and row["itemKind"] == "verified-printing" and key(row) == key(item))]
+    used = {row["setEditionId"] for row in group}
+    shown = [editions[edition] for edition in used if edition in editions]
+    owner = social.get(item_id, {}).get("specimenId")
+    return {
+        "printings": {"printings": group},
+        "sets": {"setEditions": [row for row in sets["setEditions"] if row["setEditionId"] in used],
+                 "localSets": [row for row in sets["localSets"] if row["localSetId"] in {e["localSetId"] for e in shown}],
+                 "setEditionCodes": [row for row in sets["setEditionCodes"] if row["setEditionId"] in used],
+                 "localizations": [row for row in sets["localizations"]
+                                   if row["localizationId"] in {e["localizationId"] for e in shown}]},
+        "images": {"galleryImages": [row for row in images["galleryImages"] if row["itemId"] == item_id],
+                   "assets": [row for row in images["assets"] if row["assetId"] == item.get("imageAssetId")
+                              or (owner and row["path"].startswith(f"verification/specimens/{owner}."))]},
+        "evidence": {"printings": [row for row in evidence["printings"] if row["itemId"] == item_id]},
+    }
+
+
+def facts_files(root: Path, social: dict) -> dict[str, str]:
+    """cards/<itemId>/facts.json for every printing, from the published data files (#1479)."""
+    data = {name: json.loads((root / f"data/{name}.json").read_text(encoding="utf-8"))
+            for name in ("printings", "sets", "images", "evidence")}
+    return {f"cards/{row['itemId']}/facts.json":
+            json.dumps(card_facts(row["itemId"], data, social), ensure_ascii=False, separators=(",", ":")) + "\n"
+            for row in data["printings"]["printings"]}
+
+
 def render_pages(root: Path = ROOT) -> dict[str, str]:
     """A share page for every printing: built from the data, never added one by one (owner, 2026-11-23).
 
@@ -162,4 +205,4 @@ def render_pages(root: Path = ROOT) -> dict[str, str]:
         else:
             card, preview = cards[item_id], own_preview(root, model, item, photos)
         pages[f"cards/{item_id}/index.html"] = share_page(template, item_id, card, preview)
-    return pages
+    return pages | facts_files(root, rows)

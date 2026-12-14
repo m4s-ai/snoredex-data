@@ -16,7 +16,8 @@ that owns it. Read [AGENTS.md](../../../AGENTS.md) first.
   `templates/index.html`, `site/gallery.html` and `data/`. The collection has list, grid, binder and
   matrix views; there is no separate public gallery. The card detail page is `card.html`
   with `site/card.js`; `scripts/publish.py` renders the per-card share pages from
-  `templates/card.html` via `scripts/card_pages.py`. Styles and scripts: `site/app.css`,
+  `templates/card.html` via `scripts/card_pages.py`, each with a `facts.json` holding the rows the
+  card page reads (#1479). Without it, as in a local preview, the card page reads the full `data/` files. Styles and scripts: `site/app.css`,
   `site/app.js`, `site/card.css`, `site/navigation.js`, `site/social.js`. Never edit a built page.
 - **Photo inbox.** `verification/photo_inbox/templates/index.html`, `static/inbox.js` and
   `static/inbox.css`, served by `app.py` on the owner's LAN and used mostly on a phone. Its routes

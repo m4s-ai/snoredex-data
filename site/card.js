@@ -148,10 +148,22 @@ function showSiblings(item, printings, sets) {
   select("#card-siblings").hidden = group.length < 2;
 }
 
+// The published site carries each printing's rows in cards/<itemId>/facts.json, one small file instead
+// of four large ones (#1479). Without it (a local preview, an unknown id) the full files answer.
+async function readCardData() {
+  if (/^item-[0-9a-f-]+$/.test(itemId || "")) {
+    const response = await fetch(`cards/${itemId}/facts.json`);
+    if (response.ok) {
+      const facts = await response.json();
+      return [facts.printings, facts.sets, facts.images, facts.evidence];
+    }
+  }
+  return Promise.all(["printings", "sets", "images", "evidence"].map((file) => readJSON(`data/${file}.json`)));
+}
+
 async function loadCard() {
   const socialRequest = readSocial();
-  const [printings, sets, images, evidence] = await Promise.all(
-    ["printings", "sets", "images", "evidence"].map((file) => readJSON(`data/${file}.json`)));
+  const [printings, sets, images, evidence] = await readCardData();
   const item = printings.printings.find((entry) => entry.itemId === itemId);
   if (!item?.active) {
     status.textContent = item ? "This printing is no longer in the active collection." : "Printing not found.";
