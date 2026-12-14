@@ -1,10 +1,15 @@
-"""Uploader errors identify the request, including a missing route on an old build (#741)."""
+"""Uploader errors identify the request, including a missing route on an old build (#741); a photo that
+changes printing sends no account the old caption, also in a partly sent order (#1469)."""
 
 from io import BytesIO
+import json
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 
+import posting
 from posting import Uploader, UploaderError
 
 
@@ -32,6 +37,94 @@ class UploaderErrors(unittest.TestCase):
                 self.assertIn(detail, message)
                 for private in ("private-key", "private-jpeg", "private-caption", "<pre>"):
                     self.assertNotIn(private, message)
+
+
+class FakeUploader:
+    """Deduplicates on clientRef as the real one does; `new` lists only requests that created a job."""
+
+    def __init__(self):
+        self.jobs, self.by_ref, self.new, self.followed = {}, {}, [], []
+
+    def media(self, jpeg):
+        return "https://uploader.test/media/1.jpg"
+
+    def upload(self, body):
+        if body["clientRef"] not in self.by_ref:
+            job = {"id": f"job-{len(self.jobs) + 1}", "status": "queued"}
+            self.jobs[job["id"]] = job
+            self.by_ref[body["clientRef"]] = job
+            self.new.append(body)
+        return self.by_ref[body["clientRef"]]
+
+    def job(self, job_id):
+        self.followed.append(job_id)
+        return self.jobs[job_id]
+
+
+class StaleAssignment(unittest.TestCase):
+    """The approved printing was A; the photo now belongs to B, or the catalogue cannot say."""
+
+    MOVED = staticmethod(lambda: {"SPEC-0100": "item-b"})
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.uploader = FakeUploader()
+
+    def order(self, **targets):
+        folder = self.root / posting.POSTS / "SPEC-0100"
+        folder.mkdir(parents=True)
+        (folder / "post.jpg").write_bytes(b"jpeg")
+        order = {"specimen": "SPEC-0100", "itemId": "item-a", "id": "abc", "dueAt": "2026-01-01T00:00:00+00:00",
+                 "caption": "Caption A", "images": [{"file": "post.jpg", "alt": "Alt A"}],
+                 "targets": {account: dict({"attempt": 1}, **target) for account, target in targets.items()}}
+        posting.write_json(folder / "order.json", order)
+        return folder / "order.json"
+
+    def targets(self, path):
+        return json.loads(path.read_text(encoding="utf-8"))["targets"]
+
+    def test_mixed_targets_send_nothing_stale(self):
+        path = self.order(ig={"status": "published", "jobId": "job-0", "permalink": "https://p/1"},
+                          fb={"status": "pending"})
+        posting.tick(self.root, self.uploader, assignments=self.MOVED)
+        targets = self.targets(path)
+        self.assertEqual(self.uploader.new, [], "the untouched account never gets A's caption")
+        self.assertEqual(targets["ig"]["permalink"], "https://p/1", "the published account keeps its history")
+        self.assertIn("neue Freigabe", targets["fb"]["problem"])
+        self.assertNotIn("tried", targets["fb"], "held, not sent: it can still be taken back")
+        posting.tick(self.root, self.uploader, assignments=lambda: {"SPEC-0100": "item-a"})
+        self.assertEqual(len(self.uploader.new), 1, "the printing restored, the held account goes out")
+        self.assertNotIn("problem", self.targets(path)["fb"])
+
+    def test_retry_after_failure_waits_for_the_printing(self):
+        path = self.order(ig={"status": "published", "jobId": "job-0"}, fb={"status": "failed", "jobId": "job-x"})
+        posting.retry_target(self.root, "SPEC-0100", "fb")
+        posting.tick(self.root, self.uploader, assignments=self.MOVED)
+        self.assertEqual(self.uploader.new, [], "a new attempt is a new send")
+        self.assertEqual(self.targets(path)["fb"]["attempt"], 2)
+
+    def test_unavailable_catalogue_holds_new_sends_and_follows_running_ones(self):
+        self.uploader.jobs["job-7"] = {"id": "job-7", "status": "published", "permalink": "https://p/7"}
+        path = self.order(ig={"status": "processing", "jobId": "job-7"}, fb={"status": "pending"})
+        for unreadable in (lambda: None, lambda: (_ for _ in ()).throw(OSError("pull in progress"))):
+            posting.tick(self.root, self.uploader, assignments=unreadable)
+        targets = self.targets(path)
+        self.assertEqual(self.uploader.new, [])
+        self.assertEqual(targets["ig"]["status"], "published", "a running job is still followed")
+        self.assertIn("Katalog", targets["fb"]["problem"])
+        self.assertTrue(path.is_file(), "an unreadable catalogue withdraws nothing")
+
+    def test_restart_between_accounts_reconciles_and_holds(self):
+        ref = "snoredex:SPEC-0100:abc:fb:1"
+        self.uploader.upload({"clientRef": ref})  # fb reached the uploader; the inbox stopped before recording it
+        self.uploader.new.clear()
+        path = self.order(ig={"status": "published", "jobId": "job-0"}, fb={"status": "pending", "tried": True},
+                          threads={"status": "pending"})
+        posting.tick(self.root, self.uploader, assignments=self.MOVED)
+        targets = self.targets(path)
+        self.assertEqual(self.uploader.new, [], "no new job: fb finds its own, threads is held")
+        self.assertEqual(targets["fb"]["jobId"], "job-1", "the uncertain send is reconciled by its clientRef")
+        self.assertIn("neue Freigabe", targets["threads"]["problem"])
 
 
 if __name__ == "__main__":

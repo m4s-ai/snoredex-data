@@ -196,7 +196,7 @@ in the Posts tab. Every post with a target still to go is listed above the Posts
 and accounts, soonest first, carries the badge “eingeplant” (“wird gesendet” once due), comes first
 in each view it belongs to and has a view “Eingeplant” of its own. A job that failed before
 publishing shows its reason and can be sent again, as a new attempt. A planned order can be taken
-back until it goes; a sent post cannot. When a filed photo is moved to another printing (the owner tells an agent, who changes the records on `main`), the queue withdraws that photo's planned order that was never sent, so the old printing's caption and link never go out; the post is then prepared again for the new printing once it has its short link. One order per draft. The queue touches only accounts still
+back until it goes; a sent post cannot. When a filed photo is moved to another printing (the owner tells an agent, who changes the records on `main`), the queue withdraws that photo's planned order that was never sent, so the old printing's caption and link never go out; the post is then prepared again for the new printing once it has its short link. In an order already sent to some accounts, the others are held with a note that the post needs a fresh approval; a send that had started is only matched to its job, and a published post keeps its link. While the catalogue cannot be read, no account is sent for the first time or again (#1469). One order per draft. The queue touches only accounts still
 to send or still running: a published or failed one costs no call to the uploader and no write, and
 an order is written only when one of its accounts changed. An `order.json` that cannot be read is
 logged under its SPEC and shown at its own post; the other orders go on (#676).
