@@ -22,6 +22,7 @@ import struct
 import subprocess
 import sys
 import threading
+import time
 from tempfile import TemporaryDirectory
 
 from flask import Flask, abort, jsonify, render_template, request, send_file
@@ -47,6 +48,7 @@ PREVIEW_SIZES = (400, 1600)
 TRASH = ".trash"
 DRAFTS = ".drafts"  # Instagram drafts, rebuilt from the checkout; intake reads hash folders only
 KEEP_DELETED = timedelta(days=30)
+TRASH_SWEEP = timedelta(hours=1)  # how often the running inbox expires the trash (#1477)
 BUSY = ("queued", "running", "done")  # an intake run in these states gets no new start (#659)
 
 
@@ -298,6 +300,19 @@ def empty_trash(trash, catalogue):
             except PermissionError:
                 continue
             shutil.rmtree(trash / job["id"])
+
+
+def sweep_trash(trash, catalogue, every=TRASH_SWEEP):
+    """Expire the trash on a schedule, so listing it stays a plain read (#1477); retention is unchanged."""
+    def loop():
+        while True:
+            time.sleep(every.total_seconds())
+            try:
+                empty_trash(trash, catalogue)
+            except (OSError, ValueError, KeyError) as error:  # one unreadable job must not stop the sweep
+                print(f"Papierkorb: {error}", flush=True)
+
+    threading.Thread(target=loop, name="trash-sweep", daemon=True).start()
 
 
 def to_trash(root, folder, catalogue):
@@ -583,9 +598,9 @@ def run_view(job, run):
 
 
 def all_runs(root, catalogue):
-    """Every job's run, the newest first (#685); a job that never ran has none."""
-    runs = [run_view(job, run) for job in all_jobs(root, catalogue)
-            if (run := intake_runner.read_state(root / job["id"])).get("status")]
+    """Every job's run, the newest first (#685); a job that never ran has none, and is not read (#1477)."""
+    runs = [run_view(job_summary(folder, catalogue), run) for folder in job_folders(root)
+            if (run := intake_runner.read_state(folder)).get("status")]
     return sorted(runs, key=lambda run: run["updatedAt"] or "", reverse=True)
 
 
@@ -624,6 +639,8 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
     drafts.mkdir(mode=0o700, exist_ok=True)
     catalogue = Catalogue(repo, **({"fetch": fetch} if fetch else {})) if repo else None
     empty_trash(trash, catalogue)
+    if schedule:
+        sweep_trash(trash, catalogue)
     if uploader and schedule:  # after the catalogue: the queue checks each order against it
         posting.run_scheduler(root, uploader, queue, assignments=catalogue.assignments if catalogue else lambda: None)
     # catalogue thumbnails come from the published site; the page loads nothing else from outside
@@ -643,6 +660,12 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
     @app.get("/")
     def index():
         return render_template("index.html", version=running_version(code, repo, photos, tools))
+
+    @app.get("/health")
+    def health():
+        """The container's probe (#1477): the inbox answers and can write its jobs, without the page or Git."""
+        ready = root.is_dir() and trash.is_dir() and os.access(root, os.W_OK)
+        return jsonify(ok=ready), 200 if ready else 503
 
     @app.get("/version")
     def version():
@@ -846,7 +869,6 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
 
     @app.get("/trash")
     def trashed():
-        empty_trash(trash, catalogue)
         return jsonify(jobs=all_jobs(trash, catalogue), keepDays=KEEP_DELETED.days)
 
     @app.post("/trash/<job_id>/restore")

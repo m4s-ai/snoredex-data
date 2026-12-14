@@ -58,6 +58,8 @@ def check_version(base):
 
 def main(base):
     wait_for(base)
+    status, body = call(base, "/health")  # what the image's HEALTHCHECK probes (#1477)
+    assert status == 200 and json.loads(body) == {"ok": True}, body
     status, body = call(base, "/overview")
     assert status == 200 and json.loads(body)["rows"], "the overview reads the mounted catalogue"
     out = BytesIO()
@@ -70,7 +72,7 @@ def main(base):
     found = number_check.check(face, "1", "64", "Japanese")
     assert found["result"] == "match", found
     check_version(base)
-    print("inbox container: page, catalogue, corners, Tesseract, tools and version line work")
+    print("inbox container: page, health, catalogue, corners, Tesseract, tools and version line work")
 
 
 if __name__ == "__main__":

@@ -673,9 +673,9 @@ const JOB_VIEWS = {
 const forOwner = (job) => JOB_VIEWS.open(job) || JOB_VIEWS.agent(job) || JOB_VIEWS["item-agent"](job) ||
   JOB_VIEWS.blocked(job);
 
-async function showJobs() {
+async function showJobs(reading = call("/jobs")) {
   try {
-    const reply = await call("/jobs");
+    const reply = await reading;
     state.catalogue = reply.catalogue;
     showCount("count-fotos", reply.jobs.filter(forOwner).length);
     const jobs = reply.jobs.filter(JOB_VIEWS[field("job-view").value]);
@@ -794,9 +794,9 @@ async function fromTrash(jobId, method, action) {
   await refresh();
 }
 
-async function showTrash() {
+async function showTrash(reading = call("/trash")) {
   try {
-    const reply = await call("/trash");
+    const reply = await reading;
     showCount("count-papierkorb", reply.jobs.length);
     field("trash").replaceChildren(...reply.jobs.map((job) => trashItem(job, reply.keepDays)));
     field("trash-status").textContent = reply.jobs.length ? "" : "Der Papierkorb ist leer.";
@@ -1304,9 +1304,9 @@ function nightText(night) {
   return `Letzte nächtliche Runde: ${when(night.at)}, ${count === 1 ? "1 Auftrag" : `${count} Aufträge`} gestartet.`;
 }
 
-async function showRuns() {
+async function showRuns(reading = call("/runs")) {
   try {
-    const reply = await call("/runs");
+    const reply = await reading;
     state.runner = reply.runner;
     const shown = Object.fromEntries(Object.entries(RUN_GROUPS).map(([id, states]) => {
       const runs = reply.runs.filter((run) => states.includes(run.status));
@@ -1324,9 +1324,31 @@ async function showRuns() {
   }
 }
 
+// The list each tab shows; the visible tab's is asked for first (#1477).
+const TAB_LISTS = {fotos: "jobs", laeufe: "runs", papierkorb: "trash"};
+
+// A read that is shown later: its failure is reported where it is shown, not as an unhandled rejection.
+function early(path) {
+  const reading = call(path);
+  reading.catch(() => {});
+  return reading;
+}
+
 async function refresh() {
-  await showOverview();
-  await Promise.all([showJobs(), showTrash(), showPosts(), showRuns()]);
+  const visible = tabName(TABS.find((tab) => tab.getAttribute("aria-selected") === "true") || TABS[0]);
+  const first = TAB_LISTS[visible];
+  const reading = first && early(`/${first}`);  // the visible tab's list is read first (#1477)
+  const posts = visible === "posts" ? showPosts() : null;
+  const overview = showOverview();
+  const lists = {jobs: showJobs, runs: showRuns, trash: showTrash};
+  if (first) {
+    if (first !== "trash") await overview;  // jobs and runs name printings by the overview's labels
+    await lists[first](reading);
+  }
+  // the other tabs are read once the visible one shows: on one server they would only slow it down
+  await overview;
+  await Promise.all([posts || showPosts(),
+    ...Object.entries(lists).filter(([list]) => list !== first).map(([, show]) => show())]);
 }
 
 field("stage").append(...STAGE_ORDER.map((stage) => Object.assign(document.createElement("option"), {value: stage, textContent: STAGE_NAMES[stage]})));
@@ -1338,7 +1360,7 @@ for (const tab of TABS) {
 }
 window.addEventListener("hashchange", follow);
 follow();
-field("job-view").addEventListener("change", showJobs);
+field("job-view").addEventListener("change", () => showJobs());
 field("post-view").addEventListener("change", showPosts);
 field("post-prev").onclick = () => movePost(-1);
 field("post-next").onclick = () => movePost(1);

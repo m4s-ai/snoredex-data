@@ -93,6 +93,10 @@ jobs:
       - name: Inbox page, upload, trash, overview and corners (test_app.py)
         run: python verification/photo_inbox/test_app.py
 
+      # Workers and sockets disabled: a synthetic inbox restored from a tar snapshot (#1477).
+      - name: Backup restore drill (test_backup_restore.py)
+        run: python verification/photo_inbox/test_backup_restore.py
+
       # Synthetic photos only; with a photo checkout, --photos also rebuilds SPEC-1125 byte for byte.
       - name: Intake on synthetic data (test_intake.py)
         run: python verification/photo_inbox/test_intake.py
