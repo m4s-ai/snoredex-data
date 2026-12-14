@@ -32,24 +32,15 @@ read and recorded as a separate inspection.
 ## Choose the working shape
 
 The outcome is one traceable original, correctly graded observations and complete, unaltered card
-images, with unrelated catalogue records and files preserved. Keep a single intake in the session
-when a handoff would cost more than it saves. For independent batch work, delegation can reduce
-cost: choose an available lower-cost model that can perform the task, including vision when
-inspection is needed. There is no required model name or effort level (owner clarification,
-2026-12-03). Increase capability or finish in the session when the result is unreliable; repeated
-cheap attempts are not a saving.
-
-One session owns archive reservation, canonical writes and Git. Give a delegated worker original
-paths and hashes, source addresses, target identities, accepted owner determinations, a dedicated
-directory under `verification/cache/`, and known tool/access constraints. Its deliverable is staged
-images and observations with uncertainties. It does not edit `data/`, the register or canonical
-images, run Git mutations, or clean shared directories. The owning session inspects the actual
-original and every derivative before applying; a worker's report is not proof.
-
-Reuse the evidence and context already obtained. For one card, a compact source/crop record is
-enough; do not create a gallery round or parallel tracking documents merely for ceremony. Use the
-gallery workflow for reviewed batches. Record only unresolved decisions as questions; an explicit
-owner determination already supplies the relevant attestation.
+images, with unrelated records and files preserved. Delegate independent batch work only when it
+saves more than the handoff costs, to any capable lower-cost model with vision (no required model or
+effort, owner clarification 2026-12-03). One session owns archive reservation, canonical writes and
+Git; a worker gets original paths and hashes, sources, targets, owner determinations and its own
+`verification/cache/` directory, and returns staged images and observations with uncertainties. It
+never edits `data/`, the register or canonical images, mutates Git or cleans shared directories, and
+its report is not proof: the owning session inspects the original and every derivative. For one card
+a compact source/crop record is enough; use the gallery workflow for reviewed batches, and ask only
+about unresolved decisions.
 
 ## Specimen-intake workflow
 
@@ -118,22 +109,18 @@ owner determination already supplies the relevant attestation.
 10. Verify. Use `python scripts/check.py` while editing. On the settled delivery state, run
    `python scripts/regen.py --photos DIR` once against the photo checkout. It checks that specimen
    citations resolve, registered paths and asset hashes agree, originals match their SHA-256 and
-   carry no GPS, and generated outputs and code checks pass. An archived photograph no record
-   names yet is only noted: another intake may be in flight. Inspect the diff against the task
-   baseline: existing item IDs,
-   unrelated records, gallery files and previews must be preserved. Never use a wildcard deletion
-   to clean canonical image directories. Remove rejected outputs only from this task's staging
-   directory. Follow AGENTS.md for the final commit audit and PR handoff. Repeat checks when a
-   changed input or failure requires it, not to compensate for overlapping writers. Report
-   retained, cited and unresolved evidence separately.
-11. Share an owner photograph. Every printing has a share page `cards/<itemId>/` built from the data;
-   its preview is the printing's own exact owner photo, so nothing is added per card. When the
-   specimen is the item's image and `photographedBy` is the collection owner, add its
-   `data/social.json` row (`itemId`, `specimenId`, empty `instagramPosts`) in the intake PR. Once
-   that PR is merged, without asking again (AGENTS.md authority table): run `Publish site`, check
-   the deployed card page and its preview, run **Provision Snoredex short links** with the item ids,
-   record each verified `shortAlias` in a data PR merged on green CI, and build the Instagram draft
-   ([publishing guide](../../../verification/photo_inbox/PUBLISHING.md)).
+   carry no GPS, and generated outputs and code checks pass; an archived photograph no record
+   names yet is only noted (another intake may be in flight). Check the diff against the task
+   baseline: existing item IDs, unrelated records, gallery files and previews stay. Never
+   wildcard-delete canonical image directories; remove rejected outputs only from this task's
+   staging. Repeat a check when an input changed or it failed, not to cover overlapping writers.
+   Follow AGENTS.md for the final audit and PR. Report retained, cited and unresolved
+   evidence separately.
+11. Share an owner photograph. When the specimen is the item's image and `photographedBy` is the
+   collection owner, add its `data/social.json` row (`itemId`, `specimenId`, empty
+   `instagramPosts`) in the intake PR. After the merge, publishing, short links, the alias PR and the
+   Instagram draft follow the AGENTS.md authority table and the
+   [publishing guide](../../../verification/photo_inbox/PUBLISHING.md).
 
 ### WebP source photographs
 
@@ -225,11 +212,9 @@ set code, number), never foil or subtle stamps; finish needs a visible feature, 
 or an explicit owner determination. Record per field whether it is an observation, OCR extraction,
 user confirmation or inference, and leave uncertain finishes unset.
 
-One photograph per `SPEC-nnnn`. For several original photos of the same physical card, give each its
-own record and put `"sameCardAs": {"specimenId": "SPEC-nnnn", "basis": "<positive same-card
-identification>"}` on every additional view, pointing directly to the primary. Views record only
-their own positive properties and never count as independent corroboration. Never deduplicate cards
-on text, number or artwork alone, and never overwrite a retained photograph to add an angle.
+One photograph per `SPEC-nnnn`. Several views of one card follow
+[multiple views](../../../METHODOLOGY.md#finishes-foil-patterns-and-stamps) (`sameCardAs` to the
+primary, with its positive basis); never overwrite a retained photograph to add an angle.
 
 ## Specimen-intake multi-photo batches
 
