@@ -188,8 +188,46 @@ def job_folder(root, job_id):
     return folder
 
 
+JOB_LOCK = threading.RLock()  # ponytail: one lock for every job record; per-job locks if saves ever queue up
+
+
 def read_job(folder):
-    return json.loads((folder / "job.json").read_text(encoding="utf-8"))
+    with JOB_LOCK:  # never while it is replaced: Windows refuses to replace a file open for reading
+        return json.loads((folder / "job.json").read_text(encoding="utf-8"))
+
+PRINTING_BOUND = ("corners", "cornersApprovedAt", "numberCheck", "numberConfirmedAt", "ownerPhoto")
+
+
+def update_job(folder, change):
+    """Apply `change` to the job as it is on disk now and write it, unless `change` returns False. Every
+    writer goes through here, so none replaces a newer edit with the snapshot it read earlier (#1470)."""
+    with JOB_LOCK:
+        job = read_job(folder)
+        if change(job) is not False:
+            write_json(folder / "job.json", job)
+        return job
+
+
+def edited(details, base, job):
+    """The fields this view changed from what it showed (`base`); refused if one of them changed meanwhile."""
+    seen, current = ({key: record.get(key) or ("" if key == "note" else None) for key in details}
+                     for record in (base, job))
+    if any(value != seen[key] and current[key] not in (seen[key], value) for key, value in details.items()):
+        raise PermissionError("Das Foto wurde inzwischen anders beschrieben. Bitte die Seite neu laden.")
+    return {key: value for key, value in details.items() if value != seen[key]}
+
+
+def describe_job(folder, job, details, base=None):
+    """The owner's form on the job as it is now. With `base`, the values that view showed, only the fields
+    the owner changed are applied, and one someone else changed meanwhile is refused, not overwritten (#1470);
+    without it (an older page, an agent) every field is the form's."""
+    changed = edited(details, base, job) if isinstance(base, dict) else details
+    if changed.get("itemId", job.get("itemId")) != job.get("itemId"):
+        refuse_if_locked(folder)  # the note and the SPEC hint stay open
+        for key in PRINTING_BOUND:  # corners and their check belong to the old printing
+            job.pop(key, None)
+    # an older job keeps the upload time it is listed by once its record is rewritten
+    job.update(changed, receivedAt=received_at(folder, job), describedAt=now())
 
 
 def received_at(folder, job):
@@ -203,7 +241,7 @@ def job_summary(folder, catalogue=None):
     received = received_at(folder, job)
     filed = catalogue.filed_as(folder) if catalogue else None
     if filed:
-        adopt_filing(folder, job, received, filed, catalogue.filed_item(filed))
+        job = adopt_filing(folder, filed, catalogue.filed_item(filed))
     described = bool(job.get("specimenHint") or job.get("note") or job.get("itemId"))
     agent = folder / "corners-agent.json"
     by = json.loads(agent.read_text(encoding="utf-8"))["by"] if agent.is_file() else None
@@ -213,13 +251,22 @@ def job_summary(folder, catalogue=None):
                 ownerPhotoOf=None if filed else catalogue and catalogue.owner_photo(job.get("itemId")))
 
 
-def adopt_filing(folder, job, received, specimen, item_id):
+def adopt_filing(folder, specimen, item_id):
     """A filed job takes its SPEC and printing from the catalogue, again whenever the catalogue
-    reassigns them; a printing the catalogue cannot name unambiguously keeps the job's own pick."""
+    reassigns them; a printing the catalogue cannot name unambiguously keeps the job's own pick.
+    Only those two fields change, on the job as it is now, and the checks of an old printing go (#1470)."""
     adopted = {"specimenHint": specimen, **({"itemId": item_id} if item_id else {})}
-    if any(job.get(key) != value for key, value in adopted.items()):
-        job.update(adopted, receivedAt=received, describedAt=now())
-        write_json(folder / "job.json", job)
+
+    def adopt(job):
+        if all(job.get(key) == value for key, value in adopted.items()):
+            return False
+        if job.get("itemId") != adopted.get("itemId", job.get("itemId")):
+            for key in PRINTING_BOUND:
+                job.pop(key, None)
+        job.update(adopted, receivedAt=received_at(folder, job), describedAt=now())
+        return None
+
+    return update_job(folder, adopt)
 
 
 def job_folders(root):
@@ -255,8 +302,7 @@ def empty_trash(trash, catalogue):
 def to_trash(root, folder, catalogue):
     """Move one job out of the inbox, unless intake may already have filed it."""
     keep_filed(folder, catalogue)
-    job = read_job(folder)
-    write_json(folder / "job.json", dict(job, receivedAt=received_at(folder, job), deletedAt=now()))
+    update_job(folder, lambda job: job.update(receivedAt=received_at(folder, job), deletedAt=now()))
     trash = root / TRASH
     trash.mkdir(mode=0o700, exist_ok=True)
     shutil.rmtree(trash / folder.name, ignore_errors=True)
@@ -367,9 +413,7 @@ def number_reading(folder, quad, item, language):
 def restore(root, folder):
     if (root / folder.name).exists():
         raise PermissionError("Dieses Foto ist schon wieder im Eingang.")
-    job = read_job(folder)
-    job.pop("deletedAt", None)
-    write_json(folder / "job.json", job)
+    update_job(folder, lambda job: [job.pop("deletedAt", None)])
     folder.rename(root / folder.name)
 
 
@@ -662,19 +706,11 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
     def describe(job_id):
         folder = job_folder(root, job_id)
         form = request.get_json(silent=True) or {}
-        job = read_job(folder)
-        if (field(form, "itemId") or None) != job.get("itemId"):
-            refuse_if_locked(folder)  # the note and the SPEC hint stay open
         try:
             details = description(form, catalogue.active_items() if catalogue else None)
         except ValueError as error:
             return jsonify(error=str(error)), 400
-        if details["itemId"] != job.get("itemId"):  # corners and their check belong to the old printing
-            for key in ("corners", "cornersApprovedAt", "numberCheck", "numberConfirmedAt", "ownerPhoto"):
-                job.pop(key, None)
-        # an older job keeps the upload time it is listed by once its record is rewritten
-        job.update(details, receivedAt=received_at(folder, job), describedAt=now())
-        write_json(folder / "job.json", job)
+        update_job(folder, lambda job: describe_job(folder, job, details, form.get("base")))
         return jsonify(with_intake(job_summary(folder, catalogue), folder, runner))
 
     @app.get("/jobs/<job_id>/corners")
@@ -693,17 +729,24 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
         job = read_job(folder)
         if not job.get("itemId"):
             return jsonify(error="Ordne dem Foto zuerst einen Druck zu."), 400
+        printing = job["itemId"]
         try:
             quad = approved_corners((request.get_json(silent=True) or {}).get("corners"),
                                     suggested_corners(folder)["size"])
         except ValueError as error:
             return jsonify(error=str(error)), 400
-        job.update(corners=quad, cornersApprovedAt=now())
-        job.pop("numberConfirmedAt", None)  # a new frame is read again, and confirmed again if it must be
-        item = catalogue.active_items().get(job["itemId"]) if catalogue else None
-        if item:
-            job["numberCheck"] = number_reading(folder, quad, item, catalogue.languages.get(item.get("localizationId")))
-        write_json(folder / "job.json", job)
+        item = catalogue.active_items().get(printing) if catalogue else None
+        reading = item and number_reading(folder, quad, item, catalogue.languages.get(item.get("localizationId")))
+
+        def approve(job):  # read off the face for the printing shown; refused if it changed meanwhile
+            if job.get("itemId") != printing:
+                raise PermissionError("Der Druck hat sich inzwischen geändert. Bitte die Ecken neu prüfen.")
+            job.update(corners=quad, cornersApprovedAt=now())
+            job.pop("numberConfirmedAt", None)  # a new frame is read again, and confirmed again if it must be
+            if reading:
+                job["numberCheck"] = reading
+
+        update_job(folder, approve)
         return jsonify(with_intake(job_summary(folder, catalogue), folder, runner))
 
     @app.post("/jobs/<job_id>/corners/agent")
@@ -754,11 +797,16 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
     def confirm_number(job_id):
         """The owner confirms the assignment although the number read differs: intake may go on."""
         folder = job_folder(root, job_id)
-        job = read_job(folder)
-        if (job.get("numberCheck") or {}).get("result") != "mismatch":
-            return jsonify(error="Es gibt keine abweichende Nummer zu bestätigen."), 400
-        job["numberConfirmedAt"] = now()
-        write_json(folder / "job.json", job)
+
+        def confirm(job):
+            if (job.get("numberCheck") or {}).get("result") != "mismatch":
+                raise ValueError("Es gibt keine abweichende Nummer zu bestätigen.")
+            job["numberConfirmedAt"] = now()
+
+        try:
+            update_job(folder, confirm)
+        except ValueError as error:
+            return jsonify(error=str(error)), 400
         return jsonify(with_intake(job_summary(folder, catalogue), folder, runner))
 
     @app.post("/jobs/<job_id>/owner-photo")
@@ -773,9 +821,8 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
         shown = job_summary(folder, catalogue)["ownerPhotoOf"]
         if not shown:
             return jsonify(error="Der Druck zeigt noch kein eigenes Foto."), 400
-        job = read_job(folder)
-        job["ownerPhoto"] = {"decision": decision, "specimen": shown["specimen"], "decidedAt": now()}
-        write_json(folder / "job.json", job)
+        update_job(folder, lambda job: job.update(
+            ownerPhoto={"decision": decision, "specimen": shown["specimen"], "decidedAt": now()}))
         return jsonify(with_intake(job_summary(folder, catalogue), folder, runner))
 
     @app.get("/jobs/<job_id>/cover")
