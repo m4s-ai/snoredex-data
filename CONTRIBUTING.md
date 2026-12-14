@@ -30,7 +30,7 @@ See [catalogue coverage](DATA-GUIDE.md#scope-and-caveats--read-before-using).
 ## Changing code or data
 
 Edit the canonical records in `data/` or the page sources in `templates/` and `site/`.
-Each factual change needs its supporting source. Follow the [build and review commands](AGENTS.md#commands)
+Each factual change needs its supporting source. Follow the [build and review commands](README.md#commands)
 and the [development workflow](verification/DEVELOPMENT-WORKFLOW.md). For collection and gallery
 assets, see the [gallery workflow](verification/GALLERY-WORKFLOW.md).
 

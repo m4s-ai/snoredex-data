@@ -55,8 +55,45 @@ python -m http.server 8000
 ```
 
 Open <http://localhost:8000/>. After changing source data, run `python scripts/regen.py` to rebuild
-and validate the generated files. For installation, browser tests and the final pre-push history
-audit, see [commands](AGENTS.md#commands).
+and validate the generated files.
+
+### Commands
+
+Run from the repository root.
+
+```console
+pip install -r requirements.txt
+python -m playwright install chromium            # for the browser suite
+
+python scripts/regen.py                          # build outputs; every code selftest and publication-tree check
+python scripts/regen.py --check --base origin/main # observational; data/docs-only diffs skip unchanged-code tests
+python scripts/regen.py --photos DIR             # the gate with the photo checkout's originals
+python scripts/check.py                          # validate data/ (format, schema, references, rules)
+python scripts/check.py --selftest               # each rule fires on exactly its own mutation
+python scripts/check.py --photos DIR             # also: registered photographs exist with their bytes
+python scripts/build.py                          # write the outputs into the repository
+python scripts/build.py --check                  # fail if a committed output is stale; writes nothing
+python scripts/build.py --out DIR                # write them elsewhere
+python scripts/collection.py --help              # the personal tracker (DATABASE.md)
+python scripts/expect.py SET NUMBER RARITY       # printings to look for before a card search (a guide)
+python verification/test_site.py                 # browser suite (needs Chromium)
+python scripts/publish.py --out _site            # build the Pages artifact, THEN verify it
+python scripts/publish.py --out _site --verify
+python verification/publication_audit.py         # once on the final commit: tree and candidate history
+python verification/publication_audit.py --published # also fetched origin branches, PR heads and tags
+```
+
+Without `--base`, `regen.py` runs every step in `STEPS`. With a base, only data/docs changes may
+skip unchanged-code selftests; data validation, build parity, links and publication-tree checks
+always run. Code, schema and unknown paths retain the full suite. PR CI uses that selection on
+both platforms; the weekly run and L4 Pages gate always run all selftests. Every
+`--check` is observational: it creates and replaces nothing in the checkout. The `.sqlite` files
+are compared by logical dump, never by bytes, because SQLite embeds its library version.
+
+The separate P6/P7 audit checks the final commit's ancestry; P6 fails on a shallow clone
+(`git fetch --unshallow` once). Run it once after the final commit and before pushing; a changed
+head needs a new audit. Unpublished local branches are outside that candidate audit; how CI runs
+the history audit is in [the development workflow](verification/DEVELOPMENT-WORKFLOW.md#publication-history-audit-in-ci).
 
 ### Working copies
 

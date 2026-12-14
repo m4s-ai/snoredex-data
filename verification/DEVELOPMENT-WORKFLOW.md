@@ -5,7 +5,7 @@ Priorities and task requirements live in the issue tracker. This workflow connec
 implementation and periodically checks where development repeatedly needs repair. The authority
 table in [AGENTS.md](../AGENTS.md#authority-and-task-input) applies throughout.
 
-[Build and local checks](../AGENTS.md#commands) · [Photo inbox operations and tests](photo_inbox/OPERATIONS.md#check)
+[Build and local checks](../README.md#commands) · [Photo inbox operations and tests](photo_inbox/OPERATIONS.md#check)
 
 ## Before implementation
 
@@ -52,15 +52,17 @@ The schedule is managed in Codex; this document defines the review procedure.
    together and CI follow-up fixes. Inspect original commits and merge/PR context as needed;
    messages alone do not prove a defect. Separate generated outputs from their source changes.
    Change frequency is a lead, not a finding.
-4. Select and name the suspect files or rules, then use
-   [state audit](../.agents/skills/snoredex-state-audit/SKILL.md) for their current behavior and
-   owning documentation. This review explicitly includes history; it is not a whole-repository
-   audit. Inspect the pinned endpoint through git or a disposable snapshot if the checkout differs.
+4. Select and name the suspect files or rules, then audit their current behavior and owning
+   documentation: trace each discrepancy through its source of truth and its consumer, take counts
+   from the data, the built database or the page, and keep an omitted printing unresolved. This
+   review explicitly includes history; it is not a whole-repository audit. Inspect the pinned endpoint through git or a disposable snapshot if the checkout differs.
    Focus on identity/reconciliation, build/publication gates and photo inbox/intake when the
    history points there. Trace callers, tests and consumers to establish the impact.
-5. Inspect directly relevant existing issues and PRs before suggesting more work. Use
-   [issue triage](../.agents/skills/snoredex-issue-triage/SKILL.md) where status needs reconciling.
-   Distinguish an existing tracked defect from a new finding. Missing access is a stated limit.
+5. Inspect directly relevant existing issues and PRs before suggesting more work. Where status
+   needs reconciling, recover each issue's original cohort and criteria first: parent and child
+   overlap, extra photos and duplicate references never add completed cards, and an unresolved
+   field keeps its issue open. Distinguish evidence awaiting integration, a change on a PR and
+   merged data, and an existing tracked defect from a new finding. Missing access is a stated limit.
 6. Report demonstrated defects separately from open questions and ideas. Order defects by impact,
    reproducibility and remediation cost. Each needs a path, supporting commit/PR or reproduction,
    affected behavior, related issue if any and the smallest actionable next step. Checks remain
