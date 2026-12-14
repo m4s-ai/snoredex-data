@@ -1548,13 +1548,20 @@
   }
 
 
+  // The footer's publication time: from the deployment record, never invented (#1488).
+  function showDeployment(deploy) {
+    if (!deploy || !deploy.publishedAt || !deploy.artifactCommit) return;
+    const when = String(deploy.publishedAt).replace("T", " ").replace(/:\d\d(\.\d+)?Z$/, " UTC");
+    const own = readJSON("data-meta").catalogueFingerprint;
+    $("#deployed").textContent = deploy.catalogueFingerprint === own
+      ? ` · published ${when} from commit ${String(deploy.artifactCommit).slice(0, 7)}`
+      : ` · the deployment record (${when}) is for other data than this page; publication time not known`;
+  }
+
   // The deploy manifest exists only on the published site (a local copy would log a 404); it names
-  // the published commit and time.
-  if (["snoredex.app", "www.snoredex.app"].includes(location.hostname)) fetch("collector_deployment.json").then((response) => response.ok ? response.json() : null).then((deploy) => {
-    if (!deploy) return;
-    $("#deployed").textContent = " · published " + String(deploy.publishedAt).slice(0, 10) +
-      " from commit " + String(deploy.artifactCommit).slice(0, 7);
-  }).catch(() => {});
+  // the published commit and time (#1488). Without it the footer keeps its "not known here" text,
+  // and a record for other data says so instead of lending this page its time.
+  if (["snoredex.app", "www.snoredex.app"].includes(location.hostname)) fetch("collector_deployment.json").then((response) => response.ok ? response.json() : null).then(showDeployment).catch(() => {});
 
   // The print stylesheet uses the filtered list even when the screen shows another view.
   window.addEventListener("beforeprint", () => {

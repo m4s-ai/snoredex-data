@@ -214,8 +214,8 @@ standard site build does not need it. SPEC-0742 is the worked example.
   in `data/printings.json`. Use `"mediaKind": "photo"` for photographs (`"render"` for renders).
   Reuse `gallery_apply.asset_row` and `gallery_apply.gallery_row` when their reviewed-input shape
   fits, and `scripts/check.py`'s `dump` for canonical `data/` serialization; ordinary pretty-printed
-  JSON is not the catalogue format. Both image lists stay sorted by their id. Bump `dataAsOf` and
-  `siteGenerated` in `data/printings.json`. Cite the retained crop parameters in the commit.
+  JSON is not the catalogue format. Both image lists stay sorted by their id. Bump `dataAsOf` in
+  `data/printings.json`. Cite the retained crop parameters in the commit.
 
 ## Specimen-intake image verification
 

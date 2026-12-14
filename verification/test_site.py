@@ -923,6 +923,49 @@ def check_cameo_filter(browser, origin):
     page.close()
 
 
+def check_deployment_footer(browser, origin):
+    """#1488: the footer takes the publication time from the deployment record, says so when the
+    record is missing or belongs to other data, and never shows a hand-set build date; the heading
+    fits a phone."""
+    local = browser.new_page()
+    local.goto(origin + "/index.html")
+    check("a local preview says it has no publication time",
+          "not known here" in local.text_content("#deployed") and "Generated" not in local.text_content("footer"),
+          local.text_content("#site-version"))
+    own = local.evaluate("() => JSON.parse(document.querySelector('#data-meta').textContent).catalogueFingerprint")
+    local.close()
+    record = {"publishedAt": "2026-12-14T08:36:08Z", "artifactCommit": "ec0bf91d5a0409688611403bd66a9bd10e93fc8c"}
+    for case, body, wanted in (
+            ("matching", {**record, "catalogueFingerprint": own}, "published 2026-12-14 08:36 UTC from commit ec0bf91"),
+            ("stale", {**record, "catalogueFingerprint": "sha256:other"}, "is for other data than this page"),
+            ("missing", None, "not known here")):
+        page = browser.new_page()
+
+        def published(route, _request, body=body):  # Playwright passes the request second
+            path = urlsplit(route.request.url).path
+            if path == "/collector_deployment.json":
+                route.fulfill(status=404) if body is None else route.fulfill(json=body)
+            elif path.startswith("/images/"):  # the footer needs no card images
+                route.abort()
+            else:
+                route.fulfill(response=route.fetch(url=origin + path))
+        page.route("https://www.snoredex.app/**", published)
+        page.goto("https://www.snoredex.app/index.html")
+        page.wait_for_function("(text) => document.querySelector('#deployed').textContent.includes(text)",
+                               arg=wanted, timeout=5000)
+        check(f"the footer handles a {case} deployment record", wanted in page.text_content("#deployed"),
+              page.text_content("#deployed"))
+        page.close()
+    phone = browser.new_page(viewport={"width": 320, "height": 700})
+    phone.goto(origin + "/index.html")
+    fits = phone.evaluate("""() => {
+      const tagline = document.querySelector('.masthead .tagline').getBoundingClientRect();
+      return document.documentElement.scrollWidth <= innerWidth && tagline.right <= innerWidth && tagline.height > 0;
+    }""")
+    check("the heading and its coverage line fit a 320 px phone", fits)
+    phone.close()
+
+
 def check_wanted_list(browser, origin):
     """The wanted list (#1455): every point is a row, sorting and the kind filter work, it is noindex."""
     page = browser.new_page()
@@ -1066,7 +1109,7 @@ def main() -> int:
           edition: document.querySelector('#rows td.col-edition[title="No edition mark"]')?.textContent,
         })""")
         check("the header distinguishes registered custody from documented photos, and the collection comes first",
-              layout["headline"] == ["printings", "languages", "registered owner-held specimens",
+              layout["headline"] == ["documented printings", "languages", "registered owner-held specimens",
                                      "documented owner photos shown"] and layout["collectionFirst"],
               str(layout))
         version_line = page.text_content("#site-version") or ""
@@ -2230,6 +2273,7 @@ def main() -> int:
         check_retained_search_rows(browser, origin)
         check_cameo_filter(browser, origin)
         check_wanted_list(browser, origin)
+        check_deployment_footer(browser, origin)
         print("[ok ] Western and Japanese names, canonical name, set/language/number in list, grid and matrix")
         browser.close()
         shutil.rmtree(scratch, ignore_errors=True)

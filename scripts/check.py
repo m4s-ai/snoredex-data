@@ -74,7 +74,7 @@ COLLECTIONS = {
         "cardSize": S, "errorClass": OS, "rarity": D, "completenessStatus": COMPLETENESS,
         "completenessEvidence?": D, "imageAssetId": OS, "releaseDate?": OS, "releaseDatePrecision?": PRECISION,
         "releaseApproximate?": B, "artist?": S}),
-    "printings.meta": (None, None, {"dataAsOf": S, "siteGenerated": S, "previousFingerprint": OS,
+    "printings.meta": (None, None, {"dataAsOf": S, "previousFingerprint": OS,
                                     "legacyQuality": D}),
     "sets.localizations": ("localizationId", "localizationId", {
         "localizationId": S, "locality": S, "languageId": S, "language": S, "languageTag": S, "script": OS,
