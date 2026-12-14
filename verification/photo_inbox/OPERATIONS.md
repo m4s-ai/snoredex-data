@@ -25,7 +25,7 @@ A JPEG is decoded completely. A DNG is checked at header level only (a TIFF whos
 | `GET /runs` | every intake run the jobs record, newest first, and the last nightly round (#685) |
 | `POST /jobs/<id>/intake` | "Übernehmen": queues the job for the intake run, 202; 409 when it is not ready or already running, 503 without a runner |
 | `GET /jobs/<id>/preview?size=400\|1600` | the cached preview JPEG |
-| `POST /jobs/<id>` | JSON `{"specimen", "note", "itemId"}`: saves the description; another printing drops approved corners |
+| `POST /jobs/<id>` | JSON `{"specimen", "note", "itemId", "base"}`: saves the description; another printing drops approved corners. With `base` (`specimenHint`, `note`, `itemId` as the page showed them) only the changed fields are saved, and a field changed elsewhere meanwhile answers 409 (#1470) |
 | `GET /jobs/<id>/corners` | the photo's upright size, the suggested card quads and the approved corners |
 | `POST /jobs/<id>/corners` | JSON `{"corners"}`: approves them and reads the number; 400 without printing or for invalid corners, 409 when filed |
 | `POST /jobs/<id>/corners/agent` | JSON `{"corners", "by"}`: an agent's frame as fractions of width and height, snapped to the card's edges and offered first; never an approval; 400 for an invalid frame or no name |
@@ -451,7 +451,7 @@ What each suite covers:
   corners and the number read (with Tesseract installed, else it says so), the Posts tab with a
   stand-in exporter (a draft built when opened, once per fingerprint, a stale draft refused; #678)
   and a stand-in uploader (orders, retries, deduplication, finished targets left alone, a broken
-  order isolated; #676), the Läufe tab (#685), the version line with its tools (#681), the archive
+  order isolated; #676), two views editing one job and parallel writers (#1470), the Läufe tab (#685), the version line with its tools (#681), the archive
   copy, and in a phone-sized Chromium the tabs, labels in a wide font and no sideways scroll. It is
   not part of `regen.py`, whose gate stays standard-library only.
 

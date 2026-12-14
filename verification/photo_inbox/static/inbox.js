@@ -164,6 +164,7 @@ function jobItem(job) {
   wirePicker(form.item, item.querySelector(".picks"));
   showItemSuggestion(item, job);
   form.note.value = job.note || "";
+  showBase(form, job);
   form.addEventListener("submit", (event) => describe(event, item));
   const remove = item.querySelector(".delete");
   remove.hidden = !state.catalogue || Boolean(job.filedAs);
@@ -616,19 +617,26 @@ function setState(item, job) {
   badge.className = "state " + (job.described || job.filedAs ? "ok" : "open");
 }
 
+// what this view showed, so a save changes only the fields the owner edited here (#1470)
+function showBase(form, job) {
+  form.base = {specimenHint: job.specimenHint || null, note: job.note || "", itemId: job.itemId || null};
+}
+
 async function describe(event, item) {
   event.preventDefault();
   const form = event.target;
   const saved = form.querySelector(".saved");
   const typed = form.item.value.trim();
   const itemId = state.labels.get(typed) || typed;
-  const body = JSON.stringify({specimen: form.specimen.value, note: form.note.value, itemId});
+  const body = JSON.stringify({specimen: form.specimen.value, note: form.note.value, itemId, base: form.base});
   try {
     const reply = await call(`/jobs/${item.dataset.job}`, {method: "POST", headers: {"Content-Type": "application/json"}, body});
     setState(item, reply);
     // a filed job keeps the catalogue's SPEC and printing, so show what was stored
     form.specimen.value = reply.specimenHint || "";
     form.item.value = itemLabel(reply.itemId);
+    form.note.value = reply.note || "";  // what was stored, so the next save starts from it (#1470)
+    showBase(form, reply);
     showItemSuggestion(item, reply);
     resetCorners(item, reply);
     showJob(item, reply);

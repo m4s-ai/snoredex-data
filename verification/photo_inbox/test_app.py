@@ -310,6 +310,55 @@ def adoption_checks(client, repo, folder):
     client.post(f"/jobs/{folder.name}", json={"specimen": "SPEC-0001", "itemId": ITEMS["none"]})
     assert (record()["specimenHint"], record()["itemId"]) == ("SPEC-0950", ITEMS["none"]), \
         "the SPEC is the catalogue's; an ambiguous citation keeps the pick"
+    received = record()["receivedAt"]
+    cite(repo, "SPEC-0950", ["P-ready"])  # #1470: the catalogue corrects the printing ...
+    original, saves = inbox.Catalogue.filed_item, []
+
+    def racing(catalogue, specimen):  # ... while the owner's note is saved between reading and adopting
+        if specimen == "SPEC-0950" and not saves:  # one save, of this job
+            saves.append(rewrite(folder / "job.json", lambda job: job.update(note="newer")))
+        return original(catalogue, specimen)
+
+    with patch.object(inbox.Catalogue, "filed_item", racing):
+        client.get("/jobs")
+    assert (record()["note"], record()["itemId"], record()["receivedAt"]) == ("newer", ITEMS["ready"], received), \
+        "adopting a filing changes its two fields on the job as it is now, and keeps the newer note"
+
+
+def concurrent_edit_checks(root, repo):
+    """Two views of one job (#1470): each save applies only what its view changed; an edit of a field someone
+    else changed meanwhile is refused, never overwritten. Parallel writers lose no update and leave no
+    temporary file or partial JSON."""
+    client = create_app(root, repo, published).test_client()
+    job = post(client, jpeg((5, 6, 7))).json["id"]
+    record = lambda: read_job(root / job)
+    save = lambda base, **form: client.post(f"/jobs/{job}", json=dict({"specimen": "", "note": "", "itemId": ""},
+                                                                      **form, base=base))
+    opened = {"specimenHint": None, "note": "", "itemId": None}
+    assert save(opened, note="first view").status_code == 200
+    assert save(opened, itemId=ITEMS["none"]).status_code == 200, "the second view changed only the printing"
+    assert (record()["note"], record()["itemId"]) == ("first view", ITEMS["none"]), "both edits are kept"
+    refused = save(opened, note="third view")
+    assert refused.status_code == 409 and record()["note"] == "first view", "a stale note never wins"
+    rewrite(root / job / "job.json", lambda data: data.update(corners=CARD, cornersApprovedAt="2026-12-14T10:00:00+00:00"))
+    shown = {"specimenHint": None, "note": "first view", "itemId": ITEMS["none"]}
+    assert save(dict(shown, note=""), itemId=ITEMS["assigned"]).status_code == 200
+    assert record()["itemId"] == ITEMS["assigned"] and "corners" not in record(), \
+        "the other order: a printing changed from a view with an older note drops the old printing's corners"
+    assert record()["note"] == "first view"
+
+    def bump(_):
+        lister = create_app(root, repo, published).test_client()  # one client per thread
+        for _ in range(25):
+            inbox.update_job(root / job, lambda data: data.update(count=data.get("count", 0) + 1))
+            lister.get("/jobs")
+    threads = [threading.Thread(target=bump, args=(n,)) for n in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert record()["count"] == 100, "no lost update"
+    assert not list((root / job).glob("*.tmp")), "no temporary file is left or shared"
 
 
 FAKE_EXPORTER = """import hashlib, json, pathlib, sys, time
@@ -1030,6 +1079,35 @@ def api(page, path, body):
                              headers={"Content-Type": "application/octet-stream" if photo else "application/json"})
 
 
+def two_views(page, item, job_id):
+    """Another view saves a note; this one then saves its SPEC and shows the stored note, so its next save
+    does not take the old note it displayed for an edit (#1470)."""
+    def stored(wanted=None):
+        for _ in range(50):
+            job = next(job for job in page.request.get(page.url.split("#")[0] + "jobs").json()["jobs"]
+                       if job["id"] == job_id)
+            if wanted is None or (job["note"], job["specimenHint"]) == wanted:
+                return job
+            page.wait_for_timeout(100)
+        raise AssertionError(f"the job never stored {wanted}: {job}")
+
+    other = stored()
+    shown = {key: other.get(key) for key in ("specimenHint", "note", "itemId")}
+    assert api(page, f"/jobs/{job_id}", {"specimen": "", "note": "aus Ansicht B", "itemId": other["itemId"],
+                                          "base": shown}).ok
+    note, spec, save = item.locator("textarea"), item.locator('input[name="specimen"]'), item.locator('button[type="submit"]')
+    spec.fill("SPEC-0998")
+    save.click()
+    wait_until(note, "area => area.value === 'aus Ansicht B'", "the saved view shows the note stored meanwhile")
+    save.click()  # unchanged: it keeps the other view's note
+    page.wait_for_timeout(300)
+    stored(("aus Ansicht B", "SPEC-0998"))
+    note.fill(other["note"])  # back to this view's description for the checks after it
+    spec.fill(other["specimenHint"] or "")
+    save.click()
+    stored((other["note"], other["specimenHint"]))
+
+
 def refuses_checkout():
     with TemporaryDirectory() as temp:
         subprocess.run(["git", "init", "-q", temp], check=True)
@@ -1100,6 +1178,7 @@ def browser_checks(root, files, repo, command, photos):
             item.locator('button[type="submit"]').click()
             item.locator(".saved.ok").wait_for()
             assert item.locator(".state").text_content() == "beschrieben"
+            two_views(page, item, new)
             page.click("#tab-uebersicht")
             none_row = page.locator(f'li.row[data-item="{ITEMS["none"]}"]')
             none_row.locator(f'a[href="#job-{new}"]').click()
@@ -1770,6 +1849,7 @@ def main():
         photo, digest = api_checks(root)
         repo, filed = overview_checks(root, temp)
         guard_checks(Path(temp) / "guard", catalogue_repo(Path(temp) / "guard-repo", "sha256:none"))
+        concurrent_edit_checks(Path(temp) / "edits", catalogue_repo(Path(temp) / "edits-repo", "sha256:none"))
         trash_checks(root, create_app(root, repo, published).test_client(), digest, filed)
         corner_checks(Path(temp) / "corners", catalogue_repo(Path(temp) / "corners-repo", "sha256:none"))
         command = posts_checks(root, repo, temp)

@@ -69,7 +69,7 @@ class Uploader:
 def write_json(path, data):
     """Replace a JSON record in one step, so a crash leaves the old or the new one: the inbox's jobs
     (app.py) and orders here share it. runner.write_state keeps its own, with its Windows retry."""
-    temporary = path.with_name(path.name + ".tmp")
+    temporary = path.with_name(f"{path.name}.{os.getpid()}-{threading.get_ident()}.tmp")  # one per writer (#1470)
     temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     os.replace(temporary, path)
 
