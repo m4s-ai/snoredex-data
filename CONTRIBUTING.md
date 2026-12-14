@@ -30,9 +30,90 @@ See [catalogue coverage](DATA-GUIDE.md#scope-and-caveats--read-before-using).
 ## Changing code or data
 
 Edit the canonical records in `data/` or the page sources in `templates/` and `site/`.
-Each factual change needs its supporting source. Follow the [build and review commands](README.md#commands)
+Each factual change needs its supporting source. Follow the [build and review commands](#commands)
 and the [development workflow](verification/DEVELOPMENT-WORKFLOW.md). For collection and gallery
 assets, see the [gallery workflow](verification/GALLERY-WORKFLOW.md).
+
+## Build and check
+
+From the repository root with Python 3.11:
+
+```console
+python scripts/regen.py --check --base origin/main
+python -m http.server 8000
+```
+
+Open <http://localhost:8000/>. After changing source data, run `python scripts/regen.py` to rebuild
+and validate the generated files.
+
+### Commands
+
+Run from the repository root.
+
+```console
+pip install -r requirements.txt
+python -m playwright install chromium            # for the browser suite
+
+python scripts/regen.py                          # build outputs; every code selftest and publication-tree check
+python scripts/regen.py --check --base origin/main # observational; data/docs-only diffs skip unchanged-code tests
+python scripts/regen.py --photos DIR             # the gate with the photo checkout's originals
+python scripts/check.py                          # validate data/ (format, schema, references, rules)
+python scripts/check.py --selftest               # each rule fires on exactly its own mutation
+python scripts/check.py --photos DIR             # also: registered photographs exist with their bytes
+python scripts/build.py                          # write the outputs into the repository
+python scripts/build.py --check                  # fail if a committed output is stale; writes nothing
+python scripts/build.py --out DIR                # write them elsewhere
+python scripts/collection.py --help              # the personal tracker (DATABASE.md)
+python scripts/expect.py SET NUMBER RARITY       # printings to look for before a card search (a guide)
+python verification/test_site.py                 # browser suite (needs Chromium)
+python scripts/publish.py --out _site            # build the Pages artifact, THEN verify it
+python scripts/publish.py --out _site --verify
+python verification/publication_audit.py         # once on the final commit: tree and candidate history
+python verification/publication_audit.py --published # also fetched origin branches, PR heads and tags
+```
+
+Without `--base`, `regen.py` runs every step in `STEPS`. With a base, only data/docs changes may
+skip unchanged-code selftests; data validation, build parity, links and publication-tree checks
+always run. Code, schema and unknown paths retain the full suite. PR CI uses that selection on
+both platforms; the weekly run and L4 Pages gate always run all selftests. Every
+`--check` is observational: it creates and replaces nothing in the checkout. The `.sqlite` files
+are compared by logical dump, never by bytes, because SQLite embeds its library version.
+
+The separate P6/P7 audit checks the final commit's ancestry; P6 fails on a shallow clone
+(`git fetch --unshallow` once). Run it once after the final commit and before pushing; a changed
+head needs a new audit. Unpublished local branches are outside that candidate audit; how CI runs
+the history audit is in [the development workflow](verification/DEVELOPMENT-WORKFLOW.md#publication-history-audit-in-ci).
+
+### Working copies
+
+The full history is large. Keep one full checkout and add parallel work as `git worktree add`, which
+shares its objects. For reading code, data or documents, a partial sparse clone is enough:
+
+```console
+git clone --filter=blob:none --no-checkout --single-branch --no-tags https://github.com/m4s-ai/snoredex-data.git
+git -C snoredex-data sparse-checkout set --no-cone /data/ /scripts/ /site/ /templates/ /.agents/ /.github/ "/*.md" /verification/photo_inbox/
+git -C snoredex-data checkout main
+```
+
+It is for reading only: `check.py`, `regen.py`, the photo inbox and the history audit need the full
+tree. Widen it with `git sparse-checkout disable`.
+
+### Local CardCorpus comparison
+
+Serve the repository and open <http://localhost:8000/comparison.html> to compare active catalogue
+items with the pinned CardCorpus variants. This maintainer tool runs locally against
+`site/cardcorpus-snorlax.json`. Its separate refresh command is `python scripts/cardcorpus_snapshot.py`.
+The two catalogues count different units. An unmatched row records a gap in the comparison.
+The owner's 2026-12-01 decision accepts the CardCorpus evidence for the English Jungle 27/64
+highlighter error and white-border test print. [Source and attribution](THIRD_PARTY_NOTICES.md#cardcorpus-comparison-snapshot).
+
+### Releases
+
+A merge updates the repository. The gated Pages workflow publishes a selected commit, so the live
+catalogue may lag behind. Its footer identifies the deployment commit and time from
+`collector_deployment.json`. Site redesigns increment `SITE_VERSION` in `scripts/build.py` and
+the corresponding publish is tagged `v<N>`. The collector contract carries its own
+`schemaVersion`. The publisher stamps script and stylesheet URLs with a content digest.
 
 ## Licensing of contributions
 
