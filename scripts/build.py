@@ -1068,7 +1068,7 @@ def write_outputs(out: Path) -> str:
 
 def sqlite_dump(path: Path) -> str:
     """A logical dump: page layouts differ across SQLite builds even when every row is the same."""
-    db = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
+    db = collection.read_only(path)
     try:
         return "\n".join(db.iterdump())
     finally:

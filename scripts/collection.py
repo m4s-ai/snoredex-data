@@ -48,10 +48,16 @@ FROM items i JOIN collection_state s USING (item_id);
 STATE = ("have", "wanted", "quantity", "notes")
 
 
+def read_only(path: Path) -> sqlite3.Connection:
+    """Open `path` read-only. as_uri() percent-encodes it, so #, %, spaces and non-ASCII names open that file
+    and no other; a hand-built `file:` URI would cut the path at # or ? or misread %."""
+    return sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+
+
 def catalogue_rows(catalogue: Path) -> tuple[list, list, list, str]:
     """Everything the tracker copies from a 2.x catalogue; any other file ends in one error line."""
     try:
-        with closing(sqlite3.connect(f"file:{catalogue.as_posix()}?mode=ro", uri=True)) as db:
+        with closing(read_only(catalogue)) as db:
             return read_catalogue(db)
     except sqlite3.Error as error:
         raise SystemExit(f"error: cannot use catalogue {catalogue}: {error}")
@@ -121,7 +127,7 @@ def set_state(tracker: Path, item_id: str, state: str, quantity: int | None, not
 
 
 def summary(tracker: Path) -> str:
-    db = sqlite3.connect(f"file:{tracker.as_posix()}?mode=ro", uri=True)
+    db = read_only(tracker)
     counts = dict(db.execute("SELECT status, COUNT(*) FROM tracker WHERE active = 1 GROUP BY status").fetchall())
     db.close()
     return "active={} have={} need={} skip={} research={}".format(
@@ -129,7 +135,7 @@ def summary(tracker: Path) -> str:
 
 
 def legacy_map(catalogue: Path) -> dict:
-    db = sqlite3.connect(f"file:{catalogue.as_posix()}?mode=ro", uri=True)
+    db = read_only(catalogue)
     mapping = dict(db.execute("SELECT legacy_checklist_id, item_id FROM printing_legacy_ids"))
     db.close()
     return mapping
@@ -162,7 +168,7 @@ def placed_state(old_rows: list, mapping: dict, defaults: dict) -> tuple[dict, l
 
 def migrate(old: Path, tracker: Path, catalogue: Path) -> int:
     """Carry state onto item_id; write nothing if any row with state cannot be placed."""
-    source = sqlite3.connect(f"file:{old.as_posix()}?mode=ro", uri=True)  # never written
+    source = read_only(old)  # never written
     old_rows = source.execute(f"SELECT checklist_id, {', '.join(STATE)} FROM collection_state "
                               "ORDER BY checklist_id").fetchall()
     defaults = old_defaults(source)
@@ -283,11 +289,16 @@ def selftest_migrate(tmp: Path, tracker: Path) -> None:
 
 
 def selftest() -> int:
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp = Path(tmp)
-        selftest_migrate(tmp, selftest_tracker(tmp))
+    names = ("plain", "control-#1", "50% off", "with space", "Relaxo-カビゴン")  # #1471: URI-special paths
+    with tempfile.TemporaryDirectory() as root:
+        for name in names:
+            tmp = Path(root) / name
+            tmp.mkdir()
+            selftest_migrate(tmp, selftest_tracker(tmp))
+        stray = {path.name for path in Path(root).iterdir()} - set(names)
+        assert not stray, f"a read-only open created {stray}"
     print("collection selftest ok: init refusals, set, sync (one item added, one retired), migrate, "
-          "lost-state refusal, failed init --force keeps the tracker")
+          "lost-state refusal, failed init --force keeps the tracker; in paths with #, %, space, non-ASCII")
     return 0
 
 
