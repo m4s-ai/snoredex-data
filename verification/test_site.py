@@ -798,6 +798,51 @@ def shown_ids(page, selector):
       el.dataset.rowId || el.dataset.row || el.value || new URL(el.href).searchParams.get('item'))""", selector)
 
 
+def check_set_number_search(browser, origin):
+    page = browser.new_page(viewport={"width": 1440, "height": 900}, accept_downloads=True)
+    base = f"{origin}/index.html"
+    page.goto(base)
+    rows = page.evaluate("() => JSON.parse(document.querySelector('#data-rows').textContent)")
+    fixture = [row for row in rows if row["setGroup"] == "PGO" and row["number"] == "055/078"]
+    expected = {row["rowId"] for row in fixture}
+    assert fixture
+    for query in ("PGO 055", "PGO 055/078", "055/078 PGO", "  pGo    055  ", "Jungle 055/078", "PGO 999/078"):
+        page.goto(f"{base}?{urlencode({'q': query})}")
+        want = expected if query not in ("Jungle 055/078", "PGO 999/078") else set()
+        assert set(shown_ids(page, "#rows [data-row-id]")) == want, query
+
+    page.goto(base)
+    page.fill("#f-q", "PGO 055/078")
+    page.wait_for_function("() => new URLSearchParams(location.search).get('q') === 'PGO 055/078'")
+    assert set(shown_ids(page, "#rows [data-row-id]")) == expected
+    with page.expect_download() as downloaded:
+        page.click("#export-tsv")
+    body = Path(downloaded.value.path()).read_text(encoding="utf-8-sig").splitlines()[1:]
+    exported = sorted(tuple(line.split("\t")[2:5]) for line in body)
+    assert exported == sorted((row["printedSetCode"] or row["setCode"], row["number"], row["languageLabel"])
+                              for row in fixture)
+
+    page.click('.view-switch button[data-view="grid"]')
+    assert set(shown_ids(page, ".view-tile")) == expected
+    page.locator(".view-tile").first.click()
+    page.wait_for_function("""() => new URL(document.querySelector('#back-to-collection').href)
+        .searchParams.get('q') === 'PGO 055/078'""")
+    page.click("#back-to-collection")
+    page.wait_for_selector(".view-tile")
+    assert set(shown_ids(page, ".view-tile")) == expected
+    assert page.input_value("#f-q") == "PGO 055/078"
+
+    page.click('.view-switch button[data-view="matrix"]')
+    cell = page.locator('.matrix-hit[data-language="English"]').first
+    hits = int(cell.inner_text())
+    cell.click()
+    shown = set(shown_ids(page, "#rows [data-row-id]"))
+    assert shown and shown <= expected and len(shown) == hits
+    assert all(row["languageLabel"] == "English" for row in fixture if row["rowId"] in shown)
+    assert page.input_value("#f-q") == "PGO 055/078"
+    page.close()
+
+
 def check_cameo_filter(browser, origin):
     """Show cameo: No hides and Only keeps exactly the cameo rows, in every view and its count (#1452)."""
     page = browser.new_page()
@@ -2075,6 +2120,7 @@ def main() -> int:
         check_release_dates(browser, origin)
         print("[ok ] inherited, explicit unknown and overridden release dates across list, grid, matrix and detail")
         check_localized_search(browser, origin)
+        check_set_number_search(browser, origin)
         check_cameo_filter(browser, origin)
         check_wanted_list(browser, origin)
         print("[ok ] Western and Japanese names, canonical name, set/language/number in list, grid and matrix")

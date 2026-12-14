@@ -128,12 +128,8 @@
     evidence: (r) => valuesOrNone(r.evidence),
   };
 
-  function matches(row, skipField) {
+  function matchesFilters(row, skipField) {
     if (state.card && cardKey(row) !== state.card) return false;
-    if (state.q) {
-      const needle = state.q.toLowerCase();
-      if (!row.search.includes(needle)) return false;
-    }
     // AND between fields, OR within a field.
     for (const field of MULTI) {
       const chosen = state[field];
@@ -290,10 +286,10 @@
   }
 
   // How many rows each option would show, given every other active filter.
-  function refreshFacetCounts() {
+  function refreshFacetCounts(searchRows) {
     MULTI.forEach((field) => {
       const counts = new Map();
-      ROWS.filter((row) => matches(row, field)).forEach((row) =>
+      searchRows.filter((row) => matchesFilters(row, field)).forEach((row) =>
         ROW_FIELD[field](row).forEach((value) => counts.set(value, (counts.get(value) || 0) + 1)));
       $$(".facet-option", document.getElementById("f-" + field)).forEach((option) => {
         const box = option.querySelector("input");
@@ -607,7 +603,9 @@
 
   function render() {
     writeURL();
-    visibleRows = sortRows(ROWS.filter(matches));
+    const terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    const searchRows = terms.length ? ROWS.filter((row) => terms.every((term) => row.search.includes(term))) : ROWS;
+    visibleRows = sortRows(searchRows.filter((row) => matchesFilters(row)));
 
     syncSortControls();
 
@@ -621,7 +619,7 @@
 
     $("#count").textContent = "Showing " + visibleRows.length + " of " + ROWS.length + " rows";
     renderChips();
-    refreshFacetCounts();
+    refreshFacetCounts(searchRows);
     refreshMenuSummaries();
     applyColumns();
     renderView();
