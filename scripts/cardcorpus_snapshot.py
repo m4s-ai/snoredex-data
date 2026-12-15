@@ -17,7 +17,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-COMMIT = "28ee9506f4c291c3f219600c0231a0724744f6b3"
+COMMIT = "d0f931bea4b5dd11441e875c1fbc227ccdd12383"
 BASE = f"https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/{COMMIT}/v1/"
 OUTPUT = ROOT / "site/cardcorpus-snorlax.json"
 
@@ -68,7 +68,7 @@ def main(argv: list[str] | None = None) -> None:
     actual = {(c["set"], c["id"]) for c in cards}
     if actual != wanted:
         raise ValueError(f"Incomplete snapshot: {len(wanted - actual)} cards missing")
-    result = {"source": {"name": "CardCorpus", "license": "CC BY 4.0", "release": "2026-11-27",
+    result = {"source": {"name": "CardCorpus", "license": "CC BY 4.0", "release": "2026-12-15.2",
                          "commit": COMMIT, "retrievedAt": date.today().isoformat(),
                          "url": "https://github.com/cardcorpus/pokemon-card-dataset", "fileSha256": hashes},
               "catalogs": catalogs, "cards": sorted(cards, key=lambda c: (c["set"], c["id"]))}
