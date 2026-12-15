@@ -26,8 +26,7 @@ description; skill discovery and instruction loading differ per runtime, so read
 file directly when your runtime does not load it.
 
 For implementation work, record requirements and acceptance evidence using
-[`verification/DEVELOPMENT-WORKFLOW.md`](verification/DEVELOPMENT-WORKFLOW.md). It also defines
-the fortnightly history review; its reports propose follow-up work within the authority below.
+[`verification/DEVELOPMENT-WORKFLOW.md`](verification/DEVELOPMENT-WORKFLOW.md).
 
 ## Authority and task input
 
