@@ -47,7 +47,7 @@ material in the repository licences.
 
 The reduced CardCorpus snapshot in `site/cardcorpus-snorlax.json` is adapted from the
 [CardCorpus Pokémon Card Dataset](https://github.com/cardcorpus/pokemon-card-dataset),
-release 2026-11-27, © CardCorpus, under
+release 2026-12-15.2, © CardCorpus, under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The snapshot retains selected Snorlax
 card and variant fields; its source commit and file hashes are recorded in the file. The comparison
 snapshot contains data only. The [CardCorpus licence guide](https://www.cardcorpus.com/docs/download)
