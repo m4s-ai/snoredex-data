@@ -1331,7 +1331,9 @@ def tab_checks(page, url):
 
 def choose_view(page, view, job):
     """Choose a photo view and count what it lists once re-rendered. `job` is in the previous list too,
-    so waiting for it alone races the re-render: the old items are marked and must be gone."""
+    so waiting for it alone races the re-render: the old items are marked and must be gone. After a reload
+    the first list may still be on its way; marking before it arrives would let it pass as the new one."""
+    page.locator("#jobs li.job").first.wait_for(timeout=10000)
     page.evaluate("document.querySelectorAll('#jobs li.job').forEach((li) => { li.dataset.stale = '1'; })")
     page.select_option("#job-view", view)
     page.wait_for_function("(job) => !document.querySelector('#jobs li.job[data-stale]')"
