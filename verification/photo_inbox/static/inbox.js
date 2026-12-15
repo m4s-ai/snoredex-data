@@ -359,6 +359,7 @@ function showDuplicate(item, job) {
   const shown = job.ownerPhotoOf;
   box.hidden = !shown;
   if (!shown) return;
+  Object.assign(box.dataset, {item: job.itemId, specimen: shown.specimen});  // what a choice here is for (#1470)
   const chosen = job.ownerPhoto && job.ownerPhoto.specimen === shown.specimen ? job.ownerPhoto.decision : null;
   const status = box.querySelector(".duplicate-status");
   status.textContent = duplicateText(shown.specimen, chosen);
@@ -376,10 +377,11 @@ function showDuplicate(item, job) {
 }
 
 async function decideOwnerPhoto(item, decision) {
+  const shown = item.querySelector(".duplicate").dataset;  // the server refuses a choice for anything else (#1470)
   try {
     showJob(item, await call(`/jobs/${item.dataset.job}/owner-photo`,
                              {method: "POST", headers: {"Content-Type": "application/json"},
-                              body: JSON.stringify({decision})}));
+                              body: JSON.stringify({decision, itemId: shown.item, specimen: shown.specimen})}));
   } catch (error) {
     item.querySelector(".duplicate-status").textContent = error.message;
   }
@@ -401,6 +403,7 @@ function showNumber(item, job) {
   const check = !job.filedAs && job.numberCheck && job.numberCheck.itemId === job.itemId ? job.numberCheck : null;
   box.hidden = !check;
   if (!check) return;
+  Object.assign(box.dataset, {item: check.itemId, checked: check.checkedAt});  // the reading a confirmation is for
   const pending = check.result === "mismatch" && !job.numberConfirmedAt;
   const status = box.querySelector(".number-status");
   status.textContent = numberText(check, Boolean(job.numberConfirmedAt));
@@ -410,8 +413,11 @@ function showNumber(item, job) {
 
 async function confirmNumber(item) {
   if (!confirm("Die gelesene Nummer passt nicht zum Druck. Ist die Zuordnung trotzdem richtig?")) return;
+  const shown = item.querySelector(".number").dataset;
   try {
-    showJob(item, await call(`/jobs/${item.dataset.job}/number`, {method: "POST"}));
+    showJob(item, await call(`/jobs/${item.dataset.job}/number`,
+                             {method: "POST", headers: {"Content-Type": "application/json"},
+                              body: JSON.stringify({itemId: shown.item, checkedAt: shown.checked})}));
   } catch (error) {
     item.querySelector(".number-status").textContent = error.message;
   }
