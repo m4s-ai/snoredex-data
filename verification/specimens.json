@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1767,
+  "count": 1768,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -37514,6 +37514,30 @@
       "physicalObservation": {
         "finish": "non-holo",
         "basis": "Flat card body without foil, compared with the same seller's reverse-holo scan SPEC-1761 of the same card."
+      }
+    },
+    {
+      "specimenId": "SPEC-1768",
+      "setCode": "mC",
+      "number": "568/742",
+      "variant": "reverse-holo",
+      "language": "Korean",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Bunjang seller listing 458088696, photograph 1 of 2 (the second shows the card back), linked by the collection owner on 2026-12-15. Original 899x1200 WebP retained under verification/evidence/mc-568-ko-reverse-20261215/ and decoded losslessly to PNG (pixel-identical); no Exif or XMP block. Visually inspected at native resolution.",
+      "photograph": "SPEC-1768.png",
+      "photographSource": "https://media.bunjang.co.kr/product/458088696_1_1796568325_w1100.jpg?crop=0",
+      "photographSha256": "sha256:b7337bd3db9dc3c86991b39a2862e9f527ab9a9b0407c4423ba1a73e10fdc3c8",
+      "listingUrl": "https://globalbunjang.com/product/458088696",
+      "observed": "Complete legible face of the Korean MEGA Start Deck 100 Battle Collection Snorlax: 잠만보 HP160, attack 꾸물프레스 120, Illus. Po-Suzuki, regulation H, mC 568/742, ©2026. The artwork field is matte while the whole card body around it, including the text box, reflects as a smooth metallic mirror foil without a motif, as on the Japanese reverse holo SPEC-0673.",
+      "recordedAt": "2026-12-15",
+      "citedBy": [
+        "F0220-P02"
+      ],
+      "physicalObservation": {
+        "finish": "reverse-holo",
+        "foilPattern": "plain-foil-background",
+        "cardSize": "standard",
+        "basis": "Matte artwork inside a card body that reflects as a smooth mirror foil without a motif, across the text box and borders."
       }
     }
   ]
