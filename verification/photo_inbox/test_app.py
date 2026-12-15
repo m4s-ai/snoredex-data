@@ -874,7 +874,8 @@ def owner_photo_checks(client, root):
     """A photo of a printing that already shows the owner's own photo is flagged as a duplicate and waits
     for the owner's choice: replace that photo or file this one as evidence only."""
     job = post(client, jpeg((70, 80, 90))).json["id"]
-    decide = lambda decision: client.post(f"/jobs/{job}/owner-photo", json={"decision": decision})
+    decide = lambda decision, item=ITEMS["filed"], specimen="SPEC-0902": client.post(
+        f"/jobs/{job}/owner-photo", json={"decision": decision, "itemId": item, "specimen": specimen})
     listed = client.post(f"/jobs/{job}", json={"itemId": ITEMS["none"]}).json
     assert listed["ownerPhotoOf"] is None and decide("keep").status_code == 400, "no owner photo, nothing to decide"
     listed = client.post(f"/jobs/{job}", json={"itemId": ITEMS["filed"]}).json
@@ -895,6 +896,15 @@ def owner_photo_checks(client, root):
     shutil.rmtree(order.parent)
     client.post(f"/jobs/{job}", json={"itemId": ITEMS["online"]})
     assert "ownerPhoto" not in read_job(root / job), "a choice holds for the printing it was made for"
+    shown = client.get("/jobs").json["jobs"]
+    online = next(row for row in shown if row["id"] == job)["ownerPhotoOf"]["specimen"]
+    # #1470: a view still showing SPEC-0902 of the old printing decides nothing for the new one
+    stale = decide("replace")
+    assert stale.status_code == 409 and "ownerPhoto" not in read_job(root / job), "a stale view's choice is refused"
+    assert decide("replace", item=ITEMS["online"], specimen="SPEC-0902").status_code == 409, "the photo it showed counts"
+    assert client.post(f"/jobs/{job}/owner-photo", json={"decision": "keep"}).status_code == 409, "a choice names what it saw"
+    chosen = decide("keep", item=ITEMS["online"], specimen=online).json
+    assert chosen["ownerPhoto"]["specimen"] == online, "the current view decides"
 
 
 def agent_checks(client, job):
@@ -963,10 +973,33 @@ def number_checks(client, root):
     assert "numberCheck" not in record(), "a check of another printing goes with it"
     check = client.post(f"/jobs/{job}/corners", json={"corners": CARD}).json["numberCheck"]
     assert (check["result"], check["expected"], check["read"]) == ("mismatch", "2/64", ["1/64"]), check
-    confirmed = client.post(f"/jobs/{job}/number")
+    confirmed = client.post(f"/jobs/{job}/number", json={"itemId": ITEMS["assigned"], "checkedAt": check["checkedAt"]})
     assert confirmed.status_code == 200 and confirmed.json["numberConfirmedAt"]
     client.post(f"/jobs/{job}/corners", json={"corners": CARD})
     assert "numberConfirmedAt" not in record(), "a new frame is read and confirmed again"
+
+
+def stale_number_checks(root, repo):
+    """#1470: a confirmation holds for the reading its view showed. A view of the old printing, or of an
+    older reading of this one, confirms nothing. Needs no Tesseract: the readings are written as approval would."""
+    client = create_app(root, repo, published).test_client()
+    job = post(client, jpeg((15, 25, 35))).json["id"]
+    record = lambda: read_job(root / job)
+    reading = lambda item, at: rewrite(root / job / "job.json", lambda data: data.update(
+        corners=CARD, numberCheck={"itemId": ITEMS[item], "expected": "x", "read": ["y"], "result": "mismatch",
+                                   "checkedAt": at}))
+    confirm = lambda body: client.post(f"/jobs/{job}/number", json=body)
+    client.post(f"/jobs/{job}", json={"itemId": ITEMS["none"]})
+    reading("none", "2026-12-15T10:00:00+00:00")
+    seen_a = {"itemId": ITEMS["none"], "checkedAt": "2026-12-15T10:00:00+00:00"}
+    client.post(f"/jobs/{job}", json={"itemId": ITEMS["assigned"]})  # another view picks another printing
+    reading("assigned", "2026-12-15T10:05:00+00:00")
+    assert confirm(seen_a).status_code == 409 and "numberConfirmedAt" not in record(), "the old printing's view"
+    assert confirm({}).status_code == 409 and "numberConfirmedAt" not in record(), "a confirmation names its reading"
+    seen_b = {"itemId": ITEMS["assigned"], "checkedAt": "2026-12-15T10:05:00+00:00"}
+    reading("assigned", "2026-12-15T10:07:00+00:00")  # the frame approved again meanwhile
+    assert confirm(seen_b).status_code == 409 and "numberConfirmedAt" not in record(), "an older reading's view"
+    assert confirm(dict(seen_b, checkedAt="2026-12-15T10:07:00+00:00")).status_code == 200 and record()["numberConfirmedAt"]
 
 
 def label_checks():
@@ -1742,7 +1775,9 @@ def trash_page(page, job):
     card = page.locator(f'#jobs li[data-job="{job}"]')
     card.locator(".delete").click()
     card.wait_for(state="detached")
-    assert page.locator("#count-papierkorb").text_content() == "1" and open_jobs, "the tabs show what waits"
+    # the visible photo list shows first and the trash is read after it (#1477): wait for its count
+    page.wait_for_function("() => document.querySelector('#count-papierkorb').textContent === '1'", timeout=10000)
+    assert open_jobs, "the tabs show what waits"
     page.click("#tab-papierkorb")
     trashed = page.locator(f'#trash li[data-job="{job}"]')
     assert "endgültig gelöscht am" in trashed.locator(".when").text_content()
@@ -1868,6 +1903,7 @@ def main():
         repo, filed = overview_checks(root, temp)
         guard_checks(Path(temp) / "guard", catalogue_repo(Path(temp) / "guard-repo", "sha256:none"))
         concurrent_edit_checks(Path(temp) / "edits", catalogue_repo(Path(temp) / "edits-repo", "sha256:none"))
+        stale_number_checks(Path(temp) / "stale", catalogue_repo(Path(temp) / "stale-repo", "sha256:none"))
         trash_checks(root, create_app(root, repo, published).test_client(), digest, filed)
         corner_checks(Path(temp) / "corners", catalogue_repo(Path(temp) / "corners-repo", "sha256:none"))
         command = posts_checks(root, repo, temp)

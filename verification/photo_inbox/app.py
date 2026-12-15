@@ -198,6 +198,7 @@ def read_job(folder):
         return json.loads((folder / "job.json").read_text(encoding="utf-8"))
 
 
+STALE_VIEW = "Das Foto wurde inzwischen geändert. Bitte die Seite neu laden."
 PRINTING_BOUND = ("corners", "cornersApprovedAt", "numberCheck", "numberConfirmedAt", "ownerPhoto")
 
 
@@ -820,12 +821,18 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
 
     @app.post("/jobs/<job_id>/number")
     def confirm_number(job_id):
-        """The owner confirms the assignment although the number read differs: intake may go on."""
+        """The owner confirms the assignment although the number read differs: intake may go on. It holds
+        for the reading that view showed, its printing and time; another one is refused, not confirmed (#1470)."""
         folder = job_folder(root, job_id)
+        seen = request.get_json(silent=True) or {}
 
         def confirm(job):
-            if (job.get("numberCheck") or {}).get("result") != "mismatch":
+            check = job.get("numberCheck") or {}
+            if check.get("result") != "mismatch":
                 return False
+            if not seen.get("itemId") or (job.get("itemId"), check.get("itemId"), check.get("checkedAt")) != (
+                    seen["itemId"], seen["itemId"], seen.get("checkedAt")):
+                raise PermissionError(STALE_VIEW)
             job["numberConfirmedAt"] = now()
             return None
 
@@ -839,14 +846,22 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
         its image, "keep" files it as further evidence only. It holds for that very photo."""
         folder = job_folder(root, job_id)
         refuse_if_locked(folder)
-        decision = (request.get_json(silent=True) or {}).get("decision")
+        seen = request.get_json(silent=True) or {}
+        decision = seen.get("decision")
         if decision not in ("replace", "keep"):
             return jsonify(error="Wähle „ersetzen“ oder „nur als Beleg“."), 400
-        shown = job_summary(folder, catalogue)["ownerPhotoOf"]
+        summary = job_summary(folder, catalogue)
+        shown = summary["ownerPhotoOf"]
         if not shown:
             return jsonify(error="Der Druck zeigt noch kein eigenes Foto."), 400
-        update_job(folder, lambda job: job.update(
-            ownerPhoto={"decision": decision, "specimen": shown["specimen"], "decidedAt": now()}))
+
+        def decide(job):  # for the printing and photo that view showed; refused if either changed (#1470)
+            if (job.get("itemId"), summary.get("itemId"), shown["specimen"]) != (
+                    seen.get("itemId"), seen.get("itemId"), seen.get("specimen")):
+                raise PermissionError(STALE_VIEW)
+            job["ownerPhoto"] = {"decision": decision, "specimen": shown["specimen"], "decidedAt": now()}
+
+        update_job(folder, decide)
         return jsonify(with_intake(job_summary(folder, catalogue), folder, runner))
 
     @app.get("/jobs/<job_id>/cover")
