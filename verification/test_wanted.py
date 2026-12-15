@@ -98,11 +98,12 @@ def imprecise_date(docs):
     return f"date:{item['itemId']}"
 
 
-# One mutation per kind that opens exactly one new point; finish-candidate and image need a new record or
-# a new asset, so they are checked on the data as it stands.
+# One mutation per kind that opens exactly one new point; image needs a new asset, so it is checked on the
+# data as it stands.
 OPENERS = {
     "finish-open": settle_unit, "finish-unresolved": unresolved_note,
     "finish-unknown": item_change("finish-unknown", finish="unknown"),
+    "finish-candidate": item_change("finish-candidate", itemKind="finish-candidate"),
     "owner-attested": item_change("owner-attested", finishVerificationStatus="owner-attested"),
     "rarity": item_change("rarity", rarity=True), "edition-date": undated_edition,
     "edition-code": uncoded_edition, "artist": no_artist, "language-claim": open_claim,
@@ -122,7 +123,7 @@ def main() -> int:
         assert point in new, (kind, point, sorted(new)[:5])
         assert sum(p.startswith(kind + ":") for p in new) == 1, (kind, sorted(new))
     kinds = {p.split(":")[0] for p in base}
-    assert {"finish-marketplace", "finish-candidate", "image"} <= kinds, kinds
+    assert {"finish-marketplace", "image"} <= kinds, kinds
     assert set(KINDS) >= kinds
     from expect import KNOWN_DEVIATIONS
     assert {f"deviation:{text}" for text in KNOWN_DEVIATIONS} <= set(base), "a baseline deviation is missing"
