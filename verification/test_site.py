@@ -574,12 +574,14 @@ def proxy_card_geometry(card):
     }""")
 
 
-# Jumbo sheet sizes in mm by print format: the German SM05 and PRE 076 cards measured for #1369 and
-# the provisional size of the families still unmeasured.
+# Jumbo sheet sizes in mm by print format: the German SM05 and PRE 076 cards measured for #1369, the
+# Fan Club postcards scaled from a collector's scans (#1508) and the provisional size of the families
+# still unmeasured.
 JUMBO_SIZES = {"jumbo-sm05": (144, 201, "measured"), "jumbo-pre076": (134, 188, "measured"),
-               "jumbo": (144, 201, "provisional")}
+               "jumbo-postcard": (97, 147, "measured"), "jumbo": (144, 201, "provisional")}
 JUMBO_SAMPLES = ["item-3d044199-4ab7-5152-b440-a816c2c8d6a1",  # SM05, German
                  "item-103c5d1c-2b05-51c3-92e6-848d45f96b86",  # PRE 076/131, German
+                 "item-41edc6c4-9b45-4f6d-8485-03745603738c",  # Tropical Present 1999 postcard
                  "item-ee36f0fc-4af7-46d5-98ba-82d8182e5b1a"]  # SSH 141/202, English, unmeasured
 
 
@@ -638,15 +640,18 @@ def check_proxies(browser, origin):
     page.click("#proxy-select-all")
     summary = page.inner_text(".proxy-summary")
     measured_sm05, measured_pre = 6, 5  # jumbos measured on a German card, per size
+    measured_postcard = 3  # Fan Club postcards scaled from a collector's scan
     check("proxy select all includes jumbo and labels measured and provisional sizes",
           page.locator(".proxy-choice :checked").count() == EXPECTED_ROWS
-          and all(f"{label} sheets" in summary for label in ("jumbo SM05", "jumbo PRE 076", "jumbo"))
+          and all(f"{label} sheets" in summary for label in ("jumbo SM05", "jumbo PRE 076", "Fan Club postcard", "jumbo"))
           and page.is_enabled("#proxy-print")
           and page.get_by_text("Jumbo · 144 × 201 mm, measured on a German card", exact=False).count() == measured_sm05
           and page.get_by_text("Jumbo · 134 × 188 mm, measured on a German card", exact=False).count() == measured_pre
+          and page.get_by_text("Jumbo · 97 × 147 mm, measured on a collector's scan", exact=False).count()
+          == measured_postcard
           and page.get_by_text("Jumbo · provisional 144 × 201 mm", exact=False).count() == sum(  # every unmeasured jumbo
               p["cardSize"] == "jumbo" for p in json.loads((ROOT / "data/printings.json").read_text(encoding="utf-8"))
-              ["printings"]) - measured_sm05 - measured_pre, summary)
+              ["printings"]) - measured_sm05 - measured_pre - measured_postcard, summary)
     page.click("#proxy-clear")
     cases = proxy_image_cases()
     for item_id, _ in cases.values():
