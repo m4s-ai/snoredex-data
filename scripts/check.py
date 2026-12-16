@@ -63,7 +63,7 @@ COLLECTIONS = {
         "itemKind": enum("verified-printing", "finish-candidate", "research-placeholder"),
         "progressClass": enum("current-known", "research"), "workId": OS,
         "workMappingState": enum(*MAPPED, *UNMAPPED), "setEditionId": S, "cardReleaseId": S,
-        "physicalPrintingId": OS, "sourcePrintingId": OS, "finishUnitId": OS, "sourceClaimRefs": L,
+        "physicalPrintingId": OS, "sourcePrintingId": OS, "finishUnitId": S, "sourceClaimRefs": L,
         "cardName": S, "localCardName": OS, "collectorNumber": OS, "collectorNumberDenominator": OS,
         "edition": enum("1st Edition", "Unlimited", None),
         "editionAssignmentStatus": enum("assigned", "not-applicable", "unresolved"),
@@ -809,29 +809,24 @@ def rejection_problem(label: str, decision: dict, available: set, printed: set) 
     return None if label in printed else f"{label}: adjudicated with no printing evidence at all"
 
 
+def decision_keys(rows_: list) -> tuple[dict, dict]:
+    """A decision names its unit by finishUnitId where set code, number and language do not tell it apart
+    (unnumbered promos share them); every other decision matches its unit by those three."""
+    by_unit = {d["finishUnitId"]: d for d in rows_ if "finishUnitId" in d}
+    return by_unit, {(d["setCode"], d["number"], d["language"]): d for d in rows_ if "finishUnitId" not in d}
+
+
 def finish_decisions(model: dict) -> tuple[int, list]:
     """Owner finishDecisions, keyed by set code, number and language name, against the finish units."""
     names = {row["languageCode"]: row["sourceName"] for row in rows(model, "sets.languages")}
-    decisions = {(d["setCode"], d["number"], d["language"]): d for d in model["owner"]["finishDecisions"]
-                 if "itemId" not in d}  # a decision on one source-first printing names it (item_decisions)
+    by_unit, decisions = decision_keys(model["owner"]["finishDecisions"])
     printed = {r["finishUnitId"] for r in rows(model, P)} | {r.get("finishUnitId") for r in rows(model, FP)}
-    pairs = [(u, decisions.get((u["setCode"], u["collectorNumber"], names[u["languageCode"]])))
+    pairs = [(u, by_unit.get(u["finishUnitId"]) or decisions.get((u["setCode"], u["collectorNumber"],
+                                                                   names[u["languageCode"]])))
              for u in rows(model, FU) if u["languageCode"] in names]  # an unresolved language: its reference
     problems = [decision_problem(unit, decision, printed) for unit, decision in pairs]
+    problems += [f"{unit}: no such finish unit" for unit in by_unit.keys() - ids(model, FU)]
     return sum(decision is not None for _, decision in pairs), [p for p in problems if p]
-
-
-def item_decisions(model: dict) -> tuple[int, list]:
-    """E13 for a source-first printing without a finish unit: the owner decision that closes its list names
-    the printing, which cites it, and names exactly its confirmed finish."""
-    items = {r["itemId"]: r for r in rows(model, P)}
-    found = [d for d in model["owner"]["finishDecisions"] if "itemId" in d]
-
-    def problem(d):
-        item = items.get(d["itemId"], {})
-        return (item.get("finishVerificationStatus") != "confirmed" or d["availableFinishes"] != [item.get("finish")]
-                or (item.get("completenessEvidence") or {}).get("adjudicationId") != d["adjudicationId"])
-    return len(found), [d["adjudicationId"] for d in found if problem(d)]
 
 
 def gallery_sizes_error(row: dict) -> bool:
@@ -1317,8 +1312,6 @@ DOMAIN = {
     "E13: an owner finish decision closes only the list the evidence established": (finish_decisions, change(
         FU, lambda u: u["completenessStatus"] == "owner-adjudicated",
         availableFinishes=["holo", "mirror-holo", "non-holo", "reverse-holo"])),
-    "E13: an owner finish decision on one printing names exactly its confirmed finish": (item_decisions, lambda m:
-        edit(m, "owner.finishDecisions", lambda d: "itemId" in d).update(availableFinishes=["holo"])),
     "A1: every active card release shows one artwork group": (
         lambda m: missing(((r["itemId"], r["cardReleaseId"]) for r in rows(m, P) if r["active"]),
                           ids(m, "images.artworkGroups")),

@@ -84,8 +84,8 @@ Finish availability is modelled per set number and language, as **positive evide
 unlisted finish stays `pending`. Only an owner `finishDecisions` entry closes a unit's list, and it
 names exactly the finishes the evidence already found: it never introduces one. The owner may also
 reject a finish a source positively claims through `rejectedFinishes` (Japanese PCG3 062/084 is holo
-only although TCGdex reports `normal`). A source-first printing has no finish unit: its decision names the
-printing by `itemId` and closes it at its one confirmed finish (the Fan Club postcards, #1508).
+only although TCGdex reports `normal`). A decision names its unit by `finishUnitId` where set code, number and
+language do not tell units apart, as with the unnumbered Fan Club postcards (#1508).
 
 | Evidence | What it can establish |
 |---|---|

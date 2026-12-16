@@ -110,7 +110,8 @@ def load(root: Path = ROOT) -> dict:
             "languages": {row["localizationId"]: row["displayName"] for row in sets["localizations"]},
             "sourceLanguages": {row["localizationId"]: row["language"] for row in sets["localizations"]},
             "decisions": {(row["setCode"].casefold(), number_key(row["number"]), row["language"]): row
-                          for row in owner["finishDecisions"] if "itemId" not in row}}
+                          # a decision naming its unit yields to one keyed by set, number and language
+                          for row in sorted(owner["finishDecisions"], key=lambda r: "finishUnitId" not in r)}}
 
 
 def find_sets(model: dict, query: str, locality: str | None = None) -> list[dict]:
