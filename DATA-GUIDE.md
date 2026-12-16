@@ -309,8 +309,12 @@ and the catalogue. Apply established set rules to all items of the set, regardle
 ### Language, finish and markings
 
 A legacy language unit refers to one product and language. A finish unit groups a set code,
-collector number and language across V-tokens. Read the [status fields](#the-status-vocabularies)
-and [finish rules](METHODOLOGY.md#finishes-foil-patterns-and-stamps) before editing either.
+collector number and language across V-tokens. Every printing belongs to a finish unit, a
+source-first printing included (owner decision, 2026-12-16). A new printing joins the unit of its
+card release, or opens a new one. A unit without a Cardmarket product has no `products` and the
+mapping and pattern statuses `not-applicable`. Its finish statuses are those its printings carry,
+and every other finish is `pending`. Read the [status fields](#the-status-vocabularies) and
+[finish rules](METHODOLOGY.md#finishes-foil-patterns-and-stamps) before editing either.
 
 - Read a V-token alongside its own `variantName`. In xsv2a, V1/V2 mean Poké Ball/Master Ball.
   In xm2a they mean Colorless Energy star/Poké Ball. In PPS8 they mean Non-Holo/Holo.
