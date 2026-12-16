@@ -34,7 +34,9 @@ postcard in hand would refine the value.
 Each postcard is non-holo. Pokumon's exact card page names the finish `Non Holo`, and its picture
 matches the scan. Each scan shows the whole face, artwork included, as a flat matte print without
 foil, texture or metallic reflection. The page URLs, the finish field and the picture hashes are kept
-in `pokumon-finish.json`. A confirmed non-holo does not close the finish list.
+in `pokumon-finish.json`. The owner ruled on 2026-12-16 that a promo exists only in the finishes
+its evidence shows. Each postcard's list is therefore closed at non-holo by an owner decision in
+`verification/owner_adjudications.json`.
 
 Pokumon also lists a July 1999 Tropical Present by Naoyo Kimura. Its artwork shows Marill,
 Magikarp, Lapras and Tentacruel, not Snorlax, so it is not a catalogue printing.
