@@ -257,6 +257,8 @@ def race_checks(temp):
     git(theirs, "commit", "-q", "-m", "another intake")
     git(theirs, "push", "-q")
     data = intake.model(intake.ROOT)
+    # free_number counts origin/main's specimens: a branch that files new ones must not name these numbers
+    data["specimens"] = json.loads(intake.git(intake.ROOT, "show", "origin/main:verification/specimens.json").stdout)
     git_pull = intake.git
 
     def stale_pull(cwd, *args, check=True):  # ours pulls before the other intake pushes
