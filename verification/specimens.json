@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1768,
+  "count": 1771,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -37538,6 +37538,72 @@
         "foilPattern": "plain-foil-background",
         "cardSize": "standard",
         "basis": "Matte artwork inside a card body that reflects as a smooth mirror foil without a motif, across the text box and borders."
+      }
+    },
+    {
+      "specimenId": "SPEC-1769",
+      "setCode": "UNP",
+      "number": null,
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "third-party collector",
+      "inspectedFrom": "Original 1920x1792 JPEG flatbed scan uploaded by a collector to the Elite Fourum and linked by the collection owner on 2026-12-16. The scan shows the postcard face beside the back of a standard Japanese card. No Exif or XMP block; original bytes filed unchanged. Visually inspected at native resolution.",
+      "photograph": "SPEC-1769.jpg",
+      "photographSource": "https://efour.b-cdn.net/uploads/default/original/4X/4/7/0/470e1fe5cbc79df2aa6f9e42f29928fbf270cdcb.jpeg",
+      "photographSha256": "sha256:c1b852bd091d17074f6518f47720249f5203a22e09fd54aab31b9831c41c07c5",
+      "observed": "Complete legible face of the 1999 Pokémon Card Fan Club summer holiday special postcard トロピカルプレゼント: header ポケモンカードファンクラブ 夏休みスペシャルポストカード, SPECIAL CARD banner, Snorlax lying in the grass with Pikachu, Pichu, Mareep and a Hoppip-capped watermelon, the text granting 「10」 GET points, Illus. Atsuko Nishida, the Trainers magazine logo and ©1995-1999 Nintendo/Creatures inc./GAMEFREAK inc.. Scaled from the standard card beside it (88 mm high), the postcard measures about 97.1 × 146.5 mm (±1 mm). The whole face, artwork included, is a flat matte print without foil, texture or metallic reflection, as Pokumon's card page states (Holofoil: Non Holo).",
+      "recordedAt": "2026-12-16",
+      "citedBy": [
+        "CLAIM:source-first:JP:UNP:unnumbered-tropical-present-1999:base"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "cardSize": "jumbo",
+        "basis": "Postcard face of about 97.1 × 146.5 mm, scaled from the 88 mm height of the standard Japanese card scanned beside it. The whole face, artwork included, scans as a flat matte print without foil, texture or metallic reflection; Pokumon's exact card page names the finish Non Holo."
+      }
+    },
+    {
+      "specimenId": "SPEC-1770",
+      "setCode": "UNP",
+      "number": null,
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "third-party collector",
+      "inspectedFrom": "Original 1920x1773 JPEG flatbed scan uploaded by a collector to the Elite Fourum and linked by the collection owner on 2026-12-16. The scan shows the postcard face beside the back of a standard Japanese card. No Exif or XMP block; original bytes filed unchanged. Visually inspected at native resolution.",
+      "photograph": "SPEC-1770.jpg",
+      "photographSource": "https://efour.b-cdn.net/uploads/default/original/4X/3/7/4/3749bab13976074ef16c23c7be22338c7292c973.jpeg",
+      "photographSha256": "sha256:d28cfbb0a719714e9c5274c64f3c07110c917a9b732046ac2ccc70636850e2df",
+      "observed": "Complete legible face of the 2001 Pokémon Card Fan Club summer holiday special postcard トロピカルプレゼント in the e-Card trainer layout: TRAINER スペシャルカード, Snorlax watching fireworks from behind with Hoppip, Squirtle, Chikorita and Cyndaquil, the text granting 「10」 GET points, Illus. Hiromi Ito, 2001/Summer, © Pokémon, the Trainers magazine logo and the footer ポケモンカードファンクラブ 夏休みスペシャルポストカード. Scaled from the standard card beside it (88 mm high), the postcard measures about 97.4 × 146.8 mm (±1 mm). The whole face, artwork included, is a flat matte print without foil, texture or metallic reflection, as Pokumon's card page states (Holofoil: Non Holo).",
+      "recordedAt": "2026-12-16",
+      "citedBy": [
+        "CLAIM:source-first:JP:UNP:unnumbered-tropical-present-2001:base"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "cardSize": "jumbo",
+        "basis": "Postcard face of about 97.4 × 146.8 mm, scaled from the 88 mm height of the standard Japanese card scanned beside it. The whole face, artwork included, scans as a flat matte print without foil, texture or metallic reflection; Pokumon's exact card page names the finish Non Holo."
+      }
+    },
+    {
+      "specimenId": "SPEC-1771",
+      "setCode": "UNP",
+      "number": null,
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "third-party collector",
+      "inspectedFrom": "Original 1920x1772 JPEG flatbed scan uploaded by a collector to the Elite Fourum and linked by the collection owner on 2026-12-16. The scan shows the postcard face beside the back of a standard Japanese card. No Exif or XMP block; original bytes filed unchanged. Visually inspected at native resolution.",
+      "photograph": "SPEC-1771.jpg",
+      "photographSource": "https://efour.b-cdn.net/uploads/default/original/4X/0/0/4/004f9a0c76fb5bb8162ed023e526e69b643440ad.jpeg",
+      "photographSha256": "sha256:a2fe58d05bf2fe16f13a635e3fb0cd697c971ecd5883d4e0090428245d6868be",
+      "observed": "Complete legible face of the Pokémon Card Fan Club New Year special postcard ニューセンチュリープレゼント: header ポケモンカードファンクラブ お正月スペシャルポストカード, SPECIAL CARD banner, Celebi with Togepi and a kite-flying Snorlax on red, the text granting 「200」 GET points, Illus. Sumiyoshi Kizuki, the Trainers magazine logo and ©1995-1999 Nintendo,Creatures inc.,GAMEFREAK inc. © Pokémon. Scaled from the standard card beside it (88 mm high), the postcard measures about 97.0 × 146.9 mm (±1 mm). The whole face, artwork included, is a flat matte print without foil, texture or metallic reflection, as Pokumon's card page states (Holofoil: Non Holo).",
+      "recordedAt": "2026-12-16",
+      "citedBy": [
+        "CLAIM:source-first:JP:UNP:unnumbered-new-century-present:base"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "cardSize": "jumbo",
+        "basis": "Postcard face of about 97.0 × 146.9 mm, scaled from the 88 mm height of the standard Japanese card scanned beside it. The whole face, artwork included, scans as a flat matte print without foil, texture or metallic reflection; Pokumon's exact card page names the finish Non Holo."
       }
     }
   ]
