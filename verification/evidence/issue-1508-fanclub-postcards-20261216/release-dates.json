@@ -1,0 +1,120 @@
+{
+  "retrievedAt": "2026-12-16",
+  "method": "Each postcard's own printed marks, read from its filed scan, weighed against four tier-3 sources. Where a source's month contradicts the printed mark, the printed mark wins and only the year is kept.",
+  "cards": [
+    {
+      "itemId": "item-41edc6c4-9b45-4f6d-8485-03745603738c",
+      "specimenId": "SPEC-1769",
+      "releaseDate": "1999",
+      "releaseDatePrecision": "year",
+      "releaseApproximate": false,
+      "printed": "夏休みスペシャルポストカード (summer holiday special postcard); ©1995-1999",
+      "sources": [
+        {
+          "providerId": "cardcorpus",
+          "url": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/d0f931bea4b5dd11441e875c1fbc227ccdd12383/v1/sets/japanese/miscellaneous-promos.json",
+          "field": "tropical-present: released.date",
+          "value": "1999",
+          "quote": "marked 夏休みスペシャルポストカード (summer holiday special postcard), went to members who had collected at least 100 GET points in the first half of 1999"
+        },
+        {
+          "providerId": "wikidex",
+          "url": "https://www.wikidex.net/wiki/Tropical_Present_(JTCG)",
+          "field": "Disponibilidad",
+          "value": "Enero de 1999",
+          "quote": "distribuida por Media Factory desde enero de 1999 hasta junio de ese mismo año"
+        },
+        {
+          "providerId": "pokumon",
+          "url": "https://pokumon.com/card/tropical-present-pokemon-card-fan-club-1999-unnumbered/",
+          "field": "set; Release year",
+          "value": "Pokémon Card Fan Club (January 1999); 1999"
+        },
+        {
+          "providerId": null,
+          "site": "PokeBoon",
+          "url": "https://pokeboon.com/tropicalpresent-jumbo-by-atsuko-nishida-promo/",
+          "field": "Distribution Date",
+          "value": "January - June 1999"
+        }
+      ],
+      "decision": "Year 1999. The January to June 1999 window the wikis give is the GET point qualifying period CardCorpus describes; the card itself is a summer holiday postcard, so January is not its release month."
+    },
+    {
+      "itemId": "item-9f922be7-4430-43af-9181-56e3cf677933",
+      "specimenId": "SPEC-1770",
+      "releaseDate": "2001",
+      "releaseDatePrecision": "year",
+      "releaseApproximate": false,
+      "printed": "2001/Summer; 夏休みスペシャルポストカード (summer holiday special postcard)",
+      "sources": [
+        {
+          "providerId": "cardcorpus",
+          "url": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/d0f931bea4b5dd11441e875c1fbc227ccdd12383/v1/sets/japanese/miscellaneous-promos.json",
+          "field": "tropical-present-622abf: released.date",
+          "value": "2001",
+          "quote": "in the e-Card frame and marked 2001/Summer"
+        },
+        {
+          "providerId": "wikidex",
+          "url": "https://www.wikidex.net/wiki/Tropical_Present_(JTCG)",
+          "field": "Variantes",
+          "value": "Verano de 2001"
+        },
+        {
+          "providerId": "pokumon",
+          "url": "https://pokumon.com/card/tropical-present-pokemon-card-fan-club-2001-unnumbered/",
+          "field": "set; Release year",
+          "value": "Pokémon Card Fan Club (Summer 2001); 2001"
+        },
+        {
+          "providerId": null,
+          "site": "PokeBoon",
+          "url": "https://pokeboon.com/jp/tropicalpresent-jumbo-by-hiromi-ito-promo/",
+          "field": "リリース",
+          "value": "2001年夏"
+        }
+      ],
+      "decision": "Year 2001, summer as printed on the card; no month is stated."
+    },
+    {
+      "itemId": "item-dc4deead-84d5-4978-8020-10425dc1bc85",
+      "specimenId": "SPEC-1771",
+      "releaseDate": "2000",
+      "releaseDatePrecision": "year",
+      "releaseApproximate": true,
+      "printed": "お正月スペシャルポストカード (New Year special postcard); ©1995-1999",
+      "sources": [
+        {
+          "providerId": "cardcorpus",
+          "url": "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/d0f931bea4b5dd11441e875c1fbc227ccdd12383/v1/sets/japanese/miscellaneous-promos.json",
+          "field": "new-century-present: released.date",
+          "value": "2000",
+          "quote": "a New Year postcard, marked お正月スペシャルポストカード, whose name welcomes the new century"
+        },
+        {
+          "providerId": "wikidex",
+          "url": "https://www.wikidex.net/wiki/New_Century_Present_(JTCG)",
+          "field": "Disponibilidad",
+          "value": "Verano 2000",
+          "quote": "distribuida por Media Factory durante el verano del 2000"
+        },
+        {
+          "providerId": "pokumon",
+          "url": "https://pokumon.com/card/new-century-present-pokemon-card-fan-club-2000-unnumbered/",
+          "field": "set; Release year",
+          "value": "Pokémon Card Fan Club (Summer 2000); 2000"
+        },
+        {
+          "providerId": null,
+          "site": "PokeBoon",
+          "url": "https://pokeboon.com/jp/newcenturypresent-jumbo-promo/",
+          "field": "リリース",
+          "value": "2000年夏"
+        }
+      ],
+      "unverified": "A search summary of the Japanese Pokémon Wiki promotion card list gave 2000.7; the page answered with a Cloudflare challenge and could not be read or retained.",
+      "decision": "Year 2000, flagged approximate. All four sources give 2000, but the card is marked as a New Year postcard and names the new century, so the summer the wikis give cannot be its release, and a mailing for New Year 2001 is not ruled out."
+    }
+  ]
+}

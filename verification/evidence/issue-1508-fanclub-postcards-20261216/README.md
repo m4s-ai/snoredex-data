@@ -26,8 +26,8 @@ Century Present).
 ## Use in the proxy print
 
 All three print at **97 × 147 mm** (±1 mm), the format `jumbo-postcard` in `PROXY_SIZES` in
-`site/app.js`. That replaces the provisional SM05 size of 144 × 201 mm. A ruler measurement of a
-postcard in hand would refine the value.
+`site/app.js`. That replaces the provisional SM05 size of 144 × 201 mm. The owner accepted the
+scan comparison as the measurement on 2026-12-16.
 
 ## Finish
 
@@ -40,3 +40,17 @@ its evidence shows. Each postcard's list is therefore closed at non-holo by an o
 
 Pokumon also lists a July 1999 Tropical Present by Naoyo Kimura. Its artwork shows Marill,
 Magikarp, Lapras and Tentacruel, not Snorlax, so it is not a catalogue printing.
+
+## Release dates
+
+`release-dates.json` keeps each postcard's printed marks and four sources: CardCorpus, WikiDex,
+Pokumon and PokeBoon. None of them gives a day. Where a source's month contradicts the card's own
+print, the print wins and only the year is kept.
+
+- **Tropical Present 1999 (SPEC-1769): 1999.** The card is printed as a summer holiday special
+  postcard. The January to June 1999 the wikis give is the GET point qualifying period that
+  CardCorpus describes, not the release month.
+- **Tropical Present 2001 (SPEC-1770): 2001.** The card is printed `2001/Summer`.
+- **New Century Present (SPEC-1771): 2000, flagged approximate.** All four sources give 2000, and
+  the wikis say summer 2000. The card is printed as a New Year special postcard that names the new
+  century, so the summer cannot be its release, and a mailing for New Year 2001 is not ruled out.
