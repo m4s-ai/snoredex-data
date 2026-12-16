@@ -354,7 +354,7 @@ def check_catalogue(model: dict) -> None:
     rows = {(r["set"], r["language"]): r for r in targets(model, "PAR", "175", "Common")}
     english = rows[("PAR", "English")]
     assert english["number"] == "175", english
-    assert english["expects"] == ["non-holo", "reverse-holo"], english
+    assert english["expects"][:2] == ["non-holo", "reverse-holo"], english  # then the profile's exclusion note
     assert "reverse-holo" in english["has"], english
     assert set(english["missing"]) <= {"non-holo"}, english
     assert rows[("sv4K", "Japanese")]["number"] == "look it up", "a counterpart list renumbers"
