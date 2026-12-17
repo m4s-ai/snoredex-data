@@ -430,7 +430,7 @@ SIMPLE_REFS = (
         CODE, lambda m: [dict(rows(m, CODE)[0], setEditionId="EDITION:~none")])),
     (VAR, "variantOfLocalSetId", LS, None, None),
     (PROF, "localSetId", LS, None, lambda: add_row(PROF, lambda m: [dict(
-        rows(m, PROF)[0], profileId="FINPROF-~", localSetId="LOCALSET:~none", expects=[], itemIds=[])])),
+        rows(m, PROF)[0], profileId="FINPROF-~", localSetId="LOCALSET:~none", expects=[], excludes=[], itemIds=[])])),
     (MARK, "localizationId", "sets.localizations", None, lambda: add_row(
         MARK, lambda m: [dict(rows(m, MARK)[0], localizationId="LOCALIZATION:~none")])),
 )
@@ -518,13 +518,17 @@ def profile_support(model: dict) -> tuple[int, list]:
     return len(rows(model, PROF)), errors
 
 
-def set_decision_covers(profile: dict, decision: dict | None, sets: dict) -> bool:
-    """A set-wide owner finish decision (no number) on this local set's code, in the language of every one of
-    its editions (a code can be shared across localities), that rejects every excluded finish."""
+def set_decision_covers(profile: dict, decision: dict | None, sets: dict, setwide: dict | None = None) -> bool:
+    """A set-wide owner finish decision (no number) on this local set's code that rejects every excluded finish,
+    one for each language its editions are in (a code can be shared across localities); `setwide` holds the
+    owner's set-wide decisions by (set code, language), the cited decision one of them."""
     code, languages = sets.get(profile["localSetId"], ("", set()))
-    return bool(decision) and decision["number"] is None and set(profile["excludes"]) <= set(
-        decision["rejectedFinishes"]) and decision["setCode"].casefold() == code.casefold() and languages == {
-        decision["language"]}
+    if not decision or decision["number"] is not None or decision["setCode"].casefold() != code.casefold():
+        return False
+    setwide = setwide or {(code.casefold(), decision["language"]): decision}
+    covered = [setwide.get((code.casefold(), language), {}) for language in languages]
+    return decision["language"] in languages and all(
+        row.get("number", "") is None and set(profile["excludes"]) <= set(row["rejectedFinishes"]) for row in covered)
 
 
 def source_covers(profile: dict, tiers: dict, files: dict) -> bool:
@@ -541,6 +545,12 @@ def decision_scope_selftest() -> None:
     sets = {"LOCALSET:KR:sv2a": ("sv2a", {"Korean"})}
     decision = {"number": None, "setCode": "sv2a", "language": "Korean", "rejectedFinishes": ["non-holo"]}
     assert set_decision_covers(profile, decision, sets)
+    two = {"LOCALSET:KR:sv2a": ("sv2a", {"Korean", "English"})}  # one decision per language of the set
+    assert not set_decision_covers(profile, decision, two)
+    english = {**decision, "language": "English"}
+    assert set_decision_covers(profile, decision, two, {("sv2a", "Korean"): decision, ("sv2a", "English"): english})
+    assert not set_decision_covers(profile, decision, two, {("sv2a", "Korean"): decision, ("sv2a", "English"): {
+        **english, "rejectedFinishes": []}})
     for wrong in ({"language": "Japanese"}, {"number": "143"}, {"setCode": "sv2"}, {"rejectedFinishes": []}):
         assert not set_decision_covers(profile, {**decision, **wrong}, sets), wrong
     stated = {"basis": "source-stated", "providerId": "bulbapedia", "sourceUrl": "https://example.org/deck",
@@ -563,8 +573,11 @@ def profile_exclusions(model: dict) -> tuple[int, list]:
     for edition in rows(model, ED):  # a broken localization reference is its own rule's finding
         spoken.setdefault(edition["localSetId"], set()).add(language.get(edition["localizationId"]))
     sets = {row["localSetId"]: (row["localSetCode"], spoken.get(row["localSetId"], set())) for row in rows(model, LS)}
+    setwide = {(row["setCode"].casefold(), row["language"]): row for row in model["owner"]["finishDecisions"]
+               if row["number"] is None}
     return failing(rows(model, PROF), lambda p: p["excludes"] and (
-        not (p["basis"] == "owner-adjudication" and set_decision_covers(p, decided.get(p["adjudicationId"]), sets)
+        not (p["basis"] == "owner-adjudication" and set_decision_covers(p, decided.get(p["adjudicationId"]), sets,
+                                                                        setwide)
              or source_covers(p, tiers, model["evidence_files"]))
         or set(p["excludes"]) & set(p["expects"])), lambda p: p["profileId"])
 
@@ -807,6 +820,24 @@ def rejection_problem(label: str, decision: dict, available: set, printed: set) 
     if rejected & available:
         return f"{label}: rejected finish {sorted(rejected)} is still available"
     return None if label in printed else f"{label}: adjudicated with no printing evidence at all"
+
+
+def rarity_rules(model: dict) -> tuple[int, list]:
+    """O1: an owner rarity rule holds for every set card of its class: no active printing of the class outside a
+    distribution shows a finish the rule rejects, and a rule never rejects a finish it allows."""
+    rules = model["owner"].get("rarityFinishRules", [])
+    cards = [r for r in rows(model, P) if r["active"] and not r["distribution"]]
+    errors = [f"{rule['adjudicationId']}: rejects a finish it allows" for rule in rules
+              if set(rule["rejectedFinishes"]) & set(rule["availableFinishes"])]
+    errors += [f"{r['itemId']}: {r['finish']} breaks {rule['adjudicationId']}" for rule in rules for r in cards
+               if rarity_class(r["rarity"]["display"] or "") == rule["rarityClass"]
+               and r["finish"] in rule["rejectedFinishes"]]
+    return len(rules), errors
+
+
+def rule_rejects_holo(m: dict) -> None:
+    m["owner"] = copy.deepcopy(m["owner"])
+    m["owner"]["rarityFinishRules"][0].update(rejectedFinishes=["holo"], availableFinishes=[])
 
 
 def decision_keys(rows_: list) -> tuple[dict, dict]:
@@ -1309,6 +1340,7 @@ DOMAIN = {
     "finish printings cite sources, none with absence authority": (records(FP, source_error), change(FP, sources=[])),
     "an unknown finish keeps its finish unit unresolved": (unknown_finishes, change(
         FP, lambda r: "finish" in r, finish="unknown")),
+    "O1: an owner rarity rule holds for every set card of its class": (rarity_rules, rule_rejects_holo),
     "E13: an owner finish decision closes only the list the evidence established": (finish_decisions, change(
         FU, lambda u: u["completenessStatus"] == "owner-adjudicated",
         availableFinishes=["holo", "mirror-holo", "non-holo", "reverse-holo"])),

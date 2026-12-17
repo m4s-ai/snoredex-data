@@ -86,12 +86,16 @@ names exactly the finishes the evidence already found: it never introduces one. 
 reject a finish a source positively claims through `rejectedFinishes` (Japanese PCG3 062/084 is holo
 only although TCGdex reports `normal`). A decision names its unit by `finishUnitId` where set code, number and
 language do not tell units apart, as with the unnumbered Fan Club postcards (#1508).
+An owner rule may also cover a whole rarity class in every set (`rarityFinishRules`): set cards from
+Double Rare and RR up are holo only, with no non-holo, reverse holo or mirror holo print (owner decision,
+2026-12-17). A new card of the class needs no decision of its own; a printing that breaks the rule stops
+the build (O1).
 
 | Evidence | What it can establish |
 |---|---|
 | Official checklist with a legend and finish columns | the listed versions for that set, card, language and region |
 | Official card or product database, sealed-product contents | a named printing, treatment, stamp, size or distribution |
-| TCGdex `variants` flag `true` | that finish for the returned card; `false` or missing refutes nothing |
+| TCGdex `variants` flag `true` | that finish for the returned card, unless its `variants_detailed` entry is the `generated` default, which shows nothing; `false` or missing refutes nothing |
 | TCGCSV / TCGplayer product with a price subtype | a marketplace claim (`marketplace-claimed`) for Normal, Holofoil or Reverse Holofoil |
 | PSA cert, spec or registry entry | the exact named variety; never population counts or omissions |
 | Identified physical scan | the visible finish, pattern, marking and size of that specimen |

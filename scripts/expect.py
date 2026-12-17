@@ -151,10 +151,11 @@ def at(model: dict, edition_id: str, number: str) -> list[dict]:
             and number_key(row["collectorNumber"]) == number_key(number)]
 
 
-def held(model: dict, edition_id: str, number: str) -> list[str]:
-    """The set card's finishes; a distribution variant (prerelease, league, blister) is not the set card."""
-    return sorted({FAMILY.get(row["finish"], row["finish"]) for row in at(model, edition_id, number)
-                   if not row["distribution"]})
+def held(model: dict, edition_id: str, number: str, family: bool = True) -> list[str]:
+    """The set card's finishes, by family or as recorded; a distribution variant (prerelease, league, blister)
+    is not the set card."""
+    return sorted({FAMILY.get(row["finish"], row["finish"]) if family else row["finish"]
+                   for row in at(model, edition_id, number) if not row["distribution"]})
 
 
 def variants(model: dict, edition_id: str, number: str) -> list[str]:
@@ -195,6 +196,7 @@ def edition_row(model: dict, edition: dict, local_set: dict, how: tuple, number:
             "released": edition.get("releaseDate") or "?", "relation": relation,
             "number": number if same else "look it up", "expects": hope,
             "seen": seen(model, edition["setEditionId"], rarity), "has": has,
+            "recorded": held(model, edition["setEditionId"], number, False) if same else [],
             "variants": variants(model, edition["setEditionId"], number) if same else [],
             "owner": decision["availableFinishes"] if decision else [],
             "excluded": profile["excludes"] if profile else [],
@@ -277,15 +279,21 @@ def queries(model: dict) -> set[tuple]:
     return found
 
 
+def gone(excludes: list[str]) -> set[str]:
+    """The families an exclusion removes whole: reverse-holo goes only with its mirror-holo member."""
+    return set(excludes) - ({"reverse-holo"} if "mirror-holo" not in excludes else set())
+
+
 def unexpected(row: dict) -> set[str]:
     """A row's catalogued finishes that nothing expects. The pattern counts with its notes ("non-holo or
     holo") but only where it names a finish: a promo or a label outside the pattern cannot deviate. An owner
-    exclusion is checked always and wins over a pattern note; its annotation is display text. An owner
-    finish decision on the card settles it."""
+    exclusion is checked always against the recorded finish, so excluding a patterned reverse-holo leaves a
+    mirror-holo alone; its annotation is display text. An owner finish decision on the card settles it."""
     named = {word for entry in row["expects"] if not entry.startswith(("owner excluded", "source excludes"))
-             for word in re.split(r"[ ,]+", entry)} & set(FINISHES) - set(row["excluded"])
+             for word in re.split(r"[ ,]+", entry)} & set(FINISHES) - gone(row["excluded"])
     held = set(row["has"]) - {"unknown"} - set(row["owner"])
-    return (held - named if named else set()) | (held & set(row["excluded"]))
+    recorded = set(row["recorded"]) - set(row["owner"])
+    return (held - named if named else set()) | (recorded & set(row["excluded"]))
 
 
 def deviations(model: dict) -> set[str]:
@@ -344,6 +352,9 @@ def check_baseline(model: dict) -> None:
     only = dict(model, profiles={**model["profiles"], ("LOCALSET:KR:sv2a", "low"): {  # nothing positive left
         "expects": [], "excludes": ["non-holo", "reverse-holo"], "adjudicationId": "OAF-test"}})
     assert "sv2a 143 Korean (U): non-holo" in deviations(only)
+    assert gone(["reverse-holo"]) == set() and gone(["reverse-holo", "mirror-holo"]) >= {"reverse-holo"}
+    assert not unexpected({"expects": ["reverse-holo"], "excluded": ["non-holo", "holo", "reverse-holo"],
+                           "has": ["reverse-holo"], "recorded": ["mirror-holo"], "owner": []})
     found = deviations(model)
     assert found == KNOWN_DEVIATIONS, {"new": sorted(found - KNOWN_DEVIATIONS),
                                        "explained, remove": sorted(KNOWN_DEVIATIONS - found)}

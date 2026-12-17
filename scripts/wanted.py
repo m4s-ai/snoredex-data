@@ -6,7 +6,12 @@ build. The page is published but linked from nowhere (owner decision, 2026-12-12
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from expect import KNOWN_DEVIATIONS, rarity_class
+
+OWNER = Path(__file__).resolve().parents[1] / "verification" / "owner_adjudications.json"
 
 # kind -> (label, what would settle it); the evidence types follow METHODOLOGY's ladder.
 KINDS = {
@@ -60,10 +65,17 @@ def unit_card(unit: dict, model: dict) -> dict:
 
 def excluded(unit: dict, model: dict) -> set:
     """The finishes a set's finish profile excludes for every printing of the unit (FP2: a stated, retained
-    set rule or a set-wide owner decision), so none of them is open."""
-    found = [model["excludes"].get((i["localSetId"], rarity_class(i["rarity"]["display"])), set())
-             for i in model["items"] if i["finishUnitId"] == unit["finishUnitId"]]
-    return set.intersection(*found) if found else set()
+    set rule or a set-wide owner decision) or an owner rarity rule rejects (O1), so none of them is open."""
+    items = [i for i in model["items"] if i["finishUnitId"] == unit["finishUnitId"]]
+    found = [model["excludes"].get((i["localSetId"], rarity_class(i["rarity"]["display"])), set()) for i in items]
+    return (set.intersection(*found) if found else set()) | ruled(items, model["rarityRules"])
+
+
+def ruled(items: list, rules: list) -> set:
+    """The finishes an owner rarity rule rejects for a unit whose printings are all set cards of its class."""
+    classes = {rarity_class(i["rarity"]["display"] or "") for i in items}
+    plain = items and not any(i["distribution"] for i in items) and len(classes) == 1
+    return {f for rule in rules if plain and rule["rarityClass"] in classes for f in rule["rejectedFinishes"]}
 
 
 def unit_points(model: dict) -> list[dict]:
@@ -168,6 +180,7 @@ def wanted_points(document: dict, claims: dict, images: dict, sets: dict, rows: 
              "claims": claims, "images": images, "sets": sets, "editions": document["setEditions"],
              "excludes": {(row["localSetId"], row["rarityClass"]): set(row["excludes"])
                           for row in sets.get("finishProfiles", [])},
+             "rarityRules": json.loads(OWNER.read_text(encoding="utf-8")).get("rarityFinishRules", []),
              "languages": {row["localizationId"]: row["displayName"] for row in document["localizations"]},
              # the site's language names, so a unit's row reads like the table's (cs, hu have no localization)
              "unitLanguages": {**{row["languageCode"]: row["displayName"] for row in sets["languages"]},
