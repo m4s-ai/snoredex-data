@@ -242,8 +242,8 @@ for `scripts/expect.py`, outside both.
   not evidence: rule FP1 holds every expected finish to a cited set card of that set and class.
   `excludes` is an absence statement: under `owner-adjudication`, `adjudicationId` must name a set-wide
   owner finish decision
-  (`number` null) on this set's code, in the language of each of its editions, that rejects every
-  excluded finish (FP2, rule 4); a card's decision, or one for another locality sharing the code,
+  (`number` null) on this set's code that rejects every excluded finish, and each language the set's
+  editions are in needs such a decision of its own (FP2, rule 4); a card's decision, or one for another locality sharing the code,
   does not reach the set. Under `source-stated`, a tier 1-2 source states the set rule outright and
   `sourceRef` names its retained capture under `verification/evidence/` (owner decision, 2026-12-13).
 
