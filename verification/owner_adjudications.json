@@ -1,7 +1,7 @@
 {
   "meta": {
     "schema": "owner-adjudications",
-    "schemaVersion": "1.3.0",
+    "schemaVersion": "1.4.0",
     "generated": "2026-10-01",
     "policy": [
       "The collection owner records the final application decision after reviewing all cited claims and evidence.",
@@ -9,7 +9,8 @@
       "The raw repository verdict and source evidence remain unchanged in verification/units.json.",
       "A finish decision closes the finish list for one set-number-language unit. It never asserts a finish. Every finish it names must already rest on positive evidence, and external sources cannot close the list. It projects to completenessStatus=owner-adjudicated.",
       "1.2.0: a finish decision may name rejectedFinishes. The owner rules that a finish a source claims was never printed for this unit; finishes.py removes it, a photographed copy of it stops the build, and E13 checks that no rejected finish remains or overlaps availableFinishes.",
-      "1.3.0: rarityFinishRules hold an owner rule for a whole rarity class (expect.py rarity_class) in every set: its set cards, distribution variants aside, are printed only in availableFinishes, so the wanted list opens no rejected finish for them and O1 stops the build on a printing that shows one."
+      "1.3.0: rarityFinishRules hold an owner rule for a whole rarity class (expect.py rarity_class) in every set: its set cards, distribution variants aside, are printed only in availableFinishes, so the wanted list opens no rejected finish for them and O1 stops the build on a printing that shows one.",
+      "1.4.0: a rarity rule may narrow its reach with regions (expect.py region: west, asia, cn), before (a release date it covers only cards released earlier than; an undated card stays outside) and exceptSets (local set codes it leaves out); expect.py rule_holds applies all of them for the wanted list and O1."
     ]
   },
   "decisions": [
@@ -15188,6 +15189,71 @@
       "basis": "owner-adjudication",
       "decidedAt": "2026-12-17",
       "rationale": "The collection owner ruled on 2026-12-17: \"Ab double rare in normalen Sets alles holo\". Every set card of the special rarities (Double Rare and RR up: Ultra Rare, Illustration Rare, Special Illustration Rare, Hyper Rare, Secret Rare, SR, AR, SAR, HR, CHR, Shiny and their kin) is holo only, with no non-holo, reverse holo or mirror holo print. Promos are their own class and distribution variants are outside the rule. An internet check and a check of every catalogued set found no counterexample; the per-card decisions OAF-20261217-SSH-* and OAF-20261217-special-* record the cards catalogued that day.",
+      "evidenceRefs": [
+        "https://bulbapedia.bulbagarden.net/wiki/Rarity_(TCG)"
+      ]
+    },
+    {
+      "adjudicationId": "OAF-20261217-rarity-low-west-no-holo",
+      "rarityClass": "low",
+      "regions": [
+        "west"
+      ],
+      "exceptSets": [
+        "CL",
+        "30C DE",
+        "30C EN",
+        "30C ES",
+        "30C FR",
+        "30C IT",
+        "30C LA",
+        "30C PT"
+      ],
+      "availableFinishes": [
+        "non-holo",
+        "reverse-holo",
+        "mirror-holo"
+      ],
+      "rejectedFinishes": [
+        "holo"
+      ],
+      "authority": "collection-owner",
+      "basis": "owner-adjudication",
+      "decidedAt": "2026-12-17",
+      "rationale": "The collection owner ruled on 2026-12-17 to close standard holo for Common and Uncommon in Western sets (English, European and Latin American editions): a Common or Uncommon set card is printed non-holo, with a reverse or mirror version where the set has one, and never as a standard holo. Holo prints of these rarities come from distributions (prerelease, theme deck, blister, league), which the rule leaves out. Asian sets stay outside: their R is holo and some of their sets print holo commons. Call of Legends stays open by the owner's earlier choice and the 30th Celebration editions print holo commons, so both are excepted. A check of every catalogued Western set card found no holo print the rule rejects; O1 holds it.",
+      "evidenceRefs": [
+        "https://bulbapedia.bulbagarden.net/wiki/Rarity_(TCG)"
+      ]
+    },
+    {
+      "adjudicationId": "OAF-20261217-rarity-rare-west-pre-sv-no-holo",
+      "rarityClass": "rare",
+      "regions": [
+        "west"
+      ],
+      "before": "2023-03-31",
+      "exceptSets": [
+        "CL",
+        "30C DE",
+        "30C EN",
+        "30C ES",
+        "30C FR",
+        "30C IT",
+        "30C LA",
+        "30C PT"
+      ],
+      "availableFinishes": [
+        "non-holo",
+        "reverse-holo",
+        "mirror-holo"
+      ],
+      "rejectedFinishes": [
+        "holo"
+      ],
+      "authority": "collection-owner",
+      "basis": "owner-adjudication",
+      "decidedAt": "2026-12-17",
+      "rationale": "The collection owner ruled on 2026-12-17 to close standard holo for Rare before Scarlet & Violet in Western sets (English, European and Latin American editions): a Rare (not Rare Holo) set card is printed non-holo, with a reverse or mirror version where the set has one, and never as a standard holo. Holo prints of these rarities come from distributions (prerelease, theme deck, blister, league), which the rule leaves out. Asian sets stay outside: their R is holo and some of their sets print holo commons. From Scarlet & Violet (2023-03-31) every Western Rare is holo, so the rule ends there; an undated card stays outside. Call of Legends stays open by the owner's earlier choice and the 30th Celebration editions print holo commons, so both are excepted. A check of every catalogued Western set card found no holo print the rule rejects; O1 holds it.",
       "evidenceRefs": [
         "https://bulbapedia.bulbagarden.net/wiki/Rarity_(TCG)"
       ]

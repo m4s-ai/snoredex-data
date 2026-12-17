@@ -27,7 +27,7 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-from expect import FAMILY, rarity_class
+from expect import FAMILY, rarity_class, rule_holds
 from owner_photo import photographer_problem
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -822,16 +822,26 @@ def rejection_problem(label: str, decision: dict, available: set, printed: set) 
     return None if label in printed else f"{label}: adjudicated with no printing evidence at all"
 
 
+def edition_places(model: dict) -> dict:
+    """Each set edition's locality, release date and local set code, as a rarity rule's scope reads them."""
+    local = {s["localSetId"]: s for s in rows(model, LS)}
+    return {e["setEditionId"]: (local[e["localSetId"]]["locality"], e.get("releaseDate"),
+                                local[e["localSetId"]]["localSetCode"])
+            for e in rows(model, ED) if e["localSetId"] in local}
+
+
 def rarity_rules(model: dict) -> tuple[int, list]:
-    """O1: an owner rarity rule holds for every set card of its class: no active printing of the class outside a
-    distribution shows a finish the rule rejects, and a rule never rejects a finish it allows."""
+    """O1: an owner rarity rule holds for every set card it covers (expect.rule_holds: class, regions, release
+    bound, excepted sets): no such active printing outside a distribution shows a finish the rule rejects, and a
+    rule never rejects a finish it allows."""
     rules = model["owner"].get("rarityFinishRules", [])
     cards = [r for r in rows(model, P) if r["active"] and not r["distribution"]]
     errors = [f"{rule['adjudicationId']}: rejects a finish it allows" for rule in rules
               if set(rule["rejectedFinishes"]) & set(rule["availableFinishes"])]
+    place = edition_places(model)
     errors += [f"{r['itemId']}: {r['finish']} breaks {rule['adjudicationId']}" for rule in rules for r in cards
-               if rarity_class(r["rarity"]["display"] or "") == rule["rarityClass"]
-               and r["finish"] in rule["rejectedFinishes"]]
+               if r["setEditionId"] in place and r["finish"] in rule["rejectedFinishes"]
+               and rule_holds(rule, r["rarity"]["display"], *place[r["setEditionId"]])]
     return len(rules), errors
 
 
