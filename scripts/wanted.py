@@ -6,7 +6,7 @@ build. The page is published but linked from nowhere (owner decision, 2026-12-12
 """
 from __future__ import annotations
 
-from expect import KNOWN_DEVIATIONS
+from expect import KNOWN_DEVIATIONS, rarity_class
 
 # kind -> (label, what would settle it); the evidence types follow METHODOLOGY's ladder.
 KINDS = {
@@ -58,18 +58,28 @@ def unit_card(unit: dict, model: dict) -> dict:
             "link": ""}
 
 
+def excluded(unit: dict, model: dict) -> set:
+    """The finishes a set's finish profile excludes for every printing of the unit (FP2: a stated, retained
+    set rule or a set-wide owner decision), so none of them is open."""
+    found = [model["excludes"].get((i["localSetId"], rarity_class(i["rarity"]["display"])), set())
+             for i in model["items"] if i["finishUnitId"] == unit["finishUnitId"]]
+    return set.intersection(*found) if found else set()
+
+
 def unit_points(model: dict) -> list[dict]:
-    """Open finish units: each pending or marketplace-claimed finish of a list the owner has not closed,
-    and each unresolved note, which an owner-closed finish list does not settle (a product mapping)."""
+    """Open finish units: each pending or marketplace-claimed finish of a list the owner has not closed and
+    no set profile excludes, and each unresolved note, which a closed finish list does not settle (a product
+    mapping)."""
     found = []
     for unit in model["claims"]["finishUnits"]:
         if unit["applicabilityStatus"] != "applicable":
             continue
         card = unit_card(unit, model)
         closed = unit["completenessStatus"] == "owner-adjudicated"
+        ruled_out = excluded(unit, model)
         for finish, status in sorted(unit["finishStatus"].items()):
-            if closed:
-                break
+            if closed or finish in ruled_out:
+                continue
             kind = {"pending": "finish-open", "marketplace-claimed": "finish-marketplace"}.get(status)
             if kind:
                 found.append(point(kind, f"{unit['finishUnitId']}:{finish}", dict(card, finish=finish),
@@ -156,6 +166,8 @@ def wanted_points(document: dict, claims: dict, images: dict, sets: dict, rows: 
     items = [item for item in document["items"] if item["active"]]
     model = {"items": items, "byId": {item["itemId"]: item for item in document["items"]}, "rows": rows,
              "claims": claims, "images": images, "sets": sets, "editions": document["setEditions"],
+             "excludes": {(row["localSetId"], row["rarityClass"]): set(row["excludes"])
+                          for row in sets.get("finishProfiles", [])},
              "languages": {row["localizationId"]: row["displayName"] for row in document["localizations"]},
              # the site's language names, so a unit's row reads like the table's (cs, hu have no localization)
              "unitLanguages": {**{row["languageCode"]: row["displayName"] for row in sets["languages"]},

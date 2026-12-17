@@ -166,7 +166,7 @@ edition of its set and of the related sets, what the pattern expects, what the c
 the same rarity there and what it already holds, so a search starts from a target list. A set's
 finish profile (`finishProfiles`, DATA-GUIDE) adds what its catalogued cards show where the pattern is
 silent (30th Celebration commons are holo); an owner adjudication or a stated, retained set rule
-excludes a finish (AS5D, a deck: all non-holo). A
+excludes a finish (AS5D, a deck: all non-holo), and the wanted list stops asking for it. A
 distribution variant (prerelease, league, blister) is listed apart, never as the set card. Cards of
 the same artwork in sets no relation reaches (a promo in one locality, a set card in another) follow
 as their own table. `expect.py --baseline`, a regen step for every change, data-only included, runs
