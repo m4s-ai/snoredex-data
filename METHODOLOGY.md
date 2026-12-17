@@ -90,8 +90,9 @@ An owner rule may also cover a whole rarity class (`rarityFinishRules`), in ever
 region, a release bound and excepted sets: set cards from Double Rare and RR up are holo only, with no
 non-holo, reverse holo or mirror holo print; in Western sets a Common or Uncommon, and a Rare released
 before Scarlet & Violet, is never a standard holo, Call of Legends and the 30th Celebration editions
-excepted (owner decisions, 2026-12-17). Asian sets stay outside the second rule: their R is holo and some
-of their sets print holo commons. A new card the rule covers needs no decision of its own; a printing that
+excepted (owner decisions, 2026-12-17). In Asian sets a Common or Uncommon is never a standard holo either,
+except the Asian special and Set A products that print holo commons (AC3a, AS5a, MA4, MA6, 30th Celebration;
+owner decision, 2026-12-18); Asian R stays outside, as it is holo. A new card the rule covers needs no decision of its own; a printing that
 breaks the rule stops the build (O1).
 
 | Evidence | What it can establish |

@@ -253,7 +253,8 @@ for `scripts/expect.py`, outside both.
   `rule_holds` applies the scope. The wanted list opens no rejected finish for a finish unit whose printings
   are all set cards the rule covers, and rule O1 stops the build on such a printing that shows one. The
   `special` class is holo only; Western Commons and Uncommons, and Western Rares before Scarlet & Violet,
-  are never standard holo (owner decisions, 2026-12-17).
+  are never standard holo (owner decisions, 2026-12-17), nor are Asian Commons and Uncommons outside the
+  excepted special and Set A products (owner decision, 2026-12-18).
 
 ### data/images.json
 
