@@ -430,7 +430,7 @@ SIMPLE_REFS = (
         CODE, lambda m: [dict(rows(m, CODE)[0], setEditionId="EDITION:~none")])),
     (VAR, "variantOfLocalSetId", LS, None, None),
     (PROF, "localSetId", LS, None, lambda: add_row(PROF, lambda m: [dict(
-        rows(m, PROF)[0], profileId="FINPROF-~", localSetId="LOCALSET:~none", expects=[], itemIds=[])])),
+        rows(m, PROF)[0], profileId="FINPROF-~", localSetId="LOCALSET:~none", expects=[], excludes=[], itemIds=[])])),
     (MARK, "localizationId", "sets.localizations", None, lambda: add_row(
         MARK, lambda m: [dict(rows(m, MARK)[0], localizationId="LOCALIZATION:~none")])),
 )
