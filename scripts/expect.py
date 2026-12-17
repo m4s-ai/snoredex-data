@@ -56,6 +56,15 @@ def rarity_class(rarity: str) -> str:
     return RARITY_CLASS.get(text, "unknown")
 
 
+def rule_holds(rule: dict, rarity: str, locality: str, date: str | None, code: str) -> bool:
+    """Whether an owner rarity rule covers a set card: its rarity class, and where the rule names them its
+    regions, a release before its bound (an undated card stays outside) and no set it excepts."""
+    return (rarity_class(rarity or "") == rule["rarityClass"]
+            and region(locality) in rule.get("regions", (region(locality),))
+            and (not rule.get("before") or bool(date) and date < rule["before"])
+            and code not in rule.get("exceptSets", ()))
+
+
 def region(locality: str) -> str:
     return {"WEST": "west", "LATAM": "west", "CN": "cn"}.get(locality, "asia")
 
@@ -337,6 +346,17 @@ def check_paths(model: dict) -> None:
     assert "holo" in next(iter(targets(model, "30C EN", "119", "Common")))["expects"]
 
 
+def check_rule_scope() -> None:
+    """A scoped rarity rule covers only its region, cards released before its bound and sets it does not except."""
+    rare = {"rarityClass": "rare", "regions": ["west"], "before": "2023-03-31", "exceptSets": ["CL"]}
+    assert rule_holds(rare, "Rare", "LATAM", "2010-01-01", "HS")
+    assert not rule_holds(rare, "R", "JP", "2010-01-01", "x")
+    assert not rule_holds(rare, "Rare", "WEST", "2024-01-01", "x")
+    assert not rule_holds(rare, "Rare", "WEST", None, "x")
+    assert not rule_holds(rare, "Rare", "WEST", "2011-02-09", "CL")
+    assert not rule_holds(rare, "Common", "WEST", "2010-01-01", "x")
+
+
 def check_baseline(model: dict) -> None:
     """The catalogue run matches the known deviations; an owner finish decision settles one."""
     holo = "30C EN 119 English (Common): holo"  # without its profile, the holo common deviates
@@ -407,6 +427,7 @@ def baseline() -> int:
     """The catalogue run, a data check regen keeps for data-only changes too."""
     model = load()
     check_baseline(model)
+    check_rule_scope()
     print(f"expect baseline ok: {len(queries(model))} catalogue queries, {len(KNOWN_DEVIATIONS)} known deviation(s)")
     return 0
 

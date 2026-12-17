@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from expect import KNOWN_DEVIATIONS, rarity_class
+from expect import KNOWN_DEVIATIONS, rarity_class, rule_holds
 
 OWNER = Path(__file__).resolve().parents[1] / "verification" / "owner_adjudications.json"
 
@@ -72,10 +72,11 @@ def excluded(unit: dict, model: dict) -> set:
 
 
 def ruled(items: list, rules: list) -> set:
-    """The finishes an owner rarity rule rejects for a unit whose printings are all set cards of its class."""
-    classes = {rarity_class(i["rarity"]["display"] or "") for i in items}
-    plain = items and not any(i["distribution"] for i in items) and len(classes) == 1
-    return {f for rule in rules if plain and rule["rarityClass"] in classes for f in rule["rejectedFinishes"]}
+    """The finishes an owner rarity rule rejects for a unit whose printings are all set cards it covers."""
+    plain = items and not any(i["distribution"] for i in items)
+    return {f for rule in rules if plain and all(
+        rule_holds(rule, i["rarity"]["display"], i["setEditionId"].split(":")[1], i["releaseDate"], i["localSetCode"])
+        for i in items) for f in rule["rejectedFinishes"]}
 
 
 def unit_points(model: dict) -> list[dict]:

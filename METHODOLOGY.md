@@ -86,10 +86,13 @@ names exactly the finishes the evidence already found: it never introduces one. 
 reject a finish a source positively claims through `rejectedFinishes` (Japanese PCG3 062/084 is holo
 only although TCGdex reports `normal`). A decision names its unit by `finishUnitId` where set code, number and
 language do not tell units apart, as with the unnumbered Fan Club postcards (#1508).
-An owner rule may also cover a whole rarity class in every set (`rarityFinishRules`): set cards from
-Double Rare and RR up are holo only, with no non-holo, reverse holo or mirror holo print (owner decision,
-2026-12-17). A new card of the class needs no decision of its own; a printing that breaks the rule stops
-the build (O1).
+An owner rule may also cover a whole rarity class (`rarityFinishRules`), in every set or narrowed to a
+region, a release bound and excepted sets: set cards from Double Rare and RR up are holo only, with no
+non-holo, reverse holo or mirror holo print; in Western sets a Common or Uncommon, and a Rare released
+before Scarlet & Violet, is never a standard holo, Call of Legends and the 30th Celebration editions
+excepted (owner decisions, 2026-12-17). Asian sets stay outside the second rule: their R is holo and some
+of their sets print holo commons. A new card the rule covers needs no decision of its own; a printing that
+breaks the rule stops the build (O1).
 
 | Evidence | What it can establish |
 |---|---|

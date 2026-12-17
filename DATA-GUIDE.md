@@ -246,11 +246,14 @@ for `scripts/expect.py`, outside both.
   editions are in needs such a decision of its own (FP2, rule 4); a card's decision, or one for another locality sharing the code,
   does not reach the set. Under `source-stated`, a tier 1-2 source states the set rule outright and
   `sourceRef` names its retained capture under `verification/evidence/` (owner decision, 2026-12-13).
-- A rule for a whole rarity class in every set lives in `verification/owner_adjudications.json`
+- A rule for a whole rarity class lives in `verification/owner_adjudications.json`
   `rarityFinishRules`, not in a profile: `rarityClass`, `availableFinishes`, `rejectedFinishes` and the
-  owner's ruling. The wanted list opens no rejected finish for a finish unit whose printings are all set
-  cards of that class, and rule O1 stops the build on such a printing that shows one. The `special` class
-  is holo only (owner decision, 2026-12-17).
+  owner's ruling, optionally narrowed by `regions` (`west`, `asia`, `cn`), `before` (covers only cards
+  released earlier; an undated card stays outside) and `exceptSets` (local set codes). `expect.py`
+  `rule_holds` applies the scope. The wanted list opens no rejected finish for a finish unit whose printings
+  are all set cards the rule covers, and rule O1 stops the build on such a printing that shows one. The
+  `special` class is holo only; Western Commons and Uncommons, and Western Rares before Scarlet & Violet,
+  are never standard holo (owner decisions, 2026-12-17).
 
 ### data/images.json
 
