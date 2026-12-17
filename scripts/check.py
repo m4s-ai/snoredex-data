@@ -822,6 +822,24 @@ def rejection_problem(label: str, decision: dict, available: set, printed: set) 
     return None if label in printed else f"{label}: adjudicated with no printing evidence at all"
 
 
+def rarity_rules(model: dict) -> tuple[int, list]:
+    """O1: an owner rarity rule holds for every set card of its class: no active printing of the class outside a
+    distribution shows a finish the rule rejects, and a rule never rejects a finish it allows."""
+    rules = model["owner"].get("rarityFinishRules", [])
+    cards = [r for r in rows(model, P) if r["active"] and not r["distribution"]]
+    errors = [f"{rule['adjudicationId']}: rejects a finish it allows" for rule in rules
+              if set(rule["rejectedFinishes"]) & set(rule["availableFinishes"])]
+    errors += [f"{r['itemId']}: {r['finish']} breaks {rule['adjudicationId']}" for rule in rules for r in cards
+               if rarity_class(r["rarity"]["display"] or "") == rule["rarityClass"]
+               and r["finish"] in rule["rejectedFinishes"]]
+    return len(rules), errors
+
+
+def rule_rejects_holo(m: dict) -> None:
+    m["owner"] = copy.deepcopy(m["owner"])
+    m["owner"]["rarityFinishRules"][0].update(rejectedFinishes=["holo"], availableFinishes=[])
+
+
 def decision_keys(rows_: list) -> tuple[dict, dict]:
     """A decision names its unit by finishUnitId where set code, number and language do not tell it apart
     (unnumbered promos share them); every other decision matches its unit by those three."""
@@ -1322,6 +1340,7 @@ DOMAIN = {
     "finish printings cite sources, none with absence authority": (records(FP, source_error), change(FP, sources=[])),
     "an unknown finish keeps its finish unit unresolved": (unknown_finishes, change(
         FP, lambda r: "finish" in r, finish="unknown")),
+    "O1: an owner rarity rule holds for every set card of its class": (rarity_rules, rule_rejects_holo),
     "E13: an owner finish decision closes only the list the evidence established": (finish_decisions, change(
         FU, lambda u: u["completenessStatus"] == "owner-adjudicated",
         availableFinishes=["holo", "mirror-holo", "non-holo", "reverse-holo"])),

@@ -1,14 +1,15 @@
 {
   "meta": {
     "schema": "owner-adjudications",
-    "schemaVersion": "1.2.0",
+    "schemaVersion": "1.3.0",
     "generated": "2026-10-01",
     "policy": [
       "The collection owner records the final application decision after reviewing all cited claims and evidence.",
       "An owner adjudication does not attribute the absence decision to any single provider or source.",
       "The raw repository verdict and source evidence remain unchanged in verification/units.json.",
       "A finish decision closes the finish list for one set-number-language unit. It never asserts a finish. Every finish it names must already rest on positive evidence, and external sources cannot close the list. It projects to completenessStatus=owner-adjudicated.",
-      "1.2.0: a finish decision may name rejectedFinishes. The owner rules that a finish a source claims was never printed for this unit; finishes.py removes it, a photographed copy of it stops the build, and E13 checks that no rejected finish remains or overlaps availableFinishes."
+      "1.2.0: a finish decision may name rejectedFinishes. The owner rules that a finish a source claims was never printed for this unit; finishes.py removes it, a photographed copy of it stops the build, and E13 checks that no rejected finish remains or overlaps availableFinishes.",
+      "1.3.0: rarityFinishRules hold an owner rule for a whole rarity class (expect.py rarity_class) in every set: its set cards, distribution variants aside, are printed only in availableFinishes, so the wanted list opens no rejected finish for them and O1 stops the build on a printing that shows one."
     ]
   },
   "decisions": [
@@ -14016,6 +14017,27 @@
       "basis": "owner-adjudication",
       "decidedAt": "2026-12-17",
       "rationale": "The collection owner ruled on 2026-12-17 that cards of the special rarities (Double Rare and RR up, as for Sword & Shield Ultra Rare and higher) have no non-holo, reverse holo or mirror holo print, after an internet check and a check of every set: PRE 076 (Double Rare) is holo only. Bulbapedia's Rarity article describes these rarities as holofoil cards that replace the Rare or a Reverse Holo slot and names no reverse or non-holo print of them; no catalogued card of these rarities shows another finish. No source states the rule outright, so it rests on the owner. Recorded per card because a set-wide decision covers a whole set and language.",
+      "evidenceRefs": [
+        "https://bulbapedia.bulbagarden.net/wiki/Rarity_(TCG)"
+      ]
+    }
+  ],
+  "rarityFinishRules": [
+    {
+      "adjudicationId": "OAF-20261217-rarity-special-holo",
+      "rarityClass": "special",
+      "availableFinishes": [
+        "holo"
+      ],
+      "rejectedFinishes": [
+        "non-holo",
+        "reverse-holo",
+        "mirror-holo"
+      ],
+      "authority": "collection-owner",
+      "basis": "owner-adjudication",
+      "decidedAt": "2026-12-17",
+      "rationale": "The collection owner ruled on 2026-12-17: \"Ab double rare in normalen Sets alles holo\". Every set card of the special rarities (Double Rare and RR up: Ultra Rare, Illustration Rare, Special Illustration Rare, Hyper Rare, Secret Rare, SR, AR, SAR, HR, CHR, Shiny and their kin) is holo only, with no non-holo, reverse holo or mirror holo print. Promos are their own class and distribution variants are outside the rule. An internet check and a check of every catalogued set found no counterexample; the per-card decisions OAF-20261217-SSH-* and OAF-20261217-special-* record the cards catalogued that day.",
       "evidenceRefs": [
         "https://bulbapedia.bulbagarden.net/wiki/Rarity_(TCG)"
       ]
