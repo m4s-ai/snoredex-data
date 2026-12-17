@@ -15,6 +15,10 @@
 .wanted-scroll { overflow-x: auto; }
 td.missing { min-width: 18rem; }
 td.more { display: none; }
+.playbook { margin: 10px 0 14px; max-width: 72rem; }
+.playbook summary { cursor: pointer; font-weight: 650; }
+.playbook ol { padding-left: 1.4rem; }
+.playbook li { margin: 4px 0; }
 /* Phones (#1480): each point is a block, card first and the question under it; how to settle it opens on demand. */
 @media screen and (max-width: 720px) {
   .wanted-scroll { overflow-x: visible; }
@@ -43,6 +47,42 @@ td.more { display: none; }
   <h2>Wanted list</h2>
   <p>One row per open point: a card with five open points has five rows. Built from the data on
   {{data_as_of}}; a settled point leaves with the next build.</p>
+
+  <details class="playbook" id="playbook">
+    <summary>Agent playbook: how to close points</summary>
+    <p>For an agent taking over this list. AGENTS.md and METHODOLOGY.md rule; this is the order that works.</p>
+    <ol>
+      <li><strong>Take a block, not a row.</strong> Group the open finish points by set and number and work a
+      whole card in every language, or a whole set, at once.</li>
+      <li><strong>Read the primary source in full first.</strong> Bulbapedia set, product and rarity articles with
+      their card lists, through the MediaWiki API (<code>action=parse</code>) in a real browser; the owner clears
+      Cloudflare checks. Find titles with <code>list=search</code> or <code>allpages</code>; never guess them.
+      Search retained evidence, specimens and closed issues before asking anything.</li>
+      <li><strong>Grade what the source says.</strong> A stated rule (“all cards are Mirror Holofoil”, a card list
+      naming only Standard Set and Standard Set Foil) supports a source-stated profile or a closure. A rule you
+      derive is only a proposal. Sources never mention what does not exist: absence is the owner's ruling.</li>
+      <li><strong>Test a general rule against the catalogue before proposing it.</strong> Count the points it closes
+      and the printings that contradict it (Asian R is holo, Western Rares are holo from Scarlet &amp; Violet,
+      30th Celebration prints holo commons). Narrow it by <code>regions</code>, <code>before</code> and
+      <code>exceptSets</code> until no counterexample remains.</li>
+      <li><strong>Ask the owner one concrete question.</strong> A short table: card, what the source says, the
+      proposed closure, the points it closes, and where the source argues against it. Only the owner's answer
+      creates entries in <code>verification/owner_adjudications.json</code>.</li>
+      <li><strong>Record it.</strong> One <code>finishDecisions</code> entry per finish unit with
+      <code>finishUnitId</code>, <code>availableFinishes</code> equal to the unit's and the rest as
+      <code>rejectedFinishes</code>; set unit and printings to <code>owner-adjudicated</code> with
+      <code>completenessEvidence</code>; drop settled “source lists known finishes only” notes; leave
+      not-applicable units alone. A rule for a whole rarity class goes to <code>rarityFinishRules</code>,
+      which O1 enforces.</li>
+      <li><strong>Gate.</strong> <code>scripts/regen.py</code>, <code>scripts/check.py --selftest</code>,
+      <code>verification/test_site.py</code> when page code changes, then
+      <code>regen.py --check --base origin/main</code> and <code>verification/publication_audit.py</code>.
+      Read each exit code; never pipe a check before <code>&amp;&amp;</code>.</li>
+      <li><strong>Ship.</strong> Branch from a freshly fetched <code>origin/main</code>, open a draft PR, mark it
+      ready and request <code>@codex review</code>. Merge only on the owner's instruction, bound to the reviewed
+      head; resolve generated-file conflicts by rebuilding. Run Publish site only when the owner asks.</li>
+    </ol>
+  </details>
 
   <div class="controls">
     <div class="row">

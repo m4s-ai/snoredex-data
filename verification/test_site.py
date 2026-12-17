@@ -1050,6 +1050,8 @@ def check_wanted_list(browser, origin):
     check("wanted list shows one row per point", page.locator("#w-rows tr").count() == len(points) > 0
           and len({p["id"] for p in points}) == len(points))
     check("wanted list is noindex", page.locator('meta[name="robots"]').get_attribute("content") == "noindex, nofollow")
+    check("wanted list carries the agent playbook, closed by default",
+          page.locator("#playbook li").count() >= 8 and page.locator("#playbook").get_attribute("open") is None)
     page.click('button.sort[data-key="kind"]')
     kinds = page.locator("#w-rows tr td:first-child").all_inner_texts()
     check("wanted list sorts by kind", kinds == sorted(kinds, key=str.casefold), kinds[:3])
