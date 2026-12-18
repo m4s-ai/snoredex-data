@@ -11,7 +11,6 @@ nothing: only evidence makes a printing (METHODOLOGY, "The owner's rarity patter
     python scripts/expect.py TWM 187 "Illustration Rare" --date 2024-05-24   # a set not catalogued yet
 """
 import argparse
-import csv
 import json
 import re
 import sys
@@ -47,7 +46,6 @@ RARITY_CLASS = {
 FAMILY = {"mirror-holo": "reverse-holo"}
 FINISHES = ("non-holo", "holo", "reverse-holo")  # the pattern's other entries are notes, not printings
 RARITY_CLASSES = frozenset((*RARITY_CLASS.values(), "promo", "unknown"))
-FINISH_RULE_INVENTORY = ROOT / "verification" / "evidence" / "issue-1567-finish-rule-inventory-20261218"
 
 
 def rarity_class(rarity: str) -> str:
@@ -445,42 +443,20 @@ def check_owner_decisions(model: dict) -> None:
     assert "reverse-holo" not in english and english[-1].endswith("OAF-20261101-KSS-26-en"), english
 
 
-def inventory_assignments(sets: dict) -> dict:
-    """Build full assignment records from the existing profiles and the approved mapping for selftests."""
-    profiles = {row["profileId"]: row for row in sets["finishProfiles"]}
-    assignments = {}
-    proof = ("basis", "adjudicationId", "providerId", "sourceUrl", "sourceRef", "evidence")
-    with (FINISH_RULE_INVENTORY / "profile-mapping.tsv").open(encoding="utf-8", newline="") as stream:
-        for row in csv.DictReader(stream, delimiter="\t"):
-            rule_id = row["ruleOrExceptionId"]
-            if not rule_id.startswith("FR-"):
-                continue
-            profile = profiles[row["profileId"]]
-            evidence = {key: profile[key] for key in proof}
-            assignment = assignments.setdefault(row["localSetId"], dict(evidence, ruleId=rule_id, itemIdsByRarity={}))
-            assert assignment["ruleId"] == rule_id and all(assignment[key] == evidence[key] for key in proof)
-            assignment["itemIdsByRarity"][profile["rarityClass"]] = profile["itemIds"]
-    return assignments
-
-
-def with_inventory_assignments(sets: dict) -> dict:
-    """Selftest fixture replacing the inventory's shared profiles with their proposed assignments."""
-    assignments = inventory_assignments(sets)
-    return dict(sets, localSets=[dict(row, finishRule=assignments[row["localSetId"]])
-                                if row["localSetId"] in assignments else row for row in sets["localSets"]],
-                finishProfiles=[row for row in sets["finishProfiles"] if row["localSetId"] not in assignments])
+def as_legacy_profiles(sets: dict) -> dict:
+    """Selftest fixture presenting the assigned clauses through the legacy profile path."""
+    local_sets = [{key: value for key, value in row.items() if key != "finishRule"} for row in sets["localSets"]]
+    return dict(sets, localSets=local_sets, finishProfiles=[*assigned_profiles(sets), *sets["finishProfiles"]])
 
 
 def check_assignment_parity(sets: dict) -> None:
-    """Compare every set and rarity after assigning the shared rules, with exceptions retained."""
+    """Assignments and legacy profiles resolve to the same finish expectations and exclusions."""
     original = finish_profiles(sets)
-    converted = with_inventory_assignments(sets)
-    resolved = finish_profiles(converted)
+    resolved = finish_profiles(as_legacy_profiles(sets))
     assert finish_values(original) == finish_values(resolved)
     assert {rarity for _, rarity in original} == RARITY_CLASSES
-    kept = {row["profileId"] for row in converted["finishProfiles"]}
-    exception = next(row for row in sets["finishProfiles"] if row["profileId"] not in kept)
-    overridden = finish_profiles(dict(converted, finishProfiles=[exception]))
+    exception = dict(next(assigned_profiles(sets)), expects=[], excludes=[])
+    overridden = finish_profiles(dict(sets, finishProfiles=[exception]))
     assert overridden[exception["localSetId"], exception["rarityClass"]] is exception
 
 

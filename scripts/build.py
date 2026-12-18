@@ -244,7 +244,8 @@ def local_set_record(row: dict, derived: dict) -> dict:
     group = derived["groups"][row["localSetId"]]
     # The Cardmarket x-sets are normalized into their base sets (owner ruling 2026-11-16): no local set is a
     # variant any more, so the two contract-1.1.0 variant fields stay null.
-    return dict({k: v for k, v in row.items() if k != "baseSetCode"},
+    # Finish-rule assignments are source evidence used by the build, outside the public set record.
+    return dict(without_keys(row, "baseSetCode", "finishRule"),
                 baseSetCode=row.get("baseSetCode"),
                 cardmarketSetCodes=derived["codes"][row["localSetId"]],
                 cardmarketVariantPrefix=None,
