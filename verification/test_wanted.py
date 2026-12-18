@@ -7,6 +7,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build  # noqa: E402
+from expect import with_inventory_assignments  # noqa: E402
 from wanted import KINDS, wanted_points  # noqa: E402
 import publish  # noqa: E402
 
@@ -121,6 +122,8 @@ OPENERS = {
 def main() -> int:
     base_docs = model()
     base = points(base_docs)
+    assigned = with_inventory_assignments(base_docs["sets.json"])
+    assert points({**base_docs, "sets.json": assigned}) == base
     for kind, opener in OPENERS.items():
         docs = copy.deepcopy(base_docs)
         point = opener(docs)

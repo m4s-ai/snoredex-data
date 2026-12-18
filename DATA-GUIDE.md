@@ -232,6 +232,18 @@ for `scripts/expect.py`, outside both.
   family of the same list across localities is a star around its Japanese set (without one, around
   the smallest id); a different numbering of the same cards stays `identical-list` with a `note`. A
   similar code, a shared Cardmarket set or a run match is only a candidate, never a relation.
+- `finishRules` — the shared rules in `data/sets.json` source schema `1.1.0` (`meta.schemaVersion`).
+  Each rule has a `ruleId`, `name`, `byRarity` and `basis` with a `sourceRef` to the approved inventory.
+  `byRarity` holds the `expects` and `excludes` arrays for each covered rarity class. An omitted class
+  has no clause. The rule's `basis` records approval of the definition. Applied exclusions still need
+  evidence for the particular local set.
+- `localSets[].finishRule` — the optional assignment for a local set. It names a `ruleId`, the evidence
+  `basis` and its set-wide `adjudicationId` or retained `sourceRef` with `providerId`, `sourceUrl` and
+  `evidence`. An assignment that only adds expectations uses a null exclusion basis and null exclusion
+  evidence fields. `itemIdsByRarity` holds the supporting catalogue item IDs for each rarity class.
+  Expectations and the wanted list share the assignment lookup. A set-specific profile takes precedence
+  for its own class. Until the assignment checks land, each assigned clause must match an existing
+  profile and its evidence. The collector catalogue and SQLite contracts keep their current versions.
 - `finishProfiles` — what a local set prints per rarity class where the owner's rarity pattern does not
   say it (#1452): `profileId` (`FINPROF-` plus four digits), `localSetId`, `rarityClass` (`low`, `rare`,
   `holo-rare`, `special`, `promo`, `unknown`, as `expect.py` classes a rarity), `expects` (finishes the
