@@ -249,7 +249,8 @@ for `scripts/expect.py`, outside both.
 - A rule for a whole rarity class lives in `verification/owner_adjudications.json`
   `rarityFinishRules`, not in a profile: `rarityClass`, `availableFinishes`, `rejectedFinishes` and the
   owner's ruling, optionally narrowed by `regions` (`west`, `asia`, `cn`), `before` (covers only cards
-  released earlier; an undated card stays outside) and `exceptSets` (local set codes). `expect.py`
+  released earlier), `from` (covers only cards released on that day or later; under either bound an undated
+  card stays outside) and `exceptSets` (local set codes). `expect.py`
   `rule_holds` applies the scope. The wanted list opens no rejected finish for a finish unit whose printings
   are all set cards the rule covers, and rule O1 stops the build on such a printing that shows one. The
   `special` class is holo only; Western Commons and Uncommons, and Western Rares before Scarlet & Violet,

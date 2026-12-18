@@ -1,7 +1,7 @@
 {
   "meta": {
     "schema": "owner-adjudications",
-    "schemaVersion": "1.4.0",
+    "schemaVersion": "1.5.0",
     "generated": "2026-10-01",
     "policy": [
       "The collection owner records the final application decision after reviewing all cited claims and evidence.",
@@ -10,7 +10,8 @@
       "A finish decision closes the finish list for one set-number-language unit. It never asserts a finish. Every finish it names must already rest on positive evidence, and external sources cannot close the list. It projects to completenessStatus=owner-adjudicated.",
       "1.2.0: a finish decision may name rejectedFinishes. The owner rules that a finish a source claims was never printed for this unit; finishes.py removes it, a photographed copy of it stops the build, and E13 checks that no rejected finish remains or overlaps availableFinishes.",
       "1.3.0: rarityFinishRules hold an owner rule for a whole rarity class (expect.py rarity_class) in every set: its set cards, distribution variants aside, are printed only in availableFinishes, so the wanted list opens no rejected finish for them and O1 stops the build on a printing that shows one.",
-      "1.4.0: a rarity rule may narrow its reach with regions (expect.py region: west, asia, cn), before (a release date it covers only cards released earlier than; an undated card stays outside) and exceptSets (local set codes it leaves out); expect.py rule_holds applies all of them for the wanted list and O1."
+      "1.4.0: a rarity rule may narrow its reach with regions (expect.py region: west, asia, cn), before (a release date it covers only cards released earlier than; an undated card stays outside) and exceptSets (local set codes it leaves out); expect.py rule_holds applies all of them for the wanted list and O1.",
+      "1.5.0: a rarity rule may also name from, a release date it covers only cards released on or after; an undated card stays outside."
     ]
   },
   "decisions": [
@@ -17310,6 +17311,56 @@
       "evidenceRefs": [
         "https://bulbapedia.bulbagarden.net/wiki/Rarity_(TCG)"
       ]
+    },
+    {
+      "adjudicationId": "OAF-20261218-rarity-rare-west-sv-no-nonholo",
+      "regions": [
+        "west"
+      ],
+      "from": "2023-03-31",
+      "rarityClass": "rare",
+      "availableFinishes": [
+        "holo",
+        "reverse-holo",
+        "mirror-holo"
+      ],
+      "rejectedFinishes": [
+        "non-holo"
+      ],
+      "authority": "collection-owner",
+      "basis": "owner-adjudication",
+      "decidedAt": "2026-12-18",
+      "evidenceRefs": [
+        "https://bulbapedia.bulbagarden.net/wiki/Holofoil"
+      ],
+      "rationale": "The collection owner ruled on 2026-12-18 that a Rare set card in Western sets (English, European and Latin American editions) released from Scarlet & Violet (2023-03-31) on is never printed non-holo: it is holo, with a reverse or mirror version where the set has one. Bulbapedia's Holofoil article states: \"In Japan, the Black Collection and White Collection expansions restructured card rarity, and Rare cards [...] are now always holofoil when pulled from a booster pack. This change of Rare cards always being holofoil was implemented internationally in the Scarlet & Violet expansion\"; non-holo Rares remain in theme decks and Build & Battle Boxes, which are distributions the rule leaves out. An undated card stays outside. A check of every catalogued set card found no non-holo print the rule rejects; O1 holds it."
+    },
+    {
+      "adjudicationId": "OAF-20261218-rarity-rare-asia-bw-no-nonholo",
+      "regions": [
+        "asia",
+        "cn"
+      ],
+      "from": "2010-12-17",
+      "exceptSets": [
+        "AS5a"
+      ],
+      "rarityClass": "rare",
+      "availableFinishes": [
+        "holo",
+        "reverse-holo",
+        "mirror-holo"
+      ],
+      "rejectedFinishes": [
+        "non-holo"
+      ],
+      "authority": "collection-owner",
+      "basis": "owner-adjudication",
+      "decidedAt": "2026-12-18",
+      "evidenceRefs": [
+        "https://bulbapedia.bulbagarden.net/wiki/Holofoil"
+      ],
+      "rationale": "The collection owner ruled on 2026-12-18 that an R set card in Asian sets released from the Japanese Black and White Collection (2010-12-17) on is never printed non-holo: it is holo, with a mirror or reverse version where the set has one. Bulbapedia's Holofoil article states: \"In Japan, the Black Collection and White Collection expansions restructured card rarity, and Rare cards [...] are now always holofoil when pulled from a booster pack. This change of Rare cards always being holofoil was implemented internationally in the Scarlet & Violet expansion\"; non-holo Rares remain in theme decks and Build & Battle Boxes, which are distributions the rule leaves out. The Set A product AS5a prints a non-holo R (AS5a 142, Thai) and is excepted. An undated card stays outside. A check of every catalogued set card found no other non-holo print the rule rejects; O1 holds it."
     }
   ]
 }

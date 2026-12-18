@@ -58,10 +58,12 @@ def rarity_class(rarity: str) -> str:
 
 def rule_holds(rule: dict, rarity: str, locality: str, date: str | None, code: str) -> bool:
     """Whether an owner rarity rule covers a set card: its rarity class, and where the rule names them its
-    regions, a release before its bound (an undated card stays outside) and no set it excepts."""
+    regions, a release within its bounds (from on or after, before earlier; an undated card stays outside) and
+    no set it excepts."""
     return (rarity_class(rarity or "") == rule["rarityClass"]
             and region(locality) in rule.get("regions", (region(locality),))
             and (not rule.get("before") or bool(date) and date < rule["before"])
+            and (not rule.get("from") or bool(date) and date >= rule["from"])
             and code not in rule.get("exceptSets", ()))
 
 
@@ -355,6 +357,10 @@ def check_rule_scope() -> None:
     assert not rule_holds(rare, "Rare", "WEST", None, "x")
     assert not rule_holds(rare, "Rare", "WEST", "2011-02-09", "CL")
     assert not rule_holds(rare, "Common", "WEST", "2010-01-01", "x")
+    late = {"rarityClass": "rare", "from": "2023-03-31"}
+    assert rule_holds(late, "Rare", "WEST", "2023-03-31", "x")
+    assert not rule_holds(late, "Rare", "WEST", "2023-03-30", "x")
+    assert not rule_holds(late, "Rare", "WEST", None, "x")
 
 
 def check_baseline(model: dict) -> None:
