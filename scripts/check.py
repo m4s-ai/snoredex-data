@@ -27,7 +27,7 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-from expect import FAMILY, RARITY_CLASSES, assigned_profiles, rarity_class, rule_holds, with_inventory_assignments
+from expect import FAMILY, RARITY_CLASSES, assigned_profiles, rarity_class, rule_holds
 from owner_photo import photographer_problem
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -669,10 +669,7 @@ def unregistered_finish_rule(model: dict) -> None:
 
 
 def duplicate_finish_assignment(model: dict) -> None:
-    staged = with_inventory_assignments(model["sets"])
-    sample = next(row for row in staged["localSets"] if row["localSetId"] == "LOCALSET:WEST:B2")
-    local = edit(model, LS, lambda row: row["localSetId"] == sample["localSetId"])
-    local["finishRule"] = sample["finishRule"]
+    local = edit(model, LS, lambda row: row["localSetId"] == "LOCALSET:WEST:B2")
     duplicate = dict(local, localSetId="LOCALSET:~finish-rule-test")
     duplicate.pop("baseSetCode", None)
     model["sets"]["localSets"].append(duplicate)
@@ -1111,10 +1108,10 @@ def normalized_variants(model: dict) -> tuple[int, list]:
 
 
 def variant_set(m: dict) -> list:
-    """A local set re-created under a Cardmarket variant code, without a base code (PC6) or editions."""
+    """Re-create a local set under a Cardmarket variant code without carrying its edition or finish evidence."""
     row = rows(m, VAR)[0]
     base = next(s for s in rows(m, LS) if s["localSetId"] == row["variantOfLocalSetId"])
-    copy = {k: v for k, v in base.items() if k != "baseSetCode"}
+    copy = {k: v for k, v in base.items() if k not in ("baseSetCode", "finishRule")}
     return [dict(copy, localSetId="LOCALSET:~", localSetCode=row["cardmarketSetCode"])]
 
 
@@ -1493,10 +1490,10 @@ DOMAIN = {
     "PC6: a base code is carried by a printed set code of the set": (carried_bases, lambda m: edit(
         m, LS, lambda s: s["localSetId"] in plain_sets(m) and "baseSetCode" not in s).update(baseSetCode="ZZ")),
     "FP1: expected finishes are shown by the cited cards of the local set and rarity class": (
-        profile_support, lambda m: edit(m, PROF, lambda p: not p["excludes"]).update(expects=["holo", "reverse-holo"])),
+        profile_support, change(PROF, lambda p: p["profileId"] == "FINPROF-0026", expects=["holo"])),
     "FP2: exclude a finish only with a set-wide owner decision or a stated, retained set rule": (
-        profile_exclusions, lambda m: edit(m, PROF, lambda p: not p["excludes"]).update(  # a card decision does
-            excludes=["non-holo"], basis="owner-adjudication",  # not reach a set
+        profile_exclusions, lambda m: edit(m, PROF, lambda p: bool(p["excludes"])).update(  # a card decision does
+            basis="owner-adjudication",  # not reach a set
             adjudicationId=m["owner"]["finishDecisions"][0]["adjudicationId"])),
     "FR1: each finish-rule assignment names a known rule": (known_finish_rules, unregistered_finish_rule),
     "FR2: a set has at most one finish-rule assignment per locality": (
@@ -1530,20 +1527,17 @@ def canonical_raw(model: dict) -> dict:
 
 
 def standalone_assignment_selftest(base: dict) -> None:
-    staged = dict(base, sets=with_inventory_assignments(base["sets"]))
-    staged["raw"] = canonical_raw(staged)
-    assert not fired(staged), fired(staged)
-    fp1 = dict(staged)
+    fp1 = dict(base)
     row = edit(fp1, LS, lambda local: any(local.get("finishRule", {}).get("itemIdsByRarity", {}).values()))
     row["finishRule"]["itemIdsByRarity"] = {}
     fp1["raw"] = canonical_raw(fp1)
     assert {name.split(":")[0] for name in fired(fp1)} == {"FP1"}
-    fp2 = dict(staged)
+    fp2 = dict(base)
     row = edit(fp2, LS, lambda local: local.get("finishRule", {}).get("sourceRef"))
     row["finishRule"]["sourceRef"] = None
     fp2["raw"] = canonical_raw(fp2)
     assert {name.split(":")[0] for name in fired(fp2)} == {"FP2"}
-    card_only = dict(staged)
+    card_only = dict(base)
     row = edit(card_only, LS, lambda local: local.get("finishRule", {}).get("basis") == "owner-adjudication")
     row["finishRule"]["adjudicationId"] = base["owner"]["finishDecisions"][0]["adjudicationId"]
     card_only["raw"] = canonical_raw(card_only)
@@ -1551,13 +1545,12 @@ def standalone_assignment_selftest(base: dict) -> None:
 
 
 def unused_finish_rules_selftest(base: dict) -> None:
-    staged = dict(base, sets=with_inventory_assignments(base["sets"]))
-    seed = unused_finish_rules(staged)[0]
-    assigned = {rule for _, rule in assigned_rule_ids(staged)}
-    staged["sets"]["finishRules"] = [row for row in staged["sets"]["finishRules"] if row["ruleId"] in assigned]
+    assigned = {rule for _, rule in assigned_rule_ids(base)}
+    used = [row for row in rows(base, "sets.finishRules") if row["ruleId"] in assigned]
+    staged = dict(base, sets=dict(base["sets"], finishRules=used))
     assert not unused_finish_rules(staged)
-    staged["sets"]["finishRules"].append(next(row for row in base["sets"]["finishRules"] if row["ruleId"] == seed))
-    assert unused_finish_rules(staged) == [seed]
+    used.append(dict(used[0], ruleId="FR-unused-test"))
+    assert unused_finish_rules(staged) == ["FR-unused-test"]
 
 
 def selftest(base: dict) -> int:
