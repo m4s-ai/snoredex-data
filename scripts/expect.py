@@ -11,6 +11,7 @@ nothing: only evidence makes a printing (METHODOLOGY, "The owner's rarity patter
     python scripts/expect.py TWM 187 "Illustration Rare" --date 2024-05-24   # a set not catalogued yet
 """
 import argparse
+import csv
 import json
 import re
 import sys
@@ -45,6 +46,8 @@ RARITY_CLASS = {
                      "ace spec rare", "ace"), "special")}
 FAMILY = {"mirror-holo": "reverse-holo"}
 FINISHES = ("non-holo", "holo", "reverse-holo")  # the pattern's other entries are notes, not printings
+RARITY_CLASSES = frozenset((*RARITY_CLASS.values(), "promo", "unknown"))
+FINISH_RULE_INVENTORY = ROOT / "verification" / "evidence" / "issue-1567-finish-rule-inventory-20261218"
 
 
 def rarity_class(rarity: str) -> str:
@@ -110,13 +113,27 @@ def number_key(number: str | None) -> str:
     return (number or "").split("/")[0].lstrip("0").casefold()
 
 
+def finish_profiles(sets: dict) -> dict:
+    """Resolve assigned rule clauses by local set and rarity; a set-specific profile takes precedence."""
+    rules = {rule["ruleId"]: rule["byRarity"] for rule in sets.get("finishRules", [])}
+    profiles = {}
+    for local_set in sets["localSets"]:
+        assignment = local_set.get("finishRule")
+        if assignment is None:
+            continue
+        for rarity, clause in rules[assignment["ruleId"]].items():
+            profiles[local_set["localSetId"], rarity] = dict(clause, **assignment)
+    profiles.update({(row["localSetId"], row["rarityClass"]): row for row in sets.get("finishProfiles", [])})
+    return profiles
+
+
 def load(root: Path = ROOT) -> dict:
     read = lambda name: json.loads((root / "data" / name).read_text(encoding="utf-8"))  # noqa: E731
     sets, printings = read("sets.json"), read("printings.json")["printings"]
     groups = {row["cardReleaseId"]: row["group"] for row in read("images.json")["artworkGroups"]}
     owner = json.loads((root / "verification" / "owner_adjudications.json").read_text(encoding="utf-8"))
     return {"sets": sets, "printings": [row for row in printings if row["active"]], "groups": groups,
-            "profiles": {(row["localSetId"], row["rarityClass"]): row for row in sets.get("finishProfiles", [])},
+            "profiles": finish_profiles(sets),
             "editionSets": {row["setEditionId"]: row["localSetId"] for row in sets["setEditions"]},
             "languages": {row["localizationId"]: row["displayName"] for row in sets["localizations"]},
             "sourceLanguages": {row["localizationId"]: row["language"] for row in sets["localizations"]},
@@ -417,10 +434,55 @@ def check_owner_decisions(model: dict) -> None:
     assert "reverse-holo" not in english and english[-1].endswith("OAF-20261101-KSS-26-en"), english
 
 
+def inventory_assignments(sets: dict) -> dict:
+    """Build full assignment records from the existing profiles and the approved mapping for selftests."""
+    profiles = {row["profileId"]: row for row in sets["finishProfiles"]}
+    assignments = {}
+    proof = ("basis", "adjudicationId", "providerId", "sourceUrl", "sourceRef", "evidence")
+    with (FINISH_RULE_INVENTORY / "profile-mapping.tsv").open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            rule_id = row["ruleOrExceptionId"]
+            if not rule_id.startswith("FR-"):
+                continue
+            profile = profiles[row["profileId"]]
+            evidence = {key: profile[key] for key in proof}
+            assignment = assignments.setdefault(row["localSetId"], dict(evidence, ruleId=rule_id, itemIdsByRarity={}))
+            assert assignment["ruleId"] == rule_id and all(assignment[key] == evidence[key] for key in proof)
+            assignment["itemIdsByRarity"][profile["rarityClass"]] = profile["itemIds"]
+    return assignments
+
+
+def with_inventory_assignments(sets: dict, keep_profiles: bool = False) -> dict:
+    """Selftest fixture replacing the inventory's shared profiles with their proposed assignments."""
+    assignments = inventory_assignments(sets)
+    return dict(sets, localSets=[dict(row, finishRule=assignments[row["localSetId"]])
+                                if row["localSetId"] in assignments else row for row in sets["localSets"]],
+                finishProfiles=[row for row in sets["finishProfiles"]
+                                if keep_profiles or row["localSetId"] not in assignments])
+
+
+def check_assignment_parity(sets: dict) -> None:
+    """Compare every set and rarity after assigning the shared rules, with exceptions retained."""
+    original = finish_profiles(sets)
+    converted = with_inventory_assignments(sets)
+    resolved = finish_profiles(converted)
+    assert finish_values(original) == finish_values(resolved)
+    assert {rarity for _, rarity in original} == RARITY_CLASSES
+    kept = {row["profileId"] for row in converted["finishProfiles"]}
+    exception = next(row for row in sets["finishProfiles"] if row["profileId"] not in kept)
+    overridden = finish_profiles(dict(converted, finishProfiles=[exception]))
+    assert overridden[exception["localSetId"], exception["rarityClass"]] is exception
+
+
+def finish_values(profiles: dict) -> dict:
+    return {key: (profile["expects"], profile["excludes"]) for key, profile in profiles.items()}
+
+
 def selftest() -> int:
     for call, want in CASES:
         assert call() == want, (call(), want)
     model = load()
+    check_assignment_parity(model["sets"])
     check_catalogue(model)
     check_numbering(model)
     check_owner_decisions(model)

@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from expect import KNOWN_DEVIATIONS, rarity_class, rule_holds
+from expect import KNOWN_DEVIATIONS, finish_profiles, rarity_class, rule_holds
 
 OWNER = Path(__file__).resolve().parents[1] / "verification" / "owner_adjudications.json"
 
@@ -179,8 +179,7 @@ def wanted_points(document: dict, claims: dict, images: dict, sets: dict, rows: 
     items = [item for item in document["items"] if item["active"]]
     model = {"items": items, "byId": {item["itemId"]: item for item in document["items"]}, "rows": rows,
              "claims": claims, "images": images, "sets": sets, "editions": document["setEditions"],
-             "excludes": {(row["localSetId"], row["rarityClass"]): set(row["excludes"])
-                          for row in sets.get("finishProfiles", [])},
+             "excludes": {key: set(row["excludes"]) for key, row in finish_profiles(sets).items()},
              "rarityRules": json.loads(OWNER.read_text(encoding="utf-8")).get("rarityFinishRules", []),
              "languages": {row["localizationId"]: row["displayName"] for row in document["localizations"]},
              # the site's language names, so a unit's row reads like the table's (cs, hu have no localization)

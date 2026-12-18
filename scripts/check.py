@@ -27,7 +27,7 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-from expect import FAMILY, rarity_class, rule_holds
+from expect import FAMILY, RARITY_CLASSES, rarity_class, rule_holds, with_inventory_assignments
 from owner_photo import photographer_problem
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,6 +76,7 @@ COLLECTIONS = {
         "releaseApproximate?": B, "artist?": S}),
     "printings.meta": (None, None, {"dataAsOf": S, "previousFingerprint": OS,
                                     "legacyQuality": D}),
+    "sets.meta": (None, None, {"schemaVersion": enum("1.1.0")}),
     "sets.localizations": ("localizationId", "localizationId", {
         "localizationId": S, "locality": S, "languageId": S, "language": S, "languageTag": S, "script": OS,
         "displayName": S, "displayOrder": I}),
@@ -83,7 +84,7 @@ COLLECTIONS = {
         "languageCode": S, "sourceName": S, "displayName": S, "region": S, "displayOrder": I}),
     "sets.localSets": ("localSetId", "localSetId", {
         "localSetId": S, "locality": S, "localSetCode": OS, "baseSetCode?": S, "localSetName": OS, "productKind": S,
-        "identityState": IDENTITY, "sourceRefs": L}),
+        "identityState": IDENTITY, "sourceRefs": L, "finishRule?": D}),
     "sets.setEditions": ("setEditionId", "setEditionId", {
         "setEditionId": S, "localSetId": S, "localizationId": S, "identityState": IDENTITY, "releaseDate": OS,
         "releaseDatePrecision": PRECISION, "releaseApproximate": B, "releaseEventId": OS}),
@@ -103,9 +104,11 @@ COLLECTIONS = {
         "relationTypeId": S, "label": S, "description": S, "symmetric": B, "mergesAvailability": B,
         "requiresCoverage": B, "status": enum("active", "retired"), "addedAt": S}),
     "sets.finishProfiles": ("profileId", "profileId", {  # a set's finishes per rarity class (expect.py, #1452)
-        "profileId": S, "localSetId": S, "rarityClass": enum("low", "rare", "holo-rare", "special", "promo", "unknown"),
+        "profileId": S, "localSetId": S, "rarityClass": RARITY_CLASSES,
         "expects": L, "excludes": L, "itemIds": L, "basis": enum("owner-adjudication", "source-stated", None),
         "adjudicationId": OS, "providerId": OS, "sourceUrl": OS, "sourceRef": OS, "evidence": OS, "note": S}),
+    "sets.finishRules": ("ruleId", "ruleId", {
+        "ruleId": S, "name": S, "byRarity": D, "basis": enum("owner-approved-inventory"), "sourceRef": S}),
     "sets.setRelations": ("relationId", "relationId", {
         "relationId": S, "fromLocalSetId": S, "toLocalSetId": S, "relationType": S,
         "coverage": enum("full", "partial", None), "cardRange": OS, "note": OS, "differences": L,
@@ -262,7 +265,76 @@ def schema(model: dict) -> tuple[int, list]:
         for record in rows(model, name):
             total += 1
             errors += record_errors(name, record, fields)
-    return total, errors
+    return total, errors + finish_rule_schema(model)
+
+
+ASSIGNMENT_FIELDS = {"ruleId": S, "basis": enum("owner-adjudication", "source-stated", None),
+                     "adjudicationId": OS, "providerId": OS, "sourceUrl": OS, "sourceRef": OS, "evidence": OS,
+                     "itemIdsByRarity": D}
+
+
+def valid_finish_clause(clause: object) -> bool:
+    allowed = FINISHES - {"unknown"}
+    return (isinstance(clause, dict) and clause.keys() == {"expects", "excludes"} and all(
+        isinstance(values, list) and all(not bad_value(value, allowed) for value in values)
+        and len(values) == len(set(values)) for values in clause.values())
+        and set(clause["expects"]).isdisjoint(clause["excludes"]))
+
+
+def rule_definition_errors(rule: dict) -> list:
+    clauses = rule.get("byRarity")
+    if not isinstance(clauses, dict):
+        return []  # the top-level record check reports this
+    if not clauses or clauses.keys() - RARITY_CLASSES or not all(map(valid_finish_clause, clauses.values())):
+        return [f"{rule.get('ruleId')}: invalid rarity clauses"]
+    return []
+
+
+def assignment_errors(row: dict, rules: dict, profiles: dict) -> list:
+    assignment = row.get("finishRule")
+    if not isinstance(assignment, dict):
+        return []  # absent, or already reported by the top-level record check
+    local_id = row["localSetId"]
+    if assignment.keys() != ASSIGNMENT_FIELDS.keys() or any(
+        bad_value(assignment[key], spec) for key, spec in ASSIGNMENT_FIELDS.items()
+    ):
+        return [f"{local_id}: invalid finishRule fields"]
+    clauses = rules.get(assignment["ruleId"])
+    if not isinstance(clauses, dict):
+        return [f"{local_id}: unknown finish rule {assignment['ruleId']}"]
+    return [f"{local_id}: finishRule has no matching verified profile for {rarity}" for rarity, clause in clauses.items()
+            if not assignment_matches(clause, assignment, rarity, profiles.get((local_id, rarity)))]
+
+
+def assignment_matches(clause: dict, assignment: dict, rarity: str, profile: dict | None) -> bool:
+    """Keep the original FP1/FP2 evidence in force until those checks accept standalone assignments."""
+    proof = ("basis", "adjudicationId", "providerId", "sourceUrl", "sourceRef", "evidence")
+    if not profile or not valid_finish_clause(clause):
+        return False
+    return (all(set(clause[key]) == set(profile[key]) for key in ("expects", "excludes"))
+            and all(assignment[key] == profile[key] for key in proof)
+            and assignment["itemIdsByRarity"].get(rarity, []) == profile["itemIds"])
+
+
+def finish_rule_schema(model: dict) -> list:
+    definitions = rows(model, "sets.finishRules")
+    rules = {row["ruleId"]: row.get("byRarity") for row in definitions if isinstance(row.get("ruleId"), str)}
+    profiles = {(row["localSetId"], row["rarityClass"]): row for row in rows(model, "sets.finishProfiles")}
+    return ([error for row in definitions for error in rule_definition_errors(row)]
+            + [error for row in rows(model, "sets.localSets") for error in assignment_errors(row, rules, profiles)])
+
+
+def finish_rule_schema_selftest(base: dict) -> None:
+    staged = dict(base, sets=with_inventory_assignments(base["sets"], keep_profiles=True))
+    assert not schema(staged)[1], schema(staged)[1]
+    local_set = next(row for row in staged["sets"]["localSets"] if row.get("finishRule", {}).get("sourceRef"))
+    local_id = local_set["localSetId"]
+    assignment = local_set["finishRule"]
+    local_set["finishRule"] = dict(assignment, ruleId="FR-missing")
+    assert finish_rule_schema(staged) == [f"{local_id}: unknown finish rule FR-missing"]
+    local_set["finishRule"] = dict(assignment, sourceRef=None)
+    assert all(f"{local_id}: finishRule has no matching verified profile" in error
+               for error in finish_rule_schema(staged)) and finish_rule_schema(staged)
 
 
 # --- mutations for --selftest (copy-on-write, so the loaded base model stays intact) ---
@@ -1438,6 +1510,7 @@ def selftest(base: dict) -> int:
     bom = dict(base, raw=dict(base["raw"], sets=b"\xef\xbb\xbf" + base["raw"]["sets"]))  # load() tolerates it
     assert fired(bom) == {"format: canonical serialization"}, fired(bom)
     decision_scope_selftest()
+    finish_rule_schema_selftest(base)
     print(f"selftest ok: each of {len(RULES)} rules fires on exactly its own mutation")
     return 0
 
