@@ -153,8 +153,8 @@ owner's set identity, `PPS8 JTG`), and per edition the `localityMarker` and the 
 Six further collections describe sets rather than cards. The database carries each as a table
 (2.2.0). The catalogue (1.1.0) carries `setRelationTypes` and `setRelations` as they are and derives
 set fields from two others (`setEditionCodes`, `releaseEvents`, see the catalogue contract above);
-`cardmarketVariantSets` and `localityMarkers` stay out of it. `finishProfiles` is a research guide
-for `scripts/expect.py`, outside both.
+`cardmarketVariantSets` and `localityMarkers` stay out of it. Finish-rule definitions, assignments and
+exception profiles are source data used by `scripts/expect.py` and the wanted list.
 
 - `setEditionCodes` — the set code an edition prints, at most one record per `setEditionId`:
   `printedSetCode` exactly as printed, without the regulation mark (`ma3 T`, `JTG DE`, `s2`, `XY10`
@@ -245,20 +245,10 @@ for `scripts/expect.py`, outside both.
   for its own class. FP1 and FP2 check each assigned clause using the local set's evidence. FR1 requires
   a defined rule and FR2 permits one assignment per set and locality. FR3 reports unused rules as a note.
   The collector catalogue and SQLite contracts keep their current versions.
-- `finishProfiles` — what a local set prints per rarity class where the owner's rarity pattern does not
-  say it (#1452): `profileId` (`FINPROF-` plus four digits), `localSetId`, `rarityClass` (`low`, `rare`,
-  `holo-rare`, `special`, `promo`, `unknown`, as `expect.py` classes a rarity), `expects` (finishes the
-  set's cards of that class show), `itemIds` (the catalogued set cards that show them, no distribution
-  variant), `excludes` with its `basis` (`owner-adjudication` with `adjudicationId`, or
-  `source-stated` with `providerId`, `sourceUrl`, `sourceRef` and `evidence`; null without exclusions),
-  and `note`. `expects` adds to the pattern and is a guide,
-  not evidence: rule FP1 holds every expected finish to a cited set card of that set and class.
-  `excludes` is an absence statement: under `owner-adjudication`, `adjudicationId` must name a set-wide
-  owner finish decision
-  (`number` null) on this set's code that rejects every excluded finish, and each language the set's
-  editions are in needs such a decision of its own (FP2, rule 4); a card's decision, or one for another locality sharing the code,
-  does not reach the set. Under `source-stated`, a tier 1-2 source states the set rule outright and
-  `sourceRef` names its retained capture under `verification/evidence/` (owner decision, 2026-12-13).
+- `finishProfiles` — set-specific exceptions with `profileId` (`FINPROF-` plus four digits),
+  `localSetId`, `rarityClass`, `expects`, `excludes`, `itemIds`, the same exclusion evidence fields
+  as the assignment, and `note`. Both formats use the classes `low`, `rare`, `holo-rare`, `special`,
+  `promo` and `unknown` from `expect.py`.
 - A rule for a whole rarity class lives in `verification/owner_adjudications.json`
   `rarityFinishRules`, not in a profile: `rarityClass`, `availableFinishes`, `rejectedFinishes` and the
   owner's ruling, optionally narrowed by `regions` (`west`, `asia`, `cn`), `before` (covers only cards
@@ -339,6 +329,11 @@ mapping and pattern statuses `not-applicable`. Its finish statuses are those its
 and every other finish is `pending`. Read the [status fields](#the-status-vocabularies) and
 [finish rules](METHODOLOGY.md#finishes-foil-patterns-and-stamps) before editing either.
 
+- Assign an approved rule to the exact local set. Cite verified set cards of the matching rarity
+  class for each expectation. Cite a set-wide owner decision for each edition language, or a
+  tier 1-2 source with a retained statement of the set rule, for each exclusion. Keep one assignment
+  per local set and record a profile only for a set-specific exception. Get owner approval for
+  a new rule ID, name and definition before editing the catalogue of rules.
 - Read a V-token alongside its own `variantName`. In xsv2a, V1/V2 mean Poké Ball/Master Ball.
   In xm2a they mean Colorless Energy star/Poké Ball. In PPS8 they mean Non-Holo/Holo.
   The xJTG variants distinguish stamps.

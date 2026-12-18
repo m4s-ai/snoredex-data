@@ -81,9 +81,7 @@ def era(place: str, date: str | None) -> str | None:
 
 
 def expected(locality: str, date: str | None, kind: str, profile: dict | None = None) -> list[str]:
-    """The pattern's finishes; a special rarity has one holo version and a promo needs its own source. A set's
-    finish profile (data/sets.json) adds the finishes its catalogued cards show and removes only what an
-    owner adjudication excludes."""
+    """Apply the pattern and the assigned clause or set-specific exception, using its recorded proof."""
     found = pattern(locality, date, kind)
     if not profile:
         return found
@@ -343,7 +341,7 @@ def deviations(model: dict) -> set[str]:
     return found
 
 
-# The baseline's known deviations, each with its open question; a new one fails the gate until a set profile,
+# The baseline's known deviations, each with its open question; a new one fails the gate until a set rule,
 # an owner decision or a data correction explains it, and an explained one must leave this list (#1452).
 KNOWN_DEVIATIONS: set[str] = set()  # AS5D 118 left on 2026-12-13: a deck card without rarity symbol, not RR
 PROFILE = {"expects": ["holo"], "excludes": ["non-holo"], "adjudicationId": "OAF-test"}
@@ -367,7 +365,7 @@ CASES = (  # (call, expected) pairs for the pure rules
 
 def check_paths(model: dict) -> None:
     """A distribution variant is not the set card (CL 33 prerelease holo); a promo shares its artwork with a
-    set card no relation reaches (BKT 118 and XY-P); a set profile expects what its cards show (30C)."""
+    set card no relation reaches (BKT 118 and XY-P). A set rule expects what its cards show (30C)."""
     english = next(r for r in targets(model, "CL", "33", "Rare") if r["language"] == "English")
     assert "holo" not in english["has"] and any(v.startswith("holo (") for v in english["variants"]), english
     assert {r["set"] for r in same_artwork(model, "BKT", "118", "WEST")} == {"XY-P"}
