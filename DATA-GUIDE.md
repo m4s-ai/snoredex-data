@@ -242,8 +242,9 @@ for `scripts/expect.py`, outside both.
   `evidence`. An assignment that only adds expectations uses a null exclusion basis and null exclusion
   evidence fields. `itemIdsByRarity` holds the supporting catalogue item IDs for each rarity class.
   Expectations and the wanted list share the assignment lookup. A set-specific profile takes precedence
-  for its own class. Until the assignment checks land, each assigned clause must match an existing
-  profile and its evidence. The collector catalogue and SQLite contracts keep their current versions.
+  for its own class. FP1 and FP2 check each assigned clause using the local set's evidence. FR1 requires
+  a defined rule and FR2 permits one assignment per set and locality. FR3 reports unused rules as a note.
+  The collector catalogue and SQLite contracts keep their current versions.
 - `finishProfiles` — what a local set prints per rarity class where the owner's rarity pattern does not
   say it (#1452): `profileId` (`FINPROF-` plus four digits), `localSetId`, `rarityClass` (`low`, `rare`,
   `holo-rare`, `special`, `promo`, `unknown`, as `expect.py` classes a rarity), `expects` (finishes the
