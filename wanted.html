@@ -59,8 +59,8 @@ td.more { display: none; }
       Cloudflare checks. Find titles with <code>list=search</code> or <code>allpages</code>; never guess them.
       Search retained evidence, specimens and closed issues before asking anything.</li>
       <li><strong>Grade what the source says.</strong> A stated rule (“all cards are Mirror Holofoil”, a card list
-      naming only Standard Set and Standard Set Foil) supports a source-stated profile or a closure. A rule you
-      derive is only a proposal. Sources never mention what does not exist: absence is the owner's ruling.</li>
+      naming only Standard Set and Standard Set Foil) can support an assignment when a tier 1–2 source states
+      the set rule outright and a retained capture holds it. An inferred rule needs the owner's ruling.</li>
       <li><strong>Test a general rule against the catalogue before proposing it.</strong> Count the points it closes
       and the printings that contradict it (Asian R is holo, Western Rares are holo from Scarlet &amp; Violet,
       30th Celebration prints holo commons). Narrow it by <code>regions</code>, <code>before</code>, <code>from</code> and
@@ -68,7 +68,11 @@ td.more { display: none; }
       <li><strong>Ask the owner one concrete question.</strong> A short table: card, what the source says, the
       proposed closure, the points it closes, and where the source argues against it. Only the owner's answer
       creates entries in <code>verification/owner_adjudications.json</code>.</li>
-      <li><strong>Record it.</strong> One <code>finishDecisions</code> entry per finish unit with
+      <li><strong>Assign the set rule.</strong> Choose an approved <code>finishRules</code> ID and enter it once in
+      the local set's <code>finishRule</code>. Cite matching cards by rarity for expectations (FP1). Cite the
+      set-wide owner ruling for every edition language or the retained source that states the rule (FP2).
+      Get owner approval for a new definition first. Use a set-specific profile for an exception.</li>
+      <li><strong>Record individual closures.</strong> One <code>finishDecisions</code> entry per finish unit with
       <code>finishUnitId</code>, <code>availableFinishes</code> equal to the unit's and the rest as
       <code>rejectedFinishes</code>; set unit and printings to <code>owner-adjudicated</code> with
       <code>completenessEvidence</code>; drop settled “source lists known finishes only” notes; leave

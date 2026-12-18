@@ -60,10 +60,10 @@ implies a finish.
 ## How absence is handled
 
 No source settles an absence, at any tier. The one exception is a set rule a tier 1-2 source states
-outright for a whole product ("the deck's cards are all Non Holofoil"): a set finish profile may
-exclude that finish with the source and a retained capture (owner decision, 2026-12-13; DATA-GUIDE
-`finishProfiles`). A source that fails to list a printing has a gap;
-official sources confirm only what they name for the matching language and region. Blank cells,
+outright for a whole product ("the deck's cards are all Non Holofoil"). The local set can assign an
+approved rule with the source and its retained capture (FP2, owner decision, 2026-12-13).
+A source that fails to list a printing has a gap.
+Official sources confirm only what they name for the matching language and region. Blank cells,
 dashes, missing columns, empty parameters, zero-result searches, HTTP errors and catalogue omissions
 all stay unknown.
 
@@ -86,6 +86,15 @@ names exactly the finishes the evidence already found: it never introduces one. 
 reject a finish a source positively claims through `rejectedFinishes` (Japanese PCG3 062/084 is holo
 only although TCGdex reports `normal`). A decision names its unit by `finishUnitId` where set code, number and
 language do not tell units apart, as with the unnumbered Fan Club postcards (#1508).
+
+For a rule covering a local set, choose an approved `finishRules` entry and record its ID on
+`localSets[].finishRule`. Cite the matching set cards for each expected finish and rarity class (FP1).
+For exclusions, cite a set-wide owner ruling covering every edition language or a tier 1-2 source
+that states the rule outright and has a retained capture (FP2). The rule definition records
+the owner's approval. Its assignment carries the proof for this set. Propose a new definition to
+the owner before adding it. A set-specific exception overrides the assigned clause for its own
+rarity class under the same evidence checks. [Data fields](DATA-GUIDE.md#language-finish-and-markings)
+
 An owner rule may also cover a whole rarity class (`rarityFinishRules`), in every set or narrowed to a
 region, a release bound and excepted sets: set cards from Double Rare and RR up are holo only, with no
 non-holo, reverse holo or mirror holo print; in Western sets a Common or Uncommon, and a Rare released
@@ -172,15 +181,14 @@ reverse holos in era-specific forms; Asian languages other than Simplified Chine
 mostly in high-class and special sets. It ranks research; it confirms and refutes nothing.
 [`scripts/expect.py`](scripts/expect.py) holds it as a table and applies it to a card: per language
 edition of its set and of the related sets, what the pattern expects, what the catalogue records for
-the same rarity there and what it already holds, so a search starts from a target list. A set's
-finish profile (`finishProfiles`, DATA-GUIDE) adds what its catalogued cards show where the pattern is
-silent (30th Celebration commons are holo); an owner adjudication or a stated, retained set rule
-excludes a finish (AS5D, a deck: all non-holo), and the wanted list stops asking for it. A
+the same rarity there and what it already holds, so a search starts from a target list. An assigned
+finish rule adds what the set's catalogued cards show where the pattern is silent, as with holo
+commons in 30th Celebration. The wanted list drops the finishes that the assignment excludes. A
 distribution variant (prerelease, league, blister) is listed apart, never as the set card. Cards of
 the same artwork in sets no relation reaches (a promo in one locality, a set card in another) follow
 as their own table. `expect.py --baseline`, a regen step for every change, data-only included, runs
 it over the whole catalogue: a catalogued finish that neither
-the pattern nor a profile expects fails the gate until a profile, an owner decision or a correction
+the pattern nor its set rule expects fails the gate until an assignment, an owner decision or a correction
 explains it. Its output stays in the research notes; only evidence adds a printing.
 
 ## Source techniques

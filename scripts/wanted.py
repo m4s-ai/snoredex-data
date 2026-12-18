@@ -30,7 +30,7 @@ KINDS = {
     "edition-code": ("Printed set code unrecorded", "a card image showing the set code"),
     "image": ("No exact image", "a photo or scan of this exact printing"),
     "artist": ("Artist missing", "the credit printed on the card"),
-    "deviation": ("Finish outside pattern and profile", "an owner decision, a set profile or a data correction"),
+    "deviation": ("Finish outside pattern and set rule", "an owner decision, a set rule assignment or a data correction"),
 }
 DATE_GAPS = {"approximate": "only an approximate date", "month": "only the month", "year": "only the year",
              "unknown": "no date"}
@@ -64,7 +64,7 @@ def unit_card(unit: dict, model: dict) -> dict:
 
 
 def excluded(unit: dict, model: dict) -> set:
-    """The finishes a set's finish profile excludes for every printing of the unit (FP2: a stated, retained
+    """The finishes a set rule or exception excludes for every printing of the unit (FP2: a stated, retained
     set rule or a set-wide owner decision) or an owner rarity rule rejects (O1), so none of them is open."""
     items = [i for i in model["items"] if i["finishUnitId"] == unit["finishUnitId"]]
     found = [model["excludes"].get((i["localSetId"], rarity_class(i["rarity"]["display"])), set()) for i in items]
@@ -81,7 +81,7 @@ def ruled(items: list, rules: list) -> set:
 
 def unit_points(model: dict) -> list[dict]:
     """Open finish units: each pending or marketplace-claimed finish of a list the owner has not closed and
-    no set profile excludes, and each unresolved note, which a closed finish list does not settle (a product
+    no set rule or exception excludes, and each unresolved note, which a closed finish list does not settle (a product
     mapping)."""
     found = []
     for unit in model["claims"]["finishUnits"]:
