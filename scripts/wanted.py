@@ -7,9 +7,10 @@ build. The page is published but linked from nowhere (owner decision, 2026-12-12
 from __future__ import annotations
 
 import json
+from collections import defaultdict
 from pathlib import Path
 
-from expect import KNOWN_DEVIATIONS, finish_profiles, rarity_class, rule_holds
+from expect import FAMILY, KNOWN_DEVIATIONS, finish_profiles, rarity_class, rule_holds
 
 OWNER = Path(__file__).resolve().parents[1] / "verification" / "owner_adjudications.json"
 
@@ -31,7 +32,10 @@ KINDS = {
     "image": ("No exact image", "a photo or scan of this exact printing"),
     "artist": ("Artist missing", "the credit printed on the card"),
     "deviation": ("Finish outside pattern and set rule", "an owner decision, a set rule assignment or a data correction"),
+    "set-rule-unassigned": ("Set rule unassigned", "an approved finish-rule assignment with evidence for this local set"),
 }
+UNIT_FINISH_POINTS = {"finish-open", "finish-marketplace", "finish-unresolved"}
+ITEM_FINISH_POINTS = {"finish-unknown", "finish-candidate", "owner-attested"}
 DATE_GAPS = {"approximate": "only an approximate date", "month": "only the month", "year": "only the year",
              "unknown": "no date"}
 
@@ -174,6 +178,70 @@ def deviation_points() -> list[dict]:
             for text in sorted(KNOWN_DEVIATIONS)]
 
 
+def finish_sets(model: dict, points: list[dict]) -> set:
+    """Find the exact local sets behind finish points, including identifiable legacy units without items."""
+    linked = defaultdict(set)
+    for item in model["items"]:
+        linked[item["finishUnitId"]].add(item["localSetId"])
+    by_edition = defaultdict(set)
+    for edition in model["editions"]:
+        if edition["localSetCode"]:
+            key = edition["localSetCode"].casefold(), model["languages"][edition["localizationId"]]
+            by_edition[key].add(edition["localSetId"])
+    found = set()
+    for row in points:
+        kind, _, target = row["id"].partition(":")
+        if kind in ITEM_FINISH_POINTS:
+            found.add(model["byId"][target]["localSetId"])
+        elif kind in UNIT_FINISH_POINTS:
+            unit = target.partition(":")[0]
+            choices = by_edition[row["set"].casefold(), row["language"]]
+            found.update(linked[unit] or (choices if len(choices) == 1 else ()))
+    return found
+
+
+def observed_finishes(items: list) -> dict:
+    observed = defaultdict(lambda: defaultdict(set))
+    for item in items:
+        if item["itemKind"] == "verified-printing" and not item["distribution"] and item["finish"] not in (None, "unknown"):
+            observed[item["localSetId"]][rarity_class(item["rarity"]["display"] or "")].add(item["finish"])
+    return observed
+
+
+def rule_fits(rule: dict, observed: dict) -> bool:
+    """A proposal needs a covered, observed class and must fit every observed class it covers."""
+    classes = rule["byRarity"].keys() & observed.keys()
+    return bool(classes) and all(
+        not observed[rarity].intersection(rule["byRarity"][rarity]["excludes"])
+        and set(rule["byRarity"][rarity]["expects"]) <= {FAMILY.get(finish, finish) for finish in observed[rarity]}
+        for rarity in classes)
+
+
+def set_rule_point(local: dict, languages: set, observed: dict, rules: list) -> dict:
+    candidates = [f"{rule['ruleId']} {rule['name']}" for rule in rules if rule_fits(rule, observed)]
+    missing = ("Compatible with observed classes · " + ", ".join(candidates)
+               if candidates else "No rule fits the available finish evidence")
+    card = {"card": local["localSetName"] or "", "set": local["localSetCode"] or "", "number": "",
+            "language": ", ".join(sorted(languages)), "finish": "", "link": ""}
+    return point("set-rule-unassigned", local["localSetId"], card, missing)
+
+
+def unassigned_rule_points(model: dict, points: list[dict]) -> list[dict]:
+    sets = model["sets"]
+    open_sets = finish_sets(model, points)
+    observed = observed_finishes(model["items"])
+    names = defaultdict(set)
+    for edition in model["editions"]:
+        names[edition["localSetId"]].add(model["languages"][edition["localizationId"]])
+    found = []
+    for local in sets["localSets"]:
+        key = local["localSetId"]
+        if key not in open_sets or local.get("finishRule"):
+            continue
+        found.append(set_rule_point(local, names[key], observed[key], sets.get("finishRules", [])))
+    return found
+
+
 def wanted_points(document: dict, claims: dict, images: dict, sets: dict, rows: list) -> list[dict]:
     """Every open point, sorted by kind, set, number and language; ids are unique and stable."""
     items = [item for item in document["items"] if item["active"]]
@@ -187,6 +255,7 @@ def wanted_points(document: dict, claims: dict, images: dict, sets: dict, rows: 
                                **{row["languageTag"]: row["displayName"] for row in document["localizations"]}}}
     found = [*unit_points(model), *item_points(model), *row_points(model), *claim_points(model),
              *edition_points(model), *deviation_points()]
+    found.extend(unassigned_rule_points(model, found))
     ids = [row["id"] for row in found]
     assert len(ids) == len(set(ids)), "wanted list: a point id repeats"
     return sorted(found, key=lambda row: (row["kind"], row["set"], row["number"], row["language"], row["id"]))

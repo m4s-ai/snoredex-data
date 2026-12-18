@@ -1066,8 +1066,23 @@ def check_wanted_list(browser, origin):
           and page.locator("#w-count").inner_text().startswith("Showing 0 of"))
     page.fill("#w-q", "")
     page.locator("#w-kinds input").first.check()
+    check_unassigned_rule_filter(page, points)
     check_wanted_phone(page, len(points))
     page.close()
+
+
+def check_unassigned_rule_filter(page, points):
+    kind = "Set rule unassigned"
+    coverage = [row for row in points if row["kind"] == kind]
+    page.click("#w-none")
+    page.locator(f'#w-kinds input[value="{kind}"]').check()
+    rows = page.locator("#w-rows tr")
+    candidates = [row for row in coverage if row["missing"].startswith("Compatible with observed classes")]
+    check("wanted list filters to unassigned sets and shows candidate rules",
+          rows.count() == len(coverage) > 0 and bool(candidates)
+          and all(label == kind for label in rows.locator("td.kind").all_inner_texts())
+          and candidates[0]["missing"] in rows.locator("td.missing").all_inner_texts())
+    page.click("#w-all")
 
 
 def check_wanted_phone(page, total):
