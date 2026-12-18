@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-12-16",
-    "catalogueFingerprint": "sha256:afb3877dbb2abb15b65bcc4d9398bd090c0b567766c231b0e98e1055abe0e941",
+    "catalogueFingerprint": "sha256:37462cbe80c05b579b40663f6965f1385ab174b797a6c5a4ab80a91610200dc6",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://www.snoredex.app/",
     "scope": {
@@ -6623,7 +6623,7 @@
       "sourceRefs": [
         "SET-SRC-CC-WEST-MEP"
       ],
-      "baseSetCode": null,
+      "baseSetCode": "MEP",
       "cardmarketSetCodes": [],
       "cardmarketVariantPrefix": null,
       "variantOfLocalSetId": null,
@@ -17054,17 +17054,17 @@
       "localSetName": "Play! Pokémon Prize Pack Series Eight",
       "identityState": "identified",
       "releaseDate": "2026-01-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
       "releaseEventId": "EVENT:WEST:PPS8%20JTG:Portuguese:launch-2026-01-01",
       "printedSetCode": "JTG PT",
       "localityMarker": "PT",
       "availability": "established",
       "releaseSource": {
-        "providerId": "ligapokemon",
-        "sourceUrl": "https://www.ligapokemon.com.br/?view=cards/search&tipo=expansao&ed=PPPS8",
+        "providerId": "owner-attestation",
+        "sourceUrl": null,
         "sourceRef": null,
-        "checkedAt": null
+        "checkedAt": "2026-12-18"
       },
       "sortKey": "2026-01-01|WEST|pps000000000008 jtg|EDITION:WEST:Portuguese:PPS8 JTG"
     },
@@ -17076,17 +17076,17 @@
       "localSetName": "Play! Pokémon Prize Pack Series Eight",
       "identityState": "identified",
       "releaseDate": "2026-01-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
       "releaseEventId": "EVENT:WEST:PPS8%20JTG:Spanish:launch-2026-01-01",
       "printedSetCode": "JTG ES",
       "localityMarker": "ES",
       "availability": "established",
       "releaseSource": {
-        "providerId": "bulbapedia",
-        "sourceUrl": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Eight_(TCG)",
+        "providerId": "owner-attestation",
+        "sourceUrl": null,
         "sourceRef": null,
-        "checkedAt": "2026-11-16"
+        "checkedAt": "2026-12-18"
       },
       "sortKey": "2026-01-01|WEST|pps000000000008 jtg|EDITION:WEST:Spanish:PPS8 JTG"
     },
@@ -18638,8 +18638,8 @@
       "releaseDatePrecision": null,
       "releaseApproximate": false,
       "releaseEventId": null,
-      "printedSetCode": null,
-      "localityMarker": null,
+      "printedSetCode": "MEP EN",
+      "localityMarker": "EN",
       "availability": "established",
       "releaseSource": null,
       "sortKey": "9999|WEST|mep|EDITION:WEST:English:MEP"
@@ -18655,8 +18655,8 @@
       "releaseDatePrecision": null,
       "releaseApproximate": false,
       "releaseEventId": null,
-      "printedSetCode": null,
-      "localityMarker": null,
+      "printedSetCode": "MEP FR",
+      "localityMarker": "FR",
       "availability": "established",
       "releaseSource": null,
       "sortKey": "9999|WEST|mep|EDITION:WEST:French:MEP"
@@ -18672,8 +18672,8 @@
       "releaseDatePrecision": null,
       "releaseApproximate": false,
       "releaseEventId": null,
-      "printedSetCode": null,
-      "localityMarker": null,
+      "printedSetCode": "MEP DE",
+      "localityMarker": "DE",
       "availability": "established",
       "releaseSource": null,
       "sortKey": "9999|WEST|mep|EDITION:WEST:German:MEP"
@@ -18689,8 +18689,8 @@
       "releaseDatePrecision": null,
       "releaseApproximate": false,
       "releaseEventId": null,
-      "printedSetCode": null,
-      "localityMarker": null,
+      "printedSetCode": "MEP IT",
+      "localityMarker": "IT",
       "availability": "established",
       "releaseSource": null,
       "sortKey": "9999|WEST|mep|EDITION:WEST:Italian:MEP"
@@ -18706,8 +18706,8 @@
       "releaseDatePrecision": null,
       "releaseApproximate": false,
       "releaseEventId": null,
-      "printedSetCode": null,
-      "localityMarker": null,
+      "printedSetCode": "MEP PT",
+      "localityMarker": "PT",
       "availability": "established",
       "releaseSource": null,
       "sortKey": "9999|WEST|mep|EDITION:WEST:Portuguese:MEP"
@@ -18723,8 +18723,8 @@
       "releaseDatePrecision": null,
       "releaseApproximate": false,
       "releaseEventId": null,
-      "printedSetCode": null,
-      "localityMarker": null,
+      "printedSetCode": "MEP ES",
+      "localityMarker": "ES",
       "availability": "established",
       "releaseSource": null,
       "sortKey": "9999|WEST|mep|EDITION:WEST:Spanish:MEP"
@@ -98637,8 +98637,8 @@
         ]
       },
       "releaseDate": "2026-01-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
       "releaseSortKey": "2026-01-01|LOCALIZATION:WEST:es-ES|pps000000000008 jtg|jtg 000000000117|claim:CLAIM:finish:PRINTING:5fed8f5d9bbb911ddaec2500",
       "imageAssetId": "asset-271515aa-b1d4-551e-9936-e9d9fb17386a",
       "imageScope": "legacy-product",
@@ -98718,8 +98718,8 @@
         ]
       },
       "releaseDate": "2026-01-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
       "releaseSortKey": "2026-01-01|LOCALIZATION:WEST:es-ES|pps000000000008 jtg|jtg 000000000117|claim:CLAIM:finish:PRINTING:7de696c06d74d669430bcd69",
       "imageAssetId": "asset-2865d672-335f-5937-92f6-980c36361541",
       "imageScope": "legacy-product",
@@ -99125,8 +99125,8 @@
         ]
       },
       "releaseDate": "2026-01-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
       "releaseSortKey": "2026-01-01|LOCALIZATION:WEST:pt|pps000000000008 jtg|jtg 000000000117|claim:CLAIM:finish:PRINTING:1ab6f344ac3c5595fd338d46",
       "imageAssetId": "asset-271515aa-b1d4-551e-9936-e9d9fb17386a",
       "imageScope": "legacy-product",
@@ -99212,8 +99212,8 @@
         ]
       },
       "releaseDate": "2026-01-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
       "releaseSortKey": "2026-01-01|LOCALIZATION:WEST:pt|pps000000000008 jtg|jtg 000000000117|claim:CLAIM:finish:PRINTING:5aca272347b6acc2976aa776",
       "imageAssetId": "asset-820aa7eb-9b83-58b1-9cfe-9c0423aff570",
       "imageScope": "exact-printing",
