@@ -160,11 +160,12 @@ def claim_points(model: dict) -> list[dict]:
 
 def edition_points(model: dict) -> list[dict]:
     coded = {row["setEditionId"] for row in model["sets"]["setEditionCodes"]}
+    promo_series = {row["localSetId"] for row in model["sets"]["localSets"] if row["productKind"] == "promo-series"}
     found = []
     for edition in model["editions"]:
         card = {"card": "", "set": edition["localSetCode"], "number": "", "finish": "", "link": "",
                 "language": model["languages"][edition["localizationId"]]}
-        if not edition["releaseDate"]:
+        if not edition["releaseDate"] and edition["localSetId"] not in promo_series:
             found.append(point("edition-date", edition["setEditionId"], card, "the release date of this edition"))
         if edition["setEditionId"] not in coded:
             found.append(point("edition-code", edition["setEditionId"], card, "the set code as printed"))

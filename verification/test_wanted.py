@@ -147,12 +147,26 @@ def existing_points(rows: dict) -> dict:
     return {key: row for key, row in rows.items() if not key.startswith("set-rule-unassigned:")}
 
 
+def check_promo_series_dates(docs: dict, base: dict) -> None:
+    docs = copy.deepcopy(docs)
+    sets = docs["sets.json"]
+    promo = next(local for local in sets["localSets"] if local["productKind"] == "promo-series")
+    editions = {edition["setEditionId"] for edition in sets["setEditions"]
+                if edition["localSetId"] == promo["localSetId"] and edition["releaseDate"] is None}
+    assert editions
+    promo["productKind"] = "physical-card-set-or-product"
+    restored = points(docs)
+    assert set(restored) - set(base) == {f"edition-date:{edition}" for edition in editions}
+    assert all(restored[key] == row for key, row in base.items())
+
+
 def main() -> int:
     base_docs = model()
     base = points(base_docs)
     legacy = as_legacy_profiles(base_docs["sets.json"])
     assert existing_points(points({**base_docs, "sets.json": legacy})) == existing_points(base)
     check_unassigned_rules()
+    check_promo_series_dates(base_docs, base)
     for kind, opener in OPENERS.items():
         docs = copy.deepcopy(base_docs)
         point = opener(docs)
