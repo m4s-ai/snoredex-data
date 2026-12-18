@@ -113,18 +113,29 @@ def number_key(number: str | None) -> str:
     return (number or "").split("/")[0].lstrip("0").casefold()
 
 
-def finish_profiles(sets: dict) -> dict:
-    """Resolve assigned rule clauses by local set and rarity; a set-specific profile takes precedence."""
-    rules = {rule["ruleId"]: rule["byRarity"] for rule in sets.get("finishRules", [])}
-    profiles = {}
+def assigned_profiles(sets: dict):
+    """Expand each assigned clause with the local set's proof and its cited cards for the rarity."""
+    rules = {rule["ruleId"]: rule["byRarity"] for rule in sets.get("finishRules", [])
+             if isinstance(rule.get("ruleId"), str) and isinstance(rule.get("byRarity"), dict)}
     for local_set in sets["localSets"]:
         assignment = local_set.get("finishRule")
-        if assignment is None:
+        if not isinstance(assignment, dict):
             continue
-        for rarity, clause in rules[assignment["ruleId"]].items():
-            profiles[local_set["localSetId"], rarity] = dict(clause, **assignment)
-    profiles.update({(row["localSetId"], row["rarityClass"]): row for row in sets.get("finishProfiles", [])})
-    return profiles
+        rule_id = assignment.get("ruleId")
+        clauses = rules.get(rule_id, {}) if isinstance(rule_id, str) else {}
+        local_id = local_set["localSetId"]
+        item_ids = assignment.get("itemIdsByRarity")
+        for rarity, clause in clauses.items():
+            if isinstance(clause, dict):
+                yield {**assignment, **clause, "localSetId": local_id, "rarityClass": rarity,
+                       "profileId": f"{local_id}/{rule_id}/{rarity}",
+                       "itemIds": item_ids.get(rarity, []) if isinstance(item_ids, dict) else []}
+
+
+def finish_profiles(sets: dict) -> dict:
+    """Resolve assigned rule clauses by local set and rarity; a set-specific profile takes precedence."""
+    return {(row["localSetId"], row["rarityClass"]): row
+            for row in (*assigned_profiles(sets), *sets.get("finishProfiles", []))}
 
 
 def load(root: Path = ROOT) -> dict:
@@ -452,13 +463,12 @@ def inventory_assignments(sets: dict) -> dict:
     return assignments
 
 
-def with_inventory_assignments(sets: dict, keep_profiles: bool = False) -> dict:
+def with_inventory_assignments(sets: dict) -> dict:
     """Selftest fixture replacing the inventory's shared profiles with their proposed assignments."""
     assignments = inventory_assignments(sets)
     return dict(sets, localSets=[dict(row, finishRule=assignments[row["localSetId"]])
                                 if row["localSetId"] in assignments else row for row in sets["localSets"]],
-                finishProfiles=[row for row in sets["finishProfiles"]
-                                if keep_profiles or row["localSetId"] not in assignments])
+                finishProfiles=[row for row in sets["finishProfiles"] if row["localSetId"] not in assignments])
 
 
 def check_assignment_parity(sets: dict) -> None:

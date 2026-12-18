@@ -27,7 +27,7 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-from expect import FAMILY, RARITY_CLASSES, rarity_class, rule_holds, with_inventory_assignments
+from expect import FAMILY, RARITY_CLASSES, assigned_profiles, rarity_class, rule_holds, with_inventory_assignments
 from owner_photo import photographer_problem
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -290,7 +290,7 @@ def rule_definition_errors(rule: dict) -> list:
     return []
 
 
-def assignment_errors(row: dict, rules: dict, profiles: dict) -> list:
+def assignment_errors(row: dict) -> list:
     assignment = row.get("finishRule")
     if not isinstance(assignment, dict):
         return []  # absent, or already reported by the top-level record check
@@ -299,42 +299,19 @@ def assignment_errors(row: dict, rules: dict, profiles: dict) -> list:
         bad_value(assignment[key], spec) for key, spec in ASSIGNMENT_FIELDS.items()
     ):
         return [f"{local_id}: invalid finishRule fields"]
-    clauses = rules.get(assignment["ruleId"])
-    if not isinstance(clauses, dict):
-        return [f"{local_id}: unknown finish rule {assignment['ruleId']}"]
-    return [f"{local_id}: finishRule has no matching verified profile for {rarity}" for rarity, clause in clauses.items()
-            if not assignment_matches(clause, assignment, rarity, profiles.get((local_id, rarity)))]
+    return [f"{local_id}: invalid finishRule item IDs for {rarity}"
+            for rarity, values in assignment["itemIdsByRarity"].items()
+            if rarity not in RARITY_CLASSES or not valid_item_ids(values)]
 
 
-def assignment_matches(clause: dict, assignment: dict, rarity: str, profile: dict | None) -> bool:
-    """Keep the original FP1/FP2 evidence in force until those checks accept standalone assignments."""
-    proof = ("basis", "adjudicationId", "providerId", "sourceUrl", "sourceRef", "evidence")
-    if not profile or not valid_finish_clause(clause):
-        return False
-    return (all(set(clause[key]) == set(profile[key]) for key in ("expects", "excludes"))
-            and all(assignment[key] == profile[key] for key in proof)
-            and assignment["itemIdsByRarity"].get(rarity, []) == profile["itemIds"])
+def valid_item_ids(values: object) -> bool:
+    return isinstance(values, list) and all(isinstance(value, str) for value in values)
 
 
 def finish_rule_schema(model: dict) -> list:
     definitions = rows(model, "sets.finishRules")
-    rules = {row["ruleId"]: row.get("byRarity") for row in definitions if isinstance(row.get("ruleId"), str)}
-    profiles = {(row["localSetId"], row["rarityClass"]): row for row in rows(model, "sets.finishProfiles")}
     return ([error for row in definitions for error in rule_definition_errors(row)]
-            + [error for row in rows(model, "sets.localSets") for error in assignment_errors(row, rules, profiles)])
-
-
-def finish_rule_schema_selftest(base: dict) -> None:
-    staged = dict(base, sets=with_inventory_assignments(base["sets"], keep_profiles=True))
-    assert not schema(staged)[1], schema(staged)[1]
-    local_set = next(row for row in staged["sets"]["localSets"] if row.get("finishRule", {}).get("sourceRef"))
-    local_id = local_set["localSetId"]
-    assignment = local_set["finishRule"]
-    local_set["finishRule"] = dict(assignment, ruleId="FR-missing")
-    assert finish_rule_schema(staged) == [f"{local_id}: unknown finish rule FR-missing"]
-    local_set["finishRule"] = dict(assignment, sourceRef=None)
-    assert all(f"{local_id}: finishRule has no matching verified profile" in error
-               for error in finish_rule_schema(staged)) and finish_rule_schema(staged)
+            + [error for row in rows(model, "sets.localSets") for error in assignment_errors(row)])
 
 
 # --- mutations for --selftest (copy-on-write, so the loaded base model stays intact) ---
@@ -574,20 +551,29 @@ def profile_item_error(profile: dict, item: dict | None, edition_sets: dict) -> 
             or rarity_class(item["rarity"]["display"] or "") != profile["rarityClass"])
 
 
+def finish_evidence(model: dict) -> list:
+    """Check assignments and exception profiles separately, including clauses shadowed by an exception."""
+    assigned = [profile for profile in assigned_profiles(model["sets"])
+                if valid_finish_clause({key: profile.get(key) for key in ("expects", "excludes")})
+                and valid_item_ids(profile["itemIds"])]
+    return [*rows(model, PROF), *assigned]
+
+
 def profile_support(model: dict) -> tuple[int, list]:
-    """FP1: a profile's expected finishes are shown by the set cards it cites, of its set and rarity class."""
+    """FP1: expected finishes are shown by the cited cards of the local set and rarity class."""
     items = {row["itemId"]: row for row in rows(model, P)}
     edition_sets = {row["setEditionId"]: row["localSetId"] for row in rows(model, ED)}
     errors, seen = [], set()
-    for profile in rows(model, PROF):
+    evidence = finish_evidence(model)
+    for profile in evidence:
         cited = [items.get(item_id) for item_id in profile["itemIds"]]
         shown = {FAMILY.get(item["finish"], item["finish"]) for item in cited if item}
         bad = [i for i, item in zip(profile["itemIds"], cited) if profile_item_error(profile, item, edition_sets)]
-        key = (profile["localSetId"], profile["rarityClass"])
+        key = (profile["localSetId"], profile["rarityClass"], "ruleId" in profile)
         if bad or not set(profile["expects"]) <= shown & PROFILE_FINISHES or key in seen:
             errors.append(f"{profile['profileId']}: unsupported {sorted(set(profile['expects']) - shown)} {bad}")
         seen.add(key)
-    return len(rows(model, PROF)), errors
+    return len(evidence), errors
 
 
 def set_decision_covers(profile: dict, decision: dict | None, sets: dict, setwide: dict | None = None) -> bool:
@@ -606,9 +592,9 @@ def set_decision_covers(profile: dict, decision: dict | None, sets: dict, setwid
 def source_covers(profile: dict, tiers: dict, files: dict) -> bool:
     """A set rule a tier 1-2 source states in so many words ("all Non Holofoil"), with its URL, a retained
     capture under verification/evidence/ and the statement (owner decision, 2026-12-13)."""
-    return profile["basis"] == "source-stated" and tiers.get(profile["providerId"]) in (1, 2) and str(
-        profile["sourceUrl"]).startswith("http") and profile["sourceRef"] in files and len(
-        profile["evidence"] or "") >= 20
+    return profile.get("basis") == "source-stated" and tiers.get(profile.get("providerId")) in (1, 2) and str(
+        profile.get("sourceUrl")).startswith("http") and profile.get("sourceRef") in files and len(
+        profile.get("evidence") or "") >= 20
 
 
 def decision_scope_selftest() -> None:
@@ -635,7 +621,7 @@ def decision_scope_selftest() -> None:
 
 
 def profile_exclusions(model: dict) -> tuple[int, list]:
-    """FP2: a profile excludes a finish only with a set-wide owner finish decision that rejects it (rule 4, E13),
+    """FP2: exclude a finish only with a set-wide owner finish decision that rejects it (rule 4, E13),
     any other owner record, a card decision included, does not reach the set; or with a set rule a tier 1-2
     source states and a retained capture holds (owner decision, 2026-12-13)."""
     decided = {row["adjudicationId"]: row for row in model["owner"]["finishDecisions"]}
@@ -647,11 +633,49 @@ def profile_exclusions(model: dict) -> tuple[int, list]:
     sets = {row["localSetId"]: (row["localSetCode"], spoken.get(row["localSetId"], set())) for row in rows(model, LS)}
     setwide = {(row["setCode"].casefold(), row["language"]): row for row in model["owner"]["finishDecisions"]
                if row["number"] is None}
-    return failing(rows(model, PROF), lambda p: p["excludes"] and (
-        not (p["basis"] == "owner-adjudication" and set_decision_covers(p, decided.get(p["adjudicationId"]), sets,
-                                                                        setwide)
+    return failing(finish_evidence(model), lambda p: p["excludes"] and (
+        not (p.get("basis") == "owner-adjudication" and set_decision_covers(
+            p, decided.get(p.get("adjudicationId")), sets, setwide)
              or source_covers(p, tiers, model["evidence_files"]))
         or set(p["excludes"]) & set(p["expects"])), lambda p: p["profileId"])
+
+
+def assigned_rule_ids(model: dict):
+    for row in rows(model, LS):
+        assignment = row.get("finishRule")
+        if isinstance(assignment, dict) and isinstance(assignment.get("ruleId"), str):
+            yield row, assignment["ruleId"]
+
+
+def known_finish_rules(model: dict) -> tuple[int, list]:
+    return missing(((row["localSetId"], rule) for row, rule in assigned_rule_ids(model)), ids(model, "sets.finishRules"))
+
+
+def unique_finish_assignments(model: dict) -> tuple[int, list]:
+    keys = [(row["locality"], (row["localSetCode"] or row["localSetId"]).casefold())
+            for row, _ in assigned_rule_ids(model)]
+    return len(keys), [f"{locality}/{code}: multiple finish-rule assignments" for (locality, code), n in Counter(keys).items()
+                       if n > 1]
+
+
+def unused_finish_rules(model: dict) -> list:
+    return sorted(ids(model, "sets.finishRules") - {rule for _, rule in assigned_rule_ids(model)})
+
+
+def unregistered_finish_rule(model: dict) -> None:
+    local = edit(model, LS, lambda row: row["localSetId"] == "LOCALSET:WEST:B2")
+    local["finishRule"] = dict.fromkeys(ASSIGNMENT_FIELDS)
+    local["finishRule"].update(ruleId="FR-missing", itemIdsByRarity={})
+
+
+def duplicate_finish_assignment(model: dict) -> None:
+    staged = with_inventory_assignments(model["sets"])
+    sample = next(row for row in staged["localSets"] if row["localSetId"] == "LOCALSET:WEST:B2")
+    local = edit(model, LS, lambda row: row["localSetId"] == sample["localSetId"])
+    local["finishRule"] = sample["finishRule"]
+    duplicate = dict(local, localSetId="LOCALSET:~finish-rule-test")
+    duplicate.pop("baseSetCode", None)
+    model["sets"]["localSets"].append(duplicate)
 
 
 def owner_links(model: dict) -> tuple[int, list]:
@@ -1468,12 +1492,15 @@ DOMAIN = {
     "PC5: a base code carries no marker and no regulation mark": (base_codes, marked_base),
     "PC6: a base code is carried by a printed set code of the set": (carried_bases, lambda m: edit(
         m, LS, lambda s: s["localSetId"] in plain_sets(m) and "baseSetCode" not in s).update(baseSetCode="ZZ")),
-    "FP1: a finish profile's expected finishes are shown by its cited set cards of that set and rarity class": (
+    "FP1: expected finishes are shown by the cited cards of the local set and rarity class": (
         profile_support, lambda m: edit(m, PROF, lambda p: not p["excludes"]).update(expects=["holo", "reverse-holo"])),
-    "FP2: a finish profile excludes a finish only with a set-wide owner decision or a stated, retained set rule": (
+    "FP2: exclude a finish only with a set-wide owner decision or a stated, retained set rule": (
         profile_exclusions, lambda m: edit(m, PROF, lambda p: not p["excludes"]).update(  # a card decision does
             excludes=["non-holo"], basis="owner-adjudication",  # not reach a set
             adjudicationId=m["owner"]["finishDecisions"][0]["adjudicationId"])),
+    "FR1: each finish-rule assignment names a known rule": (known_finish_rules, unregistered_finish_rule),
+    "FR2: a set has at most one finish-rule assignment per locality": (
+        unique_finish_assignments, duplicate_finish_assignment),
 }
 
 
@@ -1498,6 +1525,41 @@ def fired(model: dict) -> set:
     return {name for name, (_, errors) in run(model).items() if errors}
 
 
+def canonical_raw(model: dict) -> dict:
+    return {file: dump(model[file]).encode("utf-8") for file in FILES}
+
+
+def standalone_assignment_selftest(base: dict) -> None:
+    staged = dict(base, sets=with_inventory_assignments(base["sets"]))
+    staged["raw"] = canonical_raw(staged)
+    assert not fired(staged), fired(staged)
+    fp1 = dict(staged)
+    row = edit(fp1, LS, lambda local: any(local.get("finishRule", {}).get("itemIdsByRarity", {}).values()))
+    row["finishRule"]["itemIdsByRarity"] = {}
+    fp1["raw"] = canonical_raw(fp1)
+    assert {name.split(":")[0] for name in fired(fp1)} == {"FP1"}
+    fp2 = dict(staged)
+    row = edit(fp2, LS, lambda local: local.get("finishRule", {}).get("sourceRef"))
+    row["finishRule"]["sourceRef"] = None
+    fp2["raw"] = canonical_raw(fp2)
+    assert {name.split(":")[0] for name in fired(fp2)} == {"FP2"}
+    card_only = dict(staged)
+    row = edit(card_only, LS, lambda local: local.get("finishRule", {}).get("basis") == "owner-adjudication")
+    row["finishRule"]["adjudicationId"] = base["owner"]["finishDecisions"][0]["adjudicationId"]
+    card_only["raw"] = canonical_raw(card_only)
+    assert {name.split(":")[0] for name in fired(card_only)} == {"FP2"}
+
+
+def unused_finish_rules_selftest(base: dict) -> None:
+    staged = dict(base, sets=with_inventory_assignments(base["sets"]))
+    seed = unused_finish_rules(staged)[0]
+    assigned = {rule for _, rule in assigned_rule_ids(staged)}
+    staged["sets"]["finishRules"] = [row for row in staged["sets"]["finishRules"] if row["ruleId"] in assigned]
+    assert not unused_finish_rules(staged)
+    staged["sets"]["finishRules"].append(next(row for row in base["sets"]["finishRules"] if row["ruleId"] == seed))
+    assert unused_finish_rules(staged) == [seed]
+
+
 def selftest(base: dict) -> int:
     assert not fired(base), fired(base)
     for name, (_, mutate) in RULES.items():
@@ -1510,7 +1572,8 @@ def selftest(base: dict) -> int:
     bom = dict(base, raw=dict(base["raw"], sets=b"\xef\xbb\xbf" + base["raw"]["sets"]))  # load() tolerates it
     assert fired(bom) == {"format: canonical serialization"}, fired(bom)
     decision_scope_selftest()
-    finish_rule_schema_selftest(base)
+    standalone_assignment_selftest(base)
+    unused_finish_rules_selftest(base)
     print(f"selftest ok: each of {len(RULES)} rules fires on exactly its own mutation")
     return 0
 
@@ -1613,6 +1676,9 @@ def main() -> int:
         print(f"{'FAIL' if errors else 'ok  '} {name}: {count} checked"
               + (f", {len(errors)} failing: {errors[:5]}" if errors else ""))
     failed = sum(bool(errors) for _, errors in results.values())
+    unused = unused_finish_rules(model)
+    if unused:
+        print(f"note FR3: finish rules with no set assignment: {', '.join(unused)}")
     print(f"check: {len(results) - failed} of {len(results)} rules hold")
     return 1 if check_photos(args.photos, model) or failed else 0
 
