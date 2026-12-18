@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build  # noqa: E402
 from expect import as_legacy_profiles  # noqa: E402
-from wanted import KINDS, wanted_points  # noqa: E402
+from wanted import KINDS, unassigned_rule_points, wanted_points  # noqa: E402
 import publish  # noqa: E402
 
 
@@ -119,11 +119,40 @@ OPENERS = {
 }
 
 
+def check_unassigned_rules() -> None:
+    west, japan, korea = "LOCALSET:WEST:X", "LOCALSET:JP:X", "LOCALSET:KR:X"
+    local_sets = [{"localSetId": key, "localSetCode": "X", "localSetName": key} for key in (west, japan, korea)]
+    local_sets[1]["finishRule"] = {"ruleId": "FR-fit"}
+    rule = {"ruleId": "FR-fit", "name": "Low non-holo",
+            "byRarity": {"low": {"expects": ["non-holo"], "excludes": ["holo"]}}}
+    bad = {"ruleId": "FR-contradiction", "name": "Low holo",
+           "byRarity": {"low": {"expects": ["holo"], "excludes": ["non-holo"]}}}
+    item = {"itemId": "item-zero", "itemKind": "verified-printing", "localSetId": west,
+            "finishUnitId": "F1", "rarity": {"display": "Common"}, "finish": "non-holo", "distribution": None}
+    items = [item, dict(item, itemId="item-stamp", finish="holo", distribution={"name": "test distribution"}),
+             dict(item, itemId="item-jp", finishUnitId="F2", localSetId=japan)]
+    model = {"sets": {"localSets": local_sets, "finishRules": [rule, bad]}, "items": items,
+             "byId": {row["itemId"]: row for row in items}, "languages": {"ko": "Korean"},
+             "editions": [{"localSetId": korea, "localSetCode": "X", "localizationId": "ko"}]}
+    open_points = [{"id": point, "set": "X", "language": language} for point, language in (
+        ("finish-open:F1:mirror-holo", "English"), ("finish-open:F1:reverse-holo", "English"),
+        ("finish-open:F2:reverse-holo", "Japanese"), ("finish-open:F3:holo", "Korean"))]
+    result = {row["id"]: row for row in unassigned_rule_points(model, open_points)}
+    assert set(result) == {f"set-rule-unassigned:{west}", f"set-rule-unassigned:{korea}"}
+    assert result[f"set-rule-unassigned:{west}"]["missing"].endswith("FR-fit Low non-holo")
+    assert result[f"set-rule-unassigned:{korea}"]["missing"] == "No rule fits the available finish evidence"
+
+
+def existing_points(rows: dict) -> dict:
+    return {key: row for key, row in rows.items() if not key.startswith("set-rule-unassigned:")}
+
+
 def main() -> int:
     base_docs = model()
     base = points(base_docs)
     legacy = as_legacy_profiles(base_docs["sets.json"])
-    assert points({**base_docs, "sets.json": legacy}) == base
+    assert existing_points(points({**base_docs, "sets.json": legacy})) == existing_points(base)
+    check_unassigned_rules()
     for kind, opener in OPENERS.items():
         docs = copy.deepcopy(base_docs)
         point = opener(docs)
