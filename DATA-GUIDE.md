@@ -144,6 +144,9 @@ product of one locality, with its source references; never one resting on a clai
 adjudicated `not-printed`, rule LS1), `setEditions` (a local set released in one
 localization, with its release date where known) and `works` (card text, by `cardKey`).
 
+`productKind: "promo-series"` identifies a numbering series for individually distributed promos.
+Its editions have no shared launch date, so the research list asks for dates on undated printings.
+
 `localSetCode` is a legacy value that mixes Cardmarket bookkeeping, the locality marker and the
 printed code; it stays as it is. The set code is recorded on three levels instead: `baseSetCode` on a
 local set (language-independent, without marker or regulation mark: `ma3`, `s2`; for a Prize Pack the
