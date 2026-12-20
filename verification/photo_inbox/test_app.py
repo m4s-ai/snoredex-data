@@ -1355,7 +1355,7 @@ def agent_view(page):
 
 
 def item_agent_view(page):
-    """An agent's printing waits in its own view; a pick only fills the field, saving assigns it (#710)."""
+    """An agent's printing waits in its own view; never prefilled, a tap on a candidate saves it (#710)."""
     base = page.url.split("#")[0]
     job = api(page, "uploads", card_photo(number="9/64")).json()["id"]
     api(page, f"jobs/{job}/item/agent",
@@ -1367,13 +1367,14 @@ def item_agent_view(page):
     assert "Von Claude vorgeschlagen" in card.locator(".item-agent-status").text_content()
     picks = card.locator(".item-agent-picks button")
     assert picks.count() == 2 and card.locator("input[name=item]").input_value() == "", "never prefilled: a saved note assigns nothing"
-    picks.nth(1).click()
-    label = picks.nth(1).text_content()
-    assert card.locator("input[name=item]").input_value() == label
+    assert picks.nth(1).locator("img").count() == 1, "a candidate shows the printing's picture"
+    card.locator("input[name=specimen]").press("Enter")
+    card.locator(".saved:not(:empty)").wait_for()
     listed = page.request.get(base + "jobs").json()["jobs"]
-    assert next(row for row in listed if row["id"] == job).get("itemId") is None, "a pick alone assigns nothing"
-    card.locator("button[type=submit]").click()
+    assert next(row for row in listed if row["id"] == job).get("itemId") is None, "Enter never assigns a candidate"
+    picks.nth(1).click()
     card.locator(".item-agent").wait_for(state="hidden")
+    assert not page.evaluate("document.activeElement.matches('input, textarea')"), "a tap opens no keyboard"
     listed = page.request.get(base + "jobs").json()["jobs"]
     assert next(row for row in listed if row["id"] == job)["itemId"] == ITEMS["assigned"]
     page.select_option("#job-view", "all")

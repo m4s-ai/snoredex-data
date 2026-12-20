@@ -138,6 +138,12 @@ function onTabKey(event) {
   activate(tabName(next), true);
 }
 
+// an iPhone keyboard shrinks the visible viewport, not the layout one: a quarter gone means it is open
+if (window.visualViewport) {
+  visualViewport.addEventListener("resize", () =>
+    document.body.classList.toggle("keyboard", visualViewport.height < innerHeight * .75));
+}
+
 function showCount(id, count) {
   const badge = field(id);
   badge.hidden = !count;
@@ -180,8 +186,9 @@ function jobItem(job) {
   return item;
 }
 
-// an agent's candidate printings (#710): never prefilled, so saving a note cannot assign one unseen;
-// a pick only fills the field and the owner's "Speichern" assigns
+// an agent's candidate printings (#710): never prefilled, so saving a note cannot assign one unseen.
+// Each candidate is a card with its picture; the owner's tap on it saves that printing at once (owner,
+// 2026-12-20): no field focus, so the phone keyboard stays shut, and the next suggested photo comes into view
 function showItemSuggestion(item, job) {
   const box = item.querySelector(".item-agent");
   const suggestion = !job.itemId && !job.filedAs ? job.itemSuggestion : null;
@@ -190,17 +197,25 @@ function showItemSuggestion(item, job) {
   const form = item.querySelector("form");
   const several = suggestion.candidates.length > 1;
   box.querySelector(".item-agent-status").textContent = `Von ${suggestion.by} vorgeschlagen` +
-    (several ? ", der beste zuerst" : "") + `. Gelesen: ${suggestion.reading}. Prüfe den Druck und speichere ihn.`;
+    (several ? ", der beste zuerst" : "") + `. Gelesen: ${suggestion.reading}. Tippe den richtigen Druck an, das speichert ihn.`;
   box.querySelector(".item-agent-picks").replaceChildren(...suggestion.candidates.map((itemId) => {
+    const row = state.overview && state.overview.rows.find((entry) => entry.itemId === itemId);
     const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = itemLabel(itemId);
-    button.onclick = () => {
-      form.item.value = itemLabel(itemId);
-      form.item.focus();
-    };
-    return button;
+    button.type = "button";  // never the form's default button: Enter in a field must not assign a candidate
+    if (row) button.append(...printingFace(row));
+    else button.textContent = itemLabel(itemId);
+    button.onclick = () => form.reportValidity() && save(item, itemId, true);
+    const line = document.createElement("li");
+    line.append(button);
+    return line;
   }));
+}
+
+// the next photo below that still waits for a printing suggestion, so a run of them needs no scrolling
+function showNextSuggestion(item) {
+  let next = item.nextElementSibling;
+  while (next && next.querySelector(".item-agent").hidden) next = next.nextElementSibling;
+  if (next) next.scrollIntoView({block: "start", behavior: "smooth"});
 }
 
 // --- printing picker: every typed word must match, German language names and "Stempel" included ---
@@ -221,12 +236,11 @@ function pickText(row) {
   return row.pickText;
 }
 
-function pickButton(row, input, list) {
+// a printing's picture, title and details, shared by the picker's hits and an agent's candidates
+function printingFace(row) {
   const parts = row.label.split(" · ");
   const head = parts.shift();
   if (parts[0] === row.language) parts.shift();
-  const button = document.createElement("button");
-  button.type = "button";
   const image = document.createElement("img");
   image.alt = "";
   image.loading = "lazy";
@@ -237,7 +251,13 @@ function pickButton(row, input, list) {
   const details = document.createElement("span");
   details.textContent = parts.join(" · ");
   text.append(title, details);
-  button.append(image, text);
+  return [image, text];
+}
+
+function pickButton(row, input, list) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.append(...printingFace(row));
   button.onmousedown = (event) => event.preventDefault();  // keeps the focus, so the list survives the click
   button.onclick = () => {
     input.value = row.label;
@@ -628,12 +648,16 @@ function showBase(form, job) {
   form.base = {specimenHint: job.specimenHint || null, note: job.note || "", itemId: job.itemId || null};
 }
 
-async function describe(event, item) {
+function describe(event, item) {
   event.preventDefault();
-  const form = event.target;
+  const typed = event.target.item.value.trim();
+  save(item, state.labels.get(typed) || typed);
+}
+
+// `picked` is an agent's candidate the owner tapped: saved as is, then the next suggested photo is shown
+async function save(item, itemId, picked = false) {
+  const form = item.querySelector("form");
   const saved = form.querySelector(".saved");
-  const typed = form.item.value.trim();
-  const itemId = state.labels.get(typed) || typed;
   const body = JSON.stringify({specimen: form.specimen.value, note: form.note.value, itemId, base: form.base});
   try {
     const reply = await call(`/jobs/${item.dataset.job}`, {method: "POST", headers: {"Content-Type": "application/json"}, body});
@@ -648,6 +672,7 @@ async function describe(event, item) {
     showJob(item, reply);
     saved.className = "saved ok";
     saved.textContent = "Gespeichert.";
+    if (picked) showNextSuggestion(item);
     showOverview();
   } catch (error) {
     saved.className = "saved error";

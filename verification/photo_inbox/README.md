@@ -17,8 +17,10 @@ short links.
 2. **Fotos:** open the photo and choose its exact printing from the catalogue. The label names what
    tells variants apart (foil pattern, markings, size, distribution). Add a SPEC number or a short
    note if useful, then **Speichern**.
-3. An agent may have suggested printings ("Von <Agent> vorgeschlagen"). Tap one to fill the field;
-   only **Speichern** assigns it.
+3. An agent may have suggested printings ("Von <Agent> vorgeschlagen"), each shown with its
+   picture. Tapping one saves that printing, with the SPEC number and note as typed, and scrolls to
+   the next photo that waits for a suggestion. Nothing is prefilled, so **Speichern** alone never
+   assigns a suggestion.
 
 A description can be corrected at any time; the photo itself never changes. When the page says the
 photo was described differently in the meantime, reload it and edit again.
