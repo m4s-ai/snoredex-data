@@ -50,14 +50,14 @@ suggestion never assigns, files, posts or approves anything.
    ```
 
    Name several only when the photo cannot tell them apart, and say in the reading what would decide
-   it, such as "finish not visible: holo or reverse holo". The owner picks a candidate and saves;
+   it, such as "finish not visible: holo or reverse holo". The owner's tap on a candidate saves it;
    nothing is prefilled. Submitting again replaces your suggestion.
 5. Skip a photo you cannot identify: several cards, no legible number, or no catalogue row that fits.
    List those for the owner with the reason instead of guessing. A card missing from the catalogue is
    a catalogue question, not a suggestion.
 6. Report how many photos got a suggestion, how many have several candidates and which were skipped
-   and why. In the inbox the owner sees "Von <Agent> vorgeschlagen" with the reading, picks a candidate
-   and saves.
+   and why. In the inbox the owner sees "Von <Agent> vorgeschlagen" with the reading and taps the
+   right candidate, which saves it.
 
 ## Boundaries
 

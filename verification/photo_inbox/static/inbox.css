@@ -43,6 +43,12 @@ h1 { margin: 0; padding: .7rem 1rem; font-size: 1.15rem; }
   border-radius: 1rem; background: var(--accent); color: var(--accent-text); font-size: .72rem;
   font-weight: 700; line-height: 1.3rem; text-align: center; }
 
+/* an open phone keyboard would carry the fixed bar up over the form it types into: gone while it is open
+   (inbox.js sets .keyboard; the wide layout puts the bar at the top, where it stays) */
+@media (max-width: 47.99rem) {
+  .keyboard .tabs { display: none; }
+}
+
 main { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem calc(var(--bar) + 2rem + env(safe-area-inset-bottom)); }
 [role="tabpanel"]:focus-visible { outline-offset: 6px; }
 p { margin: 0; }
@@ -263,3 +269,12 @@ td + td, th + th { text-align: right; font-variant-numeric: tabular-nums; }
 .picks strong, .picks span span { display: block; overflow-wrap: anywhere; }
 .picks span span { color: var(--muted); font-size: .9rem; }
 .picks .more { padding: .4rem .5rem; color: var(--muted); }
+
+/* an agent's candidates (#710): cards with the printing's picture, one tap saves */
+.item-agent-picks { display: grid; gap: .5rem; margin: 0 0 .75rem; padding: 0; list-style: none; }
+.item-agent-picks button { display: grid; grid-template-columns: 3.5rem 1fr; gap: .75rem; align-items: center;
+  width: 100%; min-height: 4.5rem; padding: .5rem .75rem; text-align: left; color: inherit; font: inherit;
+  background: var(--surface); border: 1px solid var(--accent); border-radius: .5rem; cursor: pointer; }
+.item-agent-picks img { width: 3.5rem; height: 4.9rem; object-fit: contain; }
+.item-agent-picks strong, .item-agent-picks span span { display: block; overflow-wrap: anywhere; }
+.item-agent-picks span span { color: var(--muted); font-size: .9rem; }
