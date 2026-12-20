@@ -90,9 +90,10 @@ The printing is suggested the same way (#710). Following `.agents/skills/snorede
 agent fetches the photos without a printing with `agent_items.py pending`, reads the card, looks up
 the catalogue's candidates with `agent_items.py find` and sends one to five itemIds, the best first,
 with what it read, by `agent_items.py submit`. The suggestion is stored as `item-agent.json`. The
-photo then shows "Von <Agent> vorgeschlagen" with the reading and one button per candidate. The
-field is never prefilled, so saving a note cannot assign a suggestion unseen: a pick fills the field
-and only "Speichern" assigns it. The photos tab's view "Druck von KI vorgeschlagen" lists these
+photo then shows "Von <Agent> vorgeschlagen" with the reading and one card per candidate, with the
+printing's picture. The owner's tap on a card saves that printing at once, focusing no field, and
+scrolls to the next photo waiting for a suggestion (owner decision, 2026-12-20). The field is never
+prefilled and the cards are no submit buttons, so "Speichern" or Enter never assigns a suggestion unseen. The photos tab's view "Druck von KI vorgeschlagen" lists these
 photos and the tab's count includes them.
 
 **Number check (#658).** On approval the inbox reads the collector number from the bottom of the
