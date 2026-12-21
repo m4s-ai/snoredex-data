@@ -330,7 +330,8 @@ Homelab) makes it reachable in the home network on port 8765 (`--port`). Uploads
     Python version of that base, Tesseract's version and the languages. Debian's packages, Tesseract
     among them, follow Trixie's updates and are not pinned.
   - **Repository code:** the image holds only the code the inbox runs or imports.
-    `Dockerfile.dockerignore` keeps data, images and evidence out.
+    `Dockerfile.dockerignore` excludes data, images, evidence and `.env*` files, including backups.
+    Keep operator backups outside the build context. Treat earlier images as sensitive.
   - **User:** it runs as an unprivileged user whose `PUID` and `PGID` match the owner of the mounted
     folders.
 - `compose.yaml` runs two services: `inbox`, and `sync`, which `git pull`s both checkouts every ten
