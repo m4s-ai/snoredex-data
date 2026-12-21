@@ -632,7 +632,8 @@ class Runner:
     def land(self, number, head, ours=()):
         """Merge a pull request at the head the run pushed, once every check main requires passed there
         (#674). A red check, or a head someone else moved, stops the run with its link; so does a main
-        that requires no check, since then nothing proves the gate ran. A run from before #674 recorded
+        that requires no check, since then nothing proves the gate ran. A pull request merged by hand
+        whose head only merged main in cleanly counts as landed (#1674). A run from before #674 recorded
         no head and merges at the one it finds. GitHub's 404 or 5xx while CI runs is waited out; if it
         lasts the whole patience, the outage is what stops the run (#679)."""
         deadline = datetime.now(timezone.utc) + self.patience
@@ -649,10 +650,38 @@ class Runner:
             raise unseen
         raise RunError(f"PR #{number} wurde nicht rechtzeitig grün: " + (pull["html_url"] if pull else f"#{number}"))
 
+    def foreign_head(self, head, sha, ours, pull):
+        """A head the run did not push: on an open pull request, one that is none of its own pushes; on a
+        merged one, any head but its last push and clean merges of main on top of it (#1674)."""
+        if not head or sha == head:
+            return False
+        if pull.get("merged_at"):
+            return not self.main_merges_only(head, sha, pull)
+        return sha not in ours
+
+    def main_merges_only(self, head, sha, pull):
+        """True when the merged head is the run's own head with nothing on top but clean merges of main:
+        each commit from `sha` back to `head` along first parents merges a commit of main's own line
+        before this pull request landed, and changes nothing a plain merge would not (`git show --cc` is
+        empty). That is how a stale branch is brought up to date by hand; anything else stays foreign."""
+        merge = pull.get("merge_commit_sha")
+        if not merge:
+            return False
+        self.git(self.data, "fetch", "-q", "origin", "main")
+        line = set(self.git(self.data, "rev-list", "--first-parent", merge + "^1").split())
+        commit = sha
+        while commit != head:
+            parents = self.git(self.data, "rev-list", "--parents", "-n1", commit).split()[1:]
+            clean = not self.git(self.data, "show", "--cc", "--format=", commit)
+            if len(parents) != 2 or parents[1] not in line or not clean:
+                return False
+            commit = parents[0]
+        return True
+
     def land_once(self, number, head, ours, pull):
         """True once the pull request is merged; False while its checks still run."""
         sha = pull["head"]["sha"]
-        if head and sha != head and (pull.get("merged_at") or sha not in ours):
+        if self.foreign_head(head, sha, ours, pull):
             raise RunError(f"PR #{number} trägt einen anderen Stand als den der Übernahme und wird nicht "
                            f"gemergt: {pull['html_url']}")
         if pull.get("merged_at"):
