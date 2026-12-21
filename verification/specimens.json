@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1799,
+  "count": 1800,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -38283,6 +38283,33 @@
         ],
         "ownerAttestedAt": "2026-12-21",
         "basis": "The owner assigned this photograph to item-5353619e-bd8b-584c-8d76-59cb8f8554fe (printing F0343-P01) in the private photo inbox on 2026-12-21."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1800",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-20, job 64df4bd8dbbc207841c05091360f69362571666d09d6339d7675e14b448c0378.",
+      "setCode": "s1H",
+      "number": "66/060",
+      "variant": "V2",
+      "language": "Japanese",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 8064x6048 stored, Exif orientation 6. Preview and gallery images are tone-matched to the printing's render images/gallery/f43af13a995ddc7d2c96e5e63a031752f69d95a513ce32737bbff24247624516.webp (black 0.000, white 0.996, saturation 0.316); the filed photograph is unchanged.",
+      "photograph": "SPEC-1800.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:b499760f41494fba912e5a2915c2d2099c2b80479f6909751cda56f7ba759627",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0345-P01 (Japanese s1H 66/060); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-21",
+      "citedBy": [
+        "F0345-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-21",
+        "basis": "The owner assigned this photograph to item-c62c66ab-d6f2-5cf2-98b1-2f0b7a3d632a (printing F0345-P01) in the private photo inbox on 2026-12-21."
       },
       "listingUrl": null
     }
