@@ -181,16 +181,17 @@
     <div class="body">
       <p class="facts"><span class="state"></span> <span class="when"></span></p>
       <form class="describe">
+        <!-- first under the photo: photo and candidates fit one phone screen, a tap needs no scrolling -->
+        <div class="item-agent" hidden>
+          <p class="item-agent-status hint"></p>
+          <ul class="item-agent-picks"></ul>
+        </div>
         <label>SPEC-Nummer<input name="specimen" placeholder="SPEC-0774" autocapitalize="characters"
                autocomplete="off" pattern="[Ss][Pp][Ee][Cc]-[0-9]{4,8}"></label>
         <div class="pick">
           <label>Druck aus dem Katalog<input name="item" autocomplete="off" spellcheck="false"
                  placeholder="z. B. viv 131 spanisch stempel"></label>
           <ul class="picks" hidden></ul>
-        </div>
-        <div class="item-agent" hidden>
-          <p class="item-agent-status hint"></p>
-          <ul class="item-agent-picks"></ul>
         </div>
         <p class="locked hint" hidden></p>
         <label>Notiz zur Karte<textarea name="note" maxlength="240" rows="2"
