@@ -859,6 +859,9 @@ def corner_checks(root, repo):
     with Image.open(BytesIO(cover.data)) as image:
         assert cover.status_code == 200 and image.size == (1080, 1350), "the post's title image"
     assert client.get(f"/jobs/{job}/cover?c=1,2,3").status_code == 400
+    with patch("instagram_package.cover_tone", side_effect=OSError("render unreadable")):
+        broken = client.get(f"/jobs/{job}/cover?c=" + ",".join(str(v) for p in CARD for v in p))
+    assert broken.status_code == 200, "an unreadable render costs the preview its tone, never the preview"
     record = lambda: read_job(root / job)
     client.post(f"/jobs/{job}", json={"itemId": ITEMS["none"], "note": "same printing"})
     assert record()["corners"] == CARD, "a new note keeps the approval"

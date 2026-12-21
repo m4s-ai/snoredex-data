@@ -266,7 +266,7 @@ A JPEG is decoded completely. A DNG is checked at header level only (a TIFF whos
 | `POST /jobs/<id>/corners/agent` | JSON `{"corners", "by"}`: an agent's frame as fractions of width and height, snapped to the card's edges and offered first; never an approval; 400 for an invalid frame or no name |
 | `POST /jobs/<id>/item/agent` | JSON `{"candidates", "by", "reading"}`: one to five active itemIds, the best first, and what the agent read; shown beside the printing field, never an assignment; 400 for an invalid suggestion, 409 when the photo has a printing, 503 without catalogue |
 | `POST /jobs/<id>/number` | the owner confirms the printing although the number read differs; 400 without a mismatch |
-| `GET /jobs/<id>/cover?c=x1,y1,…` | the post's title image from these corners |
+| `GET /jobs/<id>/cover?c=x1,y1,…` | the post's title image from these corners; a printing's render that cannot be read tones it with the gallery's median render instead and is logged as "cover tone of <itemId>" |
 | `DELETE /jobs/<id>` | moves an unfiled job to the trash; 409 when filed or without catalogue |
 | `GET /trash` | the trashed jobs; it deletes nothing: anything older than 30 days is deleted at startup and then hourly (#1477) |
 | `GET /trash/<id>/preview?size=400\|1600` | the preview of a trashed job |
