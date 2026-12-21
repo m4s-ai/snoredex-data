@@ -13,6 +13,7 @@ from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from io import BytesIO
 import json
+import logging
 from math import dist
 import os
 from pathlib import Path
@@ -413,7 +414,12 @@ def cover(folder, quad, repo=None):
     if repo:
         item_id = read_job(folder).get("itemId")
         rows = json.loads((Path(repo) / "data/images.json").read_text(encoding="utf-8"))["galleryImages"]
-        target = cover_tone(rows, item_id, read_social(Path(repo)).get(item_id), Path(repo))
+        try:
+            target = cover_tone(rows, item_id, read_social(Path(repo)).get(item_id), Path(repo))
+        except Exception:  # noqa: BLE001  any unreadable render costs the preview its exact tone, never the preview
+            logging.getLogger(__name__).exception("cover tone of %s: the median render tone instead", item_id)
+            from gallery_prepare import RENDER_TONE
+            target = RENDER_TONE
     return post_image(source_photo(folder), [tuple(pair) for pair in quad], target)[0]
 
 
