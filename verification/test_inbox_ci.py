@@ -114,8 +114,9 @@ def toolchain_checks():
 
     want = toolchain.accepted()
     dockerfile = (inbox / "docker" / "Dockerfile").read_text(encoding="utf-8")
-    assert re.search(r"^FROM (\S+)$", dockerfile, re.M)[1] == want["base"], "the image builds FROM the accepted base"
+    assert f"FROM {want['base']} AS packages" in dockerfile.splitlines(), "the image builds FROM the accepted base"
     assert re.fullmatch(r"[^@\s]+@sha256:[0-9a-f]{64}", want["base"]), "the base is fixed by its digest"
+    assert re.search(r"^FROM debian:trixie-slim@sha256:[0-9a-f]{64} AS sync$", dockerfile, re.M)
     assert "pip install --no-cache-dir -r verification/photo_inbox/requirements.lock" in dockerfile
     pins = [line for line in toolchain.LOCK.read_text(encoding="utf-8").splitlines() if line and line[0] != "#"]
     assert all(re.fullmatch(r"[A-Za-z0-9_.-]+==[0-9][0-9A-Za-z.+-]*", pin) for pin in pins), pins

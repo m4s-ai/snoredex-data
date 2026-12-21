@@ -1,36 +1,17 @@
-# The private photo inbox (#626) as one image: Python, the inbox's packages, Tesseract with the
-# collection's languages (#658) and the repository code the inbox imports. Build from the
-# repository root:
-#
-#     docker build -f verification/photo_inbox/docker/Dockerfile -t snoredex-inbox .
-#
-# The catalogue and the photo archive are not baked in: compose.yaml mounts their checkouts and its
-# sync service keeps them current. A code or dependency change needs a rebuild.
-#
-# The accepted tools are fixed (#681, owner decision D04): the base image by its digest (toolchain.json
-# names the same), every Python package by requirements.lock. Rebuilding an accepted commit restores
-# them; toolchain.py shows whether a running inbox has them.
-FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
-
-# Tesseract and its language data for the collection's languages; git for the sync service and, with
-# ssh, for the intake run's push to the photo archive (#659)
-RUN apt-get update \
- && apt-get install -y --no-install-recommends \
-      git openssh-client tesseract-ocr \
-      tesseract-ocr-eng tesseract-ocr-jpn tesseract-ocr-deu tesseract-ocr-chi-sim tesseract-ocr-chi-tra \
-      tesseract-ocr-kor tesseract-ocr-fra tesseract-ocr-ita tesseract-ocr-spa tesseract-ocr-por \
-      tesseract-ocr-ind tesseract-ocr-tha tesseract-ocr-rus tesseract-ocr-pol tesseract-ocr-nld \
- && rm -rf /var/lib/apt/lists/*
-
+# Build from the repository root. The default target is the photo inbox.
+FROM python:3.12-slim-trixie@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS packages
 WORKDIR /app
 COPY verification/photo_inbox/requirements.lock verification/photo_inbox/requirements.lock
-RUN pip install --no-cache-dir -r verification/photo_inbox/requirements.lock
+RUN pip install --no-cache-dir -r verification/photo_inbox/requirements.lock --no-compile \
+ && pip check && python -m pip uninstall -y pip \
+ && rm -rf /usr/local/lib/python3.12/ensurepip /usr/local/include /usr/local/share/man \
+ && rm -rf /usr/local/lib/python3.12/tkinter /usr/local/lib/python3.12/lib-dynload/_tkinter*.so
 
-# only what the inbox runs or imports: its own folder, the repository scripts and the verification
-# modules it uses for covers and card faces (Dockerfile.dockerignore keeps out data, images, evidence)
-COPY scripts scripts
-COPY verification verification
-
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS sync
+RUN apt-get update && apt-get install -y --no-install-recommends git openssh-client ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY verification/photo_inbox/docker/entrypoint.sh verification/photo_inbox/docker/
 # a fixed, unprivileged user; PUID and PGID match the owner of the mounted folders on the host
 ARG PUID=1000
 ARG PGID=1000
@@ -39,6 +20,27 @@ RUN groupadd --gid "${PGID}" inbox && useradd --uid "${PUID}" --gid inbox --no-c
  && git config --system --add safe.directory '*'
 USER inbox
 
+ENTRYPOINT ["sh", "verification/photo_inbox/docker/entrypoint.sh"]
+CMD ["sync"]
+
+FROM sync AS inbox
+USER root
+# Runtime libraries for CPython's dynamically linked stdlib modules and the OCR stack.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      libbz2-1.0 libdb5.3t64 libexpat1 libffi8 libgdbm6t64 libgdbm-compat4t64 liblzma5 \
+      libncursesw6 libreadline8t64 libsqlite3-0 libssl3t64 libuuid1 zlib1g libstdc++6 \
+      tesseract-ocr \
+      tesseract-ocr-eng tesseract-ocr-jpn tesseract-ocr-deu tesseract-ocr-chi-sim tesseract-ocr-chi-tra \
+      tesseract-ocr-kor tesseract-ocr-fra tesseract-ocr-ita tesseract-ocr-spa tesseract-ocr-por \
+      tesseract-ocr-ind tesseract-ocr-tha tesseract-ocr-rus tesseract-ocr-pol tesseract-ocr-nld \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY --from=packages /usr/local /usr/local
+RUN ldconfig
+COPY scripts scripts
+COPY verification verification
+USER inbox
+CMD ["inbox"]
 # the commit and time this image was built from, shown in the inbox's version line (#666);
 # docker/update.sh passes both, and without them the line says "unbekannt"
 ARG GIT_COMMIT=
@@ -47,5 +49,3 @@ ENV PYTHONUNBUFFERED=1 PORT=8765 INBOX_COMMIT=${GIT_COMMIT} INBOX_BUILT_AT=${BUI
 EXPOSE 8765
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/health', timeout=4)"
-
-ENTRYPOINT ["sh", "verification/photo_inbox/docker/entrypoint.sh"]

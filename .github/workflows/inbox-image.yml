@@ -41,6 +41,18 @@ jobs:
         run: |
           docker build -f verification/photo_inbox/docker/Dockerfile -t snoredex-inbox \
             --build-arg GIT_COMMIT="$(git rev-parse HEAD)" --build-arg BUILT_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)" .
+      - name: Build and verify the separate sync runtime
+        run: |
+          docker build --target sync -f verification/photo_inbox/docker/Dockerfile -t snoredex-inbox-sync .
+          docker run --rm --network none --entrypoint sh snoredex-inbox-sync -ec '
+            test "$(id -u)" != 0
+            git --version
+            ssh -V
+            test -f verification/photo_inbox/docker/entrypoint.sh
+            for tool in python python3 pip tesseract; do
+              if command -v "$tool"; then exit 1; fi
+            done'
+          docker run --rm --entrypoint python snoredex-inbox -c 'import importlib.util; assert importlib.util.find_spec("pip") is None'
       - name: The .env with the uploader key stays out of the image
         run: docker run --rm --entrypoint sh snoredex-inbox -c '! find / -xdev -name .env 2>/dev/null | grep -q .'
       - name: The image has the accepted tools and OCR languages (#681)
@@ -62,6 +74,30 @@ jobs:
             snoredex-inbox
       - name: Smoke test inside the running container
         run: docker exec inbox python verification/photo_inbox/docker/smoke.py http://127.0.0.1:8765
+      - name: Reject new HIGH or CRITICAL CVEs in automated base updates
+        if: github.event.pull_request.user.login == 'dependabot[bot]'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          TRIVY: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin "$BASE"
+          git worktree add --detach "$RUNNER_TEMP/base" "$BASE"
+          mkdir "$RUNNER_TEMP/db"
+          docker run --rm -v "$RUNNER_TEMP/db:/root/.cache/trivy" "$TRIVY" image --download-db-only
+          for target in inbox sync; do
+            docker build --target "$target" -f "$RUNNER_TEMP/base/verification/photo_inbox/docker/Dockerfile" -t before "$RUNNER_TEMP/base"
+            candidate=snoredex-inbox
+            if [ "$target" = sync ]; then candidate=snoredex-inbox-sync; fi
+            for tag in before "$candidate"; do
+              docker save -o "$RUNNER_TEMP/image.tar" "$tag"
+              docker run --rm -v "$RUNNER_TEMP/image.tar:/image.tar:ro" -v "$RUNNER_TEMP/db:/root/.cache/trivy" "$TRIVY" image \
+                --skip-db-update --scanners vuln --severity HIGH,CRITICAL --format json --input /image.tar \
+                | jq -r '.Results[]?.Vulnerabilities[]?.VulnerabilityID' | LC_ALL=C sort -u > "$RUNNER_TEMP/$tag.ids"
+            done
+            LC_ALL=C comm -13 "$RUNNER_TEMP/before.ids" "$RUNNER_TEMP/$candidate.ids" | tee "$RUNNER_TEMP/new"
+            test ! -s "$RUNNER_TEMP/new"
+          done
       - name: Inbox log
         if: always()
         run: docker logs inbox || true
