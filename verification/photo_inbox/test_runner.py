@@ -516,6 +516,49 @@ def red_ci_then_main_moves():
         assert "weichen von der Freigabe" in state["error"] and github.merged == [], state
 
 
+def merged_after_main_merge():
+    """#1674: a red PR brought up to date with main by hand and merged there counts as landed; anything
+    else someone put on its branch before that merge still stops the run."""
+    evil = lambda data, temp, branch: main_merged_in(data, temp, branch, extra=True)
+    for by_hand, done in ((main_merged_in, True), (evil, False), (commit_on, False)):
+        with TemporaryDirectory() as temp:
+            root, data, photos = setup(temp)
+            github = StandIn(data, checks="failure")
+            go(root, github, data, photos)
+            number = runner.read_state(root / JOB)["pr"]
+            by_hand(data, temp, "intake/SPEC-0001")
+            merge = merge_into_main(data, temp, "intake/SPEC-0001")
+            github.pulls[number].update(merged_at="2026-12-21T08:46:06Z", state="closed", merge_commit_sha=merge)
+            github.result = "success"
+            go(root, github, data, photos)
+            state = runner.read_state(root / JOB)
+            assert (state["status"] == "done") == done and number not in github.merged, state
+            assert done or "anderen Stand" in state["error"], state
+
+
+def main_merged_in(data_remote, temp, branch, extra=False):
+    """main moves on, and someone merges it into the branch: as it is, or with a change of their own
+    slipped into the merge commit (`extra`)."""
+    commit_on(data_remote, temp, "main")
+    work = Path(temp) / "update-branch"
+    git("clone", "-q", "-b", branch, data_remote, str(work))
+    git("-C", str(work), "merge", "-q", "--no-edit", "origin/main")
+    if extra:
+        (work / "slipped-in.txt").write_text("not main's\n", encoding="utf-8", newline="\n")
+        git("-C", str(work), "add", "-A")
+        git("-C", str(work), "commit", "-q", "--amend", "--no-edit")
+    git("-C", str(work), "push", "-q", "origin", f"HEAD:{branch}")
+
+
+def merge_into_main(data_remote, temp, branch):
+    """The pull request merged by hand, as GitHub does it: a merge commit on main; returns its id."""
+    work = Path(temp) / "merge-by-hand"
+    git("clone", "-q", "-b", "main", data_remote, str(work))
+    git("-C", str(work), "merge", "-q", "--no-ff", "--no-edit", "origin/" + branch)
+    git("-C", str(work), "push", "-q", "origin", "HEAD:main")
+    return git("-C", str(work), "rev-parse", "HEAD")
+
+
 def commit_on(data_remote, temp, branch):
     """Someone else's commit on a branch of the data remote; returns its id."""
     work = Path(temp) / ("foreign-" + branch.replace("/", "-"))
@@ -1084,6 +1127,7 @@ def main():
     restart_after_failure()
     retry_after_failed_delivery()
     keeps_the_branch()
+    merged_after_main_merge()
     worker_survives_a_trashed_job()
     red_ci_and_refusal()
     red_ci_then_main_moves()
