@@ -24,8 +24,12 @@ def fixture(out):
     specimens = json.loads(build.SPECIMENS.read_text(encoding="utf-8"))
     owner = next(row for row in specimens["specimens"] if row["specimenId"] == SPECIMEN)
     assert owner["heldBy"] == "collection owner"
-    for key in ("photographedBy", "photographedByBasis"):
-        owner.pop(key, None)
+    # every photo of the owned card loses its photographer, so a later owner photo of the same
+    # printing (SPEC-1788, #1674) cannot give the tile its owner badge back
+    for row in specimens["specimens"]:
+        if set(row.get("citedBy", ())) & set(owner["citedBy"]):
+            for key in ("photographedBy", "photographedByBasis"):
+                row.pop(key, None)
     register = out / "specimens.json"
     register.write_text(json.dumps(specimens), encoding="utf-8", newline="\n")
 
