@@ -350,8 +350,19 @@ Homelab) makes it reachable in the home network on port 8765 (`--port`). Uploads
   through the environment; the deploy key is a host file mounted read-only, and only its path is
   passed on as `PHOTOS_DEPLOY_KEY`.
 
+The data checkout is a partial sparse clone, because the inbox needs few of the repository's images.
+It needs `data/`, `scripts/` and `verification/`, which the image build copies and the inbox reads, and
+`collector_catalogue.json`, without which the inbox does not start. It also needs `images/gallery/`,
+because a printing's own render is the cover preview's tone target. The picker's thumbnails come
+from the published site. A checkout without `images/gallery/` still shows
+each preview, toned with the median render and logged as "cover tone of <itemId>" (#1673). Widen an
+existing checkout with `git sparse-checkout add /images/gallery/`. The intake run's clones under
+`.work/` are full and separate (below).
+
 ```console
-git clone https://github.com/m4s-ai/snoredex-data /srv/snoredex/snoredex-data
+git clone --filter=blob:none --no-checkout --single-branch https://github.com/m4s-ai/snoredex-data /srv/snoredex/snoredex-data
+git -C /srv/snoredex/snoredex-data sparse-checkout set --no-cone /collector_catalogue.json /data/ /scripts/ /verification/ /images/gallery/
+git -C /srv/snoredex/snoredex-data checkout main
 git clone https://github.com/m4s-ai/snoredex-photos /srv/snoredex/snoredex-photos
 cd /srv/snoredex/snoredex-data/verification/photo_inbox/docker
 cp env.example .env        # then set the paths, PUID/PGID and the uploader
