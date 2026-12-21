@@ -95,8 +95,8 @@ git -C snoredex-data sparse-checkout set --no-cone /data/ /scripts/ /site/ /temp
 git -C snoredex-data checkout main
 ```
 
-It is for reading only: `check.py`, `regen.py`, the photo inbox and the history audit need the full
-tree. Widen it with `git sparse-checkout disable`.
+It is for reading only: `check.py`, `regen.py` and the history audit need the full tree. The photo
+inbox has its own profile with `images/gallery/` ([Operations](verification/photo_inbox/OPERATIONS.md#container-on-the-homelab)). Widen it with `git sparse-checkout disable`.
 
 ### Local CardCorpus comparison
 
