@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from PIL import Image, ImageCms, ImageDraw, ImageStat
 
@@ -221,9 +222,13 @@ class InstagramDraftTests(unittest.TestCase):
             (photos / model["specimens"][specimen_id]["photograph"]).write_bytes(original)
             feed = archive / "feed.jpg"
             feed.write_bytes(feed_bytes)
-            files, manifest = package(model, specimen_id, archive, owner_feed_jpeg=feed, feed_alt=alt)
-            with self.assertRaisesRegex(ValueError, "Alt-Text"):
-                package(model, specimen_id, archive, owner_feed_jpeg=feed)
+            # the social row names this SPEC, whichever owner photo the live data shares (SPEC-1788, #1674)
+            item_id = owner_specimen(model, specimen_id)[1]["itemId"]
+            row = {"itemId": item_id, "specimenId": specimen_id, "instagramPosts": [], "shortAlias": "sdbbea2621c8f4"}
+            with patch("instagram_package.read_social", return_value={item_id: row}):
+                files, manifest = package(model, specimen_id, archive, owner_feed_jpeg=feed, feed_alt=alt)
+                with self.assertRaisesRegex(ValueError, "Alt-Text"):
+                    package(model, specimen_id, archive, owner_feed_jpeg=feed)
         self.assertEqual(manifest["specimenId"], specimen_id)
         self.assertEqual(manifest["photoSha256"], f"sha256:{digest(original)}")
         self.assertEqual(manifest["feedPhoto"]["sha256"], f"sha256:{digest(feed_bytes)}")

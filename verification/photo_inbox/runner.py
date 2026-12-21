@@ -662,8 +662,9 @@ class Runner:
     def main_merges_only(self, head, sha, pull):
         """True when the merged head is the run's own head with nothing on top but clean merges of main:
         each commit from `sha` back to `head` along first parents merges a commit of main's own line
-        before this pull request landed, and changes nothing a plain merge would not (`git show --cc` is
-        empty). That is how a stale branch is brought up to date by hand; anything else stays foreign."""
+        before this pull request landed, and its tree is the one Git's own merge of its parents writes
+        (`git merge-tree`, which refuses a conflict). That is how a stale branch is brought up to date by
+        hand; anything else stays foreign."""
         merge = pull.get("merge_commit_sha")
         if not merge:
             return False
@@ -672,11 +673,17 @@ class Runner:
         commit = sha
         while commit != head:
             parents = self.git(self.data, "rev-list", "--parents", "-n1", commit).split()[1:]
-            clean = not self.git(self.data, "show", "--cc", "--format=", commit)
-            if len(parents) != 2 or parents[1] not in line or not clean:
+            if len(parents) != 2 or parents[1] not in line or not self.plain_merge(commit, *parents):
                 return False
             commit = parents[0]
         return True
+
+    def plain_merge(self, commit, first, second):
+        try:
+            merged = self.git(self.data, "merge-tree", "--write-tree", first, second).split()[0]
+        except RunError:  # a conflict: whatever the commit holds was resolved by hand
+            return False
+        return merged == self.git(self.data, "rev-parse", commit + "^{tree}")
 
     def land_once(self, number, head, ours, pull):
         """True once the pull request is merged; False while its checks still run."""

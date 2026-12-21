@@ -519,7 +519,8 @@ def red_ci_then_main_moves():
 def merged_after_main_merge():
     """#1674: a red PR brought up to date with main by hand and merged there counts as landed; anything
     else someone put on its branch before that merge still stops the run."""
-    for by_hand, done in ((main_merged_in, True), (commit_on, False)):
+    evil = lambda data, temp, branch: main_merged_in(data, temp, branch, extra=True)
+    for by_hand, done in ((main_merged_in, True), (evil, False), (commit_on, False)):
         with TemporaryDirectory() as temp:
             root, data, photos = setup(temp)
             github = StandIn(data, checks="failure")
@@ -535,12 +536,17 @@ def merged_after_main_merge():
             assert done or "anderen Stand" in state["error"], state
 
 
-def main_merged_in(data_remote, temp, branch):
-    """main moves on, and someone merges it into the branch without changing anything else."""
+def main_merged_in(data_remote, temp, branch, extra=False):
+    """main moves on, and someone merges it into the branch: as it is, or with a change of their own
+    slipped into the merge commit (`extra`)."""
     commit_on(data_remote, temp, "main")
     work = Path(temp) / "update-branch"
     git("clone", "-q", "-b", branch, data_remote, str(work))
     git("-C", str(work), "merge", "-q", "--no-edit", "origin/main")
+    if extra:
+        (work / "slipped-in.txt").write_text("not main's\n", encoding="utf-8", newline="\n")
+        git("-C", str(work), "add", "-A")
+        git("-C", str(work), "commit", "-q", "--amend", "--no-edit")
     git("-C", str(work), "push", "-q", "origin", f"HEAD:{branch}")
 
 

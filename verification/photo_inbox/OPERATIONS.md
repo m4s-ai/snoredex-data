@@ -543,7 +543,7 @@ An individual button run follows these steps:
    stands in for a required one, and a check still running, required or not, is waited for (#890's
    follow-up). A red check, a head someone else moved, or a main that requires no
    check stops the run with its link. A pull request already merged by hand counts as landed when
-   all that was put on the run's head is clean merges of main, as when a stale branch is brought up
+   all that was put on the run's head is merges of main whose tree is Git's own automatic merge, as when a stale branch is brought up
    to date (#1674); any other commit there still stops the run.
 3. `Publish site` runs on main, when the filing changed a file the Pages artifact carries
    (`scripts/publish.py`); otherwise nothing is deployed (#675).
