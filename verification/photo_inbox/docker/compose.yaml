@@ -19,6 +19,13 @@ services:
     image: snoredex-inbox
     container_name: snoredex-inbox
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
     env_file: .env
     environment:
       PHOTOS_DEPLOY_KEY: /run/secrets/photos_deploy_key
@@ -43,6 +50,13 @@ services:
     image: snoredex-inbox-sync
     container_name: snoredex-inbox-sync
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
     command: ["sync"]
     environment:
       SYNC_SECONDS: ${SYNC_SECONDS:-600}
