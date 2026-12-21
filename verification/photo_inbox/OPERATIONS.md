@@ -298,16 +298,40 @@ Homelab) makes it reachable in the home network on port 8765 (`--port`). Uploads
 
 `docker/` holds the manifest the Homelab runs:
 
-- `Dockerfile` builds one image from the repository root.
+- `Dockerfile` builds two images from the repository root. `packages` installs the locked wheels
+  with Python 3.12 on Trixie and removes pip, ensurepip and the unused Tk bindings. Only its
+  `/usr/local` tree enters `inbox`. The shared Debian Trixie Slim stage `sync` contains Git,
+  CA certificates and the entrypoint, but no SSH, Python, OCR or application modules. It runs
+  `sync` by default. Both mounted checkouts must use HTTPS origins. The deploy key and SSH
+  client are only for the inbox's archive push. The builder also drops Python development
+  headers, IDLE, bytecode caches and NumPy test data. Git retains its package dependencies
+  and licence files. `inbox` adds the runtime libraries and starts the web app. Both run as
+  the same unprivileged user. The web health check belongs only to `inbox`.
+  - **Build:** `docker compose build inbox sync` in the Docker folder with the operator settings.
+    `update.sh` still builds both on deployment. Do not copy the inbox tag onto the sync service.
+    Test both Git pulls with disposable clones. Check the inbox with `toolchain.py --check` and
+    `docker/smoke.py` on a disposable data volume, never against live uploads.
+  - **Updates:** Dependabot checks the Dockerfile weekly and proposes changes by PR, not by
+    deployment. Keep both base digests pinned. For Python changes also review `toolchain.json`;
+    a mismatch intentionally fails CI. Compare OCR, DNG and export results against approved
+    examples before accepting tool changes. Automated base PRs compare both targets to the PR
+    base with one Trivy database. New HIGH or CRITICAL IDs block that job; never auto-merge.
+    Before rollout also compare the actual running image IDs against candidates: rebuilding
+    the old recipe can already include newer Debian packages. Count shared layers only once.
+  - **Recovery:** retain both old image IDs and the previous Compose file until health, version,
+    OCR and sync checks pass. On failure stop the rollout, capture logs and restore the previous
+    reviewed revision through a revert and the normal update procedure. Never remove the data
+    or checkout volumes. Before the split both services used the same image.
   - **Contents:** Python 3.12, the inbox's packages (OpenCV and NumPy for the corners), Tesseract
     with the collection's languages for the number check, and git.
   - **Fixed tools** (#681, owner decision D04): the base image is named by its digest, and
     `requirements.lock` pins every Python package, dependencies included; `requirements.txt` keeps
     the ranges the lock is chosen from. `toolchain.json` records the rest of the accepted state: the
     Python version of that base, Tesseract's version and the languages. Debian's packages, Tesseract
-    among them, follow bookworm's updates and are not pinned.
+    among them, follow Trixie's updates and are not pinned.
   - **Repository code:** the image holds only the code the inbox runs or imports.
-    `Dockerfile.dockerignore` keeps data, images and evidence out.
+    `Dockerfile.dockerignore` excludes data, images, evidence and `.env*` files, including backups.
+    Keep operator backups outside the build context. Treat earlier images as sensitive.
   - **User:** it runs as an unprivileged user whose `PUID` and `PGID` match the owner of the mounted
     folders.
 - `compose.yaml` runs two services: `inbox`, and `sync`, which `git pull`s both checkouts every ten
@@ -331,7 +355,7 @@ cp env.example .env        # then set the paths, PUID/PGID and the uploader
 docker compose up -d --build
 ```
 
-The image is built from the checkout the compose file sits in. A merge that changes the inbox
+Both images are built from the checkout the compose file sits in. A merge that changes the inbox
 (`scripts/`, `verification/photo_inbox/`, `verification/*.py`) needs an update on the Homelab, which
 the owner or Hermes runs, never an agent (AGENTS.md). Hermes follows the skill
 [`snoredex-inbox-update`](../../.agents/skills/snoredex-inbox-update/SKILL.md) when the owner says
