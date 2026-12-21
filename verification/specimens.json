@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1818,
+  "count": 1819,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -38796,6 +38796,33 @@
         ],
         "ownerAttestedAt": "2026-12-21",
         "basis": "The owner assigned this photograph to item-db78f3cd-b2ae-587f-8c5c-6af14f7558c2 (printing F0527-P01) in the private photo inbox on 2026-12-21."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1819",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-20, job 696d0e4ab4c1a0a15e54cc6df6ec6aff71ac685e0116db2d9cc328e61af6410e.",
+      "setCode": "SWSH",
+      "number": "032",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 8064x6048 stored, Exif orientation 6. Preview and gallery images are tone-matched to the median of the gallery's renders (black 0.086, white 0.995, saturation 0.212); the filed photograph is unchanged.",
+      "photograph": "SPEC-1819.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:4b92431d9b7dd96c735fc084f8ee023f13dcb3593424caef8095f174ce46723f",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0528-P01 (Italian SWSH 032); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-21",
+      "citedBy": [
+        "F0528-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-21",
+        "basis": "The owner assigned this photograph to item-19865833-61f6-52cd-bfb5-b8d0beefb2be (printing F0528-P01) in the private photo inbox on 2026-12-21."
       },
       "listingUrl": null
     }
