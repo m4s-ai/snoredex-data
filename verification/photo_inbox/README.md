@@ -18,9 +18,9 @@ short links.
    tells variants apart (foil pattern, markings, size, distribution). Add a SPEC number or a short
    note if useful, then **Speichern**.
 3. An agent may have suggested printings ("Von <Agent> vorgeschlagen"), each shown with its
-   picture. Tapping one saves that printing, with the SPEC number and note as typed, and scrolls to
-   the next photo that waits for a suggestion. Nothing is prefilled, so **Speichern** alone never
-   assigns a suggestion.
+   picture right under the photo, above the fields. Tapping one saves that printing, with the SPEC
+   number and note as typed, and scrolls to the next photo that waits for a suggestion. Nothing is
+   prefilled, so **Speichern** alone never assigns a suggestion.
 
 A description can be corrected at any time; the photo itself never changes. When the page says the
 photo was described differently in the meantime, reload it and edit again.

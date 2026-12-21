@@ -1368,6 +1368,8 @@ def item_agent_view(page):
     picks = card.locator(".item-agent-picks button")
     assert picks.count() == 2 and card.locator("input[name=item]").input_value() == "", "never prefilled: a saved note assigns nothing"
     assert picks.nth(1).locator("img").count() == 1, "a candidate shows the printing's picture"
+    assert picks.first.bounding_box()["y"] < card.locator("input[name=specimen]").bounding_box()["y"], \
+        "the candidates sit right under the photo, above the fields"
     card.locator("input[name=specimen]").press("Enter")
     card.locator(".saved:not(:empty)").wait_for()
     listed = page.request.get(base + "jobs").json()["jobs"]
