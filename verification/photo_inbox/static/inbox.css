@@ -191,8 +191,11 @@ fieldset { margin: 0; padding: .5rem .75rem; border: 1px solid var(--line); bord
 
 /* card corners (#657): the frame over the photo, four handles a thumb can hit, a loupe beside it */
 .corners { display: grid; gap: .75rem; }
-.stage { position: relative; touch-action: none; user-select: none; }
-.frame-photo { display: block; width: 100%; height: auto; border-radius: .5rem; background: var(--surface); }
+/* the photo fits 60 % of the screen height, so frame and approval fit one phone screen (owner, 2026-12-21) */
+.stage { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; touch-action: none;
+  user-select: none; }
+.frame-photo { display: block; width: auto; max-width: 100%; height: auto; max-height: 60svh; border-radius: .5rem;
+  background: var(--surface); }
 .frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .frame polygon { fill: rgb(255 214 0 / .12); stroke: var(--accent); stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .handle {
@@ -211,6 +214,18 @@ fieldset { margin: 0; padding: .5rem .75rem; border: 1px solid var(--line); bord
 .cover { display: block; width: min(100%, 22rem); height: auto; border-radius: .5rem; }
 .cover-label { color: var(--muted); }
 .choices:empty { display: none; }
+/* approve and reset stay in view while a corner is dragged, above the phone's tab bar */
+.corners-bar { position: sticky; bottom: calc(var(--bar) + env(safe-area-inset-bottom)); z-index: 1;
+  display: grid; gap: .5rem; padding: .5rem 0; background: var(--bg); }
+.approve-status:empty { display: none; }
+
+/* an agent's frame to check (owner, 2026-12-21): its title image beside the buttons, one tap approves */
+.corners-check { display: grid; grid-template-columns: minmax(0, 11rem) 1fr; gap: .5rem .75rem; align-items: end;
+  margin: 0 0 .75rem; }
+.corners-check-status { grid-column: 1 / -1; margin: 0; }
+.corners-check-cover { display: block; width: 100%; height: auto; border-radius: .5rem; background: var(--surface); }
+.corners-check-actions { display: grid; gap: .6rem; }
+.corners-check-error:empty { display: none; }
 .number, .intake, .duplicate { display: grid; gap: .5rem; }
 .duplicate-photo img { width: 120px; height: auto; border-radius: 4px; }
 
@@ -251,6 +266,7 @@ td + td, th + th { text-align: right; font-variant-numeric: tabular-nums; }
   .version { position: fixed; inset: auto 0 0; z-index: 5; justify-content: center; margin: 0;
     padding: .45rem 1rem; background: var(--surface); }
   .jobs > li { grid-template-columns: 16rem 1fr; align-items: start; }
+  .corners-bar { position: static; }
   .filters { grid-template-columns: 1fr 1fr; }
   .filters .wide { grid-column: 1 / -1; }
 }

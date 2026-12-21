@@ -27,10 +27,16 @@ photo was described differently in the meantime, reload it and edit again.
 
 ## Approve the card corners
 
-1. On a photo with a printing, tap **Ecken festlegen**. The frame starts from an agent's or the
-   inbox's suggestion, or from the middle.
+When an agent has suggested the corners, the photo shows the title image they make right under the
+photo. If the card sits straight and whole in it, tap **Ecken freigeben** there. The inbox then
+scrolls to the next photo with suggested corners, unless this photo still needs you (a number or
+duplicate question). Tap **Ecken anpassen** to drag them instead.
+
+1. On a photo with a printing, tap **Ecken festlegen** (or **Ecken anpassen**). The frame starts from
+   an agent's or the inbox's suggestion, or from the middle.
 2. Drag the four handles onto the card's corners (a loupe shows the corner under your thumb). The
-   preview shows the post's title image those corners make.
+   preview shows the post's title image those corners make. On the phone the photo fits the screen
+   and the approval buttons stay in view.
 3. Tap **Ecken freigeben**. Choosing another printing later drops this approval.
 
 After approval the inbox reads the collector number from the card:

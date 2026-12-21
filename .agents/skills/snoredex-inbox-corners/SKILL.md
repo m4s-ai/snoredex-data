@@ -49,7 +49,7 @@ already be close. Approval stays the owner's: a suggestion never files, posts or
 4. Skip a photo you cannot frame with confidence: several cards, a card cut off at the edge, or a
    card hidden by glare. List those for the owner, with the reason, instead of guessing.
 5. Report to the owner how many photos were framed and which were skipped and why. In the inbox the
-   owner sees "Von <Agent> vorgeschlagen", checks each frame, drags it where needed, and approves.
+   owner checks each frame on its title image and approves it in one tap, or opens the editor to drag it.
 
 ## Boundaries
 

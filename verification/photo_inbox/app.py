@@ -248,10 +248,11 @@ def job_summary(folder, catalogue=None):
         job = adopt_filing(folder, filed, catalogue.filed_item(filed))
     described = bool(job.get("specimenHint") or job.get("note") or job.get("itemId"))
     agent = folder / "corners-agent.json"
-    by = json.loads(agent.read_text(encoding="utf-8"))["by"] if agent.is_file() else None
+    frame = json.loads(agent.read_text(encoding="utf-8")) if agent.is_file() else {}
+    by = frame.get("by")
     printing = folder / "item-agent.json"
     suggestion = json.loads(printing.read_text(encoding="utf-8")) if printing.is_file() else None
-    return dict(job, receivedAt=received, described=described, filedAs=filed, cornersBy=by, itemSuggestion=suggestion,
+    return dict(job, receivedAt=received, described=described, filedAs=filed, cornersBy=by, cornersAgent=frame.get("corners"), itemSuggestion=suggestion,
                 ownerPhotoOf=None if filed else catalogue and catalogue.owner_photo(job.get("itemId")))
 
 

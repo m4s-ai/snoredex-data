@@ -1254,6 +1254,7 @@ def browser_checks(root, files, repo, command, photos):
             trash_page(page, new)
             corner_page(page, root)
             agent_view(page)
+            corner_check_view(page)
             item_agent_view(page)
             blocked_view(page)
             posts_page(page, root, uploader)
@@ -1354,6 +1355,30 @@ def agent_view(page):
     page.select_option("#job-view", "all")
 
 
+def corner_check_view(page):
+    """An agent's frame is checked on its title image right under the photo and approved in one tap (owner,
+    2026-12-21); the editor only opens to adjust it."""
+    base = page.url.split("#")[0]
+    job = api(page, "uploads", card_photo()).json()["id"]
+    api(page, f"jobs/{job}", {"itemId": ITEMS["none"]})
+    api(page, f"jobs/{job}/corners/agent", {"corners": [[x / 1700, y / 2300] for x, y in CARD], "by": "Claude"})
+    page.goto(base + "#fotos")
+    page.reload()
+    item = page.locator(f'li.job[data-job="{job}"]')
+    check = item.locator(".corners-check")
+    check.wait_for()
+    assert "Ecken von Claude vorgeschlagen" in check.locator(".corners-check-status").text_content()
+    assert item.locator(".corners-open").is_hidden(), "the check has its own buttons"
+    assert check.bounding_box()["y"] < item.locator("input[name=specimen]").bounding_box()["y"], "right under the photo"
+    wait_until(check.locator("img"), "image => image.complete && image.naturalWidth === 1080",
+               "the title image from the agent's corners did not load", tries=100)
+    listed = lambda: next(row for row in page.request.get(base + "jobs").json()["jobs"] if row["id"] == job)
+    frame = listed()["cornersAgent"]
+    check.locator(".corners-check-approve").click()
+    item.locator(".corners-open", has_text="Ecken freigegeben am").wait_for()
+    assert check.is_hidden() and listed()["corners"] == frame, "one tap approves the frame the title image showed"
+
+
 def item_agent_view(page):
     """An agent's printing waits in its own view; never prefilled, a tap on a candidate saves it (#710)."""
     base = page.url.split("#")[0]
@@ -1444,6 +1469,10 @@ def corner_page(page, root):
     page.mouse.down()
     page.mouse.move(box["x"] + box["width"] / 2 + 10, box["y"] + box["height"] / 2 + 10, steps=4)
     page.mouse.up()
+    photo = item.locator(".frame-photo").bounding_box()
+    assert photo["height"] <= 812 * .6 + 1, ("the photo leaves room for the approval", photo)
+    approve = item.locator(".approve").bounding_box()
+    assert approve["y"] + approve["height"] <= 812, ("approval in view while dragging", approve)
     approved(item)
     stored = read_job(root / job)["corners"]
     assert stored[0][0] == before + 40 and stored[2][0] > CARD[2][0] - 40, stored
