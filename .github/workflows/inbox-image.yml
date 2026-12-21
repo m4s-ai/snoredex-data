@@ -47,9 +47,8 @@ jobs:
           docker run --rm --network none --entrypoint sh snoredex-inbox-sync -ec '
             test "$(id -u)" != 0
             git --version
-            ssh -V
             test -f verification/photo_inbox/docker/entrypoint.sh
-            for tool in python python3 pip tesseract; do
+            for tool in python python3 pip tesseract ssh; do
               if command -v "$tool"; then exit 1; fi
             done'
           docker run --rm --entrypoint python snoredex-inbox -c 'import importlib.util; assert importlib.util.find_spec("pip") is None'

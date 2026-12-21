@@ -5,10 +5,15 @@ COPY verification/photo_inbox/requirements.lock verification/photo_inbox/require
 RUN pip install --no-cache-dir -r verification/photo_inbox/requirements.lock --no-compile \
  && pip check && python -m pip uninstall -y pip \
  && rm -rf /usr/local/lib/python3.12/ensurepip /usr/local/include /usr/local/share/man \
- && rm -rf /usr/local/lib/python3.12/tkinter /usr/local/lib/python3.12/lib-dynload/_tkinter*.so
+ && rm -rf /usr/local/lib/python3.12/tkinter /usr/local/lib/python3.12/lib-dynload/_tkinter*.so \
+ && cd /usr/local/lib/python3.12 \
+ && rm -rf idlelib lib2to3 config-* site-packages/numpy/_core/include \
+ && find site-packages/numpy -type d -name tests -prune -exec rm -rf {} + \
+ && find . -type d -name __pycache__ -prune -exec rm -rf {} + \
+ && rm -f /usr/local/bin/idle* /usr/local/bin/2to3* /usr/local/bin/*-config /usr/local/bin/f2py
 
 FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS sync
-RUN apt-get update && apt-get install -y --no-install-recommends git openssh-client ca-certificates \
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY verification/photo_inbox/docker/entrypoint.sh verification/photo_inbox/docker/
@@ -27,7 +32,7 @@ FROM sync AS inbox
 USER root
 # Runtime libraries for CPython's dynamically linked stdlib modules and the OCR stack.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      libbz2-1.0 libdb5.3t64 libexpat1 libffi8 libgdbm6t64 libgdbm-compat4t64 liblzma5 \
+      openssh-client libbz2-1.0 libdb5.3t64 libexpat1 libffi8 libgdbm6t64 libgdbm-compat4t64 liblzma5 \
       libncursesw6 libreadline8t64 libsqlite3-0 libssl3t64 libuuid1 zlib1g libstdc++6 \
       tesseract-ocr \
       tesseract-ocr-eng tesseract-ocr-jpn tesseract-ocr-deu tesseract-ocr-chi-sim tesseract-ocr-chi-tra \
@@ -45,7 +50,7 @@ CMD ["inbox"]
 # docker/update.sh passes both, and without them the line says "unbekannt"
 ARG GIT_COMMIT=
 ARG BUILT_AT=
-ENV PYTHONUNBUFFERED=1 PORT=8765 INBOX_COMMIT=${GIT_COMMIT} INBOX_BUILT_AT=${BUILT_AT}
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=8765 INBOX_COMMIT=${GIT_COMMIT} INBOX_BUILT_AT=${BUILT_AT}
 EXPOSE 8765
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/health', timeout=4)"
