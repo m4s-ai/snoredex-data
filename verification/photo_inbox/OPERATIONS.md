@@ -301,8 +301,9 @@ Homelab) makes it reachable in the home network on port 8765 (`--port`). Uploads
 - `Dockerfile` builds two images from the repository root. `packages` installs the locked wheels
   with Python 3.12 on Trixie and removes pip, ensurepip and the unused Tk bindings. Only its
   `/usr/local` tree enters `inbox`. The shared Debian Trixie Slim stage `sync` contains Git,
-  CA certificates and the entrypoint, but no SSH, Python, OCR or application modules. It runs
-  `sync` by default. Both mounted checkouts must use HTTPS origins. The deploy key and SSH
+  CA certificates and the entrypoint, but no SSH, Python, OCR or application modules. Both mount `/tmp` as tmpfs, run read-only, drop every capability and forbid privilege
+  escalation, so a findings path that needs root or mount capability is unreachable. Run
+  `docker run --rm --cap-drop ALL` drills for any change that adds a tool. It runs `sync` by default. Both mounted checkouts must use HTTPS origins. The deploy key and SSH
   client are only for the inbox's archive push. The builder also drops Python development
   headers, IDLE, bytecode caches and NumPy test data. Git retains its package dependencies
   and licence files. `inbox` adds the runtime libraries and starts the web app. Both run as
