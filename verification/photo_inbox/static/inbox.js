@@ -178,6 +178,12 @@ function jobItem(job) {
   const open = item.querySelector(".corners-open");
   resetCorners(item, job);
   open.addEventListener("click", () => toggleCorners(item, open));
+  item.querySelector(".corners-check-approve").onclick = () => approveAgentCorners(item);
+  item.querySelector(".corners-check-adjust").onclick = () => {  // the editor replaces the check, not beside it
+    item.querySelector(".corners-check").hidden = true;
+    open.hidden = false;
+    toggleCorners(item, open);
+  };
   item.querySelector(".number-confirm").onclick = () => confirmNumber(item);
   item.querySelector(".duplicate-replace").onclick = () => decideOwnerPhoto(item, "replace");
   item.querySelector(".duplicate-keep").onclick = () => decideOwnerPhoto(item, "keep");
@@ -211,11 +217,13 @@ function showItemSuggestion(item, job) {
   }));
 }
 
-// the next photo below that still waits for a printing suggestion, so a run of them needs no scrolling
-function showNextSuggestion(item) {
+// the next photo below whose `box` (an agent's suggestion) still waits, so a run of them needs no scrolling;
+// false when there is none
+function showNextWaiting(item, box) {
   let next = item.nextElementSibling;
-  while (next && next.querySelector(".item-agent").hidden) next = next.nextElementSibling;
+  while (next && next.querySelector(box).hidden) next = next.nextElementSibling;
   if (next) next.scrollIntoView({block: "start", behavior: "smooth"});
+  return Boolean(next);
 }
 
 // --- printing picker: every typed word must match, German language names and "Stempel" included ---
@@ -355,6 +363,7 @@ function showLock(item, job) {
   open.hidden = true;
   open.setAttribute("aria-expanded", "false");
   item.querySelector(".corners").hidden = true;
+  item.querySelector(".corners-check").hidden = true;
 }
 
 async function startIntake(item) {
@@ -447,8 +456,10 @@ async function confirmNumber(item) {
 
 // another printing drops the approval on the server; the editor starts over from the next suggestion
 function resetCorners(item, job) {
+  showCornerCheck(item, job);
   const open = item.querySelector(".corners-open");
-  open.hidden = !job.itemId || Boolean(job.filedAs);
+  // a frame to check has its own buttons; the opener comes back once it is approved or adjusted
+  open.hidden = !job.itemId || Boolean(job.filedAs) || !item.querySelector(".corners-check").hidden;
   open.textContent = job.corners ? "Ecken freigegeben · prüfen" : "Ecken festlegen";
   if (job.corners) return;
   const panel = item.querySelector(".corners");
@@ -456,6 +467,55 @@ function resetCorners(item, job) {
   delete panel.dataset.ready;
   panel.querySelectorAll(".handle").forEach((handle) => handle.remove());
   open.setAttribute("aria-expanded", "false");
+}
+
+// an agent's frame waiting for approval (#710): its title image and one tap, the editor only to adjust it
+function showCornerCheck(item, job) {
+  const box = item.querySelector(".corners-check");
+  const quad = job.itemId && !job.corners && !job.filedAs ? job.cornersAgent : null;
+  box.hidden = !quad;
+  if (!quad) return;
+  box.quad = quad;
+  const cover = `/jobs/${job.id}/cover?c=${quad.flat().join(",")}`;
+  box.querySelector(".corners-check-status").textContent =
+    `Ecken von ${job.cornersBy} vorgeschlagen. Sitzt die Karte gerade und ganz im Titelbild, gib sie frei.`;
+  box.querySelector(".corners-check-photo").href = cover;
+  const image = box.querySelector(".corners-check-cover");
+  image.alt = "Titelbild aus den vorgeschlagenen Ecken";
+  image.src = cover;
+  box.querySelector(".corners-check-error").textContent = "";
+}
+
+// the owner's tap approves the frame the title image shows; a ready photo moves on to the next waiting frame
+async function approveAgentCorners(item) {
+  const box = item.querySelector(".corners-check");
+  const button = box.querySelector(".corners-check-approve");
+  button.disabled = true;
+  try {
+    const job = await call(`/jobs/${item.dataset.job}/corners`, {method: "POST", headers: {"Content-Type": "application/json"},
+                                                                    body: JSON.stringify({corners: box.quad})});
+    approvedCorners(item, job);
+  } catch (error) {
+    box.querySelector(".corners-check-error").textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+// after an approval: the opener says so, and unless this photo still needs the owner the next frame shows
+function approvedCorners(item, job) {
+  const open = item.querySelector(".corners-open");
+  const approved = `Ecken freigegeben am ${DATE.format(new Date(job.cornersApprovedAt))}`;
+  item.querySelector(".corners-status").textContent = `${approved}.`;
+  open.textContent = `${approved} · prüfen`;
+  item.querySelector(".corners").hidden = true;
+  open.setAttribute("aria-expanded", "false");
+  item.querySelector(".corners-check").hidden = true;
+  open.hidden = false;
+  showJob(item, job);
+  if (!(job.intake && job.intake.blocked) && showNextWaiting(item, ".corners-check")) return;
+  open.focus();
+  open.scrollIntoView({block: "start", behavior: "smooth"});
 }
 
 const CORNER_NAMES = ["oben links", "oben rechts", "unten rechts", "unten links"];
@@ -607,8 +667,7 @@ function refreshCover(editor) {
   image.src = `/jobs/${editor.job}/cover?c=${editor.quad.flat().join(",")}`;
 }
 
-// the button sits below a tall editor: busy, error and success are shown where the click was, and a success
-// closes the editor, so the number line and the intake box that follow from it come into view
+// busy and error are shown where the click was; a success closes the editor (approvedCorners)
 async function approveCorners(item, editor) {
   const button = editor.panel.querySelector(".approve");
   const status = editor.panel.querySelector(".approve-status");
@@ -616,17 +675,8 @@ async function approveCorners(item, editor) {
   button.textContent = "Wird gespeichert und gelesen …";
   status.textContent = "";
   try {
-    const job = await call(`/jobs/${editor.job}/corners`, {method: "POST", headers: {"Content-Type": "application/json"},
-                                                              body: JSON.stringify({corners: editor.quad})});
-    const approved = `Ecken freigegeben am ${DATE.format(new Date(job.cornersApprovedAt))}`;
-    editor.panel.querySelector(".corners-status").textContent = `${approved}.`;
-    const open = item.querySelector(".corners-open");
-    open.textContent = `${approved} · prüfen`;
-    editor.panel.hidden = true;
-    open.setAttribute("aria-expanded", "false");
-    showJob(item, job);
-    open.focus();
-    open.scrollIntoView({block: "start", behavior: "smooth"});
+    approvedCorners(item, await call(`/jobs/${editor.job}/corners`, {method: "POST",
+      headers: {"Content-Type": "application/json"}, body: JSON.stringify({corners: editor.quad})}));
   } catch (error) {
     status.textContent = error.message;
   } finally {
@@ -672,7 +722,7 @@ async function save(item, itemId, picked = false) {
     showJob(item, reply);
     saved.className = "saved ok";
     saved.textContent = "Gespeichert.";
-    if (picked) showNextSuggestion(item);
+    if (picked) showNextWaiting(item, ".item-agent");
     showOverview();
   } catch (error) {
     saved.className = "saved error";

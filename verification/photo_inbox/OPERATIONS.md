@@ -82,9 +82,12 @@ woven backdrop's texture does not win. A side keeps the agent's line when fewer 
 cross-sections agree on an edge, or when the edge turns more than about six degrees against it.
 Measured on the 28 owner approvals, frames off by up to 6 % land within 2 % of the card width in 22
 of 28. On the first live batch, Claude's readings from four-photo sheets were up to 6 % off at the
-bottom edge. The frame is stored as `corners-agent.json` with the agent's name. The editor starts
-from it and says "Von <Agent> vorgeschlagen". The inbox's own suggestions stay a choice beside it.
-Approving stays the owner's.
+bottom edge. The frame is stored as `corners-agent.json` with the agent's name; `GET /jobs` lists it as
+`cornersAgent`. Under the photo the inbox shows the title image it makes, with "Ecken freigeben" for a
+one-tap approval and "Ecken anpassen" for the editor (owner decision, 2026-12-21). After approval it
+scrolls to the next photo with a waiting frame, unless the photo's intake is still blocked. The
+editor starts from the frame and says "Von <Agent> vorgeschlagen". The inbox's own suggestions stay a
+choice beside it. Approving stays the owner's.
 
 The printing is suggested the same way (#710). Following `.agents/skills/snoredex-inbox-items`, the
 agent fetches the photos without a printing with `agent_items.py pending`, reads the card, looks up
