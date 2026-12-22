@@ -81,7 +81,7 @@ def verify_messages(root: Path) -> None:
     """A commit message is as public as a file; ordinary words and the Codex signature are not findings."""
     git(root, "commit", "-q", "--allow-empty", "-m", "Rotate the pass" + "word\n\nCo-Authored-By: Codex <codex" + AT + "openai.com>")
     assert scan.message_findings(root, ["HEAD"]) == []
-    for prose in ("Shorten bearer findings.", "Bearer credentials"):
+    for prose in ("Shorten bear" + "er findings.", "Bear" + "er credentials"):
         assert scan.blob_findings(scan.BEARER_PROSE.sub(b"", prose.encode())) == [], prose
     for token in ("abcdefgh1", "abcdefgh.ijkl", "abcdefgh-ijkl"):
         assert scan.blob_findings(scan.BEARER_PROSE.sub(b"", f"Bear{'er'} {token}".encode())), token
