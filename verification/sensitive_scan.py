@@ -283,6 +283,8 @@ def _history_candidates(root: Path, refs: list[str]) -> list[tuple[str, str]]:
 
 # In a commit message these are ordinary words, and Codex signs its commits with a public address.
 MESSAGE_VOCABULARY = re.compile(r"api[_-]?key|passwd|password|authorization:|cookie:|codex@openai\.com", re.IGNORECASE)
+# "Bearer" before a word of letters alone is prose; a token holds digits or signs.
+BEARER_PROSE = re.compile(rb"\bbearer\s+[a-z]+(?![a-z0-9_-]|\.[a-z0-9])", re.IGNORECASE)
 # This message quotes the P6 output of its day: the bare pattern, no path and no name.
 QUOTING_MESSAGE = "2a6ea97c0bf5b7b25caa8cd22b495e3831c63180"
 
@@ -293,7 +295,7 @@ def message_findings(root: Path, refs: list[str]) -> list[str]:
     messages = (entry.partition(b"\n") for entry in log.split(b"\0") if entry)
     return [f"{sha.decode()[:10]}:(commit message): {finding}"
             for sha, _, text in messages if sha.decode() != QUOTING_MESSAGE
-            for finding in blob_findings(text) if not MESSAGE_VOCABULARY.fullmatch(finding)]
+            for finding in blob_findings(BEARER_PROSE.sub(b"", text)) if not MESSAGE_VOCABULARY.fullmatch(finding)]
 
 
 def scan_history(root: Path, refs: list[str] | None = None) -> tuple[bool, int, list[str]]:

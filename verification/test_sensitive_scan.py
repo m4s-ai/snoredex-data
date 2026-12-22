@@ -81,6 +81,10 @@ def verify_messages(root: Path) -> None:
     """A commit message is as public as a file; ordinary words and the Codex signature are not findings."""
     git(root, "commit", "-q", "--allow-empty", "-m", "Rotate the pass" + "word\n\nCo-Authored-By: Codex <codex" + AT + "openai.com>")
     assert scan.message_findings(root, ["HEAD"]) == []
+    for prose in ("Shorten bearer findings.", "Bearer credentials"):
+        assert scan.blob_findings(scan.BEARER_PROSE.sub(b"", prose.encode())) == [], prose
+    for token in ("abcdefgh1", "abcdefgh.ijkl", "abcdefgh-ijkl"):
+        assert scan.blob_findings(scan.BEARER_PROSE.sub(b"", f"Bear{'er'} {token}".encode())), token
     git(root, "commit", "-q", "--allow-empty", "-m", f"Use {GITHUB}", "-m", f"ask {MAIL}")
     sha = git(root, "rev-parse", "HEAD").strip()[:10]
     expected = [f"{sha}:(commit message): {found}" for found in (f"credential {GITHUB[:10]}...", MAIL)]
