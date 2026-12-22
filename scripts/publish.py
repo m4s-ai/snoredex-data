@@ -142,7 +142,16 @@ def collect(pages: dict[str, str]) -> list[str]:
             relative = str(path.relative_to(ROOT)).replace("\\", "/")
             if path.is_file() and path.suffix.lower() in extensions and relative not in UNPUBLISHED_FILES:
                 wanted.append(relative)
+    refuse_links(wanted)
     return filter_previews(filter_gallery_outputs(wanted), pages)
+
+
+def refuse_links(paths: list[str]) -> None:
+    """A symbolic link would publish whatever it points at under an allowlisted name."""
+    root = ROOT.resolve()
+    linked = [path for path in paths if (ROOT / path).resolve() != root / path]
+    if linked:
+        raise SystemExit(f"publish: symbolic links are never published: {linked[:5]}")
 
 
 def filter_previews(paths: list[str], pages: dict[str, str]) -> list[str]:

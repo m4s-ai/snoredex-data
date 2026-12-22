@@ -36,6 +36,7 @@ FILES = ("printings", "sets", "images", "evidence", "claims")
 OWNER = ROOT / "verification" / "owner_adjudications.json"
 SPECIMENS = ROOT / "verification" / "specimens.json"
 PHOTO_DIR = "verification/specimens/"  # the originals' path, in the photo repository
+IMAGES = frozenset((".webp", ".jpg", ".jpeg", ".png", ".tif", ".tiff", ".heic", ".dng"))
 
 NONE = type(None)
 S, OS, I, B, OB, L, D, OD = (str,), (str, NONE), (int,), (bool,), (bool, NONE), (list,), (dict,), (dict, NONE)
@@ -191,8 +192,10 @@ def load(root: Path = ROOT) -> dict:
     photographs = {PHOTO_DIR + row["photograph"]: row.get("photographSha256") for row in specimens if row.get("photograph")}
     evidence = {path.relative_to(root).as_posix(): path.read_text(encoding="utf-8")
                 for path in sorted((root / "verification/evidence").rglob("*.json"))}
+    located = {path.relative_to(root).as_posix(): carries_location(path.read_bytes())
+               for path in sorted((root / "verification/evidence").rglob("*")) if path.suffix.lower() in IMAGES}
     return dict(model, raw=raw, owner=owner, specimens={row["specimenId"]: row for row in specimens},
-                photographs=photographs, evidence_files=evidence)
+                photographs=photographs, evidence_files=evidence, evidence_images=located)
 
 
 def rows(model: dict, name: str) -> list:
@@ -319,6 +322,32 @@ def finish_rule_schema(model: dict) -> list:
 P, C, FP, FU = "printings.printings", "claims.languageClaims", "claims.finishPrintings", "claims.finishUnits"
 RESOLVED_CLAIM = lambda c: c["repositoryVerdict"] in RESOLVED
 SPECIMEN = lambda c: RESOLVED_CLAIM(c) and c["providerId"] in SPECIMEN_PROVIDERS
+
+
+def image_locations(model: dict) -> tuple[int, list]:
+    images = model["evidence_images"]
+    return len(images), [path for path, located in images.items() if located]
+
+
+LINK_KEY = re.compile(r"(url|links|homepage|decidedby)$", re.IGNORECASE)
+OTHER_SCHEME = re.compile(r"\s*(?!https?://)[a-z][a-z0-9+.-]*:", re.IGNORECASE)
+
+
+def published_links(value, key: str = ""):
+    """Every string the catalogue publishes under a key that names a link."""
+    if isinstance(value, dict):
+        for name, child in value.items():
+            yield from published_links(child, name)
+    elif isinstance(value, list):
+        for child in value:
+            yield from published_links(child, key)
+    elif isinstance(value, str) and LINK_KEY.search(key):
+        yield value
+
+
+def link_schemes(model: dict) -> tuple[int, list]:
+    links = [link for name in FILES for link in published_links(model[name])]
+    return len(links), sorted({link for link in links if OTHER_SCHEME.match(link)})
 
 
 def edit(model: dict, name: str, pick=lambda row: True) -> dict:
@@ -1512,6 +1541,10 @@ RULES = {
         specimen_photographers, unbased_attribution),
     "specimen provenance: photographSource is never a local filing path": (specimen_sources, local_source),
     "retained evidence: no JSON value is a local filing path": (evidence_sources, local_evidence),
+    "retained evidence: no image carries a location": (image_locations, lambda m: m.update(
+        evidence_images=dict(m["evidence_images"], **{"verification/evidence/x/original.webp": True}))),
+    "links: every published link is a web address": (link_schemes, change(
+        "evidence.providers", homepage="javascript:alert(1)")),
     "format: canonical serialization": (file_format, lambda m: m.update(
         raw=dict(m["raw"], sets=m["raw"]["sets"] + b" "))),
     "format: unique ids in sorted order": (id_order, replace("sets", works=lambda works: works[::-1])),
@@ -1586,9 +1619,10 @@ def gps_entries(data: bytes, tiff: int) -> int:
     order = "big" if data[tiff:tiff + 2] == b"MM" else "little"
     read = lambda at, size: int.from_bytes(data[at:at + size], order)  # noqa: E731
     ifd0 = tiff + read(tiff + 4, 4)
-    for entry in range(read(ifd0, 2)):
+    count = read(ifd0, 2)
+    for entry in range(count if count <= 512 else 0):  # more is image data that looks like a TIFF header
         at = ifd0 + 2 + 12 * entry
-        if read(at, 2) == 0x8825:  # GPSInfo
+        if (read(at, 2), read(at + 4, 4)) == (0x8825, 1) and read(at + 2, 2) in (4, 13):  # GPSInfo, one IFD offset
             return read(tiff + read(at + 8, 4), 2)
     return 0
 
@@ -1596,15 +1630,14 @@ def gps_entries(data: bytes, tiff: int) -> int:
 def carries_location(data: bytes) -> bool:
     """A photograph carries location metadata: an Exif GPS IFD with entries, or XMP GPS coordinates.
     The photo repository is public, so intake removes it (snoredex-specimen-intake)."""
-    head = data[:262144]
-    starts = {m.start() for m in re.finditer(rb"MM\x00\x2a|II\x2a\x00", head)}
-    return b"GPSLatitude" in head or any(gps_entries(head, s) for s in starts if len(head) > s + 8)
+    starts = {m.start() for m in re.finditer(rb"MM\x00\x2a|II\x2a\x00", data)}
+    return b"GPSLatitude" in data or any(gps_entries(data, s) for s in starts if len(data) > s + 8)
 
 
 def photo_problems(photos: Path, photographs: dict) -> tuple[int, list, list]:
     """Every photograph the register names exists under the photo checkout with its SHA-256 and without
     location metadata. Also returns the photographs no record names: an intake in flight pushes its
-    photograph before its record lands."""
+    photograph before its record lands. They carry no location either, as that repository is public."""
     problems = []
     for path, sha in sorted(photographs.items()):
         file = photos / path
@@ -1615,7 +1648,10 @@ def photo_problems(photos: Path, photographs: dict) -> tuple[int, list, list]:
         elif carries_location(file.read_bytes()):
             problems.append(f"{path}: carries GPS location metadata")
     present = {f.relative_to(photos).as_posix() for f in (photos / PHOTO_DIR).rglob("*") if f.is_file()}
-    return len(photographs), problems, sorted(present - photographs.keys())
+    unnamed = sorted(present - photographs.keys())
+    problems += [f"{path}: carries GPS location metadata" for path in unnamed
+                 if carries_location((photos / path).read_bytes())]
+    return len(photographs), problems, unnamed
 
 
 def photo_selftest() -> None:
@@ -1641,6 +1677,8 @@ def photo_selftest() -> None:
         file.write_bytes(b"\xff\xd8\xff\xe1\x00\x30Exif\x00\x00" + tiff(1))
         register = {PHOTO_DIR + name: digest(file)}
         assert photo_problems(root, register)[1] == [f"{PHOTO_DIR}{name}: carries GPS location metadata"]
+        assert photo_problems(root, {})[1] == [f"{PHOTO_DIR}{name}: carries GPS location metadata"], "no record yet"
+        assert carries_location(b"\0" * 300000 + tiff(1)), "metadata may follow the image data"
         file.write_bytes(b"\xff\xd8\xff\xe1\x00\x30Exif\x00\x00" + tiff(0))
         register = {PHOTO_DIR + name: digest(file)}
         assert photo_problems(root, register)[1] == []

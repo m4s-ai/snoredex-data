@@ -1,10 +1,12 @@
 """Uploader errors identify the request, including a missing route on an old build (#741); a photo that
 changes printing sends no account the old caption, also in a partly sent order (#1469)."""
 
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import BytesIO
 import json
 from pathlib import Path
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
@@ -29,7 +31,7 @@ class UploaderErrors(unittest.TestCase):
             ("accounts", (), "GET /api/v1/accounts", URLError("offline"), "nicht erreichbar"),
         )
         for method, args, context, error, detail in cases:
-            with self.subTest(method=method), patch("posting.urlopen", side_effect=error):
+            with self.subTest(method=method), patch.object(posting.OPENER, "open", side_effect=error):
                 with self.assertRaises(UploaderError) as caught:
                     getattr(uploader, method)(*args)
                 message = str(caught.exception)
@@ -37,6 +39,30 @@ class UploaderErrors(unittest.TestCase):
                 self.assertIn(detail, message)
                 for private in ("private-key", "private-jpeg", "private-caption", "<pre>"):
                     self.assertNotIn(private, message)
+
+
+    def test_a_redirect_never_receives_the_key(self):
+        seen = []
+
+        class Server(BaseHTTPRequestHandler):
+            def do_GET(self):
+                seen.append(self.path)
+                self.send_response(302)
+                self.send_header("Location", "/elsewhere")
+                self.end_headers()
+
+            def log_message(self, *_args):
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), Server)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with self.assertRaisesRegex(UploaderError, "HTTP 302"):
+                Uploader(f"http://127.0.0.1:{server.server_port}", "private-key").accounts()
+        finally:
+            server.shutdown()
+            server.server_close()
+        self.assertEqual(seen, ["/api/v1/accounts"])
 
 
 class FakeUploader:

@@ -45,6 +45,23 @@ class PublishedBytesTests(unittest.TestCase):
                     (out / name).write_bytes(kept)
 
 
+class SymbolicLinkTests(unittest.TestCase):
+    def test_a_link_is_refused_and_a_plain_file_is_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "checkout"
+            root.mkdir()
+            write(Path(tmp) / "outside.png", "secret")
+            write(root / "a.png", "image")
+            with patch.object(publish, "ROOT", root):
+                publish.refuse_links(["a.png"])
+                try:
+                    (root / "b.png").symlink_to(Path(tmp) / "outside.png")
+                except OSError:
+                    self.skipTest("this Windows account may not create symbolic links")
+                with self.assertRaisesRegex(SystemExit, "b.png"):
+                    publish.refuse_links(["a.png", "b.png"])
+
+
 class PreviewFilterTests(unittest.TestCase):
     def test_only_previews_a_published_page_names_are_published(self):
         paths = ["images/previews/SPEC-0001.png", "images/previews/SPEC-0002.png", "images/gallery/a.webp"]
