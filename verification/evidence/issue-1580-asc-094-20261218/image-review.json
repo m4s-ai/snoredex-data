@@ -421,14 +421,50 @@
     },
     {
       "itemId": "item-ccbb6afb-52e0-44e7-b0aa-099d17bcc1db",
-      "result": "needs-image",
-      "language": "Spanish (Europe)",
-      "finish": "non-holo",
-      "leads": [
-        "https://www.camarillahobbies.com/slurpuff-094217-asc",
-        "https://www.elojodeldragon.com/coleccion/me02.5"
+      "result": "exact-printing",
+      "specimenId": "SPEC-1827",
+      "source": "https://www.ebay.es/itm/206271624675",
+      "image": "https://i.ebayimg.com/images/g/6AQAAeSwAaFqBGcf/s-l1600.jpg",
+      "sha256": "sha256:ae8992615491534937f6d7db98df7e23bb598c58791b831eae46c006b8a91879",
+      "dimensions": [
+        1200,
+        1600
       ],
-      "reason": "Search leads show product or catalogue records. A complete physical face visibly marked ASC ES remains needed."
+      "faceExtraction": {
+        "sourceCornersClockwiseTLTRBRBL": [
+          [
+            125.0,
+            174.0
+          ],
+          [
+            1085.0,
+            147.0
+          ],
+          [
+            1171.0,
+            1533.0
+          ],
+          [
+            69.0,
+            1546.0
+          ]
+        ],
+        "outputDimensions": [
+          960,
+          1373
+        ],
+        "outputToSourceHomographyCoefficients": [
+          0.988256554304063,
+          -0.04725237031986082,
+          125.0,
+          -0.029886651100746578,
+          0.8557953087220534,
+          174.0,
+          -1.1784514805075979e-05,
+          -9.327599694563168e-05
+        ],
+        "faceRGBPixelSha256": "10c2b360f52e86ebde6faba6a265e488178f4066e152082a7215fd5f0d8be129"
+      }
     },
     {
       "itemId": "item-40578267-4cf3-4943-a611-0dca274900ec",
@@ -442,5 +478,6 @@
       ],
       "reason": "The inspected eBay original shows the Psychic Energy symbol but is marked ASC LA. A physical picture marked ASC ES is needed."
     }
-  ]
+  ],
+  "followUpPhotoArchiveCommit": "a883199d8908d8ff55d104f8ed86449fe40ffc8c"
 }
