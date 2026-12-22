@@ -21,6 +21,7 @@ AT = "@"
 MAIL = "someone" + AT + "example.org"
 HOME = "/" + "home/someone/"
 TOKEN = "Bear" + "er abcdefghijk"
+TOKEN_FINDING = TOKEN[:10] + "..."
 ENDPOINT = b"10." + b"77.0.12:3002"
 GITHUB = "gh" + "p_" + "a1B2" * 9
 EXEMPT = "verification/history/PUBLIC-READINESS-AUDIT.md"
@@ -64,6 +65,7 @@ def verify_findings() -> None:
 def verify_credentials_and_binaries() -> None:
     """A credential is found by its format alone, in any file, and never printed whole."""
     assert scan.blob_findings(f"x={GITHUB}".encode()) == [f"credential {GITHUB[:10]}..."]
+    assert not any(GITHUB in found for found in scan.blob_findings(f"Bear{'er'} {GITHUB}".encode()))
     assert scan.blob_findings(KEY.encode()) == [f"credential {KEY[:10]}..."]
     assert scan.blob_findings(GITHUB[:20].encode()) == [], "a prefix in prose is no token"
     assert scan.blob_findings(b"SQLite\0" + GITHUB.encode()) == [f"credential {GITHUB[:10]}..."]
@@ -85,6 +87,9 @@ def verify_messages(root: Path) -> None:
     assert scan.message_findings(root, ["HEAD"]) == expected
     assert set(expected) <= set(scan.scan_history(root)[2])
     git(root, "reset", "-q", "--hard", "HEAD~2")
+    git(root, "tag", "-a", "v1", "-m", f"Use {GITHUB}")
+    assert any(f":v1: credential {GITHUB[:10]}..." in hit for hit in scan.scan_history(root, ["refs/tags/v1"])[2])
+    git(root, "tag", "-d", "v1")
 
 
 def verify_parallel_read(root: Path) -> None:
@@ -129,11 +134,11 @@ def verify_ref_scopes(root: Path) -> None:
         assert publication_audit.commit_emails(scan.history_refs(root, candidate=base)) == [], "explicit real head can omit a synthetic CI merge"
         git(root, "update-ref", branch, base)
         assert publication_audit.commit_emails() == [], "unpublished branches do not contaminate the candidate"
-        assert not any(TOKEN in hit for hit in scan.scan_history(root)[2]), "private blob excluded from candidate"
+        assert not any(TOKEN_FINDING in hit for hit in scan.scan_history(root)[2]), "private blob excluded from candidate"
         assert publication_audit.commit_emails(scan.history_refs(root, published=True)) == [], "synthetic merge excluded"
         git(root, "update-ref", "refs/remotes/origin/pull/42/head", personal)
         assert publication_audit.commit_emails(scan.history_refs(root, published=True)) == [MAIL], "real PR head included"
-        assert any(TOKEN in hit for hit in scan.scan_history(root, scan.history_refs(root, published=True))[2])
+        assert any(TOKEN_FINDING in hit for hit in scan.scan_history(root, scan.history_refs(root, published=True))[2])
         git(root, "update-ref", "refs/remotes/origin/pull/42/head", base)
         git(root, "update-ref", "refs/pull/43/head", personal)
         assert publication_audit.commit_emails(scan.history_refs(root, published=True)) == [MAIL], "native pull head included"

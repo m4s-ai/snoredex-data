@@ -273,12 +273,12 @@ def history_refs(root: Path, published: bool = False, candidate: str = "HEAD") -
 
 
 def _history_candidates(root: Path, refs: list[str]) -> list[tuple[str, str]]:
-    """Every reachable blob, ordered by path, typed without reading content."""
+    """Every reachable file and annotated tag, ordered by path or tag name, typed without reading content."""
     objects = [line.partition(" ") for line in
                _git(root, "rev-list", "--objects", "--stdin", data=("\n".join(refs) + "\n").encode())
                .decode("utf-8", "surrogateescape").splitlines()]
     info = _object_info(root, [sha for sha, _, _ in objects])
-    return sorted(((sha, path) for sha, _, path in objects if info.get(sha) == "blob"), key=lambda row: row[1])
+    return sorted(((sha, path) for sha, _, path in objects if info.get(sha) in ("blob", "tag")), key=lambda row: row[1])
 
 
 # In a commit message these are ordinary words, and Codex signs its commits with a public address.

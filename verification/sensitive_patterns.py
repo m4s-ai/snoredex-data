@@ -156,7 +156,7 @@ def blob_findings(data: bytes) -> list[str]:
         if documented_header(text, match):
             continue
         if "noreply" not in found.lower() and not _is_source_asset_name(text, match):
-            reported.append(found[:80])
+            reported.append(f"{found[:10]}..." if found.lower().startswith("bearer") else found[:80])
     return reported
 
 
