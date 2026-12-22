@@ -36,7 +36,7 @@ FILES = ("printings", "sets", "images", "evidence", "claims")
 OWNER = ROOT / "verification" / "owner_adjudications.json"
 SPECIMENS = ROOT / "verification" / "specimens.json"
 PHOTO_DIR = "verification/specimens/"  # the originals' path, in the photo repository
-IMAGES = frozenset((".webp", ".jpg", ".jpeg", ".png", ".tif", ".tiff", ".heic", ".dng"))
+TEXTS = frozenset((".json", ".html", ".md", ".txt", ".py", ".tsv", ".sha256"))  # retained evidence that is no image
 
 NONE = type(None)
 S, OS, I, B, OB, L, D, OD = (str,), (str, NONE), (int,), (bool,), (bool, NONE), (list,), (dict,), (dict, NONE)
@@ -193,7 +193,8 @@ def load(root: Path = ROOT) -> dict:
     evidence = {path.relative_to(root).as_posix(): path.read_text(encoding="utf-8")
                 for path in sorted((root / "verification/evidence").rglob("*.json"))}
     located = {path.relative_to(root).as_posix(): carries_location(path.read_bytes())
-               for path in sorted((root / "verification/evidence").rglob("*")) if path.suffix.lower() in IMAGES}
+               for path in sorted((root / "verification/evidence").rglob("*"))
+               if path.is_file() and path.suffix.lower() not in TEXTS}
     return dict(model, raw=raw, owner=owner, specimens={row["specimenId"]: row for row in specimens},
                 photographs=photographs, evidence_files=evidence, evidence_images=located)
 
@@ -330,7 +331,7 @@ def image_locations(model: dict) -> tuple[int, list]:
 
 
 LINK_KEY = re.compile(r"(url|links|homepage|decidedby)$", re.IGNORECASE)
-OTHER_SCHEME = re.compile(r"\s*(?!https?://)[a-z][a-z0-9+.-]*:", re.IGNORECASE)
+WEB_ADDRESS = re.compile(r"https?://[^\s\x00-\x20\x7f]+")
 
 
 def published_links(value, key: str = ""):
@@ -346,8 +347,11 @@ def published_links(value, key: str = ""):
 
 
 def link_schemes(model: dict) -> tuple[int, list]:
+    """A colon or a leading // makes a string an address; browsers drop control characters inside a
+    scheme, so such a string is a plain web address as a whole or it fails."""
     links = [link for name in FILES for link in published_links(model[name])]
-    return len(links), sorted({link for link in links if OTHER_SCHEME.match(link)})
+    return len(links), sorted({link for link in links if (":" in link or link.lstrip().startswith("//"))
+                               and not WEB_ADDRESS.fullmatch(link)})
 
 
 def edit(model: dict, name: str, pick=lambda row: True) -> dict:
@@ -1583,6 +1587,13 @@ def standalone_assignment_selftest(base: dict) -> None:
     assert {name.split(":")[0] for name in fired(card_only)} == {"FP2"}
 
 
+def link_scheme_selftest(base: dict) -> None:
+    for link in ("java\nscript:alert(1)", "\x01javascript:alert(1)", "//example.org/x", "http:example.org"):
+        staged = dict(base)
+        edit(staged, "evidence.providers")["homepage"] = link
+        assert link_schemes(staged)[1] == [link], link
+
+
 def unused_finish_rules_selftest(base: dict) -> None:
     assigned = {rule for _, rule in assigned_rule_ids(base)}
     used = [row for row in rows(base, "sets.finishRules") if row["ruleId"] in assigned]
@@ -1606,6 +1617,7 @@ def selftest(base: dict) -> int:
     decision_scope_selftest()
     standalone_assignment_selftest(base)
     unused_finish_rules_selftest(base)
+    link_scheme_selftest(base)
     print(f"selftest ok: each of {len(RULES)} rules fires on exactly its own mutation")
     return 0
 
