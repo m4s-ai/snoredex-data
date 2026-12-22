@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1827,
+  "count": 1832,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -39032,6 +39032,108 @@
       "citedBy": [
         "CLAIM:source-first:WEST:ASC ES:094/217:base"
       ]
+    },
+    {
+      "specimenId": "SPEC-1828",
+      "setCode": "M6a",
+      "number": "124/103",
+      "variant": "base",
+      "language": "Korean",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Bunjang seller listing 459544871, photograph 2. Photograph 1, which Hermes had linked, was rejected: it shows the card and slab label on an illustrated background and the card face reads M30, not M6a. Original 1200x1200 WebP retained under verification/evidence/hermes-photos-20261222/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-22. Lead from Hermes (#1368, 2026-12-15).",
+      "photograph": "SPEC-1828.png",
+      "photographSource": "https://media.bunjang.co.kr/product/459544871_2_1797235984.jpg",
+      "photographSha256": "sha256:d399cfb6294dd11d77d21f0d673810aa9bd73997f839e571cd14a45813ea0032",
+      "listingUrl": "https://m.bunjang.co.kr/products/459544871",
+      "observed": "Complete Korean Fuecoco ex face, 뜨아거 ex HP210 with 그을리기 and 기분 좋은 플레임 70×, Illus. Atsushi Furusawa, regulation J, printed M6a 124/103 SAR. In an MSG slab labelled 2026 POKEMON KOREAN 30TH CELEBRATION SPECIAL ART RARE 124/103.",
+      "recordedAt": "2026-12-22",
+      "citedBy": [
+        "CLAIM:source-first:KR:M6a:124/103:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1829",
+      "setCode": "s10b",
+      "number": "074/071",
+      "variant": "base",
+      "language": "Korean",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Bunjang seller listing 459878088, photograph 1. Original 1200x1030 WebP retained under verification/evidence/hermes-photos-20261222/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-22. Lead from Hermes (#1368, 2026-12-15).",
+      "photograph": "SPEC-1829.png",
+      "photographSource": "https://media.bunjang.co.kr/product/459878088_1_1797062133.jpg",
+      "photographSha256": "sha256:b7740fcfdaa2771898bc116c1bb0b12597a0274e803801981ac2c9d4fbfb794f",
+      "listingUrl": "https://m.bunjang.co.kr/products/459878088",
+      "observed": "Complete Korean Mewtwo V full-art face, 뮤츠 V HP220 with 초염동력 50 and 트랜스 브레이크 160, Illus. N-DESIGN Inc., regulation F, printed s10b 074/071 SR with the Pokémon GO logo. In a PSA slab labelled 2022 POKEMON GO KOR. FA/MEWTWO V #074 MINT 9. Rainbow foil reflections run along the right and lower edge.",
+      "recordedAt": "2026-12-22",
+      "citedBy": [
+        "CLAIM:source-first:KR:S10b:074/071:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Rainbow foil reflections along the right and lower edge of the full-art face."
+      }
+    },
+    {
+      "specimenId": "SPEC-1830",
+      "setCode": "30C ES",
+      "number": "147/128",
+      "variant": "base",
+      "language": "Spanish",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11219892816, photograph 1 (photograph 2 shows the card back). Original 600x800 WebP retained under verification/evidence/hermes-photos-20261222/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-22. Lead from Hermes (#1368, 2026-12-15).",
+      "photograph": "SPEC-1830.png",
+      "photographSource": "https://images1.vinted.net/t/05_02323_gSdZiAkLSNg4kawAV8Sshdyj/f800/776b477b.webp?s=0dbfefcd41faed9985b28361f0bd2fb994bc4a5d",
+      "photographSha256": "sha256:27bfd388fc8c8c7bc23d9c2c20eacee508a81b1ac59fa43ecdb4d42fdf92f1aa",
+      "listingUrl": "https://www.vinted.es/items/11219892816-fuecoco-ex-147128",
+      "observed": "Complete Spanish Fuecoco ex face, PS 210 with Quemadura and Llamarada Animada 70×, Illus. Atsushi Furusawa, regulation J, printed 30C ES 147/128 with two gold stars.",
+      "recordedAt": "2026-12-22",
+      "citedBy": [
+        "CLAIM:source-first:WEST:30C ES:147/128:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1831",
+      "setCode": "FCO",
+      "number": "77/124",
+      "variant": "reverse-holo",
+      "language": "Spanish",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10543346122, photograph 1 (photograph 2 shows the card back). Original 600x800 WebP retained under verification/evidence/hermes-photos-20261222/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-22. Lead from Hermes (#1368, 2026-12-15).",
+      "photograph": "SPEC-1831.png",
+      "photographSource": "https://images1.vinted.net/t/02_0240b_wwA67Pqa2LyPX88PGTd1E9Ag/f800/22a14321.webp?s=61a972329a3b5ee30f9a64bc74d6ce6ea8db6bad",
+      "photographSha256": "sha256:5d15b4f4ee997ae1e434cd18ce4e8a3ddb4f5853ba07d149fad9388449945dc3",
+      "listingUrl": "https://www.vinted.es/items/10543346122-pokemon-jcc-snorlax-77124-xy-destinos-enfrentados-carta-rara-reverse-holo",
+      "observed": "Complete Spanish Snorlax face, PS 140 with Dar Vueltas Dormido 30+ and Tragar 50, Ilus. Tomokazu Komiya, printed 77/124 with a rarity star and the Fates Collide symbol. The card body reflects as rainbow foil with outlined Colorless symbols, while the artwork is matte.",
+      "recordedAt": "2026-12-22",
+      "citedBy": [
+        "F0112-P02"
+      ],
+      "physicalObservation": {
+        "finish": "reverse-holo",
+        "basis": "Rainbow foil with outlined Colorless type symbols across the card body around a matte artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1832",
+      "setCode": "FL",
+      "number": "15/112",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "third-party catalogue",
+      "inspectedFrom": "PokéWiki card scan, 278x400 JPEG as served, uploaded there by user JuDo on 2012-05-30. The file page marks it as a copyrighted card scan. No Exif GPS; bytes filed unchanged. Visually inspected on 2026-12-22. Lead from Hermes (#1368, 2026-12-08).",
+      "photograph": "SPEC-1832.jpg",
+      "photographSource": "https://www.pokewiki.de/images/8/8d/Relaxo_%28EX_Feuerrot_%26_Blattgr%C3%BCn_15%29.jpg",
+      "photographSha256": "sha256:5a32faebf0adbd6a6a49165ec2b11e5bf7fcf9d513a33602a61c3cbe5bf66e0d",
+      "listingUrl": "https://www.pokewiki.de/Relaxo_(EX_Feuerrot_%26_Blattgr%C3%BCn_15)",
+      "observed": "Complete German Snorlax face, Relaxo 90 KP with the Poké-Body Ausruhen, Kollaps 10 and Herumwälzen 30+, Illus. Kagemaru Himeno, ©2004. The number is soft at this size but reads 15/112. The artwork background shows foil speckles; the card body shows no foil pattern.",
+      "recordedAt": "2026-12-22",
+      "citedBy": [
+        "F0117-P01"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Foil speckles in the artwork background; the card body shows no foil pattern."
+      }
     }
   ]
 }
