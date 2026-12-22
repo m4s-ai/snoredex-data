@@ -52,7 +52,7 @@ text, so a set-logo stamp remains identifiable as a Prerelease printing.
 Its views show all jobs, those without details, the unclassified ones (no printing yet) and those
 already filed. Saving writes `job.json` at once; a description can be corrected, the photo never
 changes. The note stays in the inbox; intake never publishes it. An upload is refused while the data
-volume has less than about 2 GB to spare. Previews are cached beside the job as `preview-400.jpg` and `preview-1600.jpg`, upright and
+volume has less than about 8 GB free: 2 GB for the records, the rest for uploads still arriving. Previews are cached beside the job as `preview-400.jpg` and `preview-1600.jpg`, upright and
 without Exif. There is no access code (owner decision, 2026-11-23): the service is reachable only in
 the home network. So that a website open in a browser at home cannot use it either, the inbox
 answers only under an IP address, a name without a dot, a home name (`.local`, `.lan`, `.home.arpa`,

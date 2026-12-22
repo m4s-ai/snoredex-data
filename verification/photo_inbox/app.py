@@ -45,7 +45,10 @@ import toolchain
 # an iPhone ProRAW DNG at 48 megapixels is often 75-100 MB
 MAX_UPLOAD = 200 * 1024 * 1024
 CHUNK = 64 * 1024
-RESERVE = 2 * 1024 ** 3  # stays free for the job and order records and the intake run
+CONNECTIONS = 30
+# free space no photo takes: every open connection may be spooling a full upload, and 2 GB stay for the
+# job and order records and the intake run
+RESERVE = CONNECTIONS * MAX_UPLOAD + 2 * 1024 ** 3
 MAX_PIXELS = 60_000_000
 # names no stranger can register on the internet; any other name must be listed in INBOX_HOSTS
 HOME_SUFFIXES = (".local", ".lan", ".home", ".home.arpa", ".internal", ".localhost", ".fritz.box")
@@ -220,7 +223,7 @@ def write_photo(stream, folder):
 
 def receive(root, stream):
     """Store one photo as its own job; the job is the bytes, so a repeat is the same job."""
-    if shutil.disk_usage(root).free < RESERVE + MAX_UPLOAD:
+    if shutil.disk_usage(root).free < RESERVE:
         raise ValueError("Der Speicher des Eingangs ist fast voll. Bitte erst Platz schaffen.")
     with TemporaryDirectory(prefix=".incoming-", dir=root) as temp:
         staged = Path(temp) / "job"
@@ -1146,7 +1149,7 @@ def main():
     spool = args.data_dir.resolve() / SPOOL
     spool.mkdir(mode=0o700, exist_ok=True)
     tempfile.tempdir = str(spool)
-    serve(app, host=args.host, port=args.port, threads=2, connection_limit=30, max_request_body_size=MAX_UPLOAD)
+    serve(app, host=args.host, port=args.port, threads=2, connection_limit=CONNECTIONS, max_request_body_size=MAX_UPLOAD)
 
 
 if __name__ == "__main__":
