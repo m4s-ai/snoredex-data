@@ -128,9 +128,16 @@ REVIEWED_PULL_HEAD_BLOBS = frozenset({
 })
 
 
+# Owner decision 2026-12-22: the version of verification/workflow_runtime_baseline.json of 2026-08-24
+# carries the same profile path in JSON-escaped form, no credential. It was redacted the next day, but
+# most pull-request heads keep it, so rewriting history would not remove it.
+REVIEWED_ESCAPED_PATH = ("fc6c90ea5893e96f40ebe20340851fcd6e706429", "C:\\\\Users\\\\")
+
+
 def reviewed_history_finding(sha: str, finding: str) -> bool:
     """Whether the owner accepted this exact finding in this exact blob (#467)."""
-    return finding == REVIEWED_PULL_HEAD_PROFILE_PATH and sha in REVIEWED_PULL_HEAD_BLOBS
+    return ((sha, finding) == REVIEWED_ESCAPED_PATH
+            or finding == REVIEWED_PULL_HEAD_PROFILE_PATH and sha in REVIEWED_PULL_HEAD_BLOBS)
 
 
 PARALLEL_FROM = 2000  # blobs; below that, starting processes costs more than it saves

@@ -245,6 +245,15 @@ def verify_reviewed_history(root: Path) -> None:
         "the same path in any other blob still fails"
 
 
+def verify_reviewed_escaped_path() -> None:
+    """Only this finding in this blob is accepted, not another one in it nor the path elsewhere."""
+    sha, finding = scan.REVIEWED_ESCAPED_PATH
+    slash = chr(92) * 2
+    assert finding == f"C:{slash}Users{slash}" and scan.reviewed_history_finding(sha, finding)
+    assert not scan.reviewed_history_finding(sha, MAIL)
+    assert not scan.reviewed_history_finding("0" * 40, finding)
+
+
 def verify_shallow(source: Path, target: Path) -> None:
     git(target.parent, "clone", "-q", "--depth", "1", source.as_uri(), str(target))
     assert scan.scan_history(target) == (True, 0, [])
@@ -268,6 +277,7 @@ def verify_commit_emails(root: Path) -> None:
 def main() -> int:
     verify_findings()
     verify_credentials_and_binaries()
+    verify_reviewed_escaped_path()
     verify_one_digest_per_blob()
     verify_policy_fingerprint()
     verify_endpoint_findings()
