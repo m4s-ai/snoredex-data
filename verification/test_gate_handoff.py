@@ -105,9 +105,14 @@ def main() -> int:
     for step in (manifest, upload_manifest):
         assert "if: env.GATE_LEVEL == 'L4'" in {line.strip() for line in step.splitlines()}
     assert steps.index(history) < steps.index(manifest) < steps.index(upload_manifest)
-    # #467: audit GitHub's published PR heads after fetching them.
-    fetch = "git fetch --no-tags origin '+refs/pull/*/head:refs/remotes/origin/pull/*/head'"
-    assert post_push.index(fetch) < post_push.index("python verification/publication_audit.py --published")
+    # #467: audit GitHub's published PR heads after fetching them, but only this repository's own: a
+    # stranger's fork PR must not block the owner's publication.
+    assert "+refs/pull/*/head" not in release, "a wildcard would fetch fork heads too"
+    own = "select(.head.repo.full_name == env.GITHUB_REPOSITORY)"
+    fetch = 'git fetch --no-tags --stdin origin < "${RUNNER_TEMP}/own-pull-heads.txt"'
+    release_fetch = step_with(steps, fetch)
+    assert own in release_fetch and steps.index(release_fetch) < steps.index(history)
+    assert post_push.index(own) < post_push.index(fetch) < post_push.index("python verification/publication_audit.py --published")
     release_upload = step_with(steps, "name: pages-artifact")
     assert "uses: actions/upload-artifact@" in release_upload
     assert {"path: _site", "include-hidden-files: true"} <= {line.strip() for line in release_upload.splitlines()}

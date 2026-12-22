@@ -20,6 +20,7 @@ import sys
 from tempfile import TemporaryDirectory
 import threading
 import time
+import tracemalloc
 from unittest.mock import patch
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
@@ -29,10 +30,11 @@ from waitress.server import create_server
 import agent_items
 import corners as card_corners
 import app as inbox
-from app import create_app, read_job
+from app import create_app, read_job, ready_jobs
 from derive import carries_location, derive
+from dng import dng_preview
 import night_batch
-from overview import STAGES, unique_labels
+from overview import Catalogue, STAGES, unique_labels
 from permalinks import add_links, record as import_links
 import posting
 import runner
@@ -113,11 +115,12 @@ def upload_checks(root, app, client):
     kept = jobs(root)
 
     tiff = BytesIO()
+    huge = [dng_with_preview(claiming(jpeg((4, 4, 4)), *size)) for size in ((65000, 65000), (8000, 8000))]
     Image.new("RGB", (8, 8)).save(tiff, "TIFF")
     big = BytesIO()
     Image.new("L", (7800, 7800)).save(big, "JPEG")
     refused = [(tiff.getvalue(), 400), (dng(tag=305), 400), (dng()[:12], 400), (b"not a photo", 400),
-               (jpeg((1, 2, 3))[:300], 400), (big.getvalue(), 400)]
+               (jpeg((1, 2, 3))[:300], 400), (big.getvalue(), 400), *((body, 400) for body in huge)]
     for body, expected in refused:
         response = post(client, body)
         assert response.status_code == expected and response.json["error"], (expected, response.status_code)
@@ -296,6 +299,12 @@ def guard_checks(root, repo):
     broken = post(client, dng_with_preview(b"\xff\xd8\xff\xe0\x00\x10garbage")).json["id"]
     assert client.get("/jobs").status_code == 200, "a job intake cannot derive does not break the list"
     assert not (root / broken / "archive.sha256").exists(), "a failed derivation is tried again later"
+    # one stored before the upload checked its size: the list, the nightly round and the trash still work
+    (root / broken / "photo.dng").write_bytes(dng_with_preview(claiming(jpeg((4, 4, 4)), 65000, 65000)))
+    assert client.get("/jobs").status_code == client.get("/overview").status_code == 200
+    assert isinstance(ready_jobs(root, Catalogue(repo, published)), list), "the nightly round goes on"
+    assert client.delete(f"/jobs/{broken}").status_code == 200, "the job can be deleted"
+    assert client.delete(f"/trash/{broken}").status_code == 200, "for good too"
 
 
 def cite(repo, specimen_id, printings):
@@ -1860,6 +1869,47 @@ def dng_with_preview(preview, compression=7):
     return b"II*\0" + struct.pack("<I", 8) + ifd + preview
 
 
+def claiming(photo, width, height):
+    """The JPEG with another size in its frame header, as a crafted file claims it."""
+    at = photo.index(b"\xff\xc0") + 5
+    return photo[:at] + struct.pack(">HH", height, width) + photo[at + 4:]
+
+
+def dng_claim_checks():
+    """The counts in a DNG are the file's claims: they cost no memory beyond the file's own size."""
+    head = b"II*\0" + struct.pack("<I", 8)
+    values = head + struct.pack("<HHHII", 1, 273, 4, 50_000_000, 8)
+    offsets, lengths = struct.pack("<1000I", *[0] * 1000), struct.pack("<1000I", *[9000] * 1000)
+    strips = head + struct.pack("<HHHIIHHII", 2, 273, 4, 1000, 34, 279, 4, 1000, 34 + len(offsets)) + offsets + lengths
+    for body, error in ((values, struct.error), (strips, ValueError)):
+        tracemalloc.start()
+        try:
+            dng_preview(body)
+        except error:
+            assert tracemalloc.get_traced_memory()[1] < 1_000_000, "a small file stays small in memory"
+        else:
+            raise AssertionError("a DNG claiming more than it holds must be refused")
+        finally:
+            tracemalloc.stop()
+
+
+def foreign_site_checks(temp):
+    """Without an access code, only a name or an origin at home reaches the inbox, never a website's."""
+    client = create_app(Path(temp) / "names", hosts=["inbox.example.org"]).test_client()
+    for host in ("127.0.0.1:8765", "192.0.2.5:8765", "[::1]:8765", "homelab:8765", "[2606:4700::1]:8765", "nas.fritz.box", "NAS.local",
+                 "inbox.example.org"):
+        assert client.get("/health", headers={"Host": host}).status_code == 200, host
+        same = client.delete("/trash/" + "0" * 64, headers={"Host": host, "Origin": "http://" + host})
+        assert same.status_code == 404, host
+    for host in ("evil.example", "192.0.2.5.evil.example:8765", "evil.example.", "local.evil.example"):
+        assert client.get("/jobs", headers={"Host": host}).status_code == 403, host
+    for origin in ("https://evil.example", "http://8.8.8.8", "null", ""):
+        refused = client.post("/uploads", data=jpeg((1, 1, 1)), headers={
+            "Host": "homelab:8765", "Origin": origin, "Content-Type": "application/octet-stream"})
+        assert refused.status_code == 403, origin
+    assert not jobs(Path(temp) / "names")
+
+
 def derive_checks(temp):
     source = camera_jpeg()
     copies = {}
@@ -1935,6 +1985,8 @@ def main():
         version_checks(temp)
     with TemporaryDirectory() as temp:
         derive_checks(temp)
+        dng_claim_checks()
+        foreign_site_checks(temp)
         root = Path(temp) / "inbox"
         photo, digest = api_checks(root)
         repo, filed = overview_checks(root, temp)

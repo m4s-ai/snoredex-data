@@ -12,6 +12,7 @@ from argparse import ArgumentParser
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from io import BytesIO
+from ipaddress import ip_address
 import json
 import logging
 from math import dist
@@ -25,6 +26,7 @@ import sys
 import threading
 import time
 from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
 
 from flask import Flask, abort, jsonify, render_template, request, send_file
 from PIL import Image, ImageOps
@@ -42,6 +44,9 @@ import toolchain
 # an iPhone ProRAW DNG at 48 megapixels is often 75-100 MB
 MAX_UPLOAD = 200 * 1024 * 1024
 CHUNK = 64 * 1024
+MAX_PIXELS = 60_000_000
+# names no stranger can register on the internet; any other name must be listed in INBOX_HOSTS
+HOME_SUFFIXES = (".local", ".lan", ".home", ".home.arpa", ".internal", ".localhost", ".fritz.box")
 DNG_VERSION_TAG = 50706
 JOB_ID = re.compile(r"[0-9a-f]{64}")
 PREVIEW_SIZES = (400, 1600)
@@ -113,11 +118,44 @@ def item_suggestion(form, items):
     return {"candidates": candidates, "by": by, "reading": reading}
 
 
+def home_name(netloc, hosts, public_address=False):
+    """Whether a Host header or an Origin names a device at home.
+
+    A website can point its own domain at a home address (DNS rebinding), but not an IP address or a
+    name nobody can register. As a Host any IP address is fine; as an Origin a public one is a website."""
+    try:
+        name = (urlsplit("//" + netloc).hostname or "").rstrip(".")
+    except ValueError:
+        return False
+    if not name:
+        return False
+    try:
+        return ip_address(name).is_private or public_address
+    except ValueError:
+        return "." not in name or name.endswith(HOME_SUFFIXES) or name in hosts
+
+
+def refuse_foreign_site(hosts):
+    """The inbox has no access code, so a website open in a browser at home must not reach it."""
+    origin = request.headers.get("Origin")
+    if not home_name(request.host, hosts, public_address=True):
+        return jsonify(error="Unter diesem Namen antwortet der Eingang nicht. Ist es deiner, trage ihn "
+                             "in INBOX_HOSTS ein."), 403
+    if origin is not None and origin.partition("://")[2] != request.host and not home_name(
+            origin.partition("://")[2], hosts):
+        return jsonify(error="Diese Anfrage kommt von einer fremden Webseite."), 403
+    return None
+
+
+def check_size(pixels):
+    if pixels > MAX_PIXELS:
+        raise ValueError("Das Foto darf bis zu 60 Megapixel groß sein.")
+
+
 def check_jpeg(path):
     try:
         with Image.open(path, formats=("JPEG",)) as image:
-            if image.width * image.height > 60_000_000:
-                raise ValueError("Das JPEG darf bis zu 60 Megapixel groß sein.")
+            check_size(image.width * image.height)
             image.load()
     except (OSError, Image.DecompressionBombError) as error:
         raise ValueError("Bitte wähle ein vollständiges JPEG-Foto.") from error
@@ -141,6 +179,18 @@ def is_dng(photo):
     return DNG_VERSION_TAG in tags
 
 
+def check_dng_preview(path):
+    """The size limit for the embedded JPEG; a DNG without a readable one is kept as before."""
+    try:
+        with Image.open(BytesIO(dng_preview(path.read_bytes())), formats=("JPEG",)) as image:
+            pixels = image.width * image.height
+    except Image.DecompressionBombError:
+        pixels = MAX_PIXELS + 1
+    except (OSError, ValueError, KeyError, struct.error):
+        return
+    check_size(pixels)
+
+
 def photo_kind(path):
     with path.open("rb") as photo:
         if photo.read(3) == b"\xff\xd8\xff":
@@ -148,6 +198,7 @@ def photo_kind(path):
             return "jpg"
         photo.seek(0)
         if is_dng(photo):
+            check_dng_preview(path)
             return "dng"
     raise ValueError("Bitte wähle ein JPEG- oder DNG-Foto.")
 
@@ -637,7 +688,7 @@ def ready_jobs(root, catalogue):
 
 
 def create_app(directory, repo=None, fetch=None, photos=None, command=None, uploader=None, schedule=True,
-               runner=None):
+               runner=None, hosts=()):
     root = private_directory(directory)
     (root / posting.POSTS).mkdir(mode=0o700, exist_ok=True)
     queue = threading.Lock()  # the scheduler and the order routes never change an order at once
@@ -660,6 +711,10 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
         runner.nightly(lambda: ready_jobs(root, catalogue))
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD
+
+    @app.before_request
+    def home_only():
+        return refuse_foreign_site(hosts)
 
     @app.after_request
     def private_response(response):
@@ -1077,7 +1132,8 @@ def main():
                          uploader=posting.Uploader(args.uploader, key) if args.uploader else None,
                          runner=intake_runner.Runner(args.data_dir, intake_runner.GitHub(token), deploy_key,
                                                      photos_reference=args.photos)
-                         if token and deploy_key else None)
+                         if token and deploy_key else None,
+                         hosts=os.environ.get("INBOX_HOSTS", "").lower().split())
     except (ValueError, OSError) as error:
         parser.error(str(error))
     serve(app, host=args.host, port=args.port, threads=2, inbuf_overflow=MAX_UPLOAD + CHUNK,

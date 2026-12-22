@@ -23,6 +23,8 @@ rules override the general guidelines below wherever they are more specific.
 
 1. Resolve the target: a PR number, branch, or the working-tree diff. Record base and head SHAs;
    review `git diff <merge-base>..<head>`, not a stale summary. If the head moves, restart.
+   Check `gh pr view N --json isCrossRepository`: for a fork's PR, run nothing from its head in steps
+   4 and 5, tests and builds included. Read the diff and rely on its hosted CI.
 2. Read the linked issue and PR description to learn the stated intent. An intentional, stated
    change is not a bug.
 3. Read every changed hunk with enough surrounding code to trace callers and consumers. A change

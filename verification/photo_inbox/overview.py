@@ -14,6 +14,8 @@ import struct
 import time
 from urllib.request import urlopen
 
+from PIL import Image
+
 from derive import derive
 
 # the furthest stage reached wins, earlier ones count as done
@@ -43,7 +45,8 @@ def archive_digest(folder):
         return cached.read_text(encoding="utf-8").strip()
     try:
         digest = "sha256:" + sha256(derive(folder)[0]).hexdigest()
-    except (ValueError, KeyError, IndexError, struct.error, OSError, StopIteration):
+    except (ValueError, KeyError, IndexError, struct.error, OSError, StopIteration,
+            Image.DecompressionBombError):
         return None  # no archive copy can be made now, so nothing can be matched against it
     cached.write_text(digest + "\n", encoding="utf-8", newline="\n")
     return digest

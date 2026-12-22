@@ -65,6 +65,9 @@ and report the run. Publishing cannot be undone.
 
 Enabling Auto-fix for a PR or requesting its review-fix loop authorizes in-scope
 fast-forward fixes, review requests, replies and resolution of addressed threads on that PR.
+Run a PR's code locally (its scripts, builds, tests or gate) only when its head branch is in this
+repository. Review a fork's PR by reading and its hosted CI, and carry accepted changes over to an
+own branch: its scripts would run with the local user's credentials.
 Request an independent Codex review of each new head. A clean review must cover the current SHA.
 If Codex is unavailable, a complete review of that head following the
 [PR review skill](.agents/skills/snoredex-pr-review/SKILL.md), posted as a GitHub review on that
