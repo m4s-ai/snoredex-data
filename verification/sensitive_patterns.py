@@ -25,11 +25,23 @@ PUBLIC_CONTACT_RESPONSE_HASHES = frozenset({
     "3332426eecddfdf9641675600ae6df045c2e432bbe51a4ee1282265c59ad0432",
 })
 
+# A profile path, also with its backslashes doubled as JSON and source code write them.
+_PROFILE_PATH = r"C:\\Users\\|C:\\{2,4}Users\\{2,4}|(?<![A-Za-z0-9._-])/(?:Users/[a-z]|home/[a-z]+/)"
+PROFILE_PATTERN = re.compile(_PROFILE_PATH, re.IGNORECASE)
 NON_EMAIL_PATTERN = re.compile(
-    r"(?:api[_-]?key|passwd|password|Bearer\s+[A-Za-z0-9._-]{8,}|Authorization:|Cookie:)"
-    r"|C:\\Users\\|(?<![A-Za-z0-9._-])/(?:Users/[a-z]|home/[a-z]+/)",
+    r"(?:api[_-]?key|passwd|password|Bearer\s+[A-Za-z0-9._-]{8,}|Authorization:|Cookie:)|" + _PROFILE_PATH,
     re.IGNORECASE,
 )
+# Credentials recognisable by their own format, whatever stands beside them: GitHub and Anthropic
+# tokens, AWS key ids, eBay client secrets and private keys.
+CREDENTIAL_PATTERN = re.compile(
+    r"gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{60}|sk-ant-[A-Za-z0-9_-]{20}|AKIA[0-9A-Z]{16}"
+    r"|(?:PRD|SBX)-[0-9a-f]{12}(?:-[0-9a-f]{4}){4}"
+    r"|-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----"
+)
+CREDENTIAL_MARKERS = (b"ghp_", b"gho_", b"ghu_", b"ghs_", b"ghr_", b"github_pat_", b"sk-ant-", b"AKIA",
+                      b"PRD-", b"SBX-", b"PRIVATE KEY")
+CREDENTIAL_FINDING = "credential "
 EMAIL_PATTERN = re.compile(
     r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}", re.IGNORECASE
 )
@@ -51,8 +63,9 @@ EMAIL_LOCAL_CHARS = frozenset(
 )
 NON_EMAIL_MARKERS = (
     b"api_key", b"api-key", b"apikey", b"passwd", b"password", b"bearer",
-    b"authorization:", b"cookie:", b"c:\\users\\", b"/users/", b"/home/",
+    b"authorization:", b"cookie:", b"users\\", b"/users/", b"/home/",
 )
+PROFILE_MARKERS = (b"users\\", b"/users/", b"/home/")
 PRIVATE_ENDPOINT_MARKERS = (b"10.", b"192.168", b"172.")
 
 def reviewed_public_masking_literal(digest: str, found: str) -> bool:
@@ -94,9 +107,28 @@ def _is_source_asset_name(text: str, match: re.Match) -> bool:
             and found.lower().endswith((".png", ".jpg", ".jpeg", ".webp")))
 
 
+def _binary_matches(data: bytes) -> tuple[str, list[re.Match]]:
+    """An image, a database or UTF-16 text: only the formats that never occur in it by chance."""
+    data = data.replace(b"\0", b"")
+    lower = data.lower()
+    if not any(marker in lower for marker in PROFILE_MARKERS):
+        return "", []
+    text = data.decode("utf-8", errors="ignore")
+    return text, list(PROFILE_PATTERN.finditer(text))
+
+
+def _credentials(data: bytes) -> list[str]:
+    """Each credential by its first characters only: findings are printed in public CI logs."""
+    data = data.replace(b"\0", b"")
+    if not any(marker in data for marker in CREDENTIAL_MARKERS):
+        return []
+    found = CREDENTIAL_PATTERN.findall(data.decode("utf-8", errors="ignore"))
+    return [f"{CREDENTIAL_FINDING}{value[:10]}..." for value in found]
+
+
 def _candidate_matches(data: bytes) -> tuple[str, list[re.Match]]:
     if b"\0" in data:
-        return "", []
+        return _binary_matches(data)
     has_email_candidate = b"@" in data
     lower = data.lower()
     has_other_candidate = any(marker in lower for marker in NON_EMAIL_MARKERS)
@@ -113,10 +145,10 @@ def _candidate_matches(data: bytes) -> tuple[str, list[re.Match]]:
 
 
 def blob_findings(data: bytes) -> list[str]:
-    """Return the sensitive expressions in one blob, in text order, without a location label."""
+    """Return the credentials in one blob, then its other sensitive expressions in text order."""
     text, matches = _candidate_matches(data)
     digest = hashlib.sha256(data).hexdigest() if matches else ""  # once: a blob can hold many matches
-    reported = []
+    reported = _credentials(data)
     for match in sorted(matches, key=lambda row: row.start()):
         found = match.group(0)
         if reviewed_public_masking_literal(digest, found) or reviewed_public_contact_literal(digest, found):

@@ -22,6 +22,9 @@ MAIL = "someone" + AT + "example.org"
 HOME = "/" + "home/someone/"
 TOKEN = "Bear" + "er abcdefghijk"
 ENDPOINT = b"10." + b"77.0.12:3002"
+GITHUB = "gh" + "p_" + "a1B2" * 9
+EXEMPT = "verification/history/PUBLIC-READINESS-AUDIT.md"
+KEY = "-----BEGIN OPENSSH " + "PRIVATE" + " KEY-----"
 
 
 def git(root: Path, *args: str) -> str:
@@ -35,10 +38,10 @@ def make_repo(root: Path) -> None:
     git(root, "config", "user.name", "test")
     (root / "notes.txt").write_text(f"contact {MAIL}\n", encoding="utf-8", newline="\n")
     (root / "clean.txt").write_text("nothing to see\n", encoding="utf-8", newline="\n")
-    (root / "big.txt").write_text(MAIL + "\n" + "x" * scan.MEMO_LIMIT, encoding="utf-8", newline="\n")
-    exempt = root / "verification" / "history" / "PUBLIC-READINESS-AUDIT.md"
+    (root / "big.txt").write_text(MAIL + "\n" + "x" * 5_000_000, encoding="utf-8", newline="\n")
+    exempt = root / EXEMPT
     exempt.parent.mkdir(parents=True)
-    exempt.write_text(MAIL + "\n", encoding="utf-8", newline="\n")
+    exempt.write_text(f"{MAIL}\n{GITHUB}\n", encoding="utf-8", newline="\n")
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "fixture")
 
@@ -56,6 +59,40 @@ def verify_findings() -> None:
     assert scan.blob_findings((header + "<upload code>").encode()), "only the quoted example is accepted"
     assert scan.blob_findings(("`" + header + "realToken12345`").encode()), "a real value still fails"
     assert scan.blob_findings((placeholder + "\n" + TOKEN).encode()), "a neighbouring credential still fails"
+
+
+def verify_credentials_and_binaries() -> None:
+    """A credential is found by its format alone, in any file, and never printed whole."""
+    assert scan.blob_findings(f"x={GITHUB}".encode()) == [f"credential {GITHUB[:10]}..."]
+    assert scan.blob_findings(KEY.encode()) == [f"credential {KEY[:10]}..."]
+    assert scan.blob_findings(GITHUB[:20].encode()) == [], "a prefix in prose is no token"
+    assert scan.blob_findings(b"SQLite\0" + GITHUB.encode()) == [f"credential {GITHUB[:10]}..."]
+    assert scan.blob_findings(KEY.encode("utf-16")) == [f"credential {KEY[:10]}..."]
+    slash = chr(92)
+    for width in (1, 2, 4):
+        profile = f"C:{slash * width}Users{slash * width}"
+        assert scan.blob_findings(f"{profile}someone".encode()) == [profile]
+        assert scan.blob_findings(f"\0{profile}someone".encode()) == [profile]
+
+
+def verify_messages(root: Path) -> None:
+    """A commit message is as public as a file; ordinary words and the Codex signature are not findings."""
+    git(root, "commit", "-q", "--allow-empty", "-m", "Rotate the pass" + "word\n\nCo-Authored-By: Codex <codex" + AT + "openai.com>")
+    assert scan.message_findings(root, ["HEAD"]) == []
+    git(root, "commit", "-q", "--allow-empty", "-m", f"Use {GITHUB}", "-m", f"ask {MAIL}")
+    sha = git(root, "rev-parse", "HEAD").strip()[:10]
+    expected = [f"{sha}:(commit message): {found}" for found in (f"credential {GITHUB[:10]}...", MAIL)]
+    assert scan.message_findings(root, ["HEAD"]) == expected
+    assert set(expected) <= set(scan.scan_history(root)[2])
+    git(root, "reset", "-q", "--hard", "HEAD~2")
+
+
+def verify_parallel_read(root: Path) -> None:
+    """Many unread blobs are scanned in several processes, with the same result."""
+    single = scan.scan_history(root)
+    scan.memo_path(root).unlink()
+    with patch.object(scan, "PARALLEL_FROM", 1):
+        assert scan.scan_history(root) == single
 
 
 def verify_one_digest_per_blob() -> None:
@@ -120,22 +157,23 @@ def verify_history(root: Path) -> None:
     scan.read_blobs = wrapper
     try:
         shallow, scanned, hits = scan.scan_history(root)
-        assert not shallow and scanned == 2, (scanned, hits)  # notes.txt and clean.txt
-        sha = git(root, "rev-parse", "HEAD:notes.txt").strip()
-        assert hits == [f"{sha[:10]}:notes.txt: {MAIL}"], hits
-        assert counter[-1] == 2
+        assert not shallow and scanned == 4, (scanned, hits)  # large and exempt files are read too
+        expected = {"notes.txt": MAIL, "big.txt": MAIL, EXEMPT: f"credential {GITHUB[:10]}..."}
+        assert hits == sorted(f"{git(root, 'rev-parse', 'HEAD:' + path).strip()[:10]}:{path}: {found}"
+                              for path, found in expected.items()), hits
+        assert counter[-1] == 4
         assert scan.scan_history(root) == (shallow, scanned, hits) and counter[-1] == 0, \
             "a second run must answer every blob from the memo"
         scan.memo_path(root).write_text("{broken", encoding="utf-8", newline="\n")
-        assert scan.scan_history(root) == (shallow, scanned, hits) and counter[-1] == 2
+        assert scan.scan_history(root) == (shallow, scanned, hits) and counter[-1] == 4
     finally:
         scan.read_blobs = original
 
 
 def verify_tree(root: Path) -> None:
     scanned, hits = scan.scan_tree(root)
-    # P4 has no size limit: unlike P6 it also reads big.txt, as before #460.
-    assert scanned == 3 and hits == [f"big.txt: {MAIL}", f"notes.txt: {MAIL}"], (scanned, hits)
+    assert scanned == 4 and hits == [
+        f"big.txt: {MAIL}", f"notes.txt: {MAIL}", f"{EXEMPT}: credential {GITHUB[:10]}..."], (scanned, hits)
     (root / "clean.txt").write_text(f"now {HOME}x\n", encoding="utf-8", newline="\n")
     scanned, hits = scan.scan_tree(root)
     assert f"clean.txt: {HOME}" in hits, "a dirty tracked file is read from the working tree"
@@ -229,6 +267,7 @@ def verify_commit_emails(root: Path) -> None:
 
 def main() -> int:
     verify_findings()
+    verify_credentials_and_binaries()
     verify_one_digest_per_blob()
     verify_policy_fingerprint()
     verify_endpoint_findings()
@@ -240,11 +279,13 @@ def main() -> int:
         make_repo(root)
         verify_history(root)
         verify_tree(root)
+        verify_messages(root)
+        verify_parallel_read(root)
         verify_reviewed_history(root)
         verify_shallow(root, Path(folder) / "shallow")
         verify_ref_scopes(root)
         verify_commit_emails(root)
-    print("sensitive scan passed: findings, memo reuse, corrupt memo, size and path limits, "
+    print("sensitive scan passed: findings, credentials, binaries, commit messages, memo reuse, corrupt memo, large and exempt files, "
           "dirty tree files, shallow clone, private endpoints, Windows paths, owner-accepted history blobs, commit emails")
     return 0
 
