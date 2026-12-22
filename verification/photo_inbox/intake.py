@@ -219,11 +219,10 @@ def specimen_record(specimen, job, facts, summary):
     item = facts["item"]
     kind = "DNG, whose embedded full-size preview JPEG was extracted byte for byte" if summary["file"].endswith(
         ".dng") else "JPEG, whose image data was filed unchanged"
-    note = f'; the owner noted "{job["note"]}"' if job.get("note") else ""
     return {
         "specimenId": specimen, "photographedBy": "collection owner",
         "photographedByBasis": f"{OWNER_BASIS} Uploaded through the private photo inbox on "
-                               f"{job['receivedAt'][:10]}, job {job['id']}{note}.",
+                               f"{job['receivedAt'][:10]}, job {job['id']}.",
         "setCode": facts["setCode"], "number": facts["number"], "variant": facts["variant"],
         "language": facts["language"], "heldBy": "collection owner",
         "inspectedFrom": f"Owner photograph uploaded through the private photo inbox as a {kind}; metadata reduced "

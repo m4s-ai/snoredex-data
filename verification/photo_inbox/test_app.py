@@ -21,12 +21,14 @@ from tempfile import TemporaryDirectory
 import threading
 import time
 import tracemalloc
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 from waitress.server import create_server
 
+import agent_corners
 import agent_items
 import corners as card_corners
 import app as inbox
@@ -113,6 +115,9 @@ def upload_checks(root, app, client):
     assert taken.status_code == 201 and (root / taken.json["id"] / "photo.dng").read_bytes() == raw, "a DNG is kept"
     assert post(client, dng(b"II")).status_code == 201, "little-endian DNG"
     kept = jobs(root)
+    with patch.object(inbox.shutil, "disk_usage", lambda _path: SimpleNamespace(free=inbox.RESERVE - 1)):
+        full = post(client, jpeg((7, 7, 7)))
+    assert full.status_code == 400 and "voll" in full.json["error"], "an almost full disk takes no photo"
 
     tiff = BytesIO()
     huge = [dng_with_preview(claiming(jpeg((4, 4, 4)), *size)) for size in ((65000, 65000), (8000, 8000))]
@@ -967,6 +972,13 @@ def item_agent_checks(client, root):
     assert suggest(good).status_code == 409, "a photo with a printing needs no suggestion"
     rows = [{"label": "JU 1/64 · English · Holo", "language": "English"}, {"label": "JU 2/64 · Deutsch", "language": "German"}]
     assert agent_items.matches(rows, ["ju", "ENGLISH"]) == rows[:1] and agent_items.matches(rows, ["déutsch"]) == rows[1:]
+    for forged in ("../../evil", "C:/evil", job.upper(), job + "\n"):  # an id names a file at the agent
+        with patch.object(agent_corners, "call", lambda _base, _path, forged=forged: json.dumps({"jobs": [{"id": forged}]})):
+            try:
+                agent_corners.listed("http://inbox")
+            except SystemExit:
+                continue
+        raise AssertionError(f"a forged job id must be refused: {forged!r}")
 
 
 def number_checks(client, root):

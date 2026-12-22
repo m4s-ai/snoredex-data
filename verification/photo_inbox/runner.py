@@ -62,6 +62,8 @@ REPO = "m4s-ai/snoredex-data"
 DATA_URL = f"https://github.com/{REPO}.git"
 PHOTOS_URL = "ssh://github.com/m4s-ai/snoredex-photos.git"  # as user git, set in GIT_SSH_COMMAND
 # git asks for the token through this script, which reads it from the environment: never a file or argv
+# GitHub's published SSH host keys (api.github.com/meta, "ssh_keys"); renew the file when GitHub rotates one
+KNOWN_HOSTS = Path(__file__).resolve().parent / "github_known_hosts"
 ASKPASS = '#!/bin/sh\ncase "$1" in Username*) echo x-access-token ;; *) echo "$INTAKE_GITHUB_TOKEN" ;; esac\n'
 STATE = "intake-run.json"
 RESULT = "intake-result.json"  # what intake.py filed (`intake.outcome`), in the runner's work folder
@@ -184,7 +186,7 @@ class GitHub:
 
     def __init__(self, token, repo=REPO, api="https://api.github.com"):
         self.token, self.base, self.opener = token, f"{api}/repos/{repo}", build_opener(NoRedirect)
-        self.owner = repo.split("/")[0]
+        self.repo, self.owner = repo, repo.split("/")[0]
 
     def call(self, method, path, body=None):
         request = Request(self.base + path, method=method, data=json.dumps(body).encode() if body else None,
@@ -218,22 +220,31 @@ class GitHub:
         return [(check["context"], check.get("integration_id")) for rule in self.call("GET", "/rules/branches/main")
                 if rule["type"] == "required_status_checks" for check in rule["parameters"]["required_status_checks"]]
 
+    def check_runs(self, sha):
+        """The commit's check runs, and whether GitHub listed them all. A stranger's fork can open a PR at
+        the same public commit; the runs that PR caused say nothing about this repository's own."""
+        found = self.call("GET", f"/commits/{sha}/check-runs?per_page=100")
+        started = self.call("GET", f"/actions/runs?head_sha={sha}&per_page=100")["workflow_runs"]
+        foreign = {run["check_suite_id"] for run in started
+                   if (run.get("head_repository") or {}).get("full_name") != self.repo}
+        return ([run for run in found["check_runs"] if run["check_suite"]["id"] not in foreign],
+                found["total_count"] <= len(found["check_runs"]))
+
     def checks(self, sha, required):
         """failure when any check run on the commit failed or a required one did not pass; success only
         when every required check passed there and no other check is still running; else pending. Other
         green checks never stand in for a required one (#674), and a running side check is waited for: a
         merge must not outrun a check that then fails (night of 2026-11-29, #890). GitHub lists each
         name's latest run, a skipped one passes as it does for GitHub."""
-        found = self.call("GET", f"/commits/{sha}/check-runs?per_page=100")
-        runs = found["check_runs"]
+        runs, complete = self.check_runs(sha)
         if any(run["conclusion"] in FAILED for run in runs):
             return "failure"
-        if found["total_count"] > len(runs) or any(run["status"] != "completed" for run in runs):
+        if not complete or any(run["status"] != "completed" for run in runs):
             return "pending"  # a cut list cannot show that every required check passed
         return required_result(runs, required)
 
     def failed_checks(self, sha, required):
-        runs = self.call("GET", f"/commits/{sha}/check-runs?per_page=100")["check_runs"]
+        runs, _complete = self.check_runs(sha)
         required_names = {name for name, _app in required}
         return ", ".join(sorted({run["name"] for run in runs if run["status"] == "completed" and (
             run["conclusion"] in FAILED or run["name"] in required_names and run["conclusion"] not in PASSED
@@ -308,8 +319,8 @@ class Runner:
                         **IDENTITY)
         if key:
             self.env["GIT_SSH_COMMAND"] = (f"ssh -i {key} -o User=git -o IdentitiesOnly=yes "
-                                           "-o StrictHostKeyChecking=accept-new "
-                                           f"-o UserKnownHostsFile={self.root / WORK / 'known_hosts'}")
+                                           "-o StrictHostKeyChecking=yes "
+                                           f"-o UserKnownHostsFile={KNOWN_HOSTS.as_posix()}")
         self.jobs, self.waiting = queue.Queue(), set()
         self.queue_lock = threading.RLock()
 

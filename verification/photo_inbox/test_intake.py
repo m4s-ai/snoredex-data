@@ -45,7 +45,7 @@ def phone_jpeg():
 def make_job(folder, item_id, corners=CORNERS, photo=None):
     folder.mkdir(parents=True)
     (folder / "photo.jpg").write_bytes(photo or phone_jpeg())
-    job = {"id": "f" * 64, "file": "photo.jpg", "ownPhoto": True, "specimenHint": None, "note": "",
+    job = {"id": "f" * 64, "file": "photo.jpg", "ownPhoto": True, "specimenHint": None, "note": "private words",
            "receivedAt": "2026-11-25T10:00:00+00:00", "describedAt": "2026-11-25T10:05:00+00:00",
            "itemId": item_id, **({"corners": corners} if corners else {})}
     (folder / "job.json").write_text(json.dumps(job), encoding="utf-8", newline="\n")
@@ -69,6 +69,7 @@ def checked(files):
         if path in files:
             model[name] = json.loads(files[path])
             model["raw"][name] = files[path].encode("utf-8")
+    assert b"private words" not in files["verification/specimens.json"].encode(), "the inbox note stays private"
     specimens = json.loads(files["verification/specimens.json"])["specimens"]
     model["specimens"] = {row["specimenId"]: row for row in specimens}
     model["photographs"] = {check.PHOTO_DIR + row["photograph"]: row.get("photographSha256")
