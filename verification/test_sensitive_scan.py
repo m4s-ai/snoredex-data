@@ -5,13 +5,16 @@ Sample expressions are assembled at run time so this file itself never matches P
 """
 from __future__ import annotations
 
+import hashlib
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "verification"))
+import sensitive_patterns  # noqa: E402
 import sensitive_scan as scan  # noqa: E402
 
 AT = "@"
@@ -53,6 +56,13 @@ def verify_findings() -> None:
     assert scan.blob_findings((header + "<upload code>").encode()), "only the quoted example is accepted"
     assert scan.blob_findings(("`" + header + "realToken12345`").encode()), "a real value still fails"
     assert scan.blob_findings((placeholder + "\n" + TOKEN).encode()), "a neighbouring credential still fails"
+
+
+def verify_one_digest_per_blob() -> None:
+    """A blob of many matches is hashed once, so a small upload cannot stall the audit."""
+    with patch.object(sensitive_patterns.hashlib, "sha256", wraps=hashlib.sha256) as digest:
+        assert len(scan.blob_findings(("pass" + "word ").encode() * 1000)) == 1000
+    assert digest.call_count == 1, digest.call_count
 
 
 def verify_policy_fingerprint() -> None:
@@ -219,6 +229,7 @@ def verify_commit_emails(root: Path) -> None:
 
 def main() -> int:
     verify_findings()
+    verify_one_digest_per_blob()
     verify_policy_fingerprint()
     verify_endpoint_findings()
     verify_unportable_paths()

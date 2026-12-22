@@ -942,7 +942,12 @@ def required_checks():
 
     def run(name, conclusion="success", app=15368):
         return {"name": name, "status": "completed" if conclusion else "in_progress", "conclusion": conclusion,
-                "app": {"id": app}}
+                "app": {"id": app}, "check_suite": {"id": 1}}
+
+    def answers(runs, total=None, started=()):
+        return lambda _method, path, _body=None: (
+            {"workflow_runs": list(started)} if path.startswith("/actions/runs?head_sha=abc")
+            else {"total_count": len(runs) if total is None else total, "check_runs": runs})
 
     ubuntu, windows, side = "gate (ubuntu-latest)", "gate (windows-latest)", "ui"
     for runs, expected in (([], "pending"),
@@ -953,12 +958,22 @@ def required_checks():
                            ([run(ubuntu), run(windows, "skipped")], "success"),
                            ([run(ubuntu), run(windows, "cancelled")], "failure"),
                            ([run(ubuntu), run(windows, "neutral"), run(side, "failure")], "failure")):
-        client.call = lambda _method, _path, _body=None, runs=runs: {"total_count": len(runs), "check_runs": runs}
+        client.call = answers(runs)
         assert client.checks("abc", required) == expected, (runs, expected)
-    client.call = lambda _method, _path, _body=None: {"total_count": 101, "check_runs": [run(ubuntu)]}
+    client.call = answers([run(ubuntu)], total=101)
     assert client.checks("abc", [(ubuntu, 15368)]) == "pending", "a cut list proves nothing"
-    client.call = lambda _method, _path, _body=None: {"total_count": 1, "check_runs": [run(ubuntu, app=1)]}
+    client.call = answers([run(ubuntu, app=1)])
     assert client.checks("abc", [(ubuntu, 15368)]) == "pending", "the same name from another app is not the gate"
+    # a stranger's fork PR at the same commit: its cancelled run stops nothing, its green one proves nothing
+    for head in ({"full_name": "stranger/snoredex-data"}, None):  # None: the fork is deleted
+        started = [{"check_suite_id": 1, "head_repository": {"full_name": runner.REPO}},
+                   {"check_suite_id": 2, "head_repository": head}]
+        foreign = [dict(run(name, state), check_suite={"id": 2}) for name, state in ((ubuntu, "success"), (side, "cancelled"))]
+        client.call = answers([run(ubuntu), *foreign], started=started)
+        assert client.checks("abc", [(ubuntu, 15368)]) == "success"
+        assert client.failed_checks("abc", []) == "unbekannter Check"
+        client.call = answers(foreign, started=started)
+        assert client.checks("abc", [(ubuntu, 15368)]) == "pending"
 
 
 def corners_frozen():
@@ -1060,11 +1075,11 @@ def page_button():
 
 def names_red_checks():
     client = runner.GitHub("token")
-    client.call = lambda *_args: {"check_runs": [
+    client.call = lambda *_args: {"workflow_runs": [], "total_count": 3, "check_runs": [dict(run, check_suite={"id": 1}) for run in [
         {"name": "UI browser gate", "status": "completed", "conclusion": "failure"},
         {"name": "Release gate", "status": "completed", "conclusion": "action_required"},
         {"name": "Another gate", "status": "in_progress", "conclusion": None},
-    ]}
+    ]]}
     assert client.failed_checks("head", []) == "Release gate, UI browser gate"
 
 

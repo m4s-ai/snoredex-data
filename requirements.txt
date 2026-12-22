@@ -1,3 +1,4 @@
 # Verification dependencies. Runtime generators still use only the standard library.
 # Browser acceptance tests (#7, #9, #10, #11).
 playwright==1.65.2
+greenlet==3.5.6  # playwright's only dependency, at one version too

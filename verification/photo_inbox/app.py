@@ -25,6 +25,7 @@ import subprocess
 import sys
 import threading
 import time
+import tempfile
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
@@ -44,6 +45,7 @@ import toolchain
 # an iPhone ProRAW DNG at 48 megapixels is often 75-100 MB
 MAX_UPLOAD = 200 * 1024 * 1024
 CHUNK = 64 * 1024
+RESERVE = 2 * 1024 ** 3  # stays free for the job and order records and the intake run
 MAX_PIXELS = 60_000_000
 # names no stranger can register on the internet; any other name must be listed in INBOX_HOSTS
 HOME_SUFFIXES = (".local", ".lan", ".home", ".home.arpa", ".internal", ".localhost", ".fritz.box")
@@ -53,6 +55,7 @@ PREVIEW_SIZES = (400, 1600)
 # hidden, and never read by intake: it takes job folders named by their hash only
 TRASH = ".trash"
 DRAFTS = ".drafts"  # Instagram drafts, rebuilt from the checkout; intake reads hash folders only
+SPOOL = ".spool"  # upload bodies while they arrive
 KEEP_DELETED = timedelta(days=30)
 TRASH_SWEEP = timedelta(hours=1)  # how often the running inbox expires the trash (#1477)
 BUSY = ("queued", "running", "done")  # an intake run in these states gets no new start (#659)
@@ -217,6 +220,8 @@ def write_photo(stream, folder):
 
 def receive(root, stream):
     """Store one photo as its own job; the job is the bytes, so a repeat is the same job."""
+    if shutil.disk_usage(root).free < RESERVE + MAX_UPLOAD:
+        raise ValueError("Der Speicher des Eingangs ist fast voll. Bitte erst Platz schaffen.")
     with TemporaryDirectory(prefix=".incoming-", dir=root) as temp:
         staged = Path(temp) / "job"
         staged.mkdir(mode=0o700)
@@ -1136,8 +1141,12 @@ def main():
                          hosts=os.environ.get("INBOX_HOSTS", "").lower().split())
     except (ValueError, OSError) as error:
         parser.error(str(error))
-    serve(app, host=args.host, port=args.port, threads=2, inbuf_overflow=MAX_UPLOAD + CHUNK,
-          max_request_body_size=MAX_UPLOAD)
+    # waitress spools a large body into the temporary folder: on the data volume, as the container's
+    # /tmp is memory, so parallel uploads cannot use it up
+    spool = args.data_dir.resolve() / SPOOL
+    spool.mkdir(mode=0o700, exist_ok=True)
+    tempfile.tempdir = str(spool)
+    serve(app, host=args.host, port=args.port, threads=2, connection_limit=30, max_request_body_size=MAX_UPLOAD)
 
 
 if __name__ == "__main__":

@@ -51,7 +51,8 @@ The label also names the distribution (for example Prerelease), separately from 
 text, so a set-logo stamp remains identifiable as a Prerelease printing.
 Its views show all jobs, those without details, the unclassified ones (no printing yet) and those
 already filed. Saving writes `job.json` at once; a description can be corrected, the photo never
-changes. Previews are cached beside the job as `preview-400.jpg` and `preview-1600.jpg`, upright and
+changes. The note stays in the inbox; intake never publishes it. An upload is refused while the data
+volume has less than about 2 GB to spare. Previews are cached beside the job as `preview-400.jpg` and `preview-1600.jpg`, upright and
 without Exif. There is no access code (owner decision, 2026-11-23): the service is reachable only in
 the home network. So that a website open in a browser at home cannot use it either, the inbox
 answers only under an IP address, a name without a dot, a home name (`.local`, `.lan`, `.home.arpa`,
@@ -674,7 +675,9 @@ Access stays in the Homelab's environment only (owner decision, 2026-11-24, #654
 - `INTAKE_GITHUB_TOKEN`: a fine-grained token for snoredex-data only (contents, pull requests and
   actions read/write, checks read).
 - `PHOTOS_DEPLOY_KEY_FILE`: the host path of a deploy key with write access to snoredex-photos
-  only, mounted read-only; the inbox reads its container path from `PHOTOS_DEPLOY_KEY`.
+  only, mounted read-only; the inbox reads its container path from `PHOTOS_DEPLOY_KEY`. The push
+  accepts only GitHub's published host keys in `github_known_hosts`. When GitHub rotates one, the
+  push fails until that file is renewed from the `ssh_keys` of GitHub's `meta` API.
 
 Without both, the page shows no button and nothing runs at night. The token reaches git through an
 askpass script that reads it from the environment, never from a file or a command line. The run

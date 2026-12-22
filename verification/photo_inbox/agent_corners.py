@@ -13,6 +13,7 @@ SNOREDEX_INBOX (http://host:8765), never from a file in the repository.
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -52,9 +53,17 @@ def gridded(jpeg):
     return image
 
 
+def listed(base):
+    """The inbox's jobs; an id names a file here, so any other shape than the inbox's own is refused."""
+    jobs = json.loads(call(base, "/jobs"))["jobs"]
+    if not all(re.fullmatch(r"[0-9a-f]{64}", job["id"]) for job in jobs):
+        raise SystemExit("the reply holds a job id the inbox never makes")
+    return jobs
+
+
 def pending(base, out):
     out.mkdir(parents=True, exist_ok=True)
-    jobs = json.loads(call(base, "/jobs"))["jobs"]
+    jobs = listed(base)
     waiting = [job["id"] for job in jobs if (job.get("intake") or {}).get("blocked") == WAITING]
     count = 0
     for job in waiting:

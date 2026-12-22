@@ -55,14 +55,13 @@ NON_EMAIL_MARKERS = (
 )
 PRIVATE_ENDPOINT_MARKERS = (b"10.", b"192.168", b"172.")
 
-def reviewed_public_masking_literal(data: bytes, found: str) -> bool:
+def reviewed_public_masking_literal(digest: str, found: str) -> bool:
     """Accept only the reviewed masking token in these exact public responses."""
-    return found == "password" and hashlib.sha256(data).hexdigest() in PUBLIC_MASKING_RESPONSE_HASHES
+    return found == "password" and digest in PUBLIC_MASKING_RESPONSE_HASHES
 
 
-def reviewed_public_contact_literal(data: bytes, found: str) -> bool:
-    return (found == "webmaster@pokemonkorea.co.kr"
-            and hashlib.sha256(data).hexdigest() in PUBLIC_CONTACT_RESPONSE_HASHES)
+def reviewed_public_contact_literal(digest: str, found: str) -> bool:
+    return found == "webmaster@pokemonkorea.co.kr" and digest in PUBLIC_CONTACT_RESPONSE_HASHES
 
 
 def _email_matches(text: str) -> list[re.Match]:
@@ -116,10 +115,11 @@ def _candidate_matches(data: bytes) -> tuple[str, list[re.Match]]:
 def blob_findings(data: bytes) -> list[str]:
     """Return the sensitive expressions in one blob, in text order, without a location label."""
     text, matches = _candidate_matches(data)
+    digest = hashlib.sha256(data).hexdigest() if matches else ""  # once: a blob can hold many matches
     reported = []
     for match in sorted(matches, key=lambda row: row.start()):
         found = match.group(0)
-        if reviewed_public_masking_literal(data, found) or reviewed_public_contact_literal(data, found):
+        if reviewed_public_masking_literal(digest, found) or reviewed_public_contact_literal(digest, found):
             continue
         if documented_header(text, match):
             continue

@@ -18,7 +18,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-from agent_corners import call
+from agent_corners import call, listed
 
 FIND_LIMIT = 30
 
@@ -29,7 +29,7 @@ def fold(text):
 
 def pending(base, out):
     out.mkdir(parents=True, exist_ok=True)
-    jobs = json.loads(call(base, "/jobs"))["jobs"]
+    jobs = listed(base)
     waiting = [job for job in jobs if not (job.get("itemId") or job.get("filedAs") or job.get("itemSuggestion"))]
     for job in waiting:
         (out / f"{job['id']}.jpg").write_bytes(call(base, f"/jobs/{job['id']}/preview?size=1600"))

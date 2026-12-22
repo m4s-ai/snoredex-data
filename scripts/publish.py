@@ -7,7 +7,7 @@ it is named here, so a new cache directory, a downloaded scan, or a scratch file
 public site by omission.
 
     python scripts/publish.py --out _site            # build the artifact
-    python scripts/publish.py --out _site --verify   # assert the artifact holds only allowlisted files
+    python scripts/publish.py --out _site --verify   # assert it holds only allowlisted files, as this checkout makes them
 """
 
 from __future__ import annotations
@@ -209,24 +209,14 @@ def versioned_asset_links(text: str, out: Path) -> str:
     return ASSET_LINK.sub(lambda m: f"{m.group(1)}{m.group(2)}?v={asset_version(out, m.group(2))}{m.group(3)}", text)
 
 
-def version_assets(out: Path) -> None:
-    """Stamp every site/ stylesheet and script link in the published pages with its content digest."""
-    for page in out.glob("*.html"):
-        text = page.read_text(encoding="utf-8")
-        stamped = versioned_asset_links(text, out)
-        if stamped != text:
-            page.write_text(stamped, encoding="utf-8", newline="\n")
-
-
-def stale_asset_links(out: Path) -> list[str]:
-    """A site/ asset link without the digest of the published file would let browsers mix deploys."""
-    problems = []
-    for page in sorted(out.glob("*.html")):
-        for match in re.finditer(r'(?:href|src)="(site/[\w.-]+\.(?:css|js))(?:\?v=([0-9a-f]+))?"', page.read_text(encoding="utf-8")):
-            asset, digest = match.groups()
-            if (out / asset).is_file() and digest != asset_version(out, asset):
-                problems.append(f"{page.name} links {asset} without its current content digest")
-    return problems
+def published_bytes(relative: str, pages: dict[str, str], published: set[str]) -> bytes:
+    """What the artifact holds under one path, made from this checkout alone."""
+    data = pages[relative].encode("utf-8") if relative in pages else (ROOT / relative).read_bytes()
+    if relative.endswith(".md"):
+        return relink_markdown(data.decode("utf-8"), relative, published).encode("utf-8")
+    if "/" not in relative and relative.endswith(".html"):
+        return versioned_asset_links(data.decode("utf-8"), ROOT).encode("utf-8")
+    return data
 
 
 def build(out: Path) -> None:
@@ -235,22 +225,11 @@ def build(out: Path) -> None:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    wanted = collect(pages)
-    published = set(wanted) | pages.keys()
-    for relative in wanted:
+    published = set(collect(pages)) | pages.keys()
+    for relative in sorted(published):
         target = out / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ROOT / relative, target)
-        if target.suffix == ".md":
-            original = target.read_text(encoding="utf-8")
-            rewritten = relink_markdown(original, relative, published)
-            if rewritten != original:
-                target.write_text(rewritten, encoding="utf-8", newline="\n")
-    for relative, text in pages.items():
-        target = out / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text, encoding="utf-8", newline="\n")
-    version_assets(out)
+        target.write_bytes(published_bytes(relative, pages, published))
     # Pages serves Jekyll by default, which would skip files beginning with an underscore.
     (out / ".nojekyll").write_text("", encoding="utf-8", newline="\n")
 
@@ -262,13 +241,12 @@ def size_problems(size: int) -> list[str]:
             "ceiling below the 1 GB GitHub Pages site limit"]
 
 
-def verify_card_outputs(out: Path, pages: dict) -> list[str]:
-    errors = [f"{name}: stale card page" for name, html in pages.items()
-              if (out / name).is_file() and (out / name).read_text(encoding="utf-8") != html]
-    social = out / SOCIAL_FILE
-    if social.is_file() and social.read_bytes() != (ROOT / SOCIAL_FILE).read_bytes():
-        errors.append(f"{SOCIAL_FILE}: stale social links")
-    return errors
+def changed_files(out: Path, pages: dict[str, str], published: set[str]) -> list[str]:
+    """Files that differ from what this checkout publishes. The gate installs a browser suite from PyPI
+    before it builds the artifact; the deploy's own job installs nothing, so its check is independent."""
+    return [f"{relative}: not what this commit publishes" for relative in sorted(published)
+            if (out / relative).is_file()
+            and (out / relative).read_bytes() != published_bytes(relative, pages, published)]
 
 
 def foreign_rows(facts: dict, canonical: dict) -> list[str]:
@@ -339,10 +317,11 @@ def verify(out: Path) -> int:
         print(f"{out} does not exist; run without --verify first", file=sys.stderr)
         return 1
     pages = render_pages(ROOT)
-    allowed = set(collect(pages)) | pages.keys() | {".nojekyll"}
+    published = set(collect(pages)) | pages.keys()
+    allowed = published | {".nojekyll"}
     allowed.update(name for name in RUNTIME_FILES if (out / name).is_file())
     present, problems = allowlist_problems(out, allowed)
-    problems += link_problems(out) + verify_card_outputs(out, pages) + stale_asset_links(out) + facts_problems(out)
+    problems += link_problems(out) + changed_files(out, pages, published) + facts_problems(out)
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     problems += size_problems(size)
 
