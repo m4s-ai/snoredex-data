@@ -112,7 +112,15 @@ jobs:
 
       - name: Fetch published pull-request heads
         if: runner.os == 'Linux' && github.event_name != 'pull_request'
-        run: git fetch --no-tags origin '+refs/pull/*/head:refs/remotes/origin/pull/*/head'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=all&per_page=100" --jq '
+            .[] | select(.head.repo.full_name == env.GITHUB_REPOSITORY)
+            | "+refs/pull/\(.number)/head:refs/remotes/origin/pull/\(.number)/head"' > "${RUNNER_TEMP}/own-pull-heads.txt"
+          test -s "${RUNNER_TEMP}/own-pull-heads.txt"
+          git fetch --no-tags --stdin origin < "${RUNNER_TEMP}/own-pull-heads.txt"
 
       # The model/build gate above validates the merge tree; identities belong to the real PR head.
       - name: Audit the committed history once on Linux
@@ -238,9 +246,19 @@ jobs:
           restore-keys: snoredex-memo-${{ steps.scanner.outputs.key }}-Linux-
 
       # GitHub serves every pull request's head permanently, so they are published history too
-      # (#467). Both P6 and P7 include these real heads; only synthetic merge refs are excluded.
+      # (#467). Both P6 and P7 include the heads of this repository's own branches. A fork's head is
+      # left out: anyone can open one, so it must not decide whether the owner may publish. Its own
+      # pull-request run audits it, and once merged it is part of main.
       - name: Fetch published pull-request heads
-        run: git fetch --no-tags origin '+refs/pull/*/head:refs/remotes/origin/pull/*/head'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=all&per_page=100" --jq '
+            .[] | select(.head.repo.full_name == env.GITHUB_REPOSITORY)
+            | "+refs/pull/\(.number)/head:refs/remotes/origin/pull/\(.number)/head"' > "${RUNNER_TEMP}/own-pull-heads.txt"
+          test -s "${RUNNER_TEMP}/own-pull-heads.txt"
+          git fetch --no-tags --stdin origin < "${RUNNER_TEMP}/own-pull-heads.txt"
 
       - name: Audit the published commit history
         shell: bash

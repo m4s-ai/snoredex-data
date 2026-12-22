@@ -53,7 +53,9 @@ Its views show all jobs, those without details, the unclassified ones (no printi
 already filed. Saving writes `job.json` at once; a description can be corrected, the photo never
 changes. Previews are cached beside the job as `preview-400.jpg` and `preview-1600.jpg`, upright and
 without Exif. There is no access code (owner decision, 2026-11-23): the service is reachable only in
-the home network.
+the home network. So that a website open in a browser at home cannot use it either, the inbox
+answers only under an IP address, a name without a dot, a home name (`.local`, `.lan`, `.home.arpa`,
+`.fritz.box`) or a name listed in `INBOX_HOSTS`, and refuses requests other websites send.
 
 ### Corners, suggested printings, number check and duplicates
 
@@ -344,7 +346,8 @@ Homelab) makes it reachable in the home network on port 8765 (`--port`). Uploads
   - The inbox notices a changed catalogue by itself.
   - A change to the inbox's own code or requirements needs a rebuild.
 - `env.example` lists the settings. Copy it to `.env` beside `compose.yaml`; Git ignores that file.
-  It holds the three host paths, `PUID`/`PGID`, the port, the sync interval, for posting
+  It holds the three host paths, `PUID`/`PGID`, the port, the sync interval, `INBOX_HOSTS` (needed
+  when the inbox is opened under a public domain name, a reverse proxy's for example), for posting
   `UPLOADER_URL` and `UPLOADER_KEY`, and for the intake run `INTAKE_GITHUB_TOKEN` and
   `PHOTOS_DEPLOY_KEY_FILE` (below). The uploader key and the intake token reach the inbox only
   through the environment; the deploy key is a host file mounted read-only, and only its path is

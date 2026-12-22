@@ -69,7 +69,7 @@ python verification/test_site.py                 # browser suite (needs Chromium
 python scripts/publish.py --out _site            # build the Pages artifact, THEN verify it
 python scripts/publish.py --out _site --verify
 python verification/publication_audit.py         # once on the final commit: tree and candidate history
-python verification/publication_audit.py --published # also fetched origin branches, PR heads and tags
+python verification/publication_audit.py --published # also fetched origin branches, own PR heads and tags
 ```
 
 Without `--base`, `regen.py` runs every step in `STEPS`. With a base, only data/docs changes may
