@@ -23,8 +23,8 @@ or a commit; snoredex-data is public. Your report to the owner in your private c
 curl -fsS "$INBOX/version"                       # code.commit, code.source, codeChanged
 git -C "$CHECKOUT" fetch -q origin
 git -C "$CHECKOUT" rev-parse origin/main
-git -C "$CHECKOUT" diff --quiet "$RUNNING" origin/main -- \
-  scripts verification/photo_inbox ':(glob)verification/*.py'; echo $?
+case "$RUNNING" in ''|*[!0-9a-f]*) echo "kein Commit" ;; *) git -C "$CHECKOUT" diff --quiet "$RUNNING" origin/main -- \
+  scripts verification/photo_inbox ':(glob)verification/*.py'; echo $? ;; esac
 ```
 
 `$RUNNING` is `code.commit` from `/version`.
@@ -33,6 +33,8 @@ git -C "$CHECKOUT" diff --quiet "$RUNNING" origin/main -- \
   aktuell" with the short commit and stop. A merge that changed only data needs no update; the inbox
   reads the synced catalogue by itself.
 - **Exit code 1, or `code.commit` empty, or `code.source` not `image`:** an update is needed. Go on.
+- **`kein Commit` while `code.commit` is set:** the inbox answered with something that is not a commit.
+  Never pass it to git. Do not update; send the owner the answer.
 - **Any other exit code while `code.commit` is set:** git could not compare, for example because the
   running commit is not in the checkout. Do not update; send the owner the error.
 
