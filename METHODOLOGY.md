@@ -100,8 +100,8 @@ region, a release bound and excepted sets: set cards from Double Rare and RR up 
 non-holo, reverse holo or mirror holo print; in Western sets a Common or Uncommon, and a Rare released
 before Scarlet & Violet, is never a standard holo, Call of Legends and the 30th Celebration editions
 excepted (owner decisions, 2026-12-17). In Asian sets a Common or Uncommon is never a standard holo either,
-except the Asian special and Set A products that print holo commons (AC3a, AS5a, MA4, MA6, 30th Celebration;
-owner decision, 2026-12-18); Asian R stays outside, as it is holo. A Rare set card is never non-holo in Western sets from Scarlet & Violet on and in Asian sets from the Japanese
+except the Asian special and Set A products that print holo commons (AC3a, AS5a, MA6, 30th Celebration;
+owner decisions, 2026-12-18 and 2026-12-22); Asian R stays outside, as it is holo. A Rare set card is never non-holo in Western sets from Scarlet & Violet on and in Asian sets from the Japanese
 Black and White Collection on, AS5a excepted (owner decision, 2026-12-18). A new card the rule covers needs no decision of its own; a printing that
 breaks the rule stops the build (O1).
 
