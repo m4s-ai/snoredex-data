@@ -973,20 +973,26 @@ def gallery_sizes_error(row: dict) -> bool:
     return len(widths) != 3 or widths[:2] != [240, 480] or not 600 <= widths[2] <= 1200
 
 
+def unstamped_previews(model: dict) -> dict:
+    """Each item's preview original, or None where the preview is an exact image: the grid never stamps those."""
+    shown = {row["assetId"]: None if row["imageScope"] == "exact-printing" else row["path"]
+             for row in rows(model, "images.assets")}
+    return {row["itemId"]: shown.get(row["imageAssetId"], "") for row in rows(model, P)}
+
+
 def misplaced_stamps(model: dict) -> tuple[int, list]:
-    """The grid draws a stamp over the item's preview, so a stamped render must be that preview too."""
-    paths = {row["assetId"]: row["path"] for row in rows(model, "images.assets")}
-    previews = {row["itemId"]: paths.get(row["imageAssetId"]) for row in rows(model, P)}
+    """The grid draws a stamp over a reference preview, so a stamped render must be that preview too."""
+    previews = unstamped_previews(model)
     stamped = [row for row in rows(model, "images.galleryImages") if "stamp" in row and row["scope"] == "representative"]
-    return failing(stamped, lambda row: previews.get(row["itemId"]) != row["source"], lambda row: row["itemId"])
+    return failing(stamped, lambda row: previews.get(row["itemId"], "") not in (None, row["source"]), lambda row: row["itemId"])
 
 
 def stamp_elsewhere(model: dict) -> None:
-    """Stamp a representative render that is not its item's preview (chosen by the data, not by order)."""
-    paths = {row["assetId"]: row["path"] for row in rows(model, "images.assets")}
-    previews = {row["itemId"]: paths.get(row["imageAssetId"]) for row in rows(model, P)}
-    edit(model, "images.galleryImages", lambda r: r["scope"] == "representative" and "stamp" not in r
-         and previews.get(r["itemId"]) != r["source"]).update(stamp="Reverse Holo")
+    """Point a stamped render's item at another reference image (chosen by the data, not by order)."""
+    previews = unstamped_previews(model)
+    row = next(r for r in rows(model, "images.galleryImages") if "stamp" in r and previews.get(r["itemId"]) == r["source"])
+    other = next(a for a in rows(model, "images.assets") if a["imageScope"] != "exact-printing" and a["path"] != row["source"])
+    edit(model, P, lambda r: r["itemId"] == row["itemId"]).update(imageAssetId=other["assetId"])
 
 
 def exact_gallery_items(model: dict) -> set:
@@ -1438,7 +1444,7 @@ DOMAIN = {
                                                                     or not r["stamp"].strip())),
         lambda m: edit(m, "images.galleryImages", lambda r: r["scope"] == "exact-printing").update(
             stamp="Reverse Holo")),
-    "a stamped render is also its item's preview": (misplaced_stamps, stamp_elsewhere),
+    "a stamped render is also its item's preview, unless that is an exact image": (misplaced_stamps, stamp_elsewhere),
     "an item with an exact gallery image shows an exact preview": (inexact_previews, product_preview),
     "finish printings cite sources, none with absence authority": (records(FP, source_error), change(FP, sources=[])),
     "an unknown finish keeps its finish unit unresolved": (unknown_finishes, change(
