@@ -190,7 +190,9 @@ def main() -> int:
     # ...but its unresolved notes (a product mapping) stay open
     assert f"finish-unresolved:{unit['finishUnitId']}:{len(unit['unresolved'])}" in closed
     # a finish unit shows its printing's localized identity, not the legacy code (KR sv4K 059 is 060)
-    korean = next(p for p in base.values() if p["id"].startswith("finish-") and p["language"] == "Korean"
+    docs = copy.deepcopy(base_docs)  # its set rule settles the unit, so drop the rule to open it again
+    next(s for s in docs["sets.json"]["localSets"] if s["localSetId"] == "LOCALSET:KR:sv4K").pop("finishRule")
+    korean = next(p for p in points(docs).values() if p["id"].startswith("finish-") and p["language"] == "Korean"
                   and p["link"] and p["set"] == "sv4K" and p["number"].startswith("060"))
     assert korean, "sv4K 060 not shown by its printed number"
     # never combined: one printing with several open points has one row for each
