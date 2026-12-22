@@ -67,7 +67,7 @@ about unresolved decisions.
    prove the scrubbed file decodes pixel-identical to the download. Record the scrubbed file's
    SHA-256; state "Exif GPS removed before filing; image data unchanged" in `inspectedFrom`, without
    coordinates, device or person names; and delete the unscrubbed download. `check.py --photos` fails
-   any registered photograph that still carries GPS. A job from the private photo inbox (#626)
+   any photograph that still carries GPS, registered or not. A job from the private photo inbox (#626)
    instead goes through `verification/photo_inbox/derive.py`, which writes the photograph with only
    orientation and colour profile kept (a DNG gives its embedded full-size preview) and proves the
    pixels unchanged; SPEC-1111 is the worked example.
@@ -82,7 +82,9 @@ about unresolved decisions.
    Prefer a persistent checkout over a new multi-gigabyte clone per task. Establish usable access
    once; after a permissions or network failure, fix that cause before retrying and keep only one
    clone running. Save the original as `verification/specimens/SPEC-nnnn.<png|jpg>`, compute
-   its SHA-256, then commit and push it to that repository's `main` directly: no pull request and no
+   its SHA-256, and run `python scripts/check.py --photos DIR` here: it also fails a photograph no
+   record names yet that carries a location, and after the push it is too late. Once it passes,
+   commit and push the photograph to that repository's `main` directly: no pull request and no
    separate permission, it is part of intake. The pushed file is what reserves the id. It is never
    changed, renamed or deleted afterwards; a wrong photograph gets a new record, not an overwrite.
 7. Record. Add the register entry to `verification/specimens.json` here, keeping the fields existing
@@ -126,7 +128,8 @@ about unresolved decisions.
 
 When the source itself serves WebP (a chat-pasted copy is not such a source; see step 1), keep the
 original WebP and convert losslessly; never ask for another format when the original bytes
-are reachable. Retain the untouched WebP under `verification/evidence/<task>-<date>/`, decode to PNG
+are reachable. A WebP with a location is scrubbed as in step 4 first, since `check.py` refuses a
+retained image that carries one. Retain the otherwise untouched WebP under `verification/evidence/<task>-<date>/`, decode to PNG
 without cropping, resizing or enhancement, and require exact pixel equality between the decoded
 source and the reopened PNG in the same mode. Record the original URL, retrieval date, MIME type,
 size, dimensions and SHA-256, plus the PNG's path and SHA-256, the decoder and version and the

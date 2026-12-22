@@ -46,13 +46,13 @@ import threading
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import Request, build_opener
 from uuid import uuid4
 import zipfile
 
 from overview import Catalogue
 from permalinks import add_links
-from posting import published_links
+from posting import NoRedirect, published_links
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 # ponytail: the allowlist of the runner's own checkout, not the clone's; both are main once the inbox is updated
@@ -165,11 +165,6 @@ def assignment_lock(state):
     return None
 
 
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):  # an artifact's storage URL gets no token
-        return None
-
-
 def required_result(runs, required):
     """pending while a required check has no completed run, failure when one did not pass, else success."""
     for name, app in required:
@@ -185,7 +180,7 @@ class GitHub:
     """The few REST calls the run needs, with the token from the environment."""
 
     def __init__(self, token, repo=REPO, api="https://api.github.com"):
-        self.token, self.base, self.opener = token, f"{api}/repos/{repo}", build_opener(NoRedirect)
+        self.token, self.base, self.opener = token, f"{api}/repos/{repo}", build_opener(NoRedirect)  # an artifact's storage URL gets no token
         self.repo, self.owner = repo, repo.split("/")[0]
 
     def call(self, method, path, body=None):

@@ -20,6 +20,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from yourls_cards import NoRedirect
+
 API = "https://api.ebay.com"
 SCOPE = "https://api.ebay.com/oauth/api_scope"
 CARDS = "183454"  # eBay category: CCG individual cards
@@ -39,7 +41,9 @@ def credentials() -> tuple[str, str]:
 
 
 def request(url: str, headers: dict, data: bytes | None = None) -> dict:
-    with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers), timeout=30) as response:
+    """One API call. A redirect is an error: urllib would send the credentials on to its target."""
+    opener = urllib.request.build_opener(NoRedirect)
+    with opener.open(urllib.request.Request(url, data=data, headers=headers), timeout=30) as response:
         return json.load(response)
 
 

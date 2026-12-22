@@ -18,7 +18,7 @@ import shutil
 import threading
 import time
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 POSTS = ".posts"
 ACTIVE = ("queued", "container_created", "processing", "publishing")
@@ -28,6 +28,16 @@ SLIDE = re.compile(r"post(?:-([0-9]+))?\.jpg")
 
 class UploaderError(Exception):
     pass
+
+
+class NoRedirect(HTTPRedirectHandler):
+    """A redirect is an error: urllib would send the key on to its target."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+OPENER = build_opener(NoRedirect)
 
 
 class Uploader:
@@ -41,7 +51,7 @@ class Uploader:
         request = Request(self.base + path, data=data, method=method,
                           headers={"Authorization": f"Bearer {self.key}", "Content-Type": content_type})
         try:
-            with urlopen(request, timeout=self.timeout) as response:
+            with OPENER.open(request, timeout=self.timeout) as response:
                 return json.loads(response.read())
         except HTTPError as error:
             try:
