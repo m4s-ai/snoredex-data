@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1826,
+  "count": 1827,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -39014,6 +39014,24 @@
         "basis": "The owner assigned this photograph to item-97f412a6-9fd4-54cd-922b-f0b5d54b02be (printing ID:AC3a:145/205:base) in the private photo inbox on 2026-12-21."
       },
       "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-1827",
+      "setCode": "ASC",
+      "number": "094/217",
+      "variant": "base",
+      "language": "Spanish",
+      "heldBy": "seller",
+      "inspectedFrom": "The complete 1200x1600 seller JPEG was examined. No Exif or XMP GPS was found; original bytes retained unchanged.",
+      "photograph": "SPEC-1827.jpg",
+      "photographSource": "https://i.ebayimg.com/images/g/6AQAAeSwAaFqBGcf/s-l1600.jpg",
+      "photographSha256": "sha256:ae8992615491534937f6d7db98df7e23bb598c58791b831eae46c006b8a91879",
+      "listingUrl": "https://www.ebay.es/itm/206271624675",
+      "observed": "Complete physical Slurpuff front with ASC ES 094/217 and Spanish attacks Placaje and Disparo Mágico. The unpatterned pink attack panel identifies the non-holo standard printing. Reflections follow the clear sleeve at the right edge.",
+      "recordedAt": "2026-12-22",
+      "citedBy": [
+        "CLAIM:source-first:WEST:ASC ES:094/217:base"
+      ]
     }
   ]
 }
