@@ -1,0 +1,85 @@
+{
+  "retrievedAt": "2026-12-22",
+  "access": "both Bulbapedia articles read in the owner's Chrome session (the site's bot check refuses direct requests)",
+  "shinyTreasure": {
+    "url": "https://bulbapedia.bulbagarden.net/wiki/Paldean_Fates_(TCG)",
+    "revision": 4638006,
+    "redirectedFrom": "Shiny Treasure ex (TCG)",
+    "statement": "All Asian languages also have regular cards available as Reverse Holofoils.",
+    "reading": "The article names no other foil of the regular cards."
+  },
+  "classic": {
+    "url": "https://bulbapedia.bulbagarden.net/wiki/Pokémon_Trading_Card_Game_Classic_(TCG)",
+    "revision": 4550657,
+    "statement": "verification/evidence/bulbapedia-set-rules-20261213/classic.json",
+    "reading": "The quoted product text describes the whole product: every card foil, one Star-Imprint Holofoil pattern."
+  },
+  "cardCorpus": {
+    "repository": "https://github.com/cardcorpus/pokemon-card-dataset",
+    "commit": "eddbb9e207f9717c7b6872d94d7fe607ad30e273",
+    "shinyTreasure": [
+      {
+        "path": "v1/sets/japanese/shiny-treasure-ex.json",
+        "sha256": "70cb63d4df90939250e64a933b3b39d2127a70fd0a0eabf40dc07988b66e3192",
+        "snorlaxFinishes": [
+          "non_holo",
+          "reverse_holo"
+        ]
+      },
+      {
+        "path": "v1/sets/korean/shiny-treasure-ex.json",
+        "sha256": "5df06f3db0fa6c98a32062043cde3c7d5c40dcd313cbca722a13b47871dba25e",
+        "snorlaxFinishes": [
+          "non_holo",
+          "reverse_holo"
+        ]
+      },
+      {
+        "path": "v1/sets/thai/shiny-treasure-ex.json",
+        "sha256": "dcb906df0b8c04c0cdd4906e2da798b6bf6fbdb628387921d5771e8d2d4520a0",
+        "snorlaxFinishes": [
+          null
+        ]
+      },
+      {
+        "path": "v1/sets/indonesian/shiny-treasure-ex.json",
+        "sha256": "e19e4e7f9db51b840040294ad47ea50db27a40cf5d85aa8c10d0f8563f669aac",
+        "snorlaxFinishes": [
+          null
+        ]
+      },
+      {
+        "path": "v1/sets/zh-hant/shiny-treasure-ex.json",
+        "sha256": "d9843be0bf96942927d4c3cccb65482ca5293e632e688d236f311c40a3cbfc25",
+        "snorlaxFinishes": [
+          null
+        ]
+      }
+    ],
+    "classic": [
+      {
+        "path": "v1/sets/english/pokemon-tcg-classic-venusaur.json",
+        "sha256": "bc75df31a31a6ec318169ffccacbe01bc830aec95568f63c889e7418673e66c9",
+        "snorlaxFinishes": [
+          "holo"
+        ]
+      },
+      {
+        "path": "v1/sets/japanese/pokemon-tcg-classic-venusaur.json",
+        "sha256": "cd7c99bf881a60e40c89aaec39f136e3ec894b9aafc6d8d8e215df7c68b9a2aa",
+        "snorlaxFinishes": [
+          "holo"
+        ]
+      },
+      {
+        "path": "v1/sets/korean/pokemon-tcg-classic-venusaur.json",
+        "sha256": "0201a9c9aea4dbe7c6c7e25964f15c9021dc929fed070be11a1fe8399210ed4a",
+        "snorlaxFinishes": [
+          "holo"
+        ]
+      }
+    ],
+    "reading": "null means the dataset names a variant without a finish. All 124 Japanese Shiny Treasure ex cards with a non-holo print have exactly non-holo and reverse holo; 120 Korean cards do. The dataset has no Traditional Chinese Classic decks."
+  },
+  "finding": "Sources support non-holo and reverse holo for sv4a 145 and holo for the Classic card. None excludes the remaining finishes outright; the owner closed the lists on 2026-12-22."
+}
