@@ -9,6 +9,7 @@ time.
 from __future__ import annotations
 
 import ast
+from concurrent.futures import ProcessPoolExecutor
 import hashlib
 import json
 import os
@@ -19,12 +20,13 @@ from pathlib import Path
 from typing import Iterator
 
 import sensitive_patterns
-from sensitive_patterns import blob_findings
+from sensitive_patterns import CREDENTIAL_FINDING, blob_findings
 
 # Files that quote the sensitive-expression patterns themselves, so P4 and P6 would otherwise
 # match on the check's own vocabulary. Both paths of the readiness audit are listed on purpose:
 # P6 walks *history*, where blobs carry the path the file had at the time, and #102 moved it to
 # verification/history/. Rewriting the old path out is what broke P6 in that PR.
+# A credential in one of them still counts: the check's vocabulary never looks like one.
 SENSITIVE_SCAN_EXEMPT = frozenset({
     "verification/PUBLIC-READINESS-AUDIT.md",          # pre-#102 path, still in history
     "verification/history/PUBLIC-READINESS-AUDIT.md",  # current path
@@ -126,12 +128,32 @@ REVIEWED_PULL_HEAD_BLOBS = frozenset({
 })
 
 
+# Owner decision 2026-12-22: the version of verification/workflow_runtime_baseline.json of 2026-08-24
+# carries the same profile path in JSON-escaped form, no credential. It was redacted the next day, but
+# most pull-request heads keep it, so rewriting history would not remove it.
+REVIEWED_ESCAPED_PATH = ("fc6c90ea5893e96f40ebe20340851fcd6e706429", "C:\\\\Users\\\\")
+
+
+# Two ordinary phrases in one version of this scanner's own test file, read as tokens: no secret.
+REVIEWED_TEST_PHRASES = frozenset({("f58b9245b048b0ca2def490f81b18ff09c188697", "Bearer cre..."), ("f58b9245b048b0ca2def490f81b18ff09c188697", "bearer fin...")})
+
+
 def reviewed_history_finding(sha: str, finding: str) -> bool:
-    """Whether the owner accepted this exact finding in this exact blob (#467)."""
-    return finding == REVIEWED_PULL_HEAD_PROFILE_PATH and sha in REVIEWED_PULL_HEAD_BLOBS
+    """Whether this exact finding in this exact blob was accepted by the owner (#467) or is no secret."""
+    return ((sha, finding) == REVIEWED_ESCAPED_PATH or (sha, finding) in REVIEWED_TEST_PHRASES
+            or finding == REVIEWED_PULL_HEAD_PROFILE_PATH and sha in REVIEWED_PULL_HEAD_BLOBS)
 
 
-MEMO_LIMIT = 5_000_000  # larger blobs are not scanned, as before
+PARALLEL_FROM = 2000  # blobs; below that, starting processes costs more than it saves
+
+
+def reportable(path: str, findings: list[str]) -> list[str]:
+    """The findings that count under a path: in an exempt file only a credential does."""
+    if path not in SENSITIVE_SCAN_EXEMPT:
+        return findings
+    return [finding for finding in findings if finding.startswith(CREDENTIAL_FINDING)]
+
+
 def policy_fingerprint(source: str) -> str:
     """Only executable matching policy invalidates blob results; comments and docstrings do not."""
     tree = ast.parse(source)
@@ -220,24 +242,29 @@ def read_blobs(root: Path, shas: list[str]) -> Iterator[tuple[str, bytes]]:
         raise subprocess.CalledProcessError(process.returncode, "git cat-file --batch")
 
 
-def _object_info(root: Path, shas: list[str]) -> dict[str, tuple[str, int]]:
-    output = _git(root, "cat-file", "--batch-check=%(objectname) %(objecttype) %(objectsize)",
+def _object_info(root: Path, shas: list[str]) -> dict[str, str]:
+    output = _git(root, "cat-file", "--batch-check=%(objectname) %(objecttype)",
                   data="".join(sha + "\n" for sha in shas).encode("ascii"))
-    info = {}
-    for line in output.decode("ascii", errors="replace").splitlines():
-        parts = line.split()
-        if len(parts) == 3:
-            info[parts[0]] = (parts[1], int(parts[2]))
-    return info
+    return dict(line.split(" ", 1) for line in output.decode("ascii", errors="replace").splitlines())
+
+
+def _scan_blobs(root: Path, shas: list[str]) -> dict[str, list[str]]:
+    return {sha: blob_findings(data) for sha, data in read_blobs(root, shas)}
 
 
 def fill_memo(root: Path, memo: dict[str, list[str]], shas: list[str]) -> bool:
-    """Scan every SHA the memo does not know yet; return whether the memo grew."""
-    missing = sorted({sha for sha in shas if sha not in memo})
+    """Scan every SHA the memo does not know yet; return whether the memo grew. A caller that orders
+    the SHAs by path keeps a file's versions together, which Git unpacks from one another."""
+    missing = [sha for sha in dict.fromkeys(shas) if sha not in memo]
     print(f"P6 blob cache: {len(shas) - len(missing)} reused, {len(missing)} to read", flush=True)
-    for sha, data in read_blobs(root, missing):
-        memo[sha] = blob_findings(data)
-    return bool(missing)
+    if len(missing) < PARALLEL_FROM:
+        memo.update(_scan_blobs(root, missing))
+        return bool(missing)
+    parts = [missing[start:start + 250] for start in range(0, len(missing), 250)]
+    with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
+        for found in pool.map(_scan_blobs, [root] * len(parts), parts):
+            memo.update(found)
+    return True
 
 
 def history_refs(root: Path, published: bool = False, candidate: str = "HEAD") -> list[str]:
@@ -250,22 +277,39 @@ def history_refs(root: Path, published: bool = False, candidate: str = "HEAD") -
 
 
 def _history_candidates(root: Path, refs: list[str]) -> list[tuple[str, str]]:
-    """Reachable blobs up to MEMO_LIMIT outside the exempt paths, typed without reading content."""
+    """Every reachable file and annotated tag, ordered by path or tag name, typed without reading content."""
     objects = [line.partition(" ") for line in
                _git(root, "rev-list", "--objects", "--stdin", data=("\n".join(refs) + "\n").encode())
                .decode("utf-8", "surrogateescape").splitlines()]
     info = _object_info(root, [sha for sha, _, _ in objects])
-    return [(sha, path) for sha, _, path in objects
-            if info.get(sha, ("", 0))[0] == "blob" and info[sha][1] <= MEMO_LIMIT
-            and path not in SENSITIVE_SCAN_EXEMPT]
+    return sorted(((sha, path) for sha, _, path in objects if info.get(sha) in ("blob", "tag")), key=lambda row: row[1])
+
+
+# In a commit message these are ordinary words, and Codex signs its commits with a public address.
+MESSAGE_VOCABULARY = re.compile(r"api[_-]?key|passwd|password|authorization:|cookie:|codex@openai\.com", re.IGNORECASE)
+# "Bearer" before a word of letters alone is prose; a token holds digits or signs.
+BEARER_PROSE = re.compile(rb"\bbearer\s+[a-z]+(?![a-z0-9_-]|\.[a-z0-9])", re.IGNORECASE)
+# This message quotes the P6 output of its day: the bare pattern, no path and no name.
+QUOTING_MESSAGE = "2a6ea97c0bf5b7b25caa8cd22b495e3831c63180"
+
+
+def message_findings(root: Path, refs: list[str]) -> list[str]:
+    """What the selected commits' messages carry, by commit; GitHub shows them like files."""
+    log = _git(root, "log", "-z", "--format=%H%n%B", "--stdin", data=("\n".join(refs) + "\n").encode())
+    messages = (entry.partition(b"\n") for entry in log.split(b"\0") if entry)
+    return [f"{sha.decode()[:10]}:(commit message): {finding}"
+            for sha, _, text in messages if sha.decode() != QUOTING_MESSAGE
+            for finding in blob_findings(BEARER_PROSE.sub(b"", text)) if not MESSAGE_VOCABULARY.fullmatch(finding)]
 
 
 def scan_history(root: Path, refs: list[str] | None = None) -> tuple[bool, int, list[str]]:
-    """P6: scan the selected refs up to MEMO_LIMIT, reading only blobs not yet in the policy memo."""
+    """P6: scan the selected refs' files and commit messages, reading only blobs not yet in the memo."""
     try:
         if _git(root, "rev-parse", "--is-shallow-repository").decode().strip() == "true":
             return True, 0, []  # P6 fails on a shallow clone anyway; do not spend minutes first
-        candidates = _history_candidates(root, refs if refs is not None else history_refs(root))
+        refs = refs if refs is not None else history_refs(root)
+        candidates = _history_candidates(root, refs)
+        messages = message_findings(root, refs)
         location = memo_path(root)
         memo = load_memo(location)
         if fill_memo(root, memo, [sha for sha, _ in candidates]):
@@ -273,9 +317,9 @@ def scan_history(root: Path, refs: list[str] | None = None) -> tuple[bool, int, 
     except (OSError, subprocess.CalledProcessError):
         return True, 0, ["Git history could not be read"]
     hits = {f"{sha[:10]}:{path or '(unknown path)'}: {finding}"
-            for sha, path in candidates for finding in memo.get(sha, [])
+            for sha, path in candidates for finding in reportable(path, memo.get(sha, []))
             if not reviewed_history_finding(sha, finding)}
-    return False, len(candidates), sorted(hits)
+    return False, len(candidates), sorted(hits.union(messages))
 
 
 def git_blob_sha(data: bytes) -> str:
@@ -321,13 +365,11 @@ def scan_tree(root: Path) -> tuple[int, list[str]]:
     scanned, hits = 0, []
     for entry in _index_entries(root):
         relative = entry[3]
-        if relative in SENSITIVE_SCAN_EXEMPT:
-            continue  # These files quote the expressions and known historical finding.
         findings = _tree_entry_findings(root, entry, dirty, memo)
         if findings is None:
             continue
         scanned += 1
-        hits.extend(f"{relative}: {finding}" for finding in findings)
+        hits.extend(f"{relative}: {finding}" for finding in reportable(relative, findings))
     if len(memo) != known:
         save_memo(location, memo)
     return scanned, hits
