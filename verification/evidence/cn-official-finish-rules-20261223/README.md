@@ -15,6 +15,6 @@ an official statement that every card is a 闪卡 excludes a non-holo print and 
 | `CN/CSV5C` | FR-08 | mirror-holo | `bulbapedia-ardent-obsidian` |
 
 The three profiles exist because the only catalogued card is a distribution print or shows a finish that no
-approved rule expects. The remaining statements reach single cards only. They are material for the owner
-and close nothing here: `deck-building-box`, `journey-theme-pack`, `craft-guide` and
+approved rule expects. The remaining statements reach single cards only and set no rule. They support the
+[owner decision of 2026-12-23](../finish-closures-20261223/owner-decision.json): `deck-building-box`, `journey-theme-pack`, `craft-guide` and
 `bulbapedia-variety-treasure-box`.
