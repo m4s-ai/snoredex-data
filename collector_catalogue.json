@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-12-23",
-    "catalogueFingerprint": "sha256:9fc77f87169ba17d9cd7991e9bec79f45fad3e51ef80c6d5183fb02e0e35bfa9",
+    "catalogueFingerprint": "sha256:79682f1a0681da741f877789d4d57f98210a9a4e5a5a740b85b8007583560aa1",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://www.snoredex.app/",
     "scope": {
@@ -9589,28 +9589,6 @@
       "sortKey": "2014-05-07|WEST|flf|EDITION:WEST:English:FLF"
     },
     {
-      "setEditionId": "EDITION:WEST:Russian:FLF",
-      "localSetId": "LOCALSET:WEST:FLF",
-      "localizationId": "LOCALIZATION:WEST:ru",
-      "localSetCode": "FLF",
-      "localSetName": "Flashfire",
-      "identityState": "identified",
-      "releaseDate": "2014-05-07",
-      "releaseDatePrecision": "day",
-      "releaseApproximate": true,
-      "releaseEventId": "EVENT:WEST:FLF:Russian:launch-2014-05-07",
-      "printedSetCode": "FLF",
-      "localityMarker": null,
-      "availability": "established",
-      "releaseSource": {
-        "providerId": "tcgdex",
-        "sourceUrl": "https://api.tcgdex.net/v2/ru/sets/xy2",
-        "sourceRef": null,
-        "checkedAt": "2026-11-16"
-      },
-      "sortKey": "2014-05-07|WEST|flf|EDITION:WEST:Russian:FLF"
-    },
-    {
       "setEditionId": "EDITION:WEST:French:FLF",
       "localSetId": "LOCALSET:WEST:FLF",
       "localizationId": "LOCALIZATION:WEST:fr",
@@ -9684,7 +9662,7 @@
       "localSetName": "Flashfire",
       "identityState": "identified",
       "releaseDate": "2014-06-01",
-      "releaseDatePrecision": "month",
+      "releaseDatePrecision": "day",
       "releaseApproximate": false,
       "releaseEventId": "EVENT:WEST:FLF:Italian:launch-2014-06-01",
       "printedSetCode": "FLF",
@@ -9693,8 +9671,8 @@
       "releaseSource": {
         "providerId": "pokemon-official",
         "sourceUrl": "https://www.pokemon.com/it/gcc/xy-fuoco-infernale",
-        "sourceRef": null,
-        "checkedAt": "2026-11-16"
+        "sourceRef": "verification/evidence/muse-owner-decisions-20261223/sources.json",
+        "checkedAt": "2026-12-23"
       },
       "sortKey": "2014-06-01|WEST|flf|EDITION:WEST:Italian:FLF"
     },
@@ -9719,6 +9697,28 @@
         "checkedAt": "2026-12-23"
       },
       "sortKey": "2014-09-12|WEST|flf|EDITION:WEST:Portuguese:FLF"
+    },
+    {
+      "setEditionId": "EDITION:WEST:Russian:FLF",
+      "localSetId": "LOCALSET:WEST:FLF",
+      "localizationId": "LOCALIZATION:WEST:ru",
+      "localSetCode": "FLF",
+      "localSetName": "Flashfire",
+      "identityState": "identified",
+      "releaseDate": "2015-02-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": true,
+      "releaseEventId": "EVENT:WEST:FLF:Russian:launch-2014-05-07",
+      "printedSetCode": "FLF",
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "elitefourum",
+        "sourceUrl": "https://www.elitefourum.com/t/russian-xy-booster-boxes/12385",
+        "sourceRef": "verification/evidence/muse-owner-decisions-20261223/sources.json",
+        "checkedAt": "2026-12-23"
+      },
+      "sortKey": "2015-02-01|WEST|flf|EDITION:WEST:Russian:FLF"
     },
     {
       "setEditionId": "EDITION:WEST:Russian:KSS",
@@ -38789,146 +38789,6 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+FLF+%E2%80%94+Flashfire+80+%28verified-printing%29&row-id=item-39aef3bf-dee2-5351-9f4e-62e1e07680a9&card-name=Snorlax&set-code=FLF+%E2%80%94+Flashfire&card-number=80&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+type-symbol-background+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
-      "itemId": "item-8f2f9110-2e84-5343-ad4d-636630352c38",
-      "legacyChecklistIds": [
-        "flf-80-russian-none-reverse-holo-type-symbol-background"
-      ],
-      "active": true,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Snorlax-Stir-and-Snooze-Sleepy-Press",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:Russian:FLF",
-      "localSetId": "LOCALSET:WEST:FLF",
-      "cardReleaseId": "RELEASE:WEST:Russian:FLF:80:Snorlax-Stir-and-Snooze-Sleepy-Press",
-      "artworkGroup": "snorlax-hibernation",
-      "physicalPrintingId": "PHYSICAL:PRINTING:bf0e4553a710e29792bbea61",
-      "sourcePrintingId": "F0125-P02",
-      "finishUnitId": "F0125",
-      "sourceClaimRefs": [
-        "CLAIM:finish:PRINTING:bf0e4553a710e29792bbea61",
-        "CLAIM:legacy:U0336"
-      ],
-      "localizationId": "LOCALIZATION:WEST:ru",
-      "cardName": "Snorlax",
-      "localCardName": "Снорлакс",
-      "localSetCode": "FLF",
-      "localSetName": "Flashfire",
-      "collectorNumber": "80",
-      "collectorNumberDenominator": "106",
-      "collectorNumberSortKey": "000000000080",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "reverse-holo",
-      "finishFamily": "reverse-holo",
-      "finishGroupId": "finish-group-b070ee9c-3081-5473-8363-c3106a97d355",
-      "foilPattern": "type-symbol-background",
-      "markings": [],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Rare",
-        "normalizedId": "rare",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:2178ec66b240184c"
-        ]
-      },
-      "completenessStatus": "positive-evidence-only",
-      "releaseDate": "2014-05-07",
-      "releaseDatePrecision": "day",
-      "releaseApproximate": true,
-      "releaseSortKey": "2014-05-07|LOCALIZATION:WEST:ru|flf|000000000080|claim:CLAIM:finish:PRINTING:bf0e4553a710e29792bbea61",
-      "imageAssetId": "asset-cd397728-b07a-5394-bbf2-73e81e4a8397",
-      "imageScope": "exact-printing",
-      "sourceLinks": [
-        "https://bulbapedia.bulbagarden.net/wiki/Holographic_card",
-        "https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_Trading_Card_Game_expansions_in_other_languages",
-        "https://efour.b-cdn.net/uploads/default/original/3X/b/7/b7aa1d2b7803849ac2b6773cd0f09c86ad893e91.jpeg",
-        "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/67480f08c96697e8b47acb2f2b0be21a0e49cf1a/verification/specimens/SPEC-0836.jpg",
-        "https://www.cardmarket.com/en/Pokemon/Products/Singles/Flashfire/Snorlax-V1-FLF80"
-      ],
-      "evidenceLinks": [
-        "https://bulbapedia.bulbagarden.net/wiki/Holographic_card",
-        "https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_Trading_Card_Game_expansions_in_other_languages",
-        "https://efour.b-cdn.net/uploads/default/original/3X/b/7/b7aa1d2b7803849ac2b6773cd0f09c86ad893e91.jpeg",
-        "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/67480f08c96697e8b47acb2f2b0be21a0e49cf1a/verification/specimens/SPEC-0836.jpg",
-        "https://www.cardmarket.com/en/Pokemon/Products/Singles/Flashfire/Snorlax-V1-FLF80"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+FLF+%E2%80%94+Flashfire+80+%28verified-printing%29&row-id=item-8f2f9110-2e84-5343-ad4d-636630352c38&card-name=Snorlax&set-code=FLF+%E2%80%94+Flashfire&card-number=80&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+type-symbol-background+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
-    },
-    {
-      "itemId": "item-385a560b-1afe-586a-b064-a97e6e67b657",
-      "legacyChecklistIds": [
-        "flf-80-russian-none-non-holo"
-      ],
-      "active": true,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Snorlax-Stir-and-Snooze-Sleepy-Press",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:Russian:FLF",
-      "localSetId": "LOCALSET:WEST:FLF",
-      "cardReleaseId": "RELEASE:WEST:Russian:FLF:80:Snorlax-Stir-and-Snooze-Sleepy-Press",
-      "artworkGroup": "snorlax-hibernation",
-      "physicalPrintingId": "PHYSICAL:PRINTING:fc3b57572c6c46f102841102",
-      "sourcePrintingId": "F0125-P01",
-      "finishUnitId": "F0125",
-      "sourceClaimRefs": [
-        "CLAIM:finish:PRINTING:fc3b57572c6c46f102841102",
-        "CLAIM:legacy:U0336"
-      ],
-      "localizationId": "LOCALIZATION:WEST:ru",
-      "cardName": "Snorlax",
-      "localCardName": "Снорлакс",
-      "localSetCode": "FLF",
-      "localSetName": "Flashfire",
-      "collectorNumber": "80",
-      "collectorNumberDenominator": "106",
-      "collectorNumberSortKey": "000000000080",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "non-holo",
-      "finishFamily": "non-holo",
-      "finishGroupId": "finish-group-c79012bf-eec4-59b8-8656-16c4c5e8a44d",
-      "foilPattern": null,
-      "markings": [],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Rare",
-        "normalizedId": "rare",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:2178ec66b240184c"
-        ]
-      },
-      "completenessStatus": "positive-evidence-only",
-      "releaseDate": "2014-05-07",
-      "releaseDatePrecision": "day",
-      "releaseApproximate": true,
-      "releaseSortKey": "2014-05-07|LOCALIZATION:WEST:ru|flf|000000000080|claim:CLAIM:finish:PRINTING:fc3b57572c6c46f102841102",
-      "imageAssetId": "asset-ff045e77-5561-59df-a93f-9046401d405a",
-      "imageScope": "exact-printing",
-      "sourceLinks": [
-        "https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_Trading_Card_Game_expansions_in_other_languages",
-        "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/67480f08c96697e8b47acb2f2b0be21a0e49cf1a/verification/specimens/SPEC-0835.jpg",
-        "https://www.cardmarket.com/en/Pokemon/Products/Singles/Flashfire/Snorlax-V1-FLF80",
-        "https://www.facebook.com/groups/1434540320772743/posts/2109480509945384/"
-      ],
-      "evidenceLinks": [
-        "https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_Trading_Card_Game_expansions_in_other_languages",
-        "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/67480f08c96697e8b47acb2f2b0be21a0e49cf1a/verification/specimens/SPEC-0835.jpg",
-        "https://www.cardmarket.com/en/Pokemon/Products/Singles/Flashfire/Snorlax-V1-FLF80",
-        "https://www.facebook.com/groups/1434540320772743/posts/2109480509945384/"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+FLF+%E2%80%94+Flashfire+80+%28verified-printing%29&row-id=item-385a560b-1afe-586a-b064-a97e6e67b657&card-name=Snorlax&set-code=FLF+%E2%80%94+Flashfire&card-number=80&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
-    },
-    {
       "itemId": "item-16ca5f6f-4c26-52c6-b2fd-a66d5cc5fef1",
       "legacyChecklistIds": [
         "flf-80-german-none-non-holo"
@@ -39386,7 +39246,7 @@
       },
       "completenessStatus": "positive-evidence-only",
       "releaseDate": "2014-06-01",
-      "releaseDatePrecision": "month",
+      "releaseDatePrecision": "day",
       "releaseApproximate": false,
       "releaseSortKey": "2014-06-01|LOCALIZATION:WEST:it|flf|000000000080|claim:CLAIM:finish:F0122-P01",
       "imageAssetId": "asset-bf10edfa-1f64-5c0b-88d6-f8bb4649e342",
@@ -39394,12 +39254,14 @@
       "sourceLinks": [
         "https://api.tcgdex.net/v2/it/cards/xy2-80",
         "https://assets.pokemon.com/assets/cms2-it-it/pdf/trading-card-game/checklist/xy2_web_cardlist_it.pdf",
-        "https://www.cardmarket.com/en/Pokemon/Products/Singles/Flashfire/Snorlax-V1-FLF80"
+        "https://www.cardmarket.com/en/Pokemon/Products/Singles/Flashfire/Snorlax-V1-FLF80",
+        "https://www.pokemon.com/it/gcc/xy-fuoco-infernale"
       ],
       "evidenceLinks": [
         "https://api.tcgdex.net/v2/it/cards/xy2-80",
         "https://assets.pokemon.com/assets/cms2-it-it/pdf/trading-card-game/checklist/xy2_web_cardlist_it.pdf",
-        "https://www.cardmarket.com/en/Pokemon/Products/Singles/Flashfire/Snorlax-V1-FLF80"
+        "https://www.cardmarket.com/en/Pokemon/Products/Singles/Flashfire/Snorlax-V1-FLF80",
+        "https://www.pokemon.com/it/gcc/xy-fuoco-infernale"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+FLF+%E2%80%94+Flashfire+80+%28verified-printing%29&row-id=item-445115a1-b676-5ef5-9f40-499f733d7420&card-name=Snorlax&set-code=FLF+%E2%80%94+Flashfire&card-number=80&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
@@ -39453,7 +39315,7 @@
       },
       "completenessStatus": "positive-evidence-only",
       "releaseDate": "2014-06-01",
-      "releaseDatePrecision": "month",
+      "releaseDatePrecision": "day",
       "releaseApproximate": false,
       "releaseSortKey": "2014-06-01|LOCALIZATION:WEST:it|flf|000000000080|claim:CLAIM:finish:PRINTING:a1c12df72c489eb15144ff72",
       "imageAssetId": "asset-ef4cf2f2-73f6-561f-a0ed-ba1de1c38c66",
@@ -39462,13 +39324,15 @@
         "https://api.tcgdex.net/v2/it/cards/xy2-80",
         "https://assets.pokemon.com/assets/cms2-it-it/pdf/trading-card-game/checklist/xy2_web_cardlist_it.pdf",
         "https://bulbapedia.bulbagarden.net/wiki/Holographic_card",
-        "https://www.cardmarket.com/en/Pokemon/Products/Singles/Flashfire/Snorlax-V1-FLF80"
+        "https://www.cardmarket.com/en/Pokemon/Products/Singles/Flashfire/Snorlax-V1-FLF80",
+        "https://www.pokemon.com/it/gcc/xy-fuoco-infernale"
       ],
       "evidenceLinks": [
         "https://api.tcgdex.net/v2/it/cards/xy2-80",
         "https://assets.pokemon.com/assets/cms2-it-it/pdf/trading-card-game/checklist/xy2_web_cardlist_it.pdf",
         "https://bulbapedia.bulbagarden.net/wiki/Holographic_card",
-        "https://www.cardmarket.com/en/Pokemon/Products/Singles/Flashfire/Snorlax-V1-FLF80"
+        "https://www.cardmarket.com/en/Pokemon/Products/Singles/Flashfire/Snorlax-V1-FLF80",
+        "https://www.pokemon.com/it/gcc/xy-fuoco-infernale"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+FLF+%E2%80%94+Flashfire+80+%28verified-printing%29&row-id=item-4887546b-cb8e-5fde-bc5f-ae13d10d2762&card-name=Snorlax&set-code=FLF+%E2%80%94+Flashfire&card-number=80&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+type-symbol-background+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
@@ -39549,6 +39413,150 @@
         "https://www.cardmarket.com/en/Pokemon/Products/Singles/Flashfire/Snorlax-V1-FLF80"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+FLF+%E2%80%94+Flashfire+80+%28verified-printing%29&row-id=item-1cd769ff-9d83-5b3b-b3a2-ad81eac45bdb&card-name=Snorlax&set-code=FLF+%E2%80%94+Flashfire&card-number=80&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-8f2f9110-2e84-5343-ad4d-636630352c38",
+      "legacyChecklistIds": [
+        "flf-80-russian-none-reverse-holo-type-symbol-background"
+      ],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Snorlax-Stir-and-Snooze-Sleepy-Press",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Russian:FLF",
+      "localSetId": "LOCALSET:WEST:FLF",
+      "cardReleaseId": "RELEASE:WEST:Russian:FLF:80:Snorlax-Stir-and-Snooze-Sleepy-Press",
+      "artworkGroup": "snorlax-hibernation",
+      "physicalPrintingId": "PHYSICAL:PRINTING:bf0e4553a710e29792bbea61",
+      "sourcePrintingId": "F0125-P02",
+      "finishUnitId": "F0125",
+      "sourceClaimRefs": [
+        "CLAIM:finish:PRINTING:bf0e4553a710e29792bbea61",
+        "CLAIM:legacy:U0336"
+      ],
+      "localizationId": "LOCALIZATION:WEST:ru",
+      "cardName": "Snorlax",
+      "localCardName": "Снорлакс",
+      "localSetCode": "FLF",
+      "localSetName": "Flashfire",
+      "collectorNumber": "80",
+      "collectorNumberDenominator": "106",
+      "collectorNumberSortKey": "000000000080",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "reverse-holo",
+      "finishFamily": "reverse-holo",
+      "finishGroupId": "finish-group-b070ee9c-3081-5473-8363-c3106a97d355",
+      "foilPattern": "type-symbol-background",
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Rare",
+        "normalizedId": "rare",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:2178ec66b240184c"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2015-02-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": true,
+      "releaseSortKey": "2015-02-01|LOCALIZATION:WEST:ru|flf|000000000080|claim:CLAIM:finish:PRINTING:bf0e4553a710e29792bbea61",
+      "imageAssetId": "asset-cd397728-b07a-5394-bbf2-73e81e4a8397",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://bulbapedia.bulbagarden.net/wiki/Holographic_card",
+        "https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_Trading_Card_Game_expansions_in_other_languages",
+        "https://efour.b-cdn.net/uploads/default/original/3X/b/7/b7aa1d2b7803849ac2b6773cd0f09c86ad893e91.jpeg",
+        "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/67480f08c96697e8b47acb2f2b0be21a0e49cf1a/verification/specimens/SPEC-0836.jpg",
+        "https://www.cardmarket.com/en/Pokemon/Products/Singles/Flashfire/Snorlax-V1-FLF80",
+        "https://www.elitefourum.com/t/russian-xy-booster-boxes/12385"
+      ],
+      "evidenceLinks": [
+        "https://bulbapedia.bulbagarden.net/wiki/Holographic_card",
+        "https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_Trading_Card_Game_expansions_in_other_languages",
+        "https://efour.b-cdn.net/uploads/default/original/3X/b/7/b7aa1d2b7803849ac2b6773cd0f09c86ad893e91.jpeg",
+        "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/67480f08c96697e8b47acb2f2b0be21a0e49cf1a/verification/specimens/SPEC-0836.jpg",
+        "https://www.cardmarket.com/en/Pokemon/Products/Singles/Flashfire/Snorlax-V1-FLF80",
+        "https://www.elitefourum.com/t/russian-xy-booster-boxes/12385"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+FLF+%E2%80%94+Flashfire+80+%28verified-printing%29&row-id=item-8f2f9110-2e84-5343-ad4d-636630352c38&card-name=Snorlax&set-code=FLF+%E2%80%94+Flashfire&card-number=80&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+type-symbol-background+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-385a560b-1afe-586a-b064-a97e6e67b657",
+      "legacyChecklistIds": [
+        "flf-80-russian-none-non-holo"
+      ],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Snorlax-Stir-and-Snooze-Sleepy-Press",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Russian:FLF",
+      "localSetId": "LOCALSET:WEST:FLF",
+      "cardReleaseId": "RELEASE:WEST:Russian:FLF:80:Snorlax-Stir-and-Snooze-Sleepy-Press",
+      "artworkGroup": "snorlax-hibernation",
+      "physicalPrintingId": "PHYSICAL:PRINTING:fc3b57572c6c46f102841102",
+      "sourcePrintingId": "F0125-P01",
+      "finishUnitId": "F0125",
+      "sourceClaimRefs": [
+        "CLAIM:finish:PRINTING:fc3b57572c6c46f102841102",
+        "CLAIM:legacy:U0336"
+      ],
+      "localizationId": "LOCALIZATION:WEST:ru",
+      "cardName": "Snorlax",
+      "localCardName": "Снорлакс",
+      "localSetCode": "FLF",
+      "localSetName": "Flashfire",
+      "collectorNumber": "80",
+      "collectorNumberDenominator": "106",
+      "collectorNumberSortKey": "000000000080",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-c79012bf-eec4-59b8-8656-16c4c5e8a44d",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Rare",
+        "normalizedId": "rare",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:2178ec66b240184c"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2015-02-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": true,
+      "releaseSortKey": "2015-02-01|LOCALIZATION:WEST:ru|flf|000000000080|claim:CLAIM:finish:PRINTING:fc3b57572c6c46f102841102",
+      "imageAssetId": "asset-ff045e77-5561-59df-a93f-9046401d405a",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_Trading_Card_Game_expansions_in_other_languages",
+        "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/67480f08c96697e8b47acb2f2b0be21a0e49cf1a/verification/specimens/SPEC-0835.jpg",
+        "https://www.cardmarket.com/en/Pokemon/Products/Singles/Flashfire/Snorlax-V1-FLF80",
+        "https://www.elitefourum.com/t/russian-xy-booster-boxes/12385",
+        "https://www.facebook.com/groups/1434540320772743/posts/2109480509945384/"
+      ],
+      "evidenceLinks": [
+        "https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_Trading_Card_Game_expansions_in_other_languages",
+        "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/67480f08c96697e8b47acb2f2b0be21a0e49cf1a/verification/specimens/SPEC-0835.jpg",
+        "https://www.cardmarket.com/en/Pokemon/Products/Singles/Flashfire/Snorlax-V1-FLF80",
+        "https://www.elitefourum.com/t/russian-xy-booster-boxes/12385",
+        "https://www.facebook.com/groups/1434540320772743/posts/2109480509945384/"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+FLF+%E2%80%94+Flashfire+80+%28verified-printing%29&row-id=item-385a560b-1afe-586a-b064-a97e6e67b657&card-name=Snorlax&set-code=FLF+%E2%80%94+Flashfire&card-number=80&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-ae1e6cc2-03ea-557b-a677-970cbee300bc",
@@ -46893,138 +46901,6 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+TEU+%E2%80%94+Team+Up+191+%28verified-printing%29&row-id=item-fccd9f17-ce77-5f19-ad5d-a3662fc1d6c8&card-name=Eevee+%26+Snorlax+GX&set-code=TEU+%E2%80%94+Team+Up&card-number=191&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
-      "itemId": "item-0e8cb6ec-2228-5d4e-a28f-22944c298b12",
-      "legacyChecklistIds": [
-        "sm-169-spanish-none-non-holo"
-      ],
-      "active": false,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:Spanish:SM",
-      "localSetId": "LOCALSET:WEST:SM",
-      "cardReleaseId": "RELEASE:WEST:Spanish:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "artworkGroup": "eevee-snorlax-komiya",
-      "physicalPrintingId": "PHYSICAL:F0396-P01",
-      "sourcePrintingId": "F0396-P01",
-      "finishUnitId": "F0396",
-      "sourceClaimRefs": [
-        "CLAIM:finish:F0396-P01",
-        "CLAIM:legacy:U0409"
-      ],
-      "localizationId": "LOCALIZATION:WEST:es-ES",
-      "cardName": "Eevee & Snorlax GX",
-      "localCardName": "Eevee y Snorlax GX",
-      "localSetCode": "SM",
-      "localSetName": "SM Black Star Promos",
-      "collectorNumber": "169",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000169",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "non-holo",
-      "finishFamily": "non-holo",
-      "finishGroupId": "finish-group-5978c7db-b712-5b3e-bcc7-e25c8b72f070",
-      "foilPattern": null,
-      "markings": [],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Promo",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:d38749d1a9f7ba2c"
-        ]
-      },
-      "completenessStatus": "positive-evidence-only",
-      "releaseDate": "2019-02-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
-      "releaseSortKey": "2019-02-01|LOCALIZATION:WEST:es-ES|sm|000000000169|claim:CLAIM:finish:F0396-P01",
-      "imageAssetId": "asset-dbbd16ac-4620-5da1-b6ef-bb2d41d389c8",
-      "imageScope": "legacy-product",
-      "sourceLinks": [
-        "https://api.tcgdex.net/v2/es/cards/smp-SM169"
-      ],
-      "evidenceLinks": [
-        "https://api.tcgdex.net/v2/es/cards/smp-SM169"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-0e8cb6ec-2228-5d4e-a28f-22944c298b12&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
-    },
-    {
-      "itemId": "item-03f1cf75-9c27-56f1-9d9f-290a883bee8a",
-      "legacyChecklistIds": [
-        "sm-169-spanish-none-holo"
-      ],
-      "active": true,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:Spanish:SM",
-      "localSetId": "LOCALSET:WEST:SM",
-      "cardReleaseId": "RELEASE:WEST:Spanish:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "artworkGroup": "eevee-snorlax-komiya",
-      "physicalPrintingId": "PHYSICAL:PRINTING:b0d12ab77719e3a382c7b035",
-      "sourcePrintingId": "F0396-P02",
-      "finishUnitId": "F0396",
-      "sourceClaimRefs": [
-        "CLAIM:finish:PRINTING:b0d12ab77719e3a382c7b035",
-        "CLAIM:legacy:U0409"
-      ],
-      "localizationId": "LOCALIZATION:WEST:es-ES",
-      "cardName": "Eevee & Snorlax GX",
-      "localCardName": "Eevee y Snorlax GX",
-      "localSetCode": "SM",
-      "localSetName": "SM Black Star Promos",
-      "collectorNumber": "169",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000169",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "holo",
-      "finishFamily": "holo",
-      "finishGroupId": "finish-group-9512ea46-7317-55fc-98f5-e13ee8e7c6fb",
-      "foilPattern": null,
-      "markings": [],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Promo",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:d38749d1a9f7ba2c"
-        ]
-      },
-      "completenessStatus": "owner-adjudicated",
-      "completenessEvidence": {
-        "adjudicationId": "OAF-20261130-SM-169-es-ES",
-        "evidenceRefs": [
-          "https://github.com/m4s-ai/snoredex-data/issues/987"
-        ]
-      },
-      "releaseDate": "2019-02-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
-      "releaseSortKey": "2019-02-01|LOCALIZATION:WEST:es-ES|sm|000000000169|claim:CLAIM:finish:PRINTING:b0d12ab77719e3a382c7b035",
-      "imageAssetId": "asset-f11adfb7-43d8-528b-984d-dfb30092b044",
-      "imageScope": "exact-printing",
-      "sourceLinks": [
-        "https://api.tcgdex.net/v2/es/cards/smp-SM169"
-      ],
-      "evidenceLinks": [
-        "https://api.tcgdex.net/v2/es/cards/smp-SM169"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-03f1cf75-9c27-56f1-9d9f-290a883bee8a&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
-    },
-    {
       "itemId": "item-cef3f6c7-fb95-59a4-9a78-08ae4463d49d",
       "legacyChecklistIds": [
         "teu-120-spanish-none-non-holo"
@@ -47428,138 +47304,6 @@
         "https://assets.pokemon.com/assets/cms2-es-es/pdf/trading-card-game/checklist/sm9_web_cardlist_es.pdf"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+TEU+%E2%80%94+Team+Up+191+%28verified-printing%29&row-id=item-fb5b6323-34ba-54f2-b89c-8f9a741871ff&card-name=Eevee+%26+Snorlax+GX&set-code=TEU+%E2%80%94+Team+Up&card-number=191&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
-    },
-    {
-      "itemId": "item-3f7a5b0d-68e4-54df-b516-9df615f16087",
-      "legacyChecklistIds": [
-        "sm-169-french-none-non-holo"
-      ],
-      "active": false,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:French:SM",
-      "localSetId": "LOCALSET:WEST:SM",
-      "cardReleaseId": "RELEASE:WEST:French:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "artworkGroup": "eevee-snorlax-komiya",
-      "physicalPrintingId": "PHYSICAL:F0393-P01",
-      "sourcePrintingId": "F0393-P01",
-      "finishUnitId": "F0393",
-      "sourceClaimRefs": [
-        "CLAIM:finish:F0393-P01",
-        "CLAIM:legacy:U0407"
-      ],
-      "localizationId": "LOCALIZATION:WEST:fr",
-      "cardName": "Eevee & Snorlax GX",
-      "localCardName": "Évoli et Ronflex GX",
-      "localSetCode": "SM",
-      "localSetName": "SM Black Star Promos",
-      "collectorNumber": "169",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000169",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "non-holo",
-      "finishFamily": "non-holo",
-      "finishGroupId": "finish-group-d744a0b8-5d11-5b55-91e3-77917beed2cd",
-      "foilPattern": null,
-      "markings": [],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Promo",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:b12011dd8fe5529e"
-        ]
-      },
-      "completenessStatus": "positive-evidence-only",
-      "releaseDate": "2019-02-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
-      "releaseSortKey": "2019-02-01|LOCALIZATION:WEST:fr|sm|000000000169|claim:CLAIM:finish:F0393-P01",
-      "imageAssetId": "asset-dbbd16ac-4620-5da1-b6ef-bb2d41d389c8",
-      "imageScope": "legacy-product",
-      "sourceLinks": [
-        "https://api.tcgdex.net/v2/fr/cards/smp-SM169"
-      ],
-      "evidenceLinks": [
-        "https://api.tcgdex.net/v2/fr/cards/smp-SM169"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-3f7a5b0d-68e4-54df-b516-9df615f16087&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
-    },
-    {
-      "itemId": "item-1903fe06-0358-5f3b-9183-a11602fa054e",
-      "legacyChecklistIds": [
-        "sm-169-french-none-holo"
-      ],
-      "active": true,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:French:SM",
-      "localSetId": "LOCALSET:WEST:SM",
-      "cardReleaseId": "RELEASE:WEST:French:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "artworkGroup": "eevee-snorlax-komiya",
-      "physicalPrintingId": "PHYSICAL:PRINTING:53dfcb198836a9cfbaed5702",
-      "sourcePrintingId": "F0393-P02",
-      "finishUnitId": "F0393",
-      "sourceClaimRefs": [
-        "CLAIM:finish:PRINTING:53dfcb198836a9cfbaed5702",
-        "CLAIM:legacy:U0407"
-      ],
-      "localizationId": "LOCALIZATION:WEST:fr",
-      "cardName": "Eevee & Snorlax GX",
-      "localCardName": "Évoli et Ronflex GX",
-      "localSetCode": "SM",
-      "localSetName": "SM Black Star Promos",
-      "collectorNumber": "169",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000169",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "holo",
-      "finishFamily": "holo",
-      "finishGroupId": "finish-group-575f7540-74bb-5b69-92d2-6d6f5fb7b9c1",
-      "foilPattern": null,
-      "markings": [],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Promo",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:b12011dd8fe5529e"
-        ]
-      },
-      "completenessStatus": "owner-adjudicated",
-      "completenessEvidence": {
-        "adjudicationId": "OAF-20261130-SM-169-fr",
-        "evidenceRefs": [
-          "https://github.com/m4s-ai/snoredex-data/issues/989"
-        ]
-      },
-      "releaseDate": "2019-02-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
-      "releaseSortKey": "2019-02-01|LOCALIZATION:WEST:fr|sm|000000000169|claim:CLAIM:finish:PRINTING:53dfcb198836a9cfbaed5702",
-      "imageAssetId": "asset-eef92c18-0285-5e27-8a69-f1ce892274ce",
-      "imageScope": "exact-printing",
-      "sourceLinks": [
-        "https://api.tcgdex.net/v2/fr/cards/smp-SM169"
-      ],
-      "evidenceLinks": [
-        "https://api.tcgdex.net/v2/fr/cards/smp-SM169"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-1903fe06-0358-5f3b-9183-a11602fa054e&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-27b2ad5b-11b0-587e-8702-95b0684bfc89",
@@ -47967,138 +47711,6 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+TEU+%E2%80%94+Team+Up+191+%28verified-printing%29&row-id=item-9c04ec76-c5f7-554b-8b9a-a609b19ca750&card-name=Eevee+%26+Snorlax+GX&set-code=TEU+%E2%80%94+Team+Up&card-number=191&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
-      "itemId": "item-26262693-1f3b-5560-9f31-be09480608b7",
-      "legacyChecklistIds": [
-        "sm-169-italian-none-non-holo"
-      ],
-      "active": false,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:Italian:SM",
-      "localSetId": "LOCALSET:WEST:SM",
-      "cardReleaseId": "RELEASE:WEST:Italian:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "artworkGroup": "eevee-snorlax-komiya",
-      "physicalPrintingId": "PHYSICAL:F0395-P01",
-      "sourcePrintingId": "F0395-P01",
-      "finishUnitId": "F0395",
-      "sourceClaimRefs": [
-        "CLAIM:finish:F0395-P01",
-        "CLAIM:legacy:U0410"
-      ],
-      "localizationId": "LOCALIZATION:WEST:it",
-      "cardName": "Eevee & Snorlax GX",
-      "localCardName": "Eevee e Snorlax GX",
-      "localSetCode": "SM",
-      "localSetName": "SM Black Star Promos",
-      "collectorNumber": "169",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000169",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "non-holo",
-      "finishFamily": "non-holo",
-      "finishGroupId": "finish-group-f1fc6a54-642a-5852-b4e1-641ff19da9a5",
-      "foilPattern": null,
-      "markings": [],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Promo",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:2b131a39409cdd48"
-        ]
-      },
-      "completenessStatus": "positive-evidence-only",
-      "releaseDate": "2019-02-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
-      "releaseSortKey": "2019-02-01|LOCALIZATION:WEST:it|sm|000000000169|claim:CLAIM:finish:F0395-P01",
-      "imageAssetId": "asset-dbbd16ac-4620-5da1-b6ef-bb2d41d389c8",
-      "imageScope": "legacy-product",
-      "sourceLinks": [
-        "https://api.tcgdex.net/v2/it/cards/smp-SM169"
-      ],
-      "evidenceLinks": [
-        "https://api.tcgdex.net/v2/it/cards/smp-SM169"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-26262693-1f3b-5560-9f31-be09480608b7&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
-    },
-    {
-      "itemId": "item-04193cb9-5105-5391-adfa-cbb3b2bca8f5",
-      "legacyChecklistIds": [
-        "sm-169-italian-none-holo"
-      ],
-      "active": true,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:Italian:SM",
-      "localSetId": "LOCALSET:WEST:SM",
-      "cardReleaseId": "RELEASE:WEST:Italian:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "artworkGroup": "eevee-snorlax-komiya",
-      "physicalPrintingId": "PHYSICAL:PRINTING:c23241c9f8edbfa84414cfe6",
-      "sourcePrintingId": "F0395-P02",
-      "finishUnitId": "F0395",
-      "sourceClaimRefs": [
-        "CLAIM:finish:PRINTING:c23241c9f8edbfa84414cfe6",
-        "CLAIM:legacy:U0410"
-      ],
-      "localizationId": "LOCALIZATION:WEST:it",
-      "cardName": "Eevee & Snorlax GX",
-      "localCardName": "Eevee e Snorlax GX",
-      "localSetCode": "SM",
-      "localSetName": "SM Black Star Promos",
-      "collectorNumber": "169",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000169",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "holo",
-      "finishFamily": "holo",
-      "finishGroupId": "finish-group-b3825e3a-1a6b-5a2c-9ad5-130f19cf38b7",
-      "foilPattern": null,
-      "markings": [],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Promo",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:2b131a39409cdd48"
-        ]
-      },
-      "completenessStatus": "owner-adjudicated",
-      "completenessEvidence": {
-        "adjudicationId": "OAF-20261130-SM-169-it",
-        "evidenceRefs": [
-          "https://github.com/m4s-ai/snoredex-data/issues/991"
-        ]
-      },
-      "releaseDate": "2019-02-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
-      "releaseSortKey": "2019-02-01|LOCALIZATION:WEST:it|sm|000000000169|claim:CLAIM:finish:PRINTING:c23241c9f8edbfa84414cfe6",
-      "imageAssetId": "asset-42e38a22-f37c-5e04-b8db-5d98f6b1b0b8",
-      "imageScope": "exact-printing",
-      "sourceLinks": [
-        "https://api.tcgdex.net/v2/it/cards/smp-SM169"
-      ],
-      "evidenceLinks": [
-        "https://api.tcgdex.net/v2/it/cards/smp-SM169"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-04193cb9-5105-5391-adfa-cbb3b2bca8f5&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
-    },
-    {
       "itemId": "item-d378ca5c-9b73-5bd1-925e-867544076ad0",
       "legacyChecklistIds": [
         "teu-120-italian-none-non-holo"
@@ -48504,138 +48116,6 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+TEU+%E2%80%94+Team+Up+191+%28verified-printing%29&row-id=item-fca24dc4-3fa2-585a-aef3-78d98336c476&card-name=Eevee+%26+Snorlax+GX&set-code=TEU+%E2%80%94+Team+Up&card-number=191&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
-      "itemId": "item-82ddc278-d028-5965-b0e1-b74e2697b8a8",
-      "legacyChecklistIds": [
-        "sm-169-portuguese-none-non-holo"
-      ],
-      "active": false,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:Portuguese:SM",
-      "localSetId": "LOCALSET:WEST:SM",
-      "cardReleaseId": "RELEASE:WEST:Portuguese:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "artworkGroup": "eevee-snorlax-komiya",
-      "physicalPrintingId": "PHYSICAL:F0397-P01",
-      "sourcePrintingId": "F0397-P01",
-      "finishUnitId": "F0397",
-      "sourceClaimRefs": [
-        "CLAIM:finish:F0397-P01",
-        "CLAIM:legacy:U0411"
-      ],
-      "localizationId": "LOCALIZATION:WEST:pt",
-      "cardName": "Eevee & Snorlax GX",
-      "localCardName": "Eevee e Snorlax GX",
-      "localSetCode": "SM",
-      "localSetName": "SM Black Star Promos",
-      "collectorNumber": "169",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000169",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "non-holo",
-      "finishFamily": "non-holo",
-      "finishGroupId": "finish-group-2a200c6c-b0b3-57cb-bf60-93294d9956bb",
-      "foilPattern": null,
-      "markings": [],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Promo",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:52fd15368ec50070"
-        ]
-      },
-      "completenessStatus": "positive-evidence-only",
-      "releaseDate": "2019-02-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
-      "releaseSortKey": "2019-02-01|LOCALIZATION:WEST:pt|sm|000000000169|claim:CLAIM:finish:F0397-P01",
-      "imageAssetId": "asset-dbbd16ac-4620-5da1-b6ef-bb2d41d389c8",
-      "imageScope": "legacy-product",
-      "sourceLinks": [
-        "https://api.tcgdex.net/v2/pt/cards/smp-SM169"
-      ],
-      "evidenceLinks": [
-        "https://api.tcgdex.net/v2/pt/cards/smp-SM169"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-82ddc278-d028-5965-b0e1-b74e2697b8a8&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
-    },
-    {
-      "itemId": "item-9d86b91b-8a2f-535d-9bf4-57721bd8e4e2",
-      "legacyChecklistIds": [
-        "sm-169-portuguese-none-holo"
-      ],
-      "active": true,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:Portuguese:SM",
-      "localSetId": "LOCALSET:WEST:SM",
-      "cardReleaseId": "RELEASE:WEST:Portuguese:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "artworkGroup": "eevee-snorlax-komiya",
-      "physicalPrintingId": "PHYSICAL:PRINTING:f414598be898483890ad1f1b",
-      "sourcePrintingId": "F0397-P02",
-      "finishUnitId": "F0397",
-      "sourceClaimRefs": [
-        "CLAIM:finish:PRINTING:f414598be898483890ad1f1b",
-        "CLAIM:legacy:U0411"
-      ],
-      "localizationId": "LOCALIZATION:WEST:pt",
-      "cardName": "Eevee & Snorlax GX",
-      "localCardName": "Eevee e Snorlax GX",
-      "localSetCode": "SM",
-      "localSetName": "SM Black Star Promos",
-      "collectorNumber": "169",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000169",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "holo",
-      "finishFamily": "holo",
-      "finishGroupId": "finish-group-1bb73f86-ca31-5367-86c3-1e4799b903b1",
-      "foilPattern": null,
-      "markings": [],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Promo",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:52fd15368ec50070"
-        ]
-      },
-      "completenessStatus": "owner-adjudicated",
-      "completenessEvidence": {
-        "adjudicationId": "OAF-20261130-SM-169-pt",
-        "evidenceRefs": [
-          "https://github.com/m4s-ai/snoredex-data/issues/993"
-        ]
-      },
-      "releaseDate": "2019-02-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
-      "releaseSortKey": "2019-02-01|LOCALIZATION:WEST:pt|sm|000000000169|claim:CLAIM:finish:PRINTING:f414598be898483890ad1f1b",
-      "imageAssetId": "asset-d0db7594-6de2-5f5e-b2f3-31eb906f6998",
-      "imageScope": "exact-printing",
-      "sourceLinks": [
-        "https://api.tcgdex.net/v2/pt/cards/smp-SM169"
-      ],
-      "evidenceLinks": [
-        "https://api.tcgdex.net/v2/pt/cards/smp-SM169"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-9d86b91b-8a2f-535d-9bf4-57721bd8e4e2&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
-    },
-    {
       "itemId": "item-55655f88-5e5f-53ca-800e-3209d137ce44",
       "legacyChecklistIds": [
         "teu-120-portuguese-none-non-holo"
@@ -48918,6 +48398,534 @@
         "https://www.elitefourum.com/t/sets-and-languages-compilation-overview-list/16565"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+sm10+%E2%80%94+Double+Blaze+076+%28verified-printing%29&row-id=item-d912a2be-028a-5048-820d-601997a81582&card-name=Snorlax&set-code=sm10+%E2%80%94+Double+Blaze&card-number=076&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-0e8cb6ec-2228-5d4e-a28f-22944c298b12",
+      "legacyChecklistIds": [
+        "sm-169-spanish-none-non-holo"
+      ],
+      "active": false,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Spanish:SM",
+      "localSetId": "LOCALSET:WEST:SM",
+      "cardReleaseId": "RELEASE:WEST:Spanish:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "artworkGroup": "eevee-snorlax-komiya",
+      "physicalPrintingId": "PHYSICAL:F0396-P01",
+      "sourcePrintingId": "F0396-P01",
+      "finishUnitId": "F0396",
+      "sourceClaimRefs": [
+        "CLAIM:finish:F0396-P01",
+        "CLAIM:legacy:U0409"
+      ],
+      "localizationId": "LOCALIZATION:WEST:es-ES",
+      "cardName": "Eevee & Snorlax GX",
+      "localCardName": "Eevee y Snorlax GX",
+      "localSetCode": "SM",
+      "localSetName": "SM Black Star Promos",
+      "collectorNumber": "169",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000169",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-5978c7db-b712-5b3e-bcc7-e25c8b72f070",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Promo",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:d38749d1a9f7ba2c"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2019-03-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": true,
+      "releaseSortKey": "2019-03-01|LOCALIZATION:WEST:es-ES|sm|000000000169|claim:CLAIM:finish:F0396-P01",
+      "imageAssetId": "asset-dbbd16ac-4620-5da1-b6ef-bb2d41d389c8",
+      "imageScope": "legacy-product",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/es/cards/smp-SM169"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/es/cards/smp-SM169"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-0e8cb6ec-2228-5d4e-a28f-22944c298b12&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-03f1cf75-9c27-56f1-9d9f-290a883bee8a",
+      "legacyChecklistIds": [
+        "sm-169-spanish-none-holo"
+      ],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Spanish:SM",
+      "localSetId": "LOCALSET:WEST:SM",
+      "cardReleaseId": "RELEASE:WEST:Spanish:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "artworkGroup": "eevee-snorlax-komiya",
+      "physicalPrintingId": "PHYSICAL:PRINTING:b0d12ab77719e3a382c7b035",
+      "sourcePrintingId": "F0396-P02",
+      "finishUnitId": "F0396",
+      "sourceClaimRefs": [
+        "CLAIM:finish:PRINTING:b0d12ab77719e3a382c7b035",
+        "CLAIM:legacy:U0409"
+      ],
+      "localizationId": "LOCALIZATION:WEST:es-ES",
+      "cardName": "Eevee & Snorlax GX",
+      "localCardName": "Eevee y Snorlax GX",
+      "localSetCode": "SM",
+      "localSetName": "SM Black Star Promos",
+      "collectorNumber": "169",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000169",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-9512ea46-7317-55fc-98f5-e13ee8e7c6fb",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Promo",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:d38749d1a9f7ba2c"
+        ]
+      },
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261130-SM-169-es-ES",
+        "evidenceRefs": [
+          "https://github.com/m4s-ai/snoredex-data/issues/987"
+        ]
+      },
+      "releaseDate": "2019-03-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": true,
+      "releaseSortKey": "2019-03-01|LOCALIZATION:WEST:es-ES|sm|000000000169|claim:CLAIM:finish:PRINTING:b0d12ab77719e3a382c7b035",
+      "imageAssetId": "asset-f11adfb7-43d8-528b-984d-dfb30092b044",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/es/cards/smp-SM169"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/es/cards/smp-SM169"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-03f1cf75-9c27-56f1-9d9f-290a883bee8a&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-3f7a5b0d-68e4-54df-b516-9df615f16087",
+      "legacyChecklistIds": [
+        "sm-169-french-none-non-holo"
+      ],
+      "active": false,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:French:SM",
+      "localSetId": "LOCALSET:WEST:SM",
+      "cardReleaseId": "RELEASE:WEST:French:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "artworkGroup": "eevee-snorlax-komiya",
+      "physicalPrintingId": "PHYSICAL:F0393-P01",
+      "sourcePrintingId": "F0393-P01",
+      "finishUnitId": "F0393",
+      "sourceClaimRefs": [
+        "CLAIM:finish:F0393-P01",
+        "CLAIM:legacy:U0407"
+      ],
+      "localizationId": "LOCALIZATION:WEST:fr",
+      "cardName": "Eevee & Snorlax GX",
+      "localCardName": "Évoli et Ronflex GX",
+      "localSetCode": "SM",
+      "localSetName": "SM Black Star Promos",
+      "collectorNumber": "169",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000169",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-d744a0b8-5d11-5b55-91e3-77917beed2cd",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Promo",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:b12011dd8fe5529e"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2019-03-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": true,
+      "releaseSortKey": "2019-03-01|LOCALIZATION:WEST:fr|sm|000000000169|claim:CLAIM:finish:F0393-P01",
+      "imageAssetId": "asset-dbbd16ac-4620-5da1-b6ef-bb2d41d389c8",
+      "imageScope": "legacy-product",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/smp-SM169"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/smp-SM169"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-3f7a5b0d-68e4-54df-b516-9df615f16087&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-1903fe06-0358-5f3b-9183-a11602fa054e",
+      "legacyChecklistIds": [
+        "sm-169-french-none-holo"
+      ],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:French:SM",
+      "localSetId": "LOCALSET:WEST:SM",
+      "cardReleaseId": "RELEASE:WEST:French:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "artworkGroup": "eevee-snorlax-komiya",
+      "physicalPrintingId": "PHYSICAL:PRINTING:53dfcb198836a9cfbaed5702",
+      "sourcePrintingId": "F0393-P02",
+      "finishUnitId": "F0393",
+      "sourceClaimRefs": [
+        "CLAIM:finish:PRINTING:53dfcb198836a9cfbaed5702",
+        "CLAIM:legacy:U0407"
+      ],
+      "localizationId": "LOCALIZATION:WEST:fr",
+      "cardName": "Eevee & Snorlax GX",
+      "localCardName": "Évoli et Ronflex GX",
+      "localSetCode": "SM",
+      "localSetName": "SM Black Star Promos",
+      "collectorNumber": "169",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000169",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-575f7540-74bb-5b69-92d2-6d6f5fb7b9c1",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Promo",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:b12011dd8fe5529e"
+        ]
+      },
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261130-SM-169-fr",
+        "evidenceRefs": [
+          "https://github.com/m4s-ai/snoredex-data/issues/989"
+        ]
+      },
+      "releaseDate": "2019-03-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": true,
+      "releaseSortKey": "2019-03-01|LOCALIZATION:WEST:fr|sm|000000000169|claim:CLAIM:finish:PRINTING:53dfcb198836a9cfbaed5702",
+      "imageAssetId": "asset-eef92c18-0285-5e27-8a69-f1ce892274ce",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/smp-SM169"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/smp-SM169"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-1903fe06-0358-5f3b-9183-a11602fa054e&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-26262693-1f3b-5560-9f31-be09480608b7",
+      "legacyChecklistIds": [
+        "sm-169-italian-none-non-holo"
+      ],
+      "active": false,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Italian:SM",
+      "localSetId": "LOCALSET:WEST:SM",
+      "cardReleaseId": "RELEASE:WEST:Italian:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "artworkGroup": "eevee-snorlax-komiya",
+      "physicalPrintingId": "PHYSICAL:F0395-P01",
+      "sourcePrintingId": "F0395-P01",
+      "finishUnitId": "F0395",
+      "sourceClaimRefs": [
+        "CLAIM:finish:F0395-P01",
+        "CLAIM:legacy:U0410"
+      ],
+      "localizationId": "LOCALIZATION:WEST:it",
+      "cardName": "Eevee & Snorlax GX",
+      "localCardName": "Eevee e Snorlax GX",
+      "localSetCode": "SM",
+      "localSetName": "SM Black Star Promos",
+      "collectorNumber": "169",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000169",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-f1fc6a54-642a-5852-b4e1-641ff19da9a5",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Promo",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:2b131a39409cdd48"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2019-03-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": true,
+      "releaseSortKey": "2019-03-01|LOCALIZATION:WEST:it|sm|000000000169|claim:CLAIM:finish:F0395-P01",
+      "imageAssetId": "asset-dbbd16ac-4620-5da1-b6ef-bb2d41d389c8",
+      "imageScope": "legacy-product",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/it/cards/smp-SM169"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/it/cards/smp-SM169"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-26262693-1f3b-5560-9f31-be09480608b7&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-04193cb9-5105-5391-adfa-cbb3b2bca8f5",
+      "legacyChecklistIds": [
+        "sm-169-italian-none-holo"
+      ],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Italian:SM",
+      "localSetId": "LOCALSET:WEST:SM",
+      "cardReleaseId": "RELEASE:WEST:Italian:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "artworkGroup": "eevee-snorlax-komiya",
+      "physicalPrintingId": "PHYSICAL:PRINTING:c23241c9f8edbfa84414cfe6",
+      "sourcePrintingId": "F0395-P02",
+      "finishUnitId": "F0395",
+      "sourceClaimRefs": [
+        "CLAIM:finish:PRINTING:c23241c9f8edbfa84414cfe6",
+        "CLAIM:legacy:U0410"
+      ],
+      "localizationId": "LOCALIZATION:WEST:it",
+      "cardName": "Eevee & Snorlax GX",
+      "localCardName": "Eevee e Snorlax GX",
+      "localSetCode": "SM",
+      "localSetName": "SM Black Star Promos",
+      "collectorNumber": "169",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000169",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-b3825e3a-1a6b-5a2c-9ad5-130f19cf38b7",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Promo",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:2b131a39409cdd48"
+        ]
+      },
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261130-SM-169-it",
+        "evidenceRefs": [
+          "https://github.com/m4s-ai/snoredex-data/issues/991"
+        ]
+      },
+      "releaseDate": "2019-03-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": true,
+      "releaseSortKey": "2019-03-01|LOCALIZATION:WEST:it|sm|000000000169|claim:CLAIM:finish:PRINTING:c23241c9f8edbfa84414cfe6",
+      "imageAssetId": "asset-42e38a22-f37c-5e04-b8db-5d98f6b1b0b8",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/it/cards/smp-SM169"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/it/cards/smp-SM169"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-04193cb9-5105-5391-adfa-cbb3b2bca8f5&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-82ddc278-d028-5965-b0e1-b74e2697b8a8",
+      "legacyChecklistIds": [
+        "sm-169-portuguese-none-non-holo"
+      ],
+      "active": false,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Portuguese:SM",
+      "localSetId": "LOCALSET:WEST:SM",
+      "cardReleaseId": "RELEASE:WEST:Portuguese:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "artworkGroup": "eevee-snorlax-komiya",
+      "physicalPrintingId": "PHYSICAL:F0397-P01",
+      "sourcePrintingId": "F0397-P01",
+      "finishUnitId": "F0397",
+      "sourceClaimRefs": [
+        "CLAIM:finish:F0397-P01",
+        "CLAIM:legacy:U0411"
+      ],
+      "localizationId": "LOCALIZATION:WEST:pt",
+      "cardName": "Eevee & Snorlax GX",
+      "localCardName": "Eevee e Snorlax GX",
+      "localSetCode": "SM",
+      "localSetName": "SM Black Star Promos",
+      "collectorNumber": "169",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000169",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-2a200c6c-b0b3-57cb-bf60-93294d9956bb",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Promo",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:52fd15368ec50070"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2019-03-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": true,
+      "releaseSortKey": "2019-03-01|LOCALIZATION:WEST:pt|sm|000000000169|claim:CLAIM:finish:F0397-P01",
+      "imageAssetId": "asset-dbbd16ac-4620-5da1-b6ef-bb2d41d389c8",
+      "imageScope": "legacy-product",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/pt/cards/smp-SM169"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/pt/cards/smp-SM169"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-82ddc278-d028-5965-b0e1-b74e2697b8a8&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-9d86b91b-8a2f-535d-9bf4-57721bd8e4e2",
+      "legacyChecklistIds": [
+        "sm-169-portuguese-none-holo"
+      ],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Portuguese:SM",
+      "localSetId": "LOCALSET:WEST:SM",
+      "cardReleaseId": "RELEASE:WEST:Portuguese:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "artworkGroup": "eevee-snorlax-komiya",
+      "physicalPrintingId": "PHYSICAL:PRINTING:f414598be898483890ad1f1b",
+      "sourcePrintingId": "F0397-P02",
+      "finishUnitId": "F0397",
+      "sourceClaimRefs": [
+        "CLAIM:finish:PRINTING:f414598be898483890ad1f1b",
+        "CLAIM:legacy:U0411"
+      ],
+      "localizationId": "LOCALIZATION:WEST:pt",
+      "cardName": "Eevee & Snorlax GX",
+      "localCardName": "Eevee e Snorlax GX",
+      "localSetCode": "SM",
+      "localSetName": "SM Black Star Promos",
+      "collectorNumber": "169",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000169",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-1bb73f86-ca31-5367-86c3-1e4799b903b1",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Promo",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:52fd15368ec50070"
+        ]
+      },
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261130-SM-169-pt",
+        "evidenceRefs": [
+          "https://github.com/m4s-ai/snoredex-data/issues/993"
+        ]
+      },
+      "releaseDate": "2019-03-01",
+      "releaseDatePrecision": "month",
+      "releaseApproximate": true,
+      "releaseSortKey": "2019-03-01|LOCALIZATION:WEST:pt|sm|000000000169|claim:CLAIM:finish:PRINTING:f414598be898483890ad1f1b",
+      "imageAssetId": "asset-d0db7594-6de2-5f5e-b2f3-31eb906f6998",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/pt/cards/smp-SM169"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/pt/cards/smp-SM169"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-9d86b91b-8a2f-535d-9bf4-57721bd8e4e2&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-d3d42a7c-2097-5d4f-bb3d-5fe3614d191c",
@@ -93070,335 +93078,6 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+CSVE1C+%E2%80%94+Battle+Party+Dream+Together+093+%28verified-printing%29&row-id=item-bd56e200-b0ff-505d-8639-c0263eef6bad&card-name=Snorlax&set-code=CSVE1C+%E2%80%94+Battle+Party+Dream+Together&card-number=093&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+kind%3Dfixed-deck%2C+name%3DBattle+Party+Shared+Dream+flat-card+deck+Card+size%3A+standard"
     },
     {
-      "itemId": "item-cd6df712-e8de-5e2b-8040-df37d48a5fb7",
-      "legacyChecklistIds": [
-        "svp-184-german-none-holo-staff-staff-prerelease-staff"
-      ],
-      "active": true,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Hops-Snorlax-Extra-Helpings-Dynamic-Press",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:German:SVP",
-      "localSetId": "LOCALSET:WEST:SVP",
-      "cardReleaseId": "RELEASE:WEST:German:SVP:184:Hops-Snorlax-Extra-Helpings-Dynamic-Press",
-      "artworkGroup": "hop-snorlax-cheering",
-      "physicalPrintingId": "PHYSICAL:PRINTING:f1dc368dd1f7976730f3aad7",
-      "sourcePrintingId": "F0521-P01",
-      "finishUnitId": "F0521",
-      "sourceClaimRefs": [
-        "CLAIM:finish:PRINTING:f1dc368dd1f7976730f3aad7",
-        "CLAIM:legacy:U0281",
-        "CLAIM:legacy:U0318"
-      ],
-      "localizationId": "LOCALIZATION:WEST:de",
-      "cardName": "Hop's Snorlax",
-      "localCardName": "Hops Relaxo",
-      "localSetCode": "SVP",
-      "localSetName": "SV Black Star Promos",
-      "collectorNumber": "184",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000184",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "holo",
-      "finishFamily": "holo",
-      "finishGroupId": "finish-group-fbbfff44-532b-5a62-b2c7-f8c89033b772",
-      "foilPattern": null,
-      "markings": [
-        {
-          "kind": "staff",
-          "text": "Staff",
-          "role": "distribution-promo"
-        }
-      ],
-      "distribution": {
-        "kind": "prerelease-staff",
-        "name": null
-      },
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Promo",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:3e15cbee608b5156"
-        ]
-      },
-      "completenessStatus": "owner-adjudicated",
-      "completenessEvidence": {
-        "adjudicationId": "OAF-20261216-SVP-184-de",
-        "evidenceRefs": [
-          "specimen:SPEC-0076",
-          "specimen:SPEC-0077",
-          "specimen:SPEC-0477"
-        ]
-      },
-      "releaseDate": "2025-03-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
-      "releaseSortKey": "2025-03-01|LOCALIZATION:WEST:de|svp|000000000184|claim:CLAIM:finish:PRINTING:f1dc368dd1f7976730f3aad7",
-      "imageAssetId": "asset-8ec25128-6748-51a7-b9e4-732c738c7880",
-      "imageScope": "exact-printing",
-      "sourceLinks": [
-        "https://api.tcgdex.net/v2/de/cards/svp-184"
-      ],
-      "evidenceLinks": [
-        "https://api.tcgdex.net/v2/de/cards/svp-184"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Hop%27s+Snorlax+%E2%80%94+SVP+%E2%80%94+SV+Black+Star+Promos+184+%28verified-printing%29&row-id=item-cd6df712-e8de-5e2b-8040-df37d48a5fb7&card-name=Hop%27s+Snorlax&set-code=SVP+%E2%80%94+SV+Black+Star+Promos&card-number=184&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+staff%2Fdistribution-promo%2FStaff+Distribution%3A+kind%3Dprerelease-staff+Card+size%3A+standard"
-    },
-    {
-      "itemId": "item-5bd35e01-ee21-58df-8be1-f41eb87ef7d4",
-      "legacyChecklistIds": [
-        "svp-184-english-none-holo-staff-staff-prerelease-staff-journey-together-prerelease-staff"
-      ],
-      "active": true,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Hops-Snorlax-Extra-Helpings-Dynamic-Press",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:English:SVP",
-      "localSetId": "LOCALSET:WEST:SVP",
-      "cardReleaseId": "RELEASE:WEST:English:SVP:184:Hops-Snorlax-Extra-Helpings-Dynamic-Press",
-      "artworkGroup": "hop-snorlax-cheering",
-      "physicalPrintingId": "PHYSICAL:F0519-P02",
-      "sourcePrintingId": "F0519-P02",
-      "finishUnitId": "F0519",
-      "sourceClaimRefs": [
-        "CLAIM:finish:F0519-P02",
-        "CLAIM:legacy:U0279",
-        "CLAIM:legacy:U0316"
-      ],
-      "localizationId": "LOCALIZATION:WEST:en",
-      "cardName": "Hop's Snorlax",
-      "localCardName": "Hop's Snorlax",
-      "localSetCode": "SVP",
-      "localSetName": "SV Black Star Promos",
-      "collectorNumber": "184",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000184",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "holo",
-      "finishFamily": "holo",
-      "finishGroupId": "finish-group-d89dc033-c57e-5430-88cd-a56530a493d5",
-      "foilPattern": null,
-      "markings": [
-        {
-          "kind": "staff",
-          "role": "distribution-promo",
-          "text": "Staff"
-        }
-      ],
-      "distribution": {
-        "kind": "prerelease-staff",
-        "name": "Journey Together Prerelease Staff"
-      },
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Promo",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:3da62ee5efa02e60"
-        ]
-      },
-      "completenessStatus": "owner-adjudicated",
-      "completenessEvidence": {
-        "adjudicationId": "OAF-20261216-SVP-184-en",
-        "evidenceRefs": [
-          "https://bulbapedia.bulbagarden.net/wiki/SVP_Black_Star_Promos_(TCG)",
-          "specimen:SPEC-0076",
-          "specimen:SPEC-0077",
-          "specimen:SPEC-0079"
-        ]
-      },
-      "releaseDate": "2025-03-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
-      "releaseSortKey": "2025-03-01|LOCALIZATION:WEST:en|svp|000000000184|claim:CLAIM:finish:F0519-P02",
-      "imageAssetId": "asset-748eb45f-72ca-5607-ba3d-105a847d21f3",
-      "imageScope": "exact-printing",
-      "sourceLinks": [
-        "https://api.tcgdex.net/v2/en/cards/svp-184",
-        "https://bulbapedia.bulbagarden.net/wiki/SVP_Black_Star_Promos_(TCG)",
-        "https://www.cardmarket.com/en/Pokemon/Products/Singles/SV-Black-Star-Promos/Hops-Snorlax-V2-SVP184"
-      ],
-      "evidenceLinks": [
-        "https://api.tcgdex.net/v2/en/cards/svp-184",
-        "https://bulbapedia.bulbagarden.net/wiki/SVP_Black_Star_Promos_(TCG)",
-        "https://www.cardmarket.com/en/Pokemon/Products/Singles/SV-Black-Star-Promos/Hops-Snorlax-V2-SVP184"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Hop%27s+Snorlax+%E2%80%94+SVP+%E2%80%94+SV+Black+Star+Promos+184+%28verified-printing%29&row-id=item-5bd35e01-ee21-58df-8be1-f41eb87ef7d4&card-name=Hop%27s+Snorlax&set-code=SVP+%E2%80%94+SV+Black+Star+Promos&card-number=184&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+staff%2Fdistribution-promo%2FStaff+Distribution%3A+kind%3Dprerelease-staff%2C+name%3DJourney+Together+Prerelease+Staff+Card+size%3A+standard"
-    },
-    {
-      "itemId": "item-8f7cab80-9fc5-5bed-a7ff-9316b28473a5",
-      "legacyChecklistIds": [
-        "svp-184-french-none-holo-staff-staff-prerelease-staff"
-      ],
-      "active": true,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Hops-Snorlax-Extra-Helpings-Dynamic-Press",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:French:SVP",
-      "localSetId": "LOCALSET:WEST:SVP",
-      "cardReleaseId": "RELEASE:WEST:French:SVP:184:Hops-Snorlax-Extra-Helpings-Dynamic-Press",
-      "artworkGroup": "hop-snorlax-cheering",
-      "physicalPrintingId": "PHYSICAL:PRINTING:4a9b90841e9c9355e5fb14ca",
-      "sourcePrintingId": "F0520-P01",
-      "finishUnitId": "F0520",
-      "sourceClaimRefs": [
-        "CLAIM:finish:PRINTING:4a9b90841e9c9355e5fb14ca",
-        "CLAIM:legacy:U0280",
-        "CLAIM:legacy:U0317"
-      ],
-      "localizationId": "LOCALIZATION:WEST:fr",
-      "cardName": "Hop's Snorlax",
-      "localCardName": "Ronflex de Nabil",
-      "localSetCode": "SVP",
-      "localSetName": "SV Black Star Promos",
-      "collectorNumber": "184",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000184",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "holo",
-      "finishFamily": "holo",
-      "finishGroupId": "finish-group-520f540f-7c6c-54b2-a64a-a328aa3df5e4",
-      "foilPattern": null,
-      "markings": [
-        {
-          "kind": "staff",
-          "text": "Staff",
-          "role": "distribution-promo"
-        }
-      ],
-      "distribution": {
-        "kind": "prerelease-staff",
-        "name": null
-      },
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Promo",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:45234758c6861eee"
-        ]
-      },
-      "completenessStatus": "owner-adjudicated",
-      "completenessEvidence": {
-        "adjudicationId": "OAF-20261216-SVP-184-fr",
-        "evidenceRefs": [
-          "specimen:SPEC-0076",
-          "specimen:SPEC-0077",
-          "specimen:SPEC-0477"
-        ]
-      },
-      "releaseDate": "2025-03-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
-      "releaseSortKey": "2025-03-01|LOCALIZATION:WEST:fr|svp|000000000184|claim:CLAIM:finish:PRINTING:4a9b90841e9c9355e5fb14ca",
-      "imageAssetId": "asset-0d11b5c7-42bb-5a01-b75c-064b004f6398",
-      "imageScope": "exact-printing",
-      "sourceLinks": [
-        "https://api.tcgdex.net/v2/fr/cards/svp-184"
-      ],
-      "evidenceLinks": [
-        "https://api.tcgdex.net/v2/fr/cards/svp-184"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Hop%27s+Snorlax+%E2%80%94+SVP+%E2%80%94+SV+Black+Star+Promos+184+%28verified-printing%29&row-id=item-8f7cab80-9fc5-5bed-a7ff-9316b28473a5&card-name=Hop%27s+Snorlax&set-code=SVP+%E2%80%94+SV+Black+Star+Promos&card-number=184&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+staff%2Fdistribution-promo%2FStaff+Distribution%3A+kind%3Dprerelease-staff+Card+size%3A+standard"
-    },
-    {
-      "itemId": "item-1c5ef0f5-9dd0-5803-9b9a-749d3252f829",
-      "legacyChecklistIds": [
-        "svp-184-italian-none-holo-staff-staff-prerelease-staff"
-      ],
-      "active": true,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Hops-Snorlax-Extra-Helpings-Dynamic-Press",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:Italian:SVP",
-      "localSetId": "LOCALSET:WEST:SVP",
-      "cardReleaseId": "RELEASE:WEST:Italian:SVP:184:Hops-Snorlax-Extra-Helpings-Dynamic-Press",
-      "artworkGroup": "hop-snorlax-cheering",
-      "physicalPrintingId": "PHYSICAL:PRINTING:9e341c1597c99ae3eba2e748",
-      "sourcePrintingId": "F0522-P01",
-      "finishUnitId": "F0522",
-      "sourceClaimRefs": [
-        "CLAIM:finish:PRINTING:9e341c1597c99ae3eba2e748",
-        "CLAIM:legacy:U0283",
-        "CLAIM:legacy:U0320"
-      ],
-      "localizationId": "LOCALIZATION:WEST:it",
-      "cardName": "Hop's Snorlax",
-      "localCardName": "Snorlax di Hop",
-      "localSetCode": "SVP",
-      "localSetName": "SV Black Star Promos",
-      "collectorNumber": "184",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000184",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "holo",
-      "finishFamily": "holo",
-      "finishGroupId": "finish-group-7b0d754d-48a5-582f-a192-fc134fc57446",
-      "foilPattern": null,
-      "markings": [
-        {
-          "kind": "staff",
-          "text": "Staff",
-          "role": "distribution-promo"
-        }
-      ],
-      "distribution": {
-        "kind": "prerelease-staff",
-        "name": null
-      },
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Promo",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:386ac21884125965"
-        ]
-      },
-      "completenessStatus": "owner-adjudicated",
-      "completenessEvidence": {
-        "adjudicationId": "OAF-20261216-SVP-184-it",
-        "evidenceRefs": [
-          "specimen:SPEC-0076",
-          "specimen:SPEC-0077",
-          "specimen:SPEC-0477"
-        ]
-      },
-      "releaseDate": "2025-03-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
-      "releaseSortKey": "2025-03-01|LOCALIZATION:WEST:it|svp|000000000184|claim:CLAIM:finish:PRINTING:9e341c1597c99ae3eba2e748",
-      "imageAssetId": "asset-3422628f-3b0a-50bf-91d9-365e993093fa",
-      "imageScope": "exact-printing",
-      "sourceLinks": [
-        "https://api.tcgdex.net/v2/it/cards/svp-184"
-      ],
-      "evidenceLinks": [
-        "https://api.tcgdex.net/v2/it/cards/svp-184"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Hop%27s+Snorlax+%E2%80%94+SVP+%E2%80%94+SV+Black+Star+Promos+184+%28verified-printing%29&row-id=item-1c5ef0f5-9dd0-5803-9b9a-749d3252f829&card-name=Hop%27s+Snorlax&set-code=SVP+%E2%80%94+SV+Black+Star+Promos&card-number=184&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+staff%2Fdistribution-promo%2FStaff+Distribution%3A+kind%3Dprerelease-staff+Card+size%3A+standard"
-    },
-    {
       "itemId": "item-fd5262b3-4deb-5fad-87dd-d57fa09111f7",
       "legacyChecklistIds": [
         "svp-184-portuguese-none-holo-staff-staff-prerelease-staff"
@@ -93632,6 +93311,87 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Hop%27s+Snorlax+%E2%80%94+SVP+%E2%80%94+SV+Black+Star+Promos+184+%28verified-printing%29&row-id=item-bc182fd3-78fa-57c0-ad4c-79f72d55c233&card-name=Hop%27s+Snorlax&set-code=SVP+%E2%80%94+SV+Black+Star+Promos&card-number=184&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+kind%3Dprerelease+Card+size%3A+standard"
     },
     {
+      "itemId": "item-cd6df712-e8de-5e2b-8040-df37d48a5fb7",
+      "legacyChecklistIds": [
+        "svp-184-german-none-holo-staff-staff-prerelease-staff"
+      ],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Hops-Snorlax-Extra-Helpings-Dynamic-Press",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:German:SVP",
+      "localSetId": "LOCALSET:WEST:SVP",
+      "cardReleaseId": "RELEASE:WEST:German:SVP:184:Hops-Snorlax-Extra-Helpings-Dynamic-Press",
+      "artworkGroup": "hop-snorlax-cheering",
+      "physicalPrintingId": "PHYSICAL:PRINTING:f1dc368dd1f7976730f3aad7",
+      "sourcePrintingId": "F0521-P01",
+      "finishUnitId": "F0521",
+      "sourceClaimRefs": [
+        "CLAIM:finish:PRINTING:f1dc368dd1f7976730f3aad7",
+        "CLAIM:legacy:U0281",
+        "CLAIM:legacy:U0318"
+      ],
+      "localizationId": "LOCALIZATION:WEST:de",
+      "cardName": "Hop's Snorlax",
+      "localCardName": "Hops Relaxo",
+      "localSetCode": "SVP",
+      "localSetName": "SV Black Star Promos",
+      "collectorNumber": "184",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000184",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-fbbfff44-532b-5a62-b2c7-f8c89033b772",
+      "foilPattern": null,
+      "markings": [
+        {
+          "kind": "staff",
+          "text": "Staff",
+          "role": "distribution-promo"
+        }
+      ],
+      "distribution": {
+        "kind": "prerelease-staff",
+        "name": null
+      },
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Promo",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:3e15cbee608b5156"
+        ]
+      },
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261216-SVP-184-de",
+        "evidenceRefs": [
+          "specimen:SPEC-0076",
+          "specimen:SPEC-0077",
+          "specimen:SPEC-0477"
+        ]
+      },
+      "releaseDate": "2025-03-15",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2025-03-15|LOCALIZATION:WEST:de|svp|000000000184|claim:CLAIM:finish:PRINTING:f1dc368dd1f7976730f3aad7",
+      "imageAssetId": "asset-8ec25128-6748-51a7-b9e4-732c738c7880",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/de/cards/svp-184"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/de/cards/svp-184"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Hop%27s+Snorlax+%E2%80%94+SVP+%E2%80%94+SV+Black+Star+Promos+184+%28verified-printing%29&row-id=item-cd6df712-e8de-5e2b-8040-df37d48a5fb7&card-name=Hop%27s+Snorlax&set-code=SVP+%E2%80%94+SV+Black+Star+Promos&card-number=184&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+staff%2Fdistribution-promo%2FStaff+Distribution%3A+kind%3Dprerelease-staff+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-0f9fb4ce-0ec9-5c4c-9d3a-08bae6a97eb7",
       "legacyChecklistIds": [
         "svp-184-english-none-holo-set-logo-journey-together-prerelease-journey-together-prerelease"
@@ -93718,6 +93478,92 @@
         "https://www.cardmarket.com/en/Pokemon/Products/Singles/SV-Black-Star-Promos/Hops-Snorlax-V1-SVP184"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Hop%27s+Snorlax+%E2%80%94+SVP+%E2%80%94+SV+Black+Star+Promos+184+%28verified-printing%29&row-id=item-0f9fb4ce-0ec9-5c4c-9d3a-08bae6a97eb7&card-name=Hop%27s+Snorlax&set-code=SVP+%E2%80%94+SV+Black+Star+Promos&card-number=184&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+set-logo%2Fdistribution-promo%2FJourney+Together+Distribution%3A+kind%3Dprerelease%2C+name%3DJourney+Together+Prerelease+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-5bd35e01-ee21-58df-8be1-f41eb87ef7d4",
+      "legacyChecklistIds": [
+        "svp-184-english-none-holo-staff-staff-prerelease-staff-journey-together-prerelease-staff"
+      ],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Hops-Snorlax-Extra-Helpings-Dynamic-Press",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:English:SVP",
+      "localSetId": "LOCALSET:WEST:SVP",
+      "cardReleaseId": "RELEASE:WEST:English:SVP:184:Hops-Snorlax-Extra-Helpings-Dynamic-Press",
+      "artworkGroup": "hop-snorlax-cheering",
+      "physicalPrintingId": "PHYSICAL:F0519-P02",
+      "sourcePrintingId": "F0519-P02",
+      "finishUnitId": "F0519",
+      "sourceClaimRefs": [
+        "CLAIM:finish:F0519-P02",
+        "CLAIM:legacy:U0279",
+        "CLAIM:legacy:U0316"
+      ],
+      "localizationId": "LOCALIZATION:WEST:en",
+      "cardName": "Hop's Snorlax",
+      "localCardName": "Hop's Snorlax",
+      "localSetCode": "SVP",
+      "localSetName": "SV Black Star Promos",
+      "collectorNumber": "184",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000184",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-d89dc033-c57e-5430-88cd-a56530a493d5",
+      "foilPattern": null,
+      "markings": [
+        {
+          "kind": "staff",
+          "role": "distribution-promo",
+          "text": "Staff"
+        }
+      ],
+      "distribution": {
+        "kind": "prerelease-staff",
+        "name": "Journey Together Prerelease Staff"
+      },
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Promo",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:3da62ee5efa02e60"
+        ]
+      },
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261216-SVP-184-en",
+        "evidenceRefs": [
+          "https://bulbapedia.bulbagarden.net/wiki/SVP_Black_Star_Promos_(TCG)",
+          "specimen:SPEC-0076",
+          "specimen:SPEC-0077",
+          "specimen:SPEC-0079"
+        ]
+      },
+      "releaseDate": "2025-03-15",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2025-03-15|LOCALIZATION:WEST:en|svp|000000000184|claim:CLAIM:finish:F0519-P02",
+      "imageAssetId": "asset-748eb45f-72ca-5607-ba3d-105a847d21f3",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/svp-184",
+        "https://bulbapedia.bulbagarden.net/wiki/SVP_Black_Star_Promos_(TCG)",
+        "https://www.cardmarket.com/en/Pokemon/Products/Singles/SV-Black-Star-Promos/Hops-Snorlax-V2-SVP184"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/en/cards/svp-184",
+        "https://bulbapedia.bulbagarden.net/wiki/SVP_Black_Star_Promos_(TCG)",
+        "https://www.cardmarket.com/en/Pokemon/Products/Singles/SV-Black-Star-Promos/Hops-Snorlax-V2-SVP184"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Hop%27s+Snorlax+%E2%80%94+SVP+%E2%80%94+SV+Black+Star+Promos+184+%28verified-printing%29&row-id=item-5bd35e01-ee21-58df-8be1-f41eb87ef7d4&card-name=Hop%27s+Snorlax&set-code=SVP+%E2%80%94+SV+Black+Star+Promos&card-number=184&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+staff%2Fdistribution-promo%2FStaff+Distribution%3A+kind%3Dprerelease-staff%2C+name%3DJourney+Together+Prerelease+Staff+Card+size%3A+standard"
     },
     {
       "itemId": "item-b6817d92-c6f4-5839-8c6b-5a39b301d3a9",
@@ -93965,6 +93811,168 @@
         "https://pokemon.gamespress.com/fr/La-nouvelle-extension-Ecarlate-et-Violet-Aventures-Ensemble-du-Jeu-de-"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Hop%27s+Snorlax+%E2%80%94+SVP+%E2%80%94+SV+Black+Star+Promos+184+%28verified-printing%29&row-id=item-11375cd9-b8c5-572a-a7f7-95f6c51f3ca4&card-name=Hop%27s+Snorlax&set-code=SVP+%E2%80%94+SV+Black+Star+Promos&card-number=184&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+kind%3Dprerelease+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-8f7cab80-9fc5-5bed-a7ff-9316b28473a5",
+      "legacyChecklistIds": [
+        "svp-184-french-none-holo-staff-staff-prerelease-staff"
+      ],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Hops-Snorlax-Extra-Helpings-Dynamic-Press",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:French:SVP",
+      "localSetId": "LOCALSET:WEST:SVP",
+      "cardReleaseId": "RELEASE:WEST:French:SVP:184:Hops-Snorlax-Extra-Helpings-Dynamic-Press",
+      "artworkGroup": "hop-snorlax-cheering",
+      "physicalPrintingId": "PHYSICAL:PRINTING:4a9b90841e9c9355e5fb14ca",
+      "sourcePrintingId": "F0520-P01",
+      "finishUnitId": "F0520",
+      "sourceClaimRefs": [
+        "CLAIM:finish:PRINTING:4a9b90841e9c9355e5fb14ca",
+        "CLAIM:legacy:U0280",
+        "CLAIM:legacy:U0317"
+      ],
+      "localizationId": "LOCALIZATION:WEST:fr",
+      "cardName": "Hop's Snorlax",
+      "localCardName": "Ronflex de Nabil",
+      "localSetCode": "SVP",
+      "localSetName": "SV Black Star Promos",
+      "collectorNumber": "184",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000184",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-520f540f-7c6c-54b2-a64a-a328aa3df5e4",
+      "foilPattern": null,
+      "markings": [
+        {
+          "kind": "staff",
+          "text": "Staff",
+          "role": "distribution-promo"
+        }
+      ],
+      "distribution": {
+        "kind": "prerelease-staff",
+        "name": null
+      },
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Promo",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:45234758c6861eee"
+        ]
+      },
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261216-SVP-184-fr",
+        "evidenceRefs": [
+          "specimen:SPEC-0076",
+          "specimen:SPEC-0077",
+          "specimen:SPEC-0477"
+        ]
+      },
+      "releaseDate": "2025-03-15",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2025-03-15|LOCALIZATION:WEST:fr|svp|000000000184|claim:CLAIM:finish:PRINTING:4a9b90841e9c9355e5fb14ca",
+      "imageAssetId": "asset-0d11b5c7-42bb-5a01-b75c-064b004f6398",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/svp-184"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/fr/cards/svp-184"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Hop%27s+Snorlax+%E2%80%94+SVP+%E2%80%94+SV+Black+Star+Promos+184+%28verified-printing%29&row-id=item-8f7cab80-9fc5-5bed-a7ff-9316b28473a5&card-name=Hop%27s+Snorlax&set-code=SVP+%E2%80%94+SV+Black+Star+Promos&card-number=184&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+staff%2Fdistribution-promo%2FStaff+Distribution%3A+kind%3Dprerelease-staff+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-1c5ef0f5-9dd0-5803-9b9a-749d3252f829",
+      "legacyChecklistIds": [
+        "svp-184-italian-none-holo-staff-staff-prerelease-staff"
+      ],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Hops-Snorlax-Extra-Helpings-Dynamic-Press",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Italian:SVP",
+      "localSetId": "LOCALSET:WEST:SVP",
+      "cardReleaseId": "RELEASE:WEST:Italian:SVP:184:Hops-Snorlax-Extra-Helpings-Dynamic-Press",
+      "artworkGroup": "hop-snorlax-cheering",
+      "physicalPrintingId": "PHYSICAL:PRINTING:9e341c1597c99ae3eba2e748",
+      "sourcePrintingId": "F0522-P01",
+      "finishUnitId": "F0522",
+      "sourceClaimRefs": [
+        "CLAIM:finish:PRINTING:9e341c1597c99ae3eba2e748",
+        "CLAIM:legacy:U0283",
+        "CLAIM:legacy:U0320"
+      ],
+      "localizationId": "LOCALIZATION:WEST:it",
+      "cardName": "Hop's Snorlax",
+      "localCardName": "Snorlax di Hop",
+      "localSetCode": "SVP",
+      "localSetName": "SV Black Star Promos",
+      "collectorNumber": "184",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000184",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-7b0d754d-48a5-582f-a192-fc134fc57446",
+      "foilPattern": null,
+      "markings": [
+        {
+          "kind": "staff",
+          "text": "Staff",
+          "role": "distribution-promo"
+        }
+      ],
+      "distribution": {
+        "kind": "prerelease-staff",
+        "name": null
+      },
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Promo",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:386ac21884125965"
+        ]
+      },
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261216-SVP-184-it",
+        "evidenceRefs": [
+          "specimen:SPEC-0076",
+          "specimen:SPEC-0077",
+          "specimen:SPEC-0477"
+        ]
+      },
+      "releaseDate": "2025-03-15",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2025-03-15|LOCALIZATION:WEST:it|svp|000000000184|claim:CLAIM:finish:PRINTING:9e341c1597c99ae3eba2e748",
+      "imageAssetId": "asset-3422628f-3b0a-50bf-91d9-365e993093fa",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/it/cards/svp-184"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/it/cards/svp-184"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Hop%27s+Snorlax+%E2%80%94+SVP+%E2%80%94+SV+Black+Star+Promos+184+%28verified-printing%29&row-id=item-1c5ef0f5-9dd0-5803-9b9a-749d3252f829&card-name=Hop%27s+Snorlax&set-code=SVP+%E2%80%94+SV+Black+Star+Promos&card-number=184&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+staff%2Fdistribution-promo%2FStaff+Distribution%3A+kind%3Dprerelease-staff+Card+size%3A+standard"
     },
     {
       "itemId": "item-8d6e57be-b6e1-5545-ad7e-49d3d6d38f72",

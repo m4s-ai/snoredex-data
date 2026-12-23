@@ -32,7 +32,7 @@ sheet, with their own gallery image, a marked low-resolution preview, or a text 
 Use **Print proxies**, match the paper in the dialog, choose **Actual size** or **100%**, and
 measure the 50 mm line. Jumbo proxies use separate sheets, one card per sheet and one series per
 size, with the size marked on each sheet. SM05 prints at 144 × 201 mm and PRE 076 at 134 × 188 mm,
-as measured on German cards. Unmeasured jumbos print at the SM05 size, marked provisional.
+as measured on German cards. Unmeasured jumbos print at the PRE 076 size, marked provisional.
 [Jumbo measurements](verification/evidence/issue-1369-jumbo-measurements-20261210/README.md)
 
 ## Downloads
