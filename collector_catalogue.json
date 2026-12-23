@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-12-23",
-    "catalogueFingerprint": "sha256:475d4f8250ce534724b706524544fa9755d243979474705ff01c93981adac022",
+    "catalogueFingerprint": "sha256:63773134deff79a5afb6d5b405ad6d7ddb584b5388009fa50c0aa1dd6535943d",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://www.snoredex.app/",
     "scope": {
@@ -9457,6 +9457,28 @@
       "sortKey": "2013-11-08|WEST|kss|EDITION:WEST:Italian:KSS"
     },
     {
+      "setEditionId": "EDITION:WEST:Portuguese:KSS",
+      "localSetId": "LOCALSET:WEST:KSS",
+      "localizationId": "LOCALIZATION:WEST:pt",
+      "localSetCode": "KSS",
+      "localSetName": "XY Kalos Starter Set",
+      "identityState": "identified",
+      "releaseDate": "2013-11-08",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": true,
+      "releaseEventId": "EVENT:WEST:KSS:Portuguese:launch-2014-05-01",
+      "printedSetCode": "KSS",
+      "localityMarker": null,
+      "availability": "established",
+      "releaseSource": {
+        "providerId": "ligapokemon",
+        "sourceUrl": "https://www.ligapokemon.com.br/?view=cards/search&card=edid%3D8%20ed%3DKSS",
+        "sourceRef": "verification/evidence/br-release-dates-20261223/owner-decision.json",
+        "checkedAt": "2026-12-23"
+      },
+      "sortKey": "2013-11-08|WEST|kss|EDITION:WEST:Portuguese:KSS"
+    },
+    {
       "setEditionId": "EDITION:WEST:Portuguese:PLF",
       "localSetId": "LOCALSET:WEST:PLF",
       "localizationId": "LOCALIZATION:WEST:pt",
@@ -9543,28 +9565,6 @@
         "checkedAt": null
       },
       "sortKey": "2014-05-01|KR|xy000000000002|EDITION:KR:Korean:XY2"
-    },
-    {
-      "setEditionId": "EDITION:WEST:Portuguese:KSS",
-      "localSetId": "LOCALSET:WEST:KSS",
-      "localizationId": "LOCALIZATION:WEST:pt",
-      "localSetCode": "KSS",
-      "localSetName": "XY Kalos Starter Set",
-      "identityState": "identified",
-      "releaseDate": "2014-05-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
-      "releaseEventId": "EVENT:WEST:KSS:Portuguese:launch-2014-05-01",
-      "printedSetCode": "KSS",
-      "localityMarker": null,
-      "availability": "established",
-      "releaseSource": {
-        "providerId": "copag",
-        "sourceUrl": "https://web.archive.org/web/2025/https://copag.com.br/pokemon/blog/detalhes/vem-ai-os-boxes-xy-com-os-pokemon-iniciais-de-kalos",
-        "sourceRef": "verification/evidence/issue-601-copag-20261116/pages/vem-ai-os-boxes-xy-com-os-pokemon-iniciais-de-kalos.txt",
-        "checkedAt": "2026-11-16"
-      },
-      "sortKey": "2014-05-01|WEST|kss|EDITION:WEST:Portuguese:KSS"
     },
     {
       "setEditionId": "EDITION:WEST:English:FLF",
@@ -38242,6 +38242,82 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+KSS+%E2%80%94+XY+Kalos+Starter+Set+26+%28verified-printing%29&row-id=item-c5efd0d4-a113-5780-9fbb-8a41dfeb9dc5&card-name=Snorlax&set-code=KSS+%E2%80%94+XY+Kalos+Starter+Set&card-number=26&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-95c17327-3129-5840-b5fd-7934e762a693",
+      "legacyChecklistIds": [
+        "kss-26-portuguese-none-non-holo"
+      ],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Snorlax-Rock-Smash-Strength",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Portuguese:KSS",
+      "localSetId": "LOCALSET:WEST:KSS",
+      "cardReleaseId": "RELEASE:WEST:Portuguese:KSS:26:Snorlax-Rock-Smash-Strength",
+      "artworkGroup": "snorlax-kalos",
+      "physicalPrintingId": "PHYSICAL:F0180-P01",
+      "sourcePrintingId": "F0180-P01",
+      "finishUnitId": "F0180",
+      "sourceClaimRefs": [
+        "CLAIM:finish:F0180-P01",
+        "CLAIM:legacy:U0486"
+      ],
+      "localizationId": "LOCALIZATION:WEST:pt",
+      "cardName": "Snorlax",
+      "localCardName": "Snorlax",
+      "localSetCode": "KSS",
+      "localSetName": "XY Kalos Starter Set",
+      "collectorNumber": "26",
+      "collectorNumberDenominator": "39",
+      "collectorNumberSortKey": "000000000026",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-641b06cd-7dfb-545f-a3f9-c56f78372340",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Common",
+        "normalizedId": "common",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:6ba0f2bd84a41235"
+        ]
+      },
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261101-KSS-26-pt",
+        "evidenceRefs": [
+          "https://github.com/m4s-ai/snoredex-data/issues/438",
+          "https://www.elitefourum.com/t/sets-and-languages-compilation-overview-list/16565"
+        ]
+      },
+      "releaseDate": "2013-11-08",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": true,
+      "releaseSortKey": "2013-11-08|LOCALIZATION:WEST:pt|kss|000000000026|claim:CLAIM:finish:F0180-P01",
+      "imageAssetId": "asset-33ab0f95-227e-570d-935c-d505434882ec",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/pt/cards/xy0-26",
+        "https://github.com/m4s-ai/snoredex-data/issues/438",
+        "https://www.cardmarket.com/en/Pokemon/Products/Singles/XY-Kalos-Starter-Set/Snorlax-KSS26",
+        "https://www.elitefourum.com/t/sets-and-languages-compilation-overview-list/16565"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/pt/cards/xy0-26",
+        "https://github.com/m4s-ai/snoredex-data/issues/438",
+        "https://www.cardmarket.com/en/Pokemon/Products/Singles/XY-Kalos-Starter-Set/Snorlax-KSS26",
+        "https://www.elitefourum.com/t/sets-and-languages-compilation-overview-list/16565"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+KSS+%E2%80%94+XY+Kalos+Starter+Set+26+%28verified-printing%29&row-id=item-95c17327-3129-5840-b5fd-7934e762a693&card-name=Snorlax&set-code=KSS+%E2%80%94+XY+Kalos+Starter+Set&card-number=26&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-7a286854-04b1-41f5-91e4-60880d7827be",
       "legacyChecklistIds": [],
       "active": true,
@@ -38623,82 +38699,6 @@
         "https://www.cardmarket.com/en/Pokemon/Products/Singles/Wild-Blaze/Snorlax-XY2066"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+XY2+%E2%80%94+XY+%ED%99%95%EC%9E%A5%ED%8C%A9+%EC%A0%9C2%ED%83%84+%E3%80%8C%EC%99%80%EC%9D%BC%EB%93%9C+%EB%B8%94%EB%A0%88%EC%9D%B4%EC%A6%88%E3%80%8D+066+%28verified-printing%29&row-id=item-dc20e75c-313e-5db5-bbee-01eb36dc0990&card-name=Snorlax&set-code=XY2+%E2%80%94+XY+%ED%99%95%EC%9E%A5%ED%8C%A9+%EC%A0%9C2%ED%83%84+%E3%80%8C%EC%99%80%EC%9D%BC%EB%93%9C+%EB%B8%94%EB%A0%88%EC%9D%B4%EC%A6%88%E3%80%8D&card-number=066&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+assigned+Edition%3A+Unlimited+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
-    },
-    {
-      "itemId": "item-95c17327-3129-5840-b5fd-7934e762a693",
-      "legacyChecklistIds": [
-        "kss-26-portuguese-none-non-holo"
-      ],
-      "active": true,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Snorlax-Rock-Smash-Strength",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:Portuguese:KSS",
-      "localSetId": "LOCALSET:WEST:KSS",
-      "cardReleaseId": "RELEASE:WEST:Portuguese:KSS:26:Snorlax-Rock-Smash-Strength",
-      "artworkGroup": "snorlax-kalos",
-      "physicalPrintingId": "PHYSICAL:F0180-P01",
-      "sourcePrintingId": "F0180-P01",
-      "finishUnitId": "F0180",
-      "sourceClaimRefs": [
-        "CLAIM:finish:F0180-P01",
-        "CLAIM:legacy:U0486"
-      ],
-      "localizationId": "LOCALIZATION:WEST:pt",
-      "cardName": "Snorlax",
-      "localCardName": "Snorlax",
-      "localSetCode": "KSS",
-      "localSetName": "XY Kalos Starter Set",
-      "collectorNumber": "26",
-      "collectorNumberDenominator": "39",
-      "collectorNumberSortKey": "000000000026",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "non-holo",
-      "finishFamily": "non-holo",
-      "finishGroupId": "finish-group-641b06cd-7dfb-545f-a3f9-c56f78372340",
-      "foilPattern": null,
-      "markings": [],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Common",
-        "normalizedId": "common",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:6ba0f2bd84a41235"
-        ]
-      },
-      "completenessStatus": "owner-adjudicated",
-      "completenessEvidence": {
-        "adjudicationId": "OAF-20261101-KSS-26-pt",
-        "evidenceRefs": [
-          "https://github.com/m4s-ai/snoredex-data/issues/438",
-          "https://www.elitefourum.com/t/sets-and-languages-compilation-overview-list/16565"
-        ]
-      },
-      "releaseDate": "2014-05-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
-      "releaseSortKey": "2014-05-01|LOCALIZATION:WEST:pt|kss|000000000026|claim:CLAIM:finish:F0180-P01",
-      "imageAssetId": "asset-33ab0f95-227e-570d-935c-d505434882ec",
-      "imageScope": "exact-printing",
-      "sourceLinks": [
-        "https://api.tcgdex.net/v2/pt/cards/xy0-26",
-        "https://github.com/m4s-ai/snoredex-data/issues/438",
-        "https://www.cardmarket.com/en/Pokemon/Products/Singles/XY-Kalos-Starter-Set/Snorlax-KSS26",
-        "https://www.elitefourum.com/t/sets-and-languages-compilation-overview-list/16565"
-      ],
-      "evidenceLinks": [
-        "https://api.tcgdex.net/v2/pt/cards/xy0-26",
-        "https://github.com/m4s-ai/snoredex-data/issues/438",
-        "https://www.cardmarket.com/en/Pokemon/Products/Singles/XY-Kalos-Starter-Set/Snorlax-KSS26",
-        "https://www.elitefourum.com/t/sets-and-languages-compilation-overview-list/16565"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+KSS+%E2%80%94+XY+Kalos+Starter+Set+26+%28verified-printing%29&row-id=item-95c17327-3129-5840-b5fd-7934e762a693&card-name=Snorlax&set-code=KSS+%E2%80%94+XY+Kalos+Starter+Set&card-number=26&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-b72d06b1-7b0a-5475-8831-1694f3675f53",
@@ -48874,138 +48874,6 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-04193cb9-5105-5391-adfa-cbb3b2bca8f5&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
-      "itemId": "item-82ddc278-d028-5965-b0e1-b74e2697b8a8",
-      "legacyChecklistIds": [
-        "sm-169-portuguese-none-non-holo"
-      ],
-      "active": false,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:Portuguese:SM",
-      "localSetId": "LOCALSET:WEST:SM",
-      "cardReleaseId": "RELEASE:WEST:Portuguese:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "artworkGroup": "eevee-snorlax-komiya",
-      "physicalPrintingId": "PHYSICAL:F0397-P01",
-      "sourcePrintingId": "F0397-P01",
-      "finishUnitId": "F0397",
-      "sourceClaimRefs": [
-        "CLAIM:finish:F0397-P01",
-        "CLAIM:legacy:U0411"
-      ],
-      "localizationId": "LOCALIZATION:WEST:pt",
-      "cardName": "Eevee & Snorlax GX",
-      "localCardName": "Eevee e Snorlax GX",
-      "localSetCode": "SM",
-      "localSetName": "SM Black Star Promos",
-      "collectorNumber": "169",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000169",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "non-holo",
-      "finishFamily": "non-holo",
-      "finishGroupId": "finish-group-2a200c6c-b0b3-57cb-bf60-93294d9956bb",
-      "foilPattern": null,
-      "markings": [],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Promo",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:52fd15368ec50070"
-        ]
-      },
-      "completenessStatus": "positive-evidence-only",
-      "releaseDate": "2019-03-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
-      "releaseSortKey": "2019-03-01|LOCALIZATION:WEST:pt|sm|000000000169|claim:CLAIM:finish:F0397-P01",
-      "imageAssetId": "asset-dbbd16ac-4620-5da1-b6ef-bb2d41d389c8",
-      "imageScope": "legacy-product",
-      "sourceLinks": [
-        "https://api.tcgdex.net/v2/pt/cards/smp-SM169"
-      ],
-      "evidenceLinks": [
-        "https://api.tcgdex.net/v2/pt/cards/smp-SM169"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-82ddc278-d028-5965-b0e1-b74e2697b8a8&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
-    },
-    {
-      "itemId": "item-9d86b91b-8a2f-535d-9bf4-57721bd8e4e2",
-      "legacyChecklistIds": [
-        "sm-169-portuguese-none-holo"
-      ],
-      "active": true,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:WEST:Portuguese:SM",
-      "localSetId": "LOCALSET:WEST:SM",
-      "cardReleaseId": "RELEASE:WEST:Portuguese:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
-      "artworkGroup": "eevee-snorlax-komiya",
-      "physicalPrintingId": "PHYSICAL:PRINTING:f414598be898483890ad1f1b",
-      "sourcePrintingId": "F0397-P02",
-      "finishUnitId": "F0397",
-      "sourceClaimRefs": [
-        "CLAIM:finish:PRINTING:f414598be898483890ad1f1b",
-        "CLAIM:legacy:U0411"
-      ],
-      "localizationId": "LOCALIZATION:WEST:pt",
-      "cardName": "Eevee & Snorlax GX",
-      "localCardName": "Eevee e Snorlax GX",
-      "localSetCode": "SM",
-      "localSetName": "SM Black Star Promos",
-      "collectorNumber": "169",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000169",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "confirmed",
-      "finish": "holo",
-      "finishFamily": "holo",
-      "finishGroupId": "finish-group-1bb73f86-ca31-5367-86c3-1e4799b903b1",
-      "foilPattern": null,
-      "markings": [],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "Promo",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:52fd15368ec50070"
-        ]
-      },
-      "completenessStatus": "owner-adjudicated",
-      "completenessEvidence": {
-        "adjudicationId": "OAF-20261130-SM-169-pt",
-        "evidenceRefs": [
-          "https://github.com/m4s-ai/snoredex-data/issues/993"
-        ]
-      },
-      "releaseDate": "2019-03-01",
-      "releaseDatePrecision": "month",
-      "releaseApproximate": true,
-      "releaseSortKey": "2019-03-01|LOCALIZATION:WEST:pt|sm|000000000169|claim:CLAIM:finish:PRINTING:f414598be898483890ad1f1b",
-      "imageAssetId": "asset-d0db7594-6de2-5f5e-b2f3-31eb906f6998",
-      "imageScope": "exact-printing",
-      "sourceLinks": [
-        "https://api.tcgdex.net/v2/pt/cards/smp-SM169"
-      ],
-      "evidenceLinks": [
-        "https://api.tcgdex.net/v2/pt/cards/smp-SM169"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-9d86b91b-8a2f-535d-9bf4-57721bd8e4e2&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
-    },
-    {
       "itemId": "item-d3d42a7c-2097-5d4f-bb3d-5fe3614d191c",
       "legacyChecklistIds": [
         "sml-038-japanese-none-non-holo-deck-logo-mewtwo-fixed-deck-sun-moon-family-pok-mon-card-game"
@@ -50882,6 +50750,142 @@
         "https://www.elitefourum.com/t/sets-and-languages-compilation-overview-list/16565"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+sm10+%E2%80%94+%EC%8D%AC%26%EB%AC%B8+%ED%99%95%EC%9E%A5%ED%8C%A9+%E3%80%8C%EB%8D%94%EB%B8%94%EB%B8%94%EB%A0%88%EC%9D%B4%EC%A6%88%E3%80%8D+076+%28verified-printing%29&row-id=item-91277dcc-9ca5-5d3d-be62-04168710ec83&card-name=Snorlax&set-code=sm10+%E2%80%94+%EC%8D%AC%26%EB%AC%B8+%ED%99%95%EC%9E%A5%ED%8C%A9+%E3%80%8C%EB%8D%94%EB%B8%94%EB%B8%94%EB%A0%88%EC%9D%B4%EC%A6%88%E3%80%8D&card-number=076&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-82ddc278-d028-5965-b0e1-b74e2697b8a8",
+      "legacyChecklistIds": [
+        "sm-169-portuguese-none-non-holo"
+      ],
+      "active": false,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Portuguese:SM",
+      "localSetId": "LOCALSET:WEST:SM",
+      "cardReleaseId": "RELEASE:WEST:Portuguese:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "artworkGroup": "eevee-snorlax-komiya",
+      "physicalPrintingId": "PHYSICAL:F0397-P01",
+      "sourcePrintingId": "F0397-P01",
+      "finishUnitId": "F0397",
+      "sourceClaimRefs": [
+        "CLAIM:finish:F0397-P01",
+        "CLAIM:legacy:U0411"
+      ],
+      "localizationId": "LOCALIZATION:WEST:pt",
+      "cardName": "Eevee & Snorlax GX",
+      "localCardName": "Eevee e Snorlax GX",
+      "localSetCode": "SM",
+      "localSetName": "SM Black Star Promos",
+      "collectorNumber": "169",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000169",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "non-holo",
+      "finishFamily": "non-holo",
+      "finishGroupId": "finish-group-2a200c6c-b0b3-57cb-bf60-93294d9956bb",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Promo",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:52fd15368ec50070"
+        ]
+      },
+      "completenessStatus": "positive-evidence-only",
+      "releaseDate": "2019-05-31",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": true,
+      "releaseSortKey": "2019-05-31|LOCALIZATION:WEST:pt|sm|000000000169|claim:CLAIM:finish:F0397-P01",
+      "imageAssetId": "asset-dbbd16ac-4620-5da1-b6ef-bb2d41d389c8",
+      "imageScope": "legacy-product",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/pt/cards/smp-SM169",
+        "https://www.poke-blast-news.net/2019/05/novos-produtos-de-pokemon-tcg-e.html"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/pt/cards/smp-SM169",
+        "https://www.poke-blast-news.net/2019/05/novos-produtos-de-pokemon-tcg-e.html"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-82ddc278-d028-5965-b0e1-b74e2697b8a8&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-9d86b91b-8a2f-535d-9bf4-57721bd8e4e2",
+      "legacyChecklistIds": [
+        "sm-169-portuguese-none-holo"
+      ],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:WEST:Portuguese:SM",
+      "localSetId": "LOCALSET:WEST:SM",
+      "cardReleaseId": "RELEASE:WEST:Portuguese:SM:169:Eevee-Snorlax-GX-Cheer-Up-Dump-Truck-Press-Megaton-Friends-GX",
+      "artworkGroup": "eevee-snorlax-komiya",
+      "physicalPrintingId": "PHYSICAL:PRINTING:f414598be898483890ad1f1b",
+      "sourcePrintingId": "F0397-P02",
+      "finishUnitId": "F0397",
+      "sourceClaimRefs": [
+        "CLAIM:finish:PRINTING:f414598be898483890ad1f1b",
+        "CLAIM:legacy:U0411"
+      ],
+      "localizationId": "LOCALIZATION:WEST:pt",
+      "cardName": "Eevee & Snorlax GX",
+      "localCardName": "Eevee e Snorlax GX",
+      "localSetCode": "SM",
+      "localSetName": "SM Black Star Promos",
+      "collectorNumber": "169",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000169",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-1bb73f86-ca31-5367-86c3-1e4799b903b1",
+      "foilPattern": null,
+      "markings": [],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "Promo",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:52fd15368ec50070"
+        ]
+      },
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261130-SM-169-pt",
+        "evidenceRefs": [
+          "https://github.com/m4s-ai/snoredex-data/issues/993"
+        ]
+      },
+      "releaseDate": "2019-05-31",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": true,
+      "releaseSortKey": "2019-05-31|LOCALIZATION:WEST:pt|sm|000000000169|claim:CLAIM:finish:PRINTING:f414598be898483890ad1f1b",
+      "imageAssetId": "asset-d0db7594-6de2-5f5e-b2f3-31eb906f6998",
+      "imageScope": "exact-printing",
+      "sourceLinks": [
+        "https://api.tcgdex.net/v2/pt/cards/smp-SM169",
+        "https://www.poke-blast-news.net/2019/05/novos-produtos-de-pokemon-tcg-e.html"
+      ],
+      "evidenceLinks": [
+        "https://api.tcgdex.net/v2/pt/cards/smp-SM169",
+        "https://www.poke-blast-news.net/2019/05/novos-produtos-de-pokemon-tcg-e.html"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Eevee+%26+Snorlax+GX+%E2%80%94+SM+%E2%80%94+SM+Black+Star+Promos+169+%28verified-printing%29&row-id=item-9d86b91b-8a2f-535d-9bf4-57721bd8e4e2&card-name=Eevee+%26+Snorlax+GX&set-code=SM+%E2%80%94+SM+Black+Star+Promos&card-number=169&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-6fca9ba3-4c6d-5d30-966e-ac004037d870",
