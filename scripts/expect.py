@@ -387,6 +387,11 @@ def check_rule_scope() -> None:
     assert not rule_holds(late, "Rare", "WEST", None, "x")
 
 
+def without_decision(model: dict, key: tuple) -> dict:
+    """The model as if the owner had not decided this card, so an exclusion on it still shows."""
+    return dict(model, decisions={k: row for k, row in model["decisions"].items() if k != key})
+
+
 def check_baseline(model: dict) -> None:
     """The catalogue run matches the known deviations; an owner finish decision settles one."""
     holo = "30C EN 119 English (Common): holo"  # without its profile, the holo common deviates
@@ -396,10 +401,11 @@ def check_baseline(model: dict) -> None:
         "availableFinishes": ["holo"], "adjudicationId": "OAF-test"}})
     assert holo not in deviations(decided)
     # an owner exclusion the catalogue contradicts is a deviation, however the annotation reads
-    excluded = dict(model, profiles={**model["profiles"], ("LOCALSET:KR:sv2a", "low"): {
+    undecided = without_decision(model, ("sv2a", "143", "Korean"))
+    excluded = dict(undecided, profiles={**model["profiles"], ("LOCALSET:KR:sv2a", "low"): {
         "expects": ["reverse-holo"], "excludes": ["non-holo", "holo"], "adjudicationId": "OAF-test"}})
     assert "sv2a 143 Korean (U): non-holo" in deviations(excluded)
-    only = dict(model, profiles={**model["profiles"], ("LOCALSET:KR:sv2a", "low"): {  # nothing positive left
+    only = dict(undecided, profiles={**model["profiles"], ("LOCALSET:KR:sv2a", "low"): {  # nothing positive left
         "expects": [], "excludes": ["non-holo", "reverse-holo"], "adjudicationId": "OAF-test"}})
     assert "sv2a 143 Korean (U): non-holo" in deviations(only)
     assert gone(["reverse-holo"]) == set() and gone(["reverse-holo", "mirror-holo"]) >= {"reverse-holo"}
