@@ -1,0 +1,113 @@
+{
+ "task": "Independent sources for finishes that rested on the owner attestation alone",
+ "date": "2026-12-23",
+ "issues": [
+  1654
+ ],
+ "captureMethod": "Read through a web page reader that returns the text of a page, not its bytes; no response hash is available. Recheck at the URL.",
+ "effect": "The recorded finishes do not change. Their grade moves from owner-attested to confirmed because a source independent of the owner names the same finish. Owner determinations stay on record.",
+ "notUsed": [
+  {
+   "finishUnitId": "F0505",
+   "url": "https://www.ebay.com/itm/297810678369",
+   "reason": "The listing of an Indonesian SVM I 094/175 gives Finish: Holo, against the owner determination of non-holo (#891). An item-specific field alone does not overturn it. The printing stays owner-attested."
+  },
+  {
+   "finishUnitId": "F0852",
+   "url": "https://samuraiswordtokyo.com/pages/m6a-card-list",
+   "reason": "States that every card is foil for the Japanese set only."
+  },
+  {
+   "finishUnitId": "F0533",
+   "url": "https://www.pokemonkarte.de/karte/snorlax-swsh068-sshp-deutsch/",
+   "reason": "Names Holofoil for the German card without separating the Staff printing."
+  },
+  {
+   "finishUnitId": "F0861",
+   "url": "https://www.tcgcollector.com/sets/111244/happy-set-trainers-pokemon-modification-pack",
+   "reason": "States no finish."
+  }
+ ],
+ "sources": [
+  {
+   "sourceId": "m26-en",
+   "providerId": "cardlines",
+   "url": "https://cardlines.com/mcdonalds-pokemon-cards-2026-full-15-card-list/",
+   "row": "014/015 | Snorlax | Non-holo",
+   "header": "Card Number | Pokémon | Finish",
+   "finish": "non-holo",
+   "finishUnitIds": [
+    "F0658"
+   ],
+   "retrievedAt": "2026-12-23"
+  },
+  {
+   "sourceId": "m26-fr",
+   "providerId": "pokemon-france",
+   "url": "https://www.pokemon-france.com/tcg-extension/collection-mcdonalds-2026/",
+   "row": "014/015 Ronflex Incolore Normale",
+   "header": null,
+   "finish": "non-holo",
+   "finishUnitIds": [
+    "F0784"
+   ],
+   "retained": "verification/evidence/issue-1315-m26-fr-20261203/pokemon-france-observation.json",
+   "retrievedAt": "2026-12-23"
+  },
+  {
+   "sourceId": "m26-de",
+   "providerId": "monsterdealz",
+   "url": "https://www.monsterdealz.de/magazin/mcdonalds-pokemon",
+   "row": "Relaxo | nein | 2,75 €",
+   "header": "Karte | Holo | Wert laut GamePro",
+   "finish": "non-holo",
+   "finishUnitIds": [
+    "F0637"
+   ],
+   "limits": "The page takes its holo column from PokéZentrum (10 November 2026), whose card list names the seven holo cards of the 15 and lists Relaxo 014/015 outside them.",
+   "supportingUrls": [
+    "https://pokezentrum.de/pokemon-karten-news/mcdonalds-pokemon-karten-2026-neue-details-enthuellt/"
+   ],
+   "retrievedAt": "2026-12-23"
+  },
+  {
+   "sourceId": "m26-es",
+   "providerId": "la-casa-de-kartus",
+   "url": "https://lacasadekartus.com/cartas-pokemon-mcdonalds-2026-fechas-coleccion/",
+   "row": "14/15 | Snorlax | Normal",
+   "header": "Nº | Pokémon | Acabado",
+   "finish": "non-holo",
+   "finishUnitIds": [
+    "F0816"
+   ],
+   "limits": "The page covers the campaign in Spain and refers to published lists for the finish column.",
+   "retrievedAt": "2026-12-23"
+  },
+  {
+   "sourceId": "pcg1-ja",
+   "providerId": "pcg-search",
+   "url": "https://pcg-search.com/card/pcg/pcg1074.php",
+   "row": "カビゴン 074/082 拡張パック 伝説の飛翔 ★(キラ)",
+   "header": null,
+   "finish": "holo",
+   "finishUnitIds": [
+    "F0246"
+   ],
+   "limits": "The page names one finish for the card and does not separate 1st Edition from Unlimited. It applies to both, as the card has one collector number and one listed rarity.",
+   "retrievedAt": "2026-12-23"
+  },
+  {
+   "sourceId": "sv4a-th",
+   "providerId": "retailer-listing",
+   "url": "https://www.ebay.de/itm/117469929163",
+   "row": "Snorlax SV4a 145/190 - Thai Language | Finish: Regular",
+   "header": null,
+   "finish": "non-holo",
+   "finishUnitIds": [
+    "F0475"
+   ],
+   "limits": "The seller names the finish of the card in the photograph filed as SPEC-1338, which shows no foil.",
+   "retrievedAt": "2026-12-23"
+  }
+ ]
+}
