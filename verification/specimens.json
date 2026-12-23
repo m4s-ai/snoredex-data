@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1833,
+  "count": 1837,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -39157,6 +39157,106 @@
         "finish": "mirror-holo",
         "cardSize": "standard",
         "basis": "Matte artwork inside a card body that reflects as a smooth mirror foil without a motif, across the text box and borders."
+      }
+    },
+    {
+      "specimenId": "SPEC-1834",
+      "setCode": "SV-P",
+      "number": "099",
+      "variant": "base",
+      "language": "T-Chinese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "eBay seller listing 287501850251, photograph 1. Original 1600x1600 JPEG as served, bytes filed unchanged; no Exif. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1834.jpg",
+      "photographSource": "https://i.ebayimg.com/images/g/EjYAAeSwwz9qcTZn/s-l1600.jpg",
+      "photographSha256": "sha256:dffacf8a395c1fe98b084500edcaac9bb578e55f92a0fdc92e7d8275963ff404",
+      "listingUrl": "https://www.ebay.com/itm/287501850251",
+      "observed": "Complete Traditional Chinese Chansey face, 吉利蛋 HP120 with 幸運貼附 and 潛力 80, Illus. Toshinao Aoki, regulation H, PROMO 099/SV-P, ©2024, 收藏家組合 marking, Snorlax in the artwork. The card is sealed in clear film. Diagonal rainbow foil bands cross the whole full-art face.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:TW:SV-P:099:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "markings": [
+          "收藏家組合"
+        ],
+        "basis": "Diagonal rainbow foil bands across the whole full-art face."
+      }
+    },
+    {
+      "specimenId": "SPEC-1835",
+      "setCode": "SV-P",
+      "number": "130",
+      "variant": "base",
+      "language": "Indonesian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "eBay seller listing 126528863514, photograph 3. Original 1232x1232 JPEG as served, bytes filed unchanged; no Exif. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1835.jpg",
+      "photographSource": "https://i.ebayimg.com/images/g/T2MAAOSwrvJmZbce/s-l1600.jpg",
+      "photographSha256": "sha256:ac225c45b8a3a7394ea10b7fc6bb0c11050503cf125ae0f3f6eced4cd688bfc6",
+      "listingUrl": "https://www.ebay.com/itm/126528863514",
+      "observed": "Complete Indonesian Chansey face, HP120 with Lucky Attach and Kekuatan Laten 80, Illus. Toshinao Aoki, regulation H, PROMO 130/SV-P, ©2024, Set Kolektor marking, Snorlax in the artwork. The card is sealed in clear film. Diagonal rainbow foil bands cross the whole full-art face; in photographs 1 and 2 of the listing the bands lie elsewhere, as foil does under another angle. Photograph 2 was not filed because the film reflects over the copyright line.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:ID:SV-P:130:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "markings": [
+          "Set Kolektor"
+        ],
+        "basis": "Diagonal rainbow foil bands across the whole full-art face that move between the photographs of the listing."
+      }
+    },
+    {
+      "specimenId": "SPEC-1836",
+      "setCode": "XY-P",
+      "number": "148",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "eBay seller listing 880090861732, photograph 1 (photograph 2 shows the back of the slab). Original 953x1600 JPEG as served, bytes filed unchanged; no Exif. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1836.jpg",
+      "photographSource": "https://i.ebayimg.com/images/g/VKMAAeSwRP9q7nxg/s-l1600.jpg",
+      "photographSha256": "sha256:efabb51502ab5d2980206974f76abd3d4d32a04d5f384a190b092a9a821a423b",
+      "listingUrl": "https://www.ebay.com/itm/880090861732",
+      "observed": "Complete Japanese Chespin face, ハリマロン HP60 with きのぼり and タネばくだん 30, Illus. Kouki Saitou, 148/XY-P, ©2015, red 丸美屋 logo at the lower left, Snorlax asleep in the artwork. In a PSA slab labelled 2015 P.M. JAPANESE XY CHESPIN PROMO-MARUMIYA #148 MINT 9. Neither artwork nor card body shows foil. The seller's item specifics say \"Holo\" and \"Holo Rare\"; they also list 26 characters and 1st Edition, and they contradict the face.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:JP:XY-P:148:marumiya"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "markings": [
+          "丸美屋"
+        ],
+        "basis": "Flat print without foil in the artwork, card body and border."
+      }
+    },
+    {
+      "specimenId": "SPEC-1837",
+      "setCode": "XY-P",
+      "number": "148",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "eBay seller listing 237238176145, photograph 1. Original 1194x1600 JPEG as served, bytes filed unchanged; no Exif. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1837.jpg",
+      "photographSource": "https://i.ebayimg.com/images/g/OVMAAeSwUVJrGaIH/s-l1600.jpg",
+      "photographSha256": "sha256:85900634e38f36e7b56d782dfca61a4467a7d97d2ab5bac595ce884eb8245f5f",
+      "listingUrl": "https://www.ebay.com/itm/237238176145",
+      "observed": "Complete Japanese Chespin face, ハリマロン HP60 with きのぼり and タネばくだん 30, Illus. Kouki Saitou, 148/XY-P, ©2016, red ポケモンパン logo at the upper right of the artwork, Snorlax asleep in the artwork. A flat scan: the halftone print is even everywhere and shows no foil.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:JP:XY-P:148:pokemon-pan"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "markings": [
+          "ポケモンパン"
+        ],
+        "basis": "Even halftone print without foil in the artwork, card body and border."
       }
     }
   ]
