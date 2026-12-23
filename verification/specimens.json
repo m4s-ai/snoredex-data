@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1850,
+  "count": 1907,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -39544,6 +39544,1203 @@
       "physicalObservation": {
         "finish": "reverse-holo",
         "basis": "Repeating reflective leaf pattern over the card body, absent from the artwork window."
+      }
+    },
+    {
+      "specimenId": "SPEC-1851",
+      "setCode": "sv7",
+      "number": "110/102",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Card Rush shop listing 58220, main photograph. Original 630x880 JPEG as served, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1851.jpg",
+      "photographSource": "https://www.cardrush-pokemon.jp/data/cardrushpokemon/product/SV7_26.jpg",
+      "photographSha256": "sha256:86157048492d1be6d403a24fdf4cd46ce31e8c2cef6267c2b9feef942bf29027",
+      "listingUrl": "https://www.cardrush-pokemon.jp/product/58220",
+      "observed": "Japanese Milcery face, マホミル HP60 with つぶやく 20, Illus. Dsuke, regulation H, printed sv7 110/102 AR. The shop photograph is cropped at the card edges. A broad rainbow foil streak crosses the artwork.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:JP:sv7:110/102:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Foil streaks run across the full-card artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1852",
+      "setCode": "SCR",
+      "number": "152/142",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10220648113, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1852.png",
+      "photographSource": "https://images1.vinted.net/t/06_00d56_AJ9bExQ1Wv9RAzHuLgx4nreQ/f800/8bae266f.webp?s=b73e6de051911dc83619b712c07c2ff04a0edf70",
+      "photographSha256": "sha256:894599ca9cdae71310a0d9daf4b997cf5fcc66738a9854c0845fd2ecc318c386",
+      "listingUrl": "https://www.vinted.fr/items/10220648113",
+      "observed": "Complete German Milcery face, Hokumil KP60 with Grummeln 20, Illus. Dsuke, regulation H, printed SCR DE 152/142 with a gold star.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:SCR DE:152/142:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1853",
+      "setCode": "JTG",
+      "number": "117/159",
+      "variant": "base",
+      "language": "Spanish",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10255610358, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1853.png",
+      "photographSource": "https://images1.vinted.net/t/06_00904_x2nfiFSo87KUyW1KKq9TZ1VY/f800/88737a72.webp?s=baee92373f1f037dc4fd532c9c12822bbf0b6429",
+      "photographSha256": "sha256:e06068f7e842b6998888e1c7c2f416071d2f51464a4428afda4189377d7f1d7e",
+      "listingUrl": "https://www.vinted.fr/items/10255610358",
+      "observed": "Complete Spanish Hop's Snorlax face, Snorlax de Paul PS150 with Raciones Extras and Presión Dinámica 140, Ilus. GOSSAN, printed JTG ES 117/159 with a rarity star. Diagonal foil streaks cross the artwork window; the card body is plain.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "F0159-P01"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Diagonal foil streaks in the artwork window, none on the card body."
+      }
+    },
+    {
+      "specimenId": "SPEC-1854",
+      "setCode": "UNP",
+      "number": "unnumbered",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Card Rush shop listing 7676, main photograph. Original 641x900 JPEG as served, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1854.jpg",
+      "photographSource": "https://www.cardrush-pokemon.jp/data/cardrushpokemon/product/20200319_816691.jpg",
+      "photographSha256": "sha256:237ff8d6c8001bf84a8bfd207b7c8bbe6f74e4773066f1dca819b9fab52d370b",
+      "listingUrl": "https://www.cardrush-pokemon.jp/product/7676",
+      "observed": "Complete Japanese Computer Error face, TRAINER, パソコン大暴走！ (ロケット団秘密メカ), Illus. Sumiyoshi Kizuki, black R mark without the red shadow, no collector number. A soft shop scan. The listing sells the card as the Blastoise Mega Battle participation prize.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:JP:UNP:unnumbered-computer-error:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1855",
+      "setCode": "UNP",
+      "number": "unnumbered",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Card Rush shop listing 57268, main photograph. Original 800x1350 JPEG as served, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1855.jpg",
+      "photographSource": "https://www.cardrush-pokemon.jp/data/cardrushpokemon/product/20240527CRPSANO2.jpg",
+      "photographSha256": "sha256:7634e22b34c6bf43695dc329a25f14a3e588b5f233a617cae88f825da1a70a40",
+      "listingUrl": "https://www.cardrush-pokemon.jp/product/57268",
+      "observed": "Complete Japanese Computer Error face, TRAINER, パソコン大暴走！ (ロケット団秘密メカ), Illus. Sumiyoshi Kizuki, black R mark with a red shadow, no collector number. In a PSA slab labelled 1998 P.M. JAPANESE PROMO CPU ERROR-GLOSSY COROCORO COMICS NM-MT 8; the shop blacked out the certificate number.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:JP:UNP:unnumbered-computer-error:glossy"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1856",
+      "setCode": "30C IT",
+      "number": "147/128",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10258337580, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1856.png",
+      "photographSource": "https://images1.vinted.net/t/03_0217b_5NSWiSAck7a5yJoAJV8ULDGw/f800/aa6f1c8e.webp?s=c03b8e1d0b724a0ff3c883b313938ccbd58f735c",
+      "photographSha256": "sha256:2876ce1ce93e5b6891e377f0df4eb52ac37a42024584ff0779fdfa3243c5a9e6",
+      "listingUrl": "https://www.vinted.fr/items/10258337580",
+      "observed": "Complete Italian Fuecoco ex face, PS210 with Scottata and Fiamma Gioiosa 70×, regulation J, printed 30C IT 147/128 with two gold stars, in a sleeve.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:30C IT:147/128:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1857",
+      "setCode": "sv6",
+      "number": "113/101",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Card Rush shop listing 55710, main photograph. Original 630x880 JPEG as served, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1857.jpg",
+      "photographSource": "https://www.cardrush-pokemon.jp/data/cardrushpokemon/product/SV6-20.jpg",
+      "photographSha256": "sha256:d9ad4e30763bbcffbdb01e6da29dd82fa7a52a7bb591073fa9d93802a4f6189d",
+      "listingUrl": "https://www.cardrush-pokemon.jp/product/55710",
+      "observed": "Japanese Chansey face, ラッキー HP120 with ラッキーアタッチ and そこぢから 80, Illus. Toshinao Aoki, regulation H, printed sv6 113/101 AR. The shop photograph is cropped at the card edges. Rainbow foil streaks cross the artwork.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:JP:sv6:113/101:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Foil streaks run across the full-card artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1858",
+      "setCode": "sv5M",
+      "number": "079/071",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Card Rush shop listing 53309, main photograph. Original 630x880 JPEG as served, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1858.jpg",
+      "photographSource": "https://www.cardrush-pokemon.jp/data/cardrushpokemon/product/CRSV5M_8.jpg",
+      "photographSha256": "sha256:c1e37395469db7b6aa1dc84cedad0b92f54600ca97e4fa53e553d1915205b819",
+      "listingUrl": "https://www.cardrush-pokemon.jp/product/53309",
+      "observed": "Japanese Excadrill face, ドリュウズ HP130 with マッドショット 20 and ワイルドタックル 180, Illus. Saboteri, regulation H, printed sv5M 079/071 AR. The shop photograph is cropped at the card edges. Foil streaks cross the artwork.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:JP:sv5M:079/071:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Foil streaks run across the full-card artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1859",
+      "setCode": "30C DE",
+      "number": "150/128",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10376292135, photograph 1. Original 450x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1859.png",
+      "photographSource": "https://images1.vinted.net/t/01_0216c_TLsSmFVVRhPuNiTUiLCK9kJZ/f800/31c07eb4.webp?s=fb616315860bb8829489ed6947942e393f9a0bb7",
+      "photographSha256": "sha256:9b805317ec4de4ba9fd9587f9918a19dddc5fcbe8648e8790acea0c42ff34af5",
+      "listingUrl": "https://www.vinted.fr/items/10376292135",
+      "observed": "German Pikachu ex face, KP190 with Zipp-Zapp-Wahn and Donner 200, regulation J, printed 30C DE 150/128 with two gold stars. The photograph is slightly soft and its frame touches the right edge of the card.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:30C DE:150/128:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1860",
+      "setCode": "TR",
+      "number": "79/82",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10400400863, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1860.png",
+      "photographSource": "https://images1.vinted.net/t/02_024f7_GNZS1e6RnqjMWEQqC6ebtvNE/f800/4202026c.webp?s=f3acc767fe4d176acb352aaec446473c58e7990b",
+      "photographSha256": "sha256:7849d377b3e25947babcd7ca128fda59985fa97f5228c2d0b2b3d8e8f5eb4781",
+      "listingUrl": "https://www.vinted.fr/items/10400400863",
+      "observed": "Complete French Sleep! face, DRESSEUR, Bonne nuit, les petits ! (Machine secrète des Rocket), Illus. Sumiyoshi Kizuki, 79/82 with the Team Rocket symbol. A 1st Edition mark is visible at the lower left of the text box.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:TR FR:79/82:1st-edition"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "edition": "1st Edition",
+        "basis": "Flat print without foil in the artwork, card body and border. 1st Edition mark visible on the face."
+      }
+    },
+    {
+      "specimenId": "SPEC-1861",
+      "setCode": "30C EN",
+      "number": "147/128",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10481407408, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1861.png",
+      "photographSource": "https://images1.vinted.net/t/02_01d57_ShGKMWfYXeCRFbGhGnYfcGkT/f800/f1eaa819.webp?s=80849a49ff06e5cfe94231b39d2cac0490851547",
+      "photographSha256": "sha256:e29d7b369c072e5367cf3abf80dec9a47f8304ed45bced9cc6ce955d2f1d1b7b",
+      "listingUrl": "https://www.vinted.fr/items/10481407408",
+      "observed": "Complete English Fuecoco ex face, HP210 with Singe and Cheerful Flame 70×, regulation J, printed 30C EN 147/128 with two gold stars, in a sleeve and a holder.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:30C EN:147/128:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1862",
+      "setCode": "PN1",
+      "number": "unnumbered",
+      "variant": "base",
+      "language": "Japanese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10520419353, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1862.png",
+      "photographSource": "https://images1.vinted.net/t/06_00660_ZLfNaAwVLYjFe4VMoUN6AYsJ/f800/efc35415.webp?s=6d693b083ddf340e4cd21a0bffbf1da4e2807f98",
+      "photographSha256": "sha256:b262bc4939e439dc4e3cd8fbad114481db88926c3a70af8b53e88b187a9dd93d",
+      "listingUrl": "https://www.vinted.fr/items/10520419353",
+      "observed": "Complete Japanese Arcade Game face, TRAINER, スロットゲーム (コガネゲームコーナー), Neo star symbol and a rarity mark, no collector number.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:JP:PN1:unnumbered-arcade-game:base"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "basis": "Flat print without foil in the artwork, card body and border."
+      }
+    },
+    {
+      "specimenId": "SPEC-1863",
+      "setCode": "MEP",
+      "number": "038",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10574294988, photograph 1. Original 601x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1863.png",
+      "photographSource": "https://images1.vinted.net/t/02_01413_6rcJNbXFLMoKqQrrLmFVumXZ/f800/6cf47c6c.webp?s=0f5a043e37cd2270a6488da5caac7231caeaf771",
+      "photographSha256": "sha256:478615263ffd4b0f68c4ae489a4d8b2ed4e4fd95ab82a052745b6e2182b641bf",
+      "listingUrl": "https://www.vinted.fr/items/10574294988",
+      "observed": "Complete German Charmander face, Glumanda KP80 with Glut 30, Illustr. Saboteri, regulation J, printed MEP DE 038 with the promo star and the yellow Pikachu 30th anniversary logo, in a holder. Foil streaks cross the artwork.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:MEP DE:038:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Foil streaks run across the full-card artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1864",
+      "setCode": "sv6",
+      "number": "113/101",
+      "variant": "base",
+      "language": "Korean",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "eBay seller listing 286074928277, main photograph. Original 1200x1600 JPEG as served, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1864.jpg",
+      "photographSource": "https://i.ebayimg.com/images/g/obwAAOSwnLlm8Y6y/s-l1600.jpg",
+      "photographSha256": "sha256:40e1fa4c88907ba23b0860c2c31bf790d15cddf292191bc12672faf7d26742fd",
+      "listingUrl": "https://www.ebay.de/itm/286074928277",
+      "observed": "Complete Korean Chansey face, 럭키 HP120 with 럭키어태치 and 저력 80, Illus. Toshinao Aoki, regulation H, printed sv6 113/101 AR, in a sleeve. Rainbow foil streaks cross the artwork.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:KR:sv6:113/101:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Foil streaks run across the full-card artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1865",
+      "setCode": "TEF",
+      "number": "174/162",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10624245213, photograph 1. Original 369x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1865.png",
+      "photographSource": "https://images1.vinted.net/t/01_02007_Uj74JzJ9ay18WGavBJDUMCG9/f800/4da0440e.webp?s=259c31f54ae9ae740d785a453778e86dbb6ff3a3",
+      "photographSha256": "sha256:d6225a12ace8324279384fa645b25da6f6ec4d3a2e67d9b2dd559e71dcf8f2ca",
+      "listingUrl": "https://www.vinted.fr/items/10624245213",
+      "observed": "Complete English Excadrill face, HP130 with Mud Shot 20 and Wild Tackle 180, Illus. Saboteri, regulation H, printed TEF EN 174/162 with a gold star, in a sleeve and a toploader.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:TEF EN:174/162:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1866",
+      "setCode": "LC",
+      "number": "106/110",
+      "variant": "reverse-holo",
+      "language": "English",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10698805433, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1866.png",
+      "photographSource": "https://images1.vinted.net/t/02_00c6a_AdDJFyikeB7PZ3p3qVKnxhkt/f800/1f53fa8d.webp?s=7adfd7f6224cb9cf8da37fb8ba2c3a97c07821de",
+      "photographSha256": "sha256:3c8a75e68ffba92dddd94182e26ee97b1ea85589d7c7d561f6189bab7037b3c3",
+      "listingUrl": "https://www.vinted.fr/items/10698805433",
+      "observed": "Complete English Challenge! face, TRAINER, 106/110 with the Legendary Collection symbol. Fine glitter foil covers the border and the card body around a matte artwork; a thumb touches the left edge.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:LC:106/110:reverse"
+      ],
+      "physicalObservation": {
+        "finish": "reverse-holo",
+        "basis": "Glitter foil over the border and card body around a matte artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1867",
+      "setCode": "SCR",
+      "number": "152/142",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10780440393, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1867.png",
+      "photographSource": "https://images1.vinted.net/t/06_00e6b_ySiSVL1kbkAqV8ehxEg6VxNa/f800/9cc941dc.webp?s=3cecea59f89f6c2707120a8b4b6a751b7fa2503c",
+      "photographSha256": "sha256:cb83e07a94272fba318c50a262364d83208a034b7a5c4ec7850e8775a337d0a8",
+      "listingUrl": "https://www.vinted.fr/items/10780440393",
+      "observed": "Complete English Milcery face, HP60 with Mumble 20, Illus. Dsuke, regulation H, printed SCR EN 152/142 with a gold star. Foil streaks cross the artwork.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:SCR EN:152/142:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Foil streaks run across the full-card artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1868",
+      "setCode": "SSH",
+      "number": "140/202",
+      "variant": "base",
+      "language": "Portuguese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10788537586, photograph 1. Original 619x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1868.png",
+      "photographSource": "https://images1.vinted.net/t/04_0017e_m2ju2pu3cN1XCRLwCe9SMGwt/f800/b18d7840.webp?s=e5967f77e996b8d61f429cb9822ab6cf36453d81",
+      "photographSha256": "sha256:b421a5f278eb0c0aa2f4ad672374233c1ed3b9e189decf16fadaa4cc7ab49560",
+      "listingUrl": "https://www.vinted.fr/items/10788537586",
+      "observed": "Complete Portuguese Snorlax face, PS150 with Golpe de Colisão Rolante 80 and Impacto Pesado 130, Fraqueza, Ilust. chibi, regulation D, printed 140/202 with a rarity star and the Sword & Shield symbol. Artwork and card body show no foil.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "F0425-P01"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "basis": "Flat print without foil in the artwork, card body and border."
+      }
+    },
+    {
+      "specimenId": "SPEC-1869",
+      "setCode": "TR",
+      "number": "79/82",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10831206745, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1869.png",
+      "photographSource": "https://images1.vinted.net/t/06_00186_ZhutLdQW3tQPfcS7Yc1rwnnE/f800/f6cc298c.webp?s=a7356d8c779b0436c5e3a1ca79be837ee4d1887f",
+      "photographSha256": "sha256:b6a2d736762489d2ce8b9e8aff9f46449a143b17019ed13efeb23f6bd29430a5",
+      "listingUrl": "https://www.vinted.fr/items/10831206745",
+      "observed": "Complete German Sleep! face, TRAINER, Schlaf! (Rockets Geheimmaschine), Illus. Sumiyoshi Kizuki, 79/82 with the Team Rocket symbol. A 1st Edition mark is visible at the lower left of the text box.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:TR DE:79/82:1st-edition"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "edition": "1st Edition",
+        "basis": "Flat print without foil in the artwork, card body and border. 1st Edition mark visible on the face."
+      }
+    },
+    {
+      "specimenId": "SPEC-1870",
+      "setCode": "N1",
+      "number": "83/111",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10839276858, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1870.png",
+      "photographSource": "https://images1.vinted.net/t/05_01694_C6t9WUhBvLfZDTayw9CzcJ6s/f800/36d8f822.webp?s=4973eba8788fccebb1a3c1179ae36cb66ccd383f",
+      "photographSha256": "sha256:4021ffb14806c3271b048d3b476371c60a1570d391f38e004b2b35cae93a1124",
+      "listingUrl": "https://www.vinted.fr/items/10839276858",
+      "observed": "Complete Italian Arcade Game face, ADDESTRAMENTO, Gioco Arcade (L'Angolo del Gioco Goldenrod), Illus. K. Hoshiba, CR CG gangs, 83/111 with the Neo star symbol, in a sleeve. A 1st Edition mark (EDIZIONE 1) is visible at the lower left of the text box.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:N1 IT:83/111:1st-edition"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "edition": "1st Edition",
+        "basis": "Flat print without foil in the artwork, card body and border. 1st Edition mark visible on the face."
+      }
+    },
+    {
+      "specimenId": "SPEC-1871",
+      "setCode": "PLF",
+      "number": "101/116",
+      "variant": "reverse-holo",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10847834950, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1871.png",
+      "photographSource": "https://images1.vinted.net/t/02_01f77_bZyBLHKbMKvjKYA8bNS85Nem/f800/b301649e.webp?s=6452b64cb92b8e7fb4d1121d33c5e6ff5a785eaa",
+      "photographSha256": "sha256:c49c1e2eb8a8341c768266a6b04d87d6e75094f24dd3fd6d929d21ed087f779d",
+      "listingUrl": "https://www.vinted.fr/items/10847834950",
+      "observed": "Complete Italian Ghetsis face, ALLENATORE AIUTO, Ghecis, Team Plasma, Illus. Yusuke Ohmura, 101/116 with the Plasma Freeze symbol, in a sleeve. Rainbow reflections run over the border, the text box and the card body; the artwork is matte.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:PLF IT:101/116:reverse"
+      ],
+      "physicalObservation": {
+        "finish": "reverse-holo",
+        "basis": "Rainbow foil reflections over the text box and card body, none in the artwork window."
+      }
+    },
+    {
+      "specimenId": "SPEC-1872",
+      "setCode": "BKT",
+      "number": "118/162",
+      "variant": "reverse-holo",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10852947667, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1872.png",
+      "photographSource": "https://images1.vinted.net/t/02_00336_sFmkrLsxGcQdEETzc5pUEEMS/f800/253e4c16.webp?s=0e9a9dc64db5d8d15d4861948a824046136a2645",
+      "photographSha256": "sha256:e4e9fb389bd8d9280779b82354047466dfccb1e476c82f843467234c67964b96",
+      "listingUrl": "https://www.vinted.fr/items/10852947667",
+      "observed": "Complete French Snorlax face, Ronflex PV120 with Corps Dodu and Asticotage 50+, Illus. Kouki Saitou, 118/162 with the BREAKthrough symbol. Outlined Colorless symbols cover the card body as foil; the artwork is matte.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "F0019-P02"
+      ],
+      "physicalObservation": {
+        "finish": "reverse-holo",
+        "basis": "Foil with outlined Colorless type symbols across the card body around a matte artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1873",
+      "setCode": "SCR",
+      "number": "152/142",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10933208601, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1873.png",
+      "photographSource": "https://images1.vinted.net/t/05_00d1b_5idLVbMMoaMSgVbjoS43LfsJ/f800/8c7706ef.webp?s=bdf38a8bf3734e23723b3909550f28925fb37a77",
+      "photographSha256": "sha256:5465c9486a8d154d428edae6443b6d34d04d448d0ebd23315d5ab33050f7f4c4",
+      "listingUrl": "https://www.vinted.fr/items/10933208601",
+      "observed": "Complete French Milcery face, Crèmy PV60 with Murmure 20, Illus. Dsuke, regulation H, printed SCR FR 152/142 with a gold star.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:SCR FR:152/142:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1874",
+      "setCode": "FLF",
+      "number": "80/106",
+      "variant": "base",
+      "language": "Spanish",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10967016898, photograph 1. Original 601x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1874.png",
+      "photographSource": "https://images1.vinted.net/t/01_00719_jsbcEYjiysa2C1wJf7ajy5dM/f800/e906a5d2.webp?s=d8166a724ffa994956d5066db37d242ea656103c",
+      "photographSha256": "sha256:023e33962af133702b63d32857b79de9e0f12701d12300b3fa2442f608c657b3",
+      "listingUrl": "https://www.vinted.fr/items/10967016898",
+      "observed": "Spanish Snorlax face, PS130 with Vuelta y Cabezadita and Presión Soporífera 120, Ilus. Mitsuhiro Arita, 80/106 with a rarity star and the Flashfire symbol, on an acrylic stand that covers both lower corners. Artwork and card body show no foil pattern.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "F0123-P01"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "basis": "Flat print without foil in the artwork, card body and border."
+      }
+    },
+    {
+      "specimenId": "SPEC-1875",
+      "setCode": "DF",
+      "number": "10/101",
+      "variant": "reverse-holo",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11037459457, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1875.png",
+      "photographSource": "https://images1.vinted.net/t/04_0037a_7b75omhkEid7ueaM9G1VRs5f/f800/f3f7b495.webp?s=ca7e4b5b7ad8b8962a3f30d9d93999f35ef16288",
+      "photographSha256": "sha256:d5b37286cfec9e84c3adc9fce498a27f87bfc2b1b07509607f5415039cecccb6",
+      "listingUrl": "https://www.vinted.fr/items/11037459457",
+      "observed": "Complete Italian Snorlax δ face, SPECIE DELTA, 80 PV with Assonnato and Ciondolare, Illus. Masakazu Fukuda, 10/101 with the EX Dragon Frontiers symbol. The set logo L’ISOLA DEI DRAGHI is stamped in the lower right of the artwork; rainbow foil covers the card body and border.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "F0087-P02"
+      ],
+      "physicalObservation": {
+        "finish": "reverse-holo",
+        "basis": "Rainbow foil over the card body with the set logo stamped in the artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1876",
+      "setCode": "30C DE",
+      "number": "147/128",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11045201834, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1876.png",
+      "photographSource": "https://images1.vinted.net/t/06_00267_SikTJtFht5MQebR4B1hb2wLc/f800/29a97ad9.webp?s=ffa9d86e18026d7b3c3af5bb59272f4ae355800c",
+      "photographSha256": "sha256:aaff352e38b958e92d9a9f3ad6ccaf8ba436026fd90a6aabbf97ec29d8c9d748",
+      "listingUrl": "https://www.vinted.fr/items/11045201834",
+      "observed": "Complete German Fuecoco ex face, Krokel ex KP210 with Versengung and Fröhliche Flamme 70×, Illustr. Atsushi Furusawa, regulation J, printed 30C DE 147/128 with two gold stars, in a sleeve.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:30C DE:147/128:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1877",
+      "setCode": "SSH",
+      "number": "140/202",
+      "variant": "reverse-holo",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11081928466, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1877.png",
+      "photographSource": "https://images1.vinted.net/t/04_016b0_VZdoK2HXxxtzbZpMuPZ5kV1p/f800/7ee69794.webp?s=d16ea2bd109686ee0c7244eafd6ede24561abf28",
+      "photographSha256": "sha256:e967e7b0f0e09fcc5740ee6a3e4a0f6b35ae194f1d19206cc3e10c412ac0ae4b",
+      "listingUrl": "https://www.vinted.fr/items/11081928466",
+      "observed": "Complete French Snorlax face, Ronflex PV150 with Roulé-Boulé 80 and Gros Impact 130, Illus. chibi, regulation D, printed 140/202 with a rarity star and the Sword & Shield symbol. A tiled pattern of Colorless symbols reflects across the lower card body; the artwork is matte.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "F0421-P02"
+      ],
+      "physicalObservation": {
+        "finish": "reverse-holo",
+        "basis": "Tiled foil pattern of Colorless symbols on the card body around a matte artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1878",
+      "setCode": "PGO",
+      "number": "072/078",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11126053654, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1878.png",
+      "photographSource": "https://images1.vinted.net/t/02_01f27_kzWXwqPTwT7WBCDsy8VzXCPt/f800/ff56b939.webp?s=e3dd73d801b5c0d126977bded2b673f599e68b84",
+      "photographSha256": "sha256:19cbc6c07ca9674eb841ca46391c1b83ade1abba9b998035cfa4ed644df6aae8",
+      "listingUrl": "https://www.vinted.fr/items/11126053654",
+      "observed": "Complete German Mewtwo V face, Mewtu V KP220 with Super-Psischlag 50 and Transferbruch 160, Illustr. N-DESIGN Inc., regulation F, 072/078 with a rarity star and the Pokémon GO logo. Textured rainbow foil covers the full-card artwork.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:PGO DE:072/078:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Textured rainbow foil across the full-card artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1879",
+      "setCode": "30C IT",
+      "number": "150/128",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11143521752, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1879.png",
+      "photographSource": "https://images1.vinted.net/t/03_017a4_ZWNKn8Jtrv96CA9P2WxBXmXJ/f800/030cdbf4.webp?s=e4fb6b132546460de20e3866e3a3943a6e0bc39b",
+      "photographSha256": "sha256:e8d8339d21d1e0c6fb544488d7ffe495400ed11da9470371994b1c84941b304c",
+      "listingUrl": "https://www.vinted.fr/items/11143521752",
+      "observed": "Complete Italian Pikachu ex face, PS190 with Frenesia Elettrizzante and Tuono 200, Ill. kantaro, regulation J, printed 30C IT 150/128 with two gold stars.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:30C IT:150/128:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1880",
+      "setCode": "30C ES",
+      "number": "150/128",
+      "variant": "base",
+      "language": "Spanish",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11191788890, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1880.png",
+      "photographSource": "https://images1.vinted.net/t/02_015a2_D2akT5QmNWQ8f73rDLeNCGuN/f800/db1e6552.webp?s=d534e1b4b6652d94586f42957b8a5d103605a734",
+      "photographSha256": "sha256:24273b2045cf19a767d102a2e11deeff560b9bf4f0881366fc4961104ce5d4ec",
+      "listingUrl": "https://www.vinted.fr/items/11191788890",
+      "observed": "Complete Spanish Pikachu ex face, PS190 with Frenesí Eléctrico and Trueno 200, Ilus. kantaro, regulation J, printed 30C ES 150/128 with two gold stars.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:30C ES:150/128:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1881",
+      "setCode": "N1",
+      "number": "83/111",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11222235522, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1881.png",
+      "photographSource": "https://images1.vinted.net/t/05_007b0_Q5mFDxVo3zjjyxqbREoSgWMD/f800/6a3a227f.webp?s=506d799edf5976503abd1b3f2e0954381b88144b",
+      "photographSha256": "sha256:915c90295c45954a437010ee466fb48e105bae88f20439ed073e2bdc2a12d77c",
+      "listingUrl": "https://www.vinted.fr/items/11222235522",
+      "observed": "Complete English Arcade Game face, TRAINER, (Goldenrod Game Corner), Illus. K. Hoshiba, CR CG gangs, 83/111 with the Neo star symbol. The edition mark position at the lower left of the text box is empty on the legible face.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:N1 EN:83/111:unlimited"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "edition": "Unlimited",
+        "basis": "Flat print without foil in the artwork, card body and border. Empty edition mark position on the face."
+      }
+    },
+    {
+      "specimenId": "SPEC-1882",
+      "setCode": "MEP",
+      "number": "038",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11229784463, photograph 1. Original 655x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1882.png",
+      "photographSource": "https://images1.vinted.net/t/01_015b4_J6XhCZRkf6gteHcN22cAs9o1/f800/8acf0b0a.webp?s=5708b5f189701e7af6e5b3bdfb0f9edbdf88af87",
+      "photographSha256": "sha256:e98e22fd7c671f86fdd5ab2e3c2f56ccbe97359b8db7900b201db5459c8b4bda",
+      "listingUrl": "https://www.vinted.fr/items/11229784463",
+      "observed": "Italian Charmander face, PS80 with Braciere 30, Ill. Saboteri, regulation J, printed MEP IT 038 with the promo star and the yellow Pikachu 30th anniversary logo. The top edge of the card touches the frame. Foil streaks cross the artwork.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:MEP IT:038:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Foil streaks run across the full-card artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1883",
+      "setCode": "TWM",
+      "number": "187/167",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11237396461, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1883.png",
+      "photographSource": "https://images1.vinted.net/t/05_00d7b_xa7eHDbZScxVcfn7RJFRcqML/f800/ed8a290c.webp?s=cb13422ff893e844d2ca9fc01dfc939bd32ff5a3",
+      "photographSha256": "sha256:9361206bb332213fc96fabe3e986e3eea224081ac5424d73cecd8bcda8895f80",
+      "listingUrl": "https://www.vinted.fr/items/11237396461",
+      "observed": "Complete Italian Chansey face, PS120 with Assegnazione Fortunata and Potere Incontenibile 80, Ill. Toshinao Aoki, regulation H, printed TWM IT 187/167 with a gold star. Foil streaks cross the artwork.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:TWM IT:187/167:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Foil streaks run across the full-card artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1884",
+      "setCode": "FCO",
+      "number": "77/124",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11248280095, photograph 1. Original 601x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1884.png",
+      "photographSource": "https://images1.vinted.net/t/05_00ee2_2kpPtNyZxjWuju879nitYSCK/f800/8b91401f.webp?s=43e483476845c9182503f5c1f7c75c0c4943ca87",
+      "photographSha256": "sha256:f78a94465b50ff3288eca148f918acb382466d29fce79476042b338aabc2f362",
+      "listingUrl": "https://www.vinted.fr/items/11248280095",
+      "observed": "Complete Italian Snorlax face, PS140 with Girarsi e Rigirarsi 30+ and Introenergia 50, Ill. Tomokazu Komiya, 77/124 with a rarity star and the Fates Collide symbol. Artwork and card body show no foil pattern.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "F0111-P01"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "basis": "Flat print without foil in the artwork, card body and border."
+      }
+    },
+    {
+      "specimenId": "SPEC-1885",
+      "setCode": "TR",
+      "number": "79/82",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11249377223, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1885.png",
+      "photographSource": "https://images1.vinted.net/t/05_01412_pS8gxfGzk9QbwMksQ5Edp12w/f800/0b97eca0.webp?s=9e6aaf1c5407856d72bcec60f8cbe7490885d626",
+      "photographSha256": "sha256:fa52611eeef507aac323e851ac3d013843f9b868f32d7293c43b1b99c4ed64e6",
+      "listingUrl": "https://www.vinted.fr/items/11249377223",
+      "observed": "Complete Italian Sleep! face, ADDESTRAMENTO, Dormi! (Congegno segreto del Team Rocket), Illus. Sumiyoshi Kizuki, 79/82 with the Team Rocket symbol. The edition mark position at the lower left of the text box is empty on the legible face.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:TR IT:79/82:unlimited"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "edition": "Unlimited",
+        "basis": "Flat print without foil in the artwork, card body and border. Empty edition mark position on the face."
+      }
+    },
+    {
+      "specimenId": "SPEC-1886",
+      "setCode": "TR",
+      "number": "74/82",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11251740695, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1886.png",
+      "photographSource": "https://images1.vinted.net/t/01_0067b_kmqJdQDu3Qp9G7vG922sPzr2/f800/48284aed.webp?s=d6100d54ab4fedced17aae20365d1356465874ea",
+      "photographSha256": "sha256:5b7ed8b7e73b1c9d443e42b7a78209c7abe5d008d726d9c48a35f5bb1340e042",
+      "listingUrl": "https://www.vinted.fr/items/11251740695",
+      "observed": "Complete Italian Challenge! face, ADDESTRAMENTO, Sfida!, 74/82 with the Team Rocket symbol. A 1st Edition mark (EDIZIONE 1) is visible at the lower left of the text box.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:TR IT:74/82:1st-edition"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "edition": "1st Edition",
+        "basis": "Flat print without foil in the artwork, card body and border. 1st Edition mark visible on the face."
+      }
+    },
+    {
+      "specimenId": "SPEC-1887",
+      "setCode": "TEF",
+      "number": "174/162",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11252261298, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1887.png",
+      "photographSource": "https://images1.vinted.net/t/06_01e8d_UbrpesKFVNfueU5g3eBeDijj/f800/3b5bb80b.webp?s=81bedb2a2438cc5aedd6c7dc7e7268f8e5d10928",
+      "photographSha256": "sha256:f349efe960642342a5f955d287253105d099c48961333483282b6dc8458a522c",
+      "listingUrl": "https://www.vinted.fr/items/11252261298",
+      "observed": "Complete Italian Excadrill face, PS130 with Colpodifango 20 and Azionferoce 180, Ill. Saboteri, regulation H, printed TEF IT 174/162 with a gold star. Rainbow foil streaks cross the artwork.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:TEF IT:174/162:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Foil streaks run across the full-card artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1888",
+      "setCode": "30C FR",
+      "number": "150/128",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11252269540, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1888.png",
+      "photographSource": "https://images1.vinted.net/t/01_011cb_c8P2bcMwViPhFMmXFzBSzigC/f800/85d76ddd.webp?s=c652f4d5da5ff20de673d74a8bee76ab886a8882",
+      "photographSha256": "sha256:5b416b7430c2d8041bee62f172d52c0948353c5db8f147760d2036f1a4733f02",
+      "listingUrl": "https://www.vinted.fr/items/11252269540",
+      "observed": "Complete French Pikachu ex face, PV190 with Frénésie Électrique and Fatal-Foudre 200, Illus. kantaro, regulation J, printed 30C FR 150/128 with two gold stars.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:30C FR:150/128:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1889",
+      "setCode": "PGO",
+      "number": "055/078",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11253481502, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1889.png",
+      "photographSource": "https://images1.vinted.net/t/01_01e1e_sXX8oUchSFnNgUTWdefamPgo/f800/9aedb5ca.webp?s=94e6b8705a92e6bff33200980a315a17729ba619",
+      "photographSha256": "sha256:e2540c573a077b2338bd2690fa7a8a1697922b8587df50f9febc5b2100246850",
+      "listingUrl": "https://www.vinted.fr/items/11253481502",
+      "observed": "Complete French Snorlax face, Ronflex PV150 with Barrage and Effondrement 150, Illus. N-DESIGN Inc., regulation F, 055/078 with a rarity star and the Pokémon GO logo. Vertical rainbow foil streaks fill the artwork window; the card body is plain.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "F0250-P01"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Vertical rainbow foil streaks in the artwork window, none on the card body."
+      }
+    },
+    {
+      "specimenId": "SPEC-1890",
+      "setCode": "TWM",
+      "number": "187/167",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11258135822, photograph 1. Original 559x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1890.png",
+      "photographSource": "https://images1.vinted.net/t/05_004c3_LgeeNh9Nvib6eej6MoDHgK6u/f800/c29cc6a7.webp?s=22c4cf0d582768a18ef1928aaf24049c3b5dfed9",
+      "photographSha256": "sha256:050e0f2e44ed1bccbc8b7d242053cb5560623c483b97710008053e162ced8158",
+      "listingUrl": "https://www.vinted.fr/items/11258135822",
+      "observed": "English Chansey face, HP120 with Lucky Attachment and Boundless Power 80, Illus. Toshinao Aoki, regulation H, printed TWM EN 187/167 with a gold star, in a toploader with light reflections.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:TWM EN:187/167:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1891",
+      "setCode": "30C FR",
+      "number": "147/128",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11277532249, photograph 1. Original 601x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1891.png",
+      "photographSource": "https://images1.vinted.net/t/05_000cc_WyHeNFHTqcsvZN1fiBdsLn1A/f800/0cde3c26.webp?s=ff9f39a99efdf521d4ca9551e135e16d72268f19",
+      "photographSha256": "sha256:c861108b47745032e2a4f52b92489e7cd62bc0f9f450ebfc807d18910999c2da",
+      "listingUrl": "https://www.vinted.fr/items/11277532249",
+      "observed": "Complete French Fuecoco ex face, Chochodile ex PV210 with Roussi and Flamme Joyeuse 70×, Illus. Atsushi Furusawa, regulation J, printed 30C FR 147/128 with two gold stars, in a sleeve. The dark lower border merges into the background.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:30C FR:147/128:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1892",
+      "setCode": "30C EN",
+      "number": "150/128",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11295996748, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1892.png",
+      "photographSource": "https://images1.vinted.net/t/01_00cd4_V2o5vXVRpXoyWRAvh4JFuHzz/f800/f3f3ecbd.webp?s=1cec86e39c71852f6eea04d6aeb6727bb4c6a8f8",
+      "photographSha256": "sha256:735a42ddb8813753861cbb250a692939653f4be73b562dcb2111885d47acf767",
+      "listingUrl": "https://www.vinted.fr/items/11295996748",
+      "observed": "Complete English Pikachu ex face, HP190 with Zip-Zap Frenzy and Thunder 200, Illus. kantaro, regulation J, printed 30C EN 150/128 with two gold stars, in a sleeve.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:30C EN:150/128:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1893",
+      "setCode": "PGO",
+      "number": "072/078",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11300544315, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1893.png",
+      "photographSource": "https://images1.vinted.net/t/04_01f2f_9rYLf7UECsUBX6pPJMgc1dia/f800/2253a303.webp?s=bcb10b34e9abf5797493c8a143c1bafc446cfc64",
+      "photographSha256": "sha256:6243a7eb654ea9de58a8078837b677f2a6109eacbdae042a434023ac9032915e",
+      "listingUrl": "https://www.vinted.fr/items/11300544315",
+      "observed": "Complete Italian Mewtwo V face, PS220 with Superpsico 50 and Sfondatransfer 160, Ill. N-DESIGN Inc., regulation F, 072/078 with a rarity star and the Pokémon GO logo. Textured foil reflects at the upper edge of the artwork.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:PGO IT:072/078:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Textured foil across the full-card artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1894",
+      "setCode": "PGO",
+      "number": "072/078",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11301562728, photograph 1. Original 599x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1894.png",
+      "photographSource": "https://images1.vinted.net/t/02_0214d_MLYxGFpQtTwMEU31BpNg37yd/f800/8be61d5d.webp?s=8421e73492b1c4fa36a06fe613bd716d47913266",
+      "photographSha256": "sha256:996508494272fc0af7a12158d056adcf7b91650b87c360bc4a15da4a740a0762",
+      "listingUrl": "https://www.vinted.fr/items/11301562728",
+      "observed": "Complete French Mewtwo V face, PV220 with Super Psy 50 and Rupture Transfert 160, Illus. N-DESIGN Inc., regulation F, 072/078 with a rarity star and the Pokémon GO logo. Textured foil covers the full-card artwork.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:PGO FR:072/078:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Textured foil across the full-card artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1895",
+      "setCode": "SCR",
+      "number": "152/142",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11303880161, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1895.png",
+      "photographSource": "https://images1.vinted.net/t/05_010d7_P4nSyWZZz7cKAH7Gs1EgN17A/f800/d2af765b.webp?s=0648e30e3c996f5bc3ff2a0fd8d5c3b5635e2f62",
+      "photographSha256": "sha256:a6e68f4ffd9a39886ea435433c9184bcaf7180c7afb29a159f10d2a0bc85d72e",
+      "listingUrl": "https://www.vinted.fr/items/11303880161",
+      "observed": "Complete Italian Milcery face, PS60 with Borbottio 20, Ill. Dsuke, regulation H, printed SCR IT 152/142 with a gold star. Rainbow foil streaks cross the artwork.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:SCR IT:152/142:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Foil streaks run across the full-card artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1896",
+      "setCode": "WP",
+      "number": "16",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 2614706050, photograph 1. Original 450x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1896.png",
+      "photographSource": "https://images1.vinted.net/t/03_0062e_QpMfQCmtiq9CE8XeQvbnuLoC/f800/07d0c02b.webp?s=52adf9a9a93140167b7fce1aa8093c5261a8a57d",
+      "photographSha256": "sha256:713756227626dd172958b7889be96a26b8c50952c5ef32e3b26e3cc5562905a3",
+      "listingUrl": "https://www.vinted.fr/items/2614706050",
+      "observed": "Complete English Computer Error face, TRAINER, (Rocket's Secret Machine), Illus. Sumiyoshi Kizuki, printed 16 with the black Wizards promo star.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:WP:16:base"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "basis": "Flat print without foil in the artwork, card body and border."
+      }
+    },
+    {
+      "specimenId": "SPEC-1897",
+      "setCode": "PAR",
+      "number": "175/182",
+      "variant": "reverse-holo",
+      "language": "Spanish",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 5318444753, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1897.png",
+      "photographSource": "https://images1.vinted.net/t/01_012db_yCauH9x6RdA5xC4V24QWCCR3/f800/f6403e97.webp?s=58f1232826cbad70bb15ed400917c9eaa2158e92",
+      "photographSha256": "sha256:2a8e9e551bedea2f0ed2d3d29f34c926fa366269af51919c1c4b17e92b832f4d",
+      "listingUrl": "https://www.vinted.fr/items/5318444753",
+      "observed": "Complete Spanish Snorlax Doll face, Objeto, Muñeco de Snorlax PS120, printed PAR ES 175/182. A tiled pattern of type symbols reflects across the card body; the artwork is matte.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "F0244-P02"
+      ],
+      "physicalObservation": {
+        "finish": "reverse-holo",
+        "basis": "Tiled foil pattern of type symbols on the card body around a matte artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1898",
+      "setCode": "LC",
+      "number": "106/110",
+      "variant": "base",
+      "language": "English",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 6009434543, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1898.png",
+      "photographSource": "https://images1.vinted.net/t/01_00653_WxryTxM6EZFwCKUg4fu9Egba/f800/afa71443.webp?s=fc5348e7abae66df367e7eb372c3604319bac9ef",
+      "photographSha256": "sha256:3271833a8e8ec0fac622da9e3935aabc501da5bcb080e1c7c20fe8eb5fdf14bc",
+      "listingUrl": "https://www.vinted.fr/items/6009434543",
+      "observed": "Complete English Challenge! face, TRAINER, 106/110 with the Legendary Collection symbol. The border and card body are plain, without the glitter foil of the reverse holo.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:LC:106/110:base"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "basis": "Flat print without foil in the artwork, card body and border."
+      }
+    },
+    {
+      "specimenId": "SPEC-1899",
+      "setCode": "TR",
+      "number": "74/82",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 6909574736, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1899.png",
+      "photographSource": "https://images1.vinted.net/t/04_0095a_X6XPcMBR3tRggrXPsCv18bbn/f800/be5279cb.webp?s=edf0123d8b27fee21fde93e30089c89b4b881630",
+      "photographSha256": "sha256:e7e1cdb7f32339c0fab2465d7dc56c092a4250b18c9b3a08e9958d7873c60144",
+      "listingUrl": "https://www.vinted.fr/items/6909574736",
+      "observed": "Complete French Challenge! face, DRESSEUR, Défi !, Illus. Kagemaru Himeno, 74/82 with the Team Rocket symbol. The edition mark position at the lower left of the text box is empty on the legible face.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:TR FR:74/82:unlimited"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "edition": "Unlimited",
+        "basis": "Flat print without foil in the artwork, card body and border. Empty edition mark position on the face."
+      }
+    },
+    {
+      "specimenId": "SPEC-1900",
+      "setCode": "PLF",
+      "number": "101/116",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 7635089125, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1900.png",
+      "photographSource": "https://images1.vinted.net/t/01_025c2_Eunu9zVG2nnYhET2RQuXLWn1/f800/aeb9bf10.webp?s=082f63b6439e84d4ae3e52ef0d259a8c7da11589",
+      "photographSha256": "sha256:8b6ada526f9d8af93b6c1c8658b4dd0816f4f450d24a5355e7e3a3c4401d52f0",
+      "listingUrl": "https://www.vinted.fr/items/7635089125",
+      "observed": "Complete French Ghetsis face, DRESSEUR SUPPORTER, Ghetis, Team Plasma, Illus. Yusuke Ohmura, 101/116 with the Plasma Freeze symbol. Horizontal foil lines reflect in the artwork window and the orange rule bar; the text box and border are matte.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:PLF FR:101/116:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Horizontal foil lines in the artwork window and rule bar, none in the text box and border."
+      }
+    },
+    {
+      "specimenId": "SPEC-1901",
+      "setCode": "GEN",
+      "number": "58/83",
+      "variant": "reverse-holo",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 7685932513, photograph 1. Original 603x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1901.png",
+      "photographSource": "https://images1.vinted.net/t/05_00005_wesvNPt3bU9bZ51sMtqzZhKN/f800/697e5f8a.webp?s=949f3571213b8ab95bef52aca87d563b905576f4",
+      "photographSha256": "sha256:250c0784ca9f62cf7fe9267bac44d3b218afa7c5acfd7bb93ae3126854f294c6",
+      "listingUrl": "https://www.vinted.fr/items/7685932513",
+      "observed": "Complete Italian Snorlax face, PS130 with Lasciadormir and Sonnopressa 120, Ill. Mitsuhiro Arita, 58/83 with a rarity star and the Generations symbol. Outlined Colorless symbols reflect across the card body; the artwork is matte.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "F0138-P02"
+      ],
+      "physicalObservation": {
+        "finish": "reverse-holo",
+        "basis": "Foil with outlined Colorless type symbols across the card body around a matte artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1902",
+      "setCode": "TWM",
+      "number": "187/167",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 8388859563, photograph 1. Original 599x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1902.png",
+      "photographSource": "https://images1.vinted.net/t/05_003ad_RaSZnZXePFKC99WPVGMZ5xhR/f800/b08b5236.webp?s=3cbdee7c84bd935d241a25afedf31d03e132e266",
+      "photographSha256": "sha256:bfbf930de2aeeb32b0d9421e673d6b907a830780ac9628d88fe587f374cc8f8b",
+      "listingUrl": "https://www.vinted.fr/items/8388859563",
+      "observed": "Complete German Chansey face, Chaneira KP120 with Glücksanlage and Unbegrenzte Kraft 80, Illustr. Toshinao Aoki, regulation H, printed TWM DE 187/167 with a gold star, in a sleeve. Foil streaks cross the artwork.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:TWM DE:187/167:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Foil streaks run across the full-card artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1903",
+      "setCode": "PLF",
+      "number": "101/116",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 8837643966, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1903.png",
+      "photographSource": "https://images1.vinted.net/t/06_001cc_SSQpiUFHuP2FANFqeqpUPSbE/f800/c64d98ea.webp?s=227868c0537b55dd11613d3f3ebe9e535e4e049d",
+      "photographSha256": "sha256:c3536d2192cd28ff0f919e1404d7941004462fd33285745a82d04ad4c53110cd",
+      "listingUrl": "https://www.vinted.fr/items/8837643966",
+      "observed": "Complete Italian Ghetsis face, ALLENATORE AIUTO, Ghecis, Team Plasma, Illus. Yusuke Ohmura, 101/116 with the Plasma Freeze symbol. Horizontal foil lines reflect in the artwork window and the orange rule bar; the text box and border are matte.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:PLF IT:101/116:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Horizontal foil lines in the artwork window and rule bar, none in the text box and border."
+      }
+    },
+    {
+      "specimenId": "SPEC-1904",
+      "setCode": "MEP",
+      "number": "038",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 9760096684, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1904.png",
+      "photographSource": "https://images1.vinted.net/t/02_00094_YxanGB77q536oYj5Mpn111DL/f800/521e04ca.webp?s=6e664749c0435c9ce33301a9da9ab5267cdff407",
+      "photographSha256": "sha256:069ac336b303b5ea9714e21e3ac8bc3c4e9f4bd723f7ffd11684c5e58c407560",
+      "listingUrl": "https://www.vinted.fr/items/9760096684",
+      "observed": "Complete French Charmander face, Salamèche PV80 with Flammèche 30, Illus. Saboteri, regulation J, printed MEP FR 038 with the promo star and the yellow Pikachu 30th anniversary logo.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:WEST:MEP FR:038:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1905",
+      "setCode": "M6a",
+      "number": "127/103",
+      "variant": "base",
+      "language": "Korean",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Bunjang seller listing 452051732, photograph 1. Original 1200x1600 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1905.png",
+      "photographSource": "https://media.bunjang.co.kr/product/452051732_1_1797830566.jpg",
+      "photographSha256": "sha256:dac4dfdc7425243e2507d80ea8a4416b8d1d5c2626f7a7c52c66e4e95a9a8aa6",
+      "listingUrl": "https://globalbunjang.com/product/452051732",
+      "observed": "Complete Korean Pikachu ex face, 피카츄 ex HP190 with 찌리리피버 and 번개 200, Illus. kantaro, regulation J, printed M6a 127/103 SAR. Textured rainbow foil covers the face.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:KR:M6a:127/103:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Textured rainbow foil across the full-card artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1906",
+      "setCode": "sv7",
+      "number": "110/102",
+      "variant": "base",
+      "language": "Korean",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Bunjang seller listing 458791697, photograph 1. Original 1200x1600 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1906.png",
+      "photographSource": "https://media.bunjang.co.kr/product/458791697_1_1797754297.jpg",
+      "photographSha256": "sha256:bc2ac045a4ca8f97b31fcb130372c24b5f3301e0c4b88c28e371f0b4eaf4fa61",
+      "listingUrl": "https://globalbunjang.com/product/458791697",
+      "observed": "Complete Korean Milcery face, 마빌크 HP60 with 중얼거리기 20, Illus. Dsuke, regulation H, printed sv7 110/102 AR, in a sleeve. Rainbow foil streaks cross the artwork.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:KR:sv7:110/102:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Foil streaks run across the full-card artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1907",
+      "setCode": "PSS",
+      "number": "012/016",
+      "variant": "base",
+      "language": "Korean",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Bunjang seller listing 436416357, photograph 1. Original 900x1200 WebP retained under verification/evidence/listing-photos-20261223/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-23.",
+      "photograph": "SPEC-1907.png",
+      "photographSource": "https://media.bunjang.co.kr/product/436416357_1_1795499213.jpg",
+      "photographSha256": "sha256:252997dce4e2932d50b1a0a617598ed3a0d5733e61c63f9043bc4c236f4335f3",
+      "listingUrl": "https://globalbunjang.com/product/436416357",
+      "observed": "Complete Korean Ghetsis face, TRAINER’S 서포트, 게치스, 플라스마단, Illus. Yusuke Ohmura, ©2013, printed 012/016 PSS, in a sleeve. Light glares over the left side; sparkling foil dots reflect in the dark border and the orange rule bar.",
+      "recordedAt": "2026-12-23",
+      "citedBy": [
+        "CLAIM:source-first:KR:PSS:012/016:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Sparkling foil dots across the border and rule bar."
       }
     }
   ]
