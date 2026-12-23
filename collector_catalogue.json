@@ -4,8 +4,8 @@
     "schemaVersion": "1.2.0",
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
-    "dataAsOf": "2026-12-22",
-    "catalogueFingerprint": "sha256:0eda3ec63875e8bc568e80911df1a62c5fe1a77bca9654c0c212d149dd3995f3",
+    "dataAsOf": "2026-12-23",
+    "catalogueFingerprint": "sha256:60634041b436997094624f52f6d7d3539b3a03ca941c9d4ef4259120411a0403",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://www.snoredex.app/",
     "scope": {
@@ -102644,9 +102644,9 @@
       "collectorNumberSortKey": "000000000002",
       "edition": null,
       "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "pending",
-      "finish": null,
-      "finishFamily": null,
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
       "finishGroupId": "finish-group-bc78b577-832a-42d0-bd78-5ba569d6d9d8",
       "foilPattern": null,
       "markings": [
@@ -102667,7 +102667,15 @@
           "RARITYCLAIM:cameo-charmander:CN:30th-P:002/30th-P:base"
         ]
       },
-      "completenessStatus": "positive-evidence-only",
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261223-F0675",
+        "evidenceRefs": [
+          "verification/evidence/charmander-asian-promos-20261223/sources.json",
+          "https://wiki.52poke.com/wiki/30%E5%91%A8%E5%B9%B4%E5%BA%86%E5%85%B8_%E6%9C%80%E5%88%9D%E7%9A%84%E4%BC%99%E4%BC%B4%E7%89%B9%E5%88%AB%E6%8F%92%E7%94%BB%E9%97%AA%E5%8D%A1%E5%A5%97%E8%A3%85_Vol.1%EF%BC%88TCG%EF%BC%89",
+          "https://bulbapedia.bulbagarden.net/wiki/Charmander_(MEP_Promo_38)"
+        ]
+      },
       "releaseDate": "2026-03-20",
       "releaseDatePrecision": "day",
       "releaseApproximate": false,
@@ -102676,13 +102684,17 @@
       "imageScope": "unknown",
       "sourceLinks": [
         "https://img.cardcorpus.com/s1/960/6e3f78df95a18ea64273e1d5b4c09057.avif",
-        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/30th-anniversary-chinese-promos.json"
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/30th-anniversary-chinese-promos.json",
+        "https://wiki.52poke.com/wiki/30%E5%91%A8%E5%B9%B4%E5%BA%86%E5%85%B8_%E6%9C%80%E5%88%9D%E7%9A%84%E4%BC%99%E4%BC%B4%E7%89%B9%E5%88%AB%E6%8F%92%E7%94%BB%E9%97%AA%E5%8D%A1%E5%A5%97%E8%A3%85_Vol.1%EF%BC%88TCG%EF%BC%89",
+        "https://bulbapedia.bulbagarden.net/wiki/Charmander_(MEP_Promo_38)"
       ],
       "evidenceLinks": [
         "https://img.cardcorpus.com/s1/960/6e3f78df95a18ea64273e1d5b4c09057.avif",
-        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/30th-anniversary-chinese-promos.json"
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/30th-anniversary-chinese-promos.json",
+        "https://wiki.52poke.com/wiki/30%E5%91%A8%E5%B9%B4%E5%BA%86%E5%85%B8_%E6%9C%80%E5%88%9D%E7%9A%84%E4%BC%99%E4%BC%B4%E7%89%B9%E5%88%AB%E6%8F%92%E7%94%BB%E9%97%AA%E5%8D%A1%E5%A5%97%E8%A3%85_Vol.1%EF%BC%88TCG%EF%BC%89",
+        "https://bulbapedia.bulbagarden.net/wiki/Charmander_(MEP_Promo_38)"
       ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Charmander+%E2%80%94+30th-P+%E2%80%94+30%E5%91%A8%E5%B9%B4%E5%BA%86%E5%85%B8+%E7%89%B9%E5%85%B8%E5%8D%A1+002+%28verified-printing%29&row-id=item-23c92e93-c71e-46b5-8aae-9d21bd1487f4&card-name=Charmander&set-code=30th-P+%E2%80%94+30%E5%91%A8%E5%B9%B4%E5%BA%86%E5%85%B8+%E7%89%B9%E5%85%B8%E5%8D%A1&card-number=002&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fprint-identity%2Fyellow+Pikachu+30th+anniversary+logo+Distribution%3A+unknown+Card+size%3A+standard"
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Charmander+%E2%80%94+30th-P+%E2%80%94+30%E5%91%A8%E5%B9%B4%E5%BA%86%E5%85%B8+%E7%89%B9%E5%85%B8%E5%8D%A1+002+%28verified-printing%29&row-id=item-23c92e93-c71e-46b5-8aae-9d21bd1487f4&card-name=Charmander&set-code=30th-P+%E2%80%94+30%E5%91%A8%E5%B9%B4%E5%BA%86%E5%85%B8+%E7%89%B9%E5%85%B8%E5%8D%A1&card-number=002&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fprint-identity%2Fyellow+Pikachu+30th+anniversary+logo+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-0748d49d-202b-4b3c-bccd-19dc9465498f",
@@ -105065,6 +105077,85 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Pikachu+ex+%E2%80%94+30thC+%E2%80%94+30th+Celebration+127+%28verified-printing%29&row-id=item-f11f29b8-ce06-47d3-bd62-f53fe2a1f4a4&card-name=Pikachu+ex&set-code=30thC+%E2%80%94+30th+Celebration&card-number=127&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-a8454425-fc38-4e8d-b725-ef5b01f352c1",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Charmander-Ember-30th-promo",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:ID:Indonesian:M-P",
+      "localSetId": "LOCALSET:ID:M-P",
+      "cardReleaseId": "RELEASE:ID:Indonesian:M-P:138:Charmander-Ember-30th-promo",
+      "artworkGroup": "charmander-30th-snorlax-pixel",
+      "physicalPrintingId": "PHYSICAL:source-first:ID:M-P:138/M-P:base",
+      "sourcePrintingId": null,
+      "finishUnitId": "F0805",
+      "sourceClaimRefs": [
+        "CLAIM:source-first:ID:M-P:138:base"
+      ],
+      "localizationId": "LOCALIZATION:ID:id",
+      "cardName": "Charmander",
+      "localCardName": "Charmander",
+      "localSetCode": "M-P",
+      "localSetName": "Kartu Promo",
+      "collectorNumber": "138",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000138",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-096d1a98-e482-4963-83ba-64dbb9876d58",
+      "foilPattern": null,
+      "markings": [
+        {
+          "kind": "observed-marking",
+          "role": "print-identity",
+          "text": "yellow Pikachu 30th anniversary logo"
+        }
+      ],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "PROMO",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-charmander:ID:M-P:138/M-P:base"
+        ]
+      },
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261223-F0805",
+        "evidenceRefs": [
+          "verification/evidence/charmander-asian-promos-20261223/sources.json",
+          "https://asia.pokemon-card.com/id/archives/9219/"
+        ]
+      },
+      "releaseDate": "2026-09-16",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-09-16|LOCALIZATION:ID:id|m-p|000000000138|claim:CLAIM:source-first:ID:M-P:138:base",
+      "imageAssetId": "asset-57d0a936-0753-50ff-b369-f06776168713",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://asia.pokemon-card.com/id/card-img/id00019148.png",
+        "https://asia.pokemon-card.com/id/card-search/detail/19148/",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/indonesian/mega-evolution-promos.json",
+        "https://asia.pokemon-card.com/id/archives/9219/"
+      ],
+      "evidenceLinks": [
+        "https://asia.pokemon-card.com/id/card-img/id00019148.png",
+        "https://asia.pokemon-card.com/id/card-search/detail/19148/",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/indonesian/mega-evolution-promos.json",
+        "https://asia.pokemon-card.com/id/archives/9219/"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Charmander+%E2%80%94+M-P+%E2%80%94+Kartu+Promo+138+%28verified-printing%29&row-id=item-a8454425-fc38-4e8d-b725-ef5b01f352c1&card-name=Charmander&set-code=M-P+%E2%80%94+Kartu+Promo&card-number=138&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fprint-identity%2Fyellow+Pikachu+30th+anniversary+logo+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-05eca5ca-d83a-556b-9447-448eb2a65747",
       "legacyChecklistIds": [],
       "active": true,
@@ -105906,6 +105997,85 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Pikachu+ex+%E2%80%94+30C+LA+%E2%80%94+Celebraci%C3%B3n+30.%C2%BA+Aniversario+150+%28verified-printing%29&row-id=item-fbffeb60-7d03-40b5-b8e5-b2ccd8fde44e&card-name=Pikachu+ex&set-code=30C+LA+%E2%80%94+Celebraci%C3%B3n+30.%C2%BA+Aniversario&card-number=150&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
+      "itemId": "item-94edbedc-7423-483f-87cf-a83f46d9021f",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Charmander-Ember-30th-promo",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:TH:Thai:M-P",
+      "localSetId": "LOCALSET:TH:M-P",
+      "cardReleaseId": "RELEASE:TH:Thai:M-P:114:Charmander-Ember-30th-promo",
+      "artworkGroup": "charmander-30th-snorlax-pixel",
+      "physicalPrintingId": "PHYSICAL:source-first:TH:M-P:114/M-P:base",
+      "sourcePrintingId": null,
+      "finishUnitId": "F0782",
+      "sourceClaimRefs": [
+        "CLAIM:source-first:TH:M-P:114:base"
+      ],
+      "localizationId": "LOCALIZATION:TH:th",
+      "cardName": "Charmander",
+      "localCardName": "ฮิโตคาเงะ",
+      "localSetCode": "M-P",
+      "localSetName": "การ์ดโปรโม วิวัฒนาการเมก้า",
+      "collectorNumber": "114",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000114",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-78d45500-d0e3-4f39-8679-f72c218bdc77",
+      "foilPattern": null,
+      "markings": [
+        {
+          "kind": "observed-marking",
+          "role": "print-identity",
+          "text": "yellow Pikachu 30th anniversary logo"
+        }
+      ],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "PROMO",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-charmander:TH:M-P:114/M-P:base"
+        ]
+      },
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261223-F0782",
+        "evidenceRefs": [
+          "verification/evidence/charmander-asian-promos-20261223/sources.json",
+          "https://asia.pokemon-card.com/th/archives/7408/"
+        ]
+      },
+      "releaseDate": "2026-09-16",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-09-16|LOCALIZATION:TH:th|m-p|000000000114|claim:CLAIM:source-first:TH:M-P:114:base",
+      "imageAssetId": "asset-6ae20965-104c-595b-a21d-901b92219945",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://asia.pokemon-card.com/th/card-img/th00014495.png",
+        "https://asia.pokemon-card.com/th/card-search/detail/14495/",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/mega-evolution-promos.json",
+        "https://asia.pokemon-card.com/th/archives/7408/"
+      ],
+      "evidenceLinks": [
+        "https://asia.pokemon-card.com/th/card-img/th00014495.png",
+        "https://asia.pokemon-card.com/th/card-search/detail/14495/",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/mega-evolution-promos.json",
+        "https://asia.pokemon-card.com/th/archives/7408/"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Charmander+%E2%80%94+M-P+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%82%E0%B8%A1+%E0%B8%A7%E0%B8%B4%E0%B8%A7%E0%B8%B1%E0%B8%92%E0%B8%99%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%A1%E0%B8%81%E0%B9%89%E0%B8%B2+114+%28verified-printing%29&row-id=item-94edbedc-7423-483f-87cf-a83f46d9021f&card-name=Charmander&set-code=M-P+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%82%E0%B8%A1+%E0%B8%A7%E0%B8%B4%E0%B8%A7%E0%B8%B1%E0%B8%92%E0%B8%99%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%A1%E0%B8%81%E0%B9%89%E0%B8%B2&card-number=114&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fprint-identity%2Fyellow+Pikachu+30th+anniversary+logo+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-d524bb45-af9a-5a9a-ba66-5e47d5d32c6e",
       "legacyChecklistIds": [],
       "active": true,
@@ -106115,6 +106285,85 @@
         "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/30th-celebration.json"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Pikachu+ex+%E2%80%94+MA6+T+%E2%80%94+30th+CELEBRATION+156+%28verified-printing%29&row-id=item-2c77cb20-4eb4-40f0-9a6a-25810121c8ff&card-name=Pikachu+ex&set-code=MA6+T+%E2%80%94+30th+CELEBRATION&card-number=156&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
+      "itemId": "item-90ba1346-dfeb-40cf-82c4-f66783dcd5eb",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Charmander-Ember-30th-promo",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:TW:T-Chinese:M-P",
+      "localSetId": "LOCALSET:TW:M-P",
+      "cardReleaseId": "RELEASE:TW:T-Chinese:M-P:174:Charmander-Ember-30th-promo",
+      "artworkGroup": "charmander-30th-snorlax-pixel",
+      "physicalPrintingId": "PHYSICAL:source-first:TW:M-P:174/M-P:base",
+      "sourcePrintingId": null,
+      "finishUnitId": "F0776",
+      "sourceClaimRefs": [
+        "CLAIM:source-first:TW:M-P:174:base"
+      ],
+      "localizationId": "LOCALIZATION:TW:zh-Hant",
+      "cardName": "Charmander",
+      "localCardName": "小火龍",
+      "localSetCode": "M-P",
+      "localSetName": "特典卡 超級進化",
+      "collectorNumber": "174",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000174",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-de90169b-3112-4e42-9873-e6b7ccab3367",
+      "foilPattern": null,
+      "markings": [
+        {
+          "kind": "observed-marking",
+          "role": "print-identity",
+          "text": "yellow Pikachu 30th anniversary logo"
+        }
+      ],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "PROMO",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-charmander:TW:M-P:174/M-P:base"
+        ]
+      },
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261223-F0776",
+        "evidenceRefs": [
+          "verification/evidence/charmander-asian-promos-20261223/sources.json",
+          "https://asia.pokemon-card.com/tw/archives/12507/"
+        ]
+      },
+      "releaseDate": "2026-09-16",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-09-16|LOCALIZATION:TW:zh-Hant|m-p|000000000174|claim:CLAIM:source-first:TW:M-P:174:base",
+      "imageAssetId": "asset-f7ba0ea1-678f-58cf-92a8-db6d48b3f2eb",
+      "imageScope": "card-release",
+      "sourceLinks": [
+        "https://asia.pokemon-card.com/tw/card-img/tw00019721.png",
+        "https://asia.pokemon-card.com/tw/card-search/detail/19721/",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hant/mega-evolution-promos.json",
+        "https://asia.pokemon-card.com/tw/archives/12507/"
+      ],
+      "evidenceLinks": [
+        "https://asia.pokemon-card.com/tw/card-img/tw00019721.png",
+        "https://asia.pokemon-card.com/tw/card-search/detail/19721/",
+        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hant/mega-evolution-promos.json",
+        "https://asia.pokemon-card.com/tw/archives/12507/"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Charmander+%E2%80%94+M-P+%E2%80%94+%E7%89%B9%E5%85%B8%E5%8D%A1+%E8%B6%85%E7%B4%9A%E9%80%B2%E5%8C%96+174+%28verified-printing%29&row-id=item-90ba1346-dfeb-40cf-82c4-f66783dcd5eb&card-name=Charmander&set-code=M-P+%E2%80%94+%E7%89%B9%E5%85%B8%E5%8D%A1+%E8%B6%85%E7%B4%9A%E9%80%B2%E5%8C%96&card-number=174&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fprint-identity%2Fyellow+Pikachu+30th+anniversary+logo+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-71058e86-0b11-5777-a025-a0ed59383632",
@@ -107640,9 +107889,9 @@
       "collectorNumberSortKey": "000000000102",
       "edition": null,
       "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "pending",
-      "finish": null,
-      "finishFamily": null,
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
       "finishGroupId": "finish-group-6eef498a-4a3b-48a2-95c8-ec4a6d5193eb",
       "foilPattern": null,
       "markings": [
@@ -107663,7 +107912,14 @@
           "RARITYCLAIM:cameo-charmander:JP:M-P:102/M-P:base"
         ]
       },
-      "completenessStatus": "positive-evidence-only",
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261223-F0779",
+        "evidenceRefs": [
+          "verification/evidence/charmander-asian-promos-20261223/sources.json",
+          "https://www.30th.pokemon-card.com/product/cardset"
+        ]
+      },
       "releaseDate": "2026-10-16",
       "releaseDatePrecision": "day",
       "releaseApproximate": false,
@@ -107673,14 +107929,16 @@
       "sourceLinks": [
         "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/mega-evolution-promos.json",
         "https://www.pokemon-card.com/assets/images/card_images/large/M-P/050786_P_HITOKAGE.jpg",
-        "https://www.pokemon-card.com/card-search/details.php/card/50786/regu/all"
+        "https://www.pokemon-card.com/card-search/details.php/card/50786/regu/all",
+        "https://www.30th.pokemon-card.com/product/cardset"
       ],
       "evidenceLinks": [
         "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/mega-evolution-promos.json",
         "https://www.pokemon-card.com/assets/images/card_images/large/M-P/050786_P_HITOKAGE.jpg",
-        "https://www.pokemon-card.com/card-search/details.php/card/50786/regu/all"
+        "https://www.pokemon-card.com/card-search/details.php/card/50786/regu/all",
+        "https://www.30th.pokemon-card.com/product/cardset"
       ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Charmander+%E2%80%94+M-P+%E2%80%94+Mega+Evolution+Promos+102+%28verified-printing%29&row-id=item-92fdf7bd-8784-40b6-849c-316a716b339c&card-name=Charmander&set-code=M-P+%E2%80%94+Mega+Evolution+Promos&card-number=102&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fprint-identity%2Fyellow+Pikachu+30th+anniversary+logo+Distribution%3A+unknown+Card+size%3A+standard"
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Charmander+%E2%80%94+M-P+%E2%80%94+Mega+Evolution+Promos+102+%28verified-printing%29&row-id=item-92fdf7bd-8784-40b6-849c-316a716b339c&card-name=Charmander&set-code=M-P+%E2%80%94+Mega+Evolution+Promos&card-number=102&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fprint-identity%2Fyellow+Pikachu+30th+anniversary+logo+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-1b3d77a2-838f-5ce3-b6d2-0cbc5c754832",
@@ -107891,6 +108149,83 @@
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+M26+FR+%E2%80%94+Collection+McDonald%E2%80%99s+2026+014+%28verified-printing%29&row-id=item-95ea662a-0e54-54c2-aaf7-4df21cad2879&card-name=Snorlax&set-code=M26+FR+%E2%80%94+Collection+McDonald%E2%80%99s+2026&card-number=014&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+owner-attested+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+kind%3Dpurchase-promo%2C+name%3DMcDonald%27s+Happy+Meal+2026+Card+size%3A+standard"
     },
     {
+      "itemId": "item-5afa5818-1d9d-4df8-ab7e-7245da841995",
+      "legacyChecklistIds": [],
+      "active": true,
+      "itemKind": "verified-printing",
+      "progressClass": "current-known",
+      "workId": "WORK:Charmander-Ember-30th-promo",
+      "workMappingState": "mapped",
+      "setEditionId": "EDITION:KR:Korean:M-P",
+      "localSetId": "LOCALSET:KR:M-P",
+      "cardReleaseId": "RELEASE:KR:Korean:M-P:059:Charmander-Ember-30th-promo",
+      "artworkGroup": "charmander-30th-snorlax-pixel",
+      "physicalPrintingId": "PHYSICAL:source-first:KR:M-P:059/M-P:base",
+      "sourcePrintingId": null,
+      "finishUnitId": "F0730",
+      "sourceClaimRefs": [
+        "CLAIM:source-first:KR:M-P:059:base"
+      ],
+      "localizationId": "LOCALIZATION:KR:ko",
+      "cardName": "Charmander",
+      "localCardName": "파이리",
+      "localSetCode": "M-P",
+      "localSetName": "MEGA 프로모 카드",
+      "collectorNumber": "059",
+      "collectorNumberDenominator": null,
+      "collectorNumberSortKey": "000000000059",
+      "edition": null,
+      "editionAssignmentStatus": "not-applicable",
+      "finishVerificationStatus": "confirmed",
+      "finish": "holo",
+      "finishFamily": "holo",
+      "finishGroupId": "finish-group-9e21e64a-8680-4b7e-885e-c9e00de4dab3",
+      "foilPattern": null,
+      "markings": [
+        {
+          "kind": "observed-marking",
+          "role": "print-identity",
+          "text": "yellow Pikachu 30th anniversary logo"
+        }
+      ],
+      "distribution": null,
+      "cardSize": "standard",
+      "errorClass": null,
+      "rarity": {
+        "display": "PROMO",
+        "normalizedId": "promo",
+        "evidenceStatus": "source-backed",
+        "claimRefs": [
+          "RARITYCLAIM:cameo-charmander:KR:M-P:059/M-P:base"
+        ]
+      },
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261223-F0730",
+        "evidenceRefs": [
+          "verification/evidence/charmander-asian-promos-20261223/sources.json",
+          "https://m.pokemonstore.co.kr/pages/pokemoncardgame30th/product/cardset/index.html"
+        ]
+      },
+      "releaseDate": "2026-11-27",
+      "releaseDatePrecision": "day",
+      "releaseApproximate": false,
+      "releaseSortKey": "2026-11-27|LOCALIZATION:KR:ko|m-p|000000000059|claim:CLAIM:source-first:KR:M-P:059:base",
+      "imageAssetId": null,
+      "imageScope": "unknown",
+      "sourceLinks": [
+        "https://pokemoncard.co.kr/cards/detail/MP000000086",
+        "https://pokemoncard.co.kr/public-assets/home/data/cards.image_www/data/wmimages/MEGA/M-P/M-P_059.webp",
+        "https://m.pokemonstore.co.kr/pages/pokemoncardgame30th/product/cardset/index.html"
+      ],
+      "evidenceLinks": [
+        "https://pokemoncard.co.kr/cards/detail/MP000000086",
+        "https://pokemoncard.co.kr/public-assets/home/data/cards.image_www/data/wmimages/MEGA/M-P/M-P_059.webp",
+        "https://m.pokemonstore.co.kr/pages/pokemoncardgame30th/product/cardset/index.html"
+      ],
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Charmander+%E2%80%94+M-P+%E2%80%94+MEGA+%ED%94%84%EB%A1%9C%EB%AA%A8+%EC%B9%B4%EB%93%9C+059+%28verified-printing%29&row-id=item-5afa5818-1d9d-4df8-ab7e-7245da841995&card-name=Charmander&set-code=M-P+%E2%80%94+MEGA+%ED%94%84%EB%A1%9C%EB%AA%A8+%EC%B9%B4%EB%93%9C&card-number=059&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fprint-identity%2Fyellow+Pikachu+30th+anniversary+logo+Distribution%3A+unknown+Card+size%3A+standard"
+    },
+    {
       "itemId": "item-a2d28513-a0fb-4c40-9620-e6207001be37",
       "legacyChecklistIds": [],
       "active": true,
@@ -107961,76 +108296,6 @@
         "https://www.gamepro.de/artikel/pokemon-sammelkarten-mcdonalds,3464323.html"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+M26+DE+014+%28verified-printing%29&row-id=item-a2d28513-a0fb-4c40-9620-e6207001be37&card-name=Snorlax&set-code=M26+DE&card-number=014&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+owner-attested+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+kind%3Dpurchase-promo%2C+name%3DMcDonald%27s+Happy+Meal+2026+Card+size%3A+standard"
-    },
-    {
-      "itemId": "item-a8454425-fc38-4e8d-b725-ef5b01f352c1",
-      "legacyChecklistIds": [],
-      "active": true,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Charmander-Ember-30th-promo",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:ID:Indonesian:M-P",
-      "localSetId": "LOCALSET:ID:M-P",
-      "cardReleaseId": "RELEASE:ID:Indonesian:M-P:138:Charmander-Ember-30th-promo",
-      "artworkGroup": "charmander-30th-snorlax-pixel",
-      "physicalPrintingId": "PHYSICAL:source-first:ID:M-P:138/M-P:base",
-      "sourcePrintingId": null,
-      "finishUnitId": "F0805",
-      "sourceClaimRefs": [
-        "CLAIM:source-first:ID:M-P:138:base"
-      ],
-      "localizationId": "LOCALIZATION:ID:id",
-      "cardName": "Charmander",
-      "localCardName": "Charmander",
-      "localSetCode": "M-P",
-      "localSetName": "Kartu Promo",
-      "collectorNumber": "138",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000138",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "pending",
-      "finish": null,
-      "finishFamily": null,
-      "finishGroupId": "finish-group-096d1a98-e482-4963-83ba-64dbb9876d58",
-      "foilPattern": null,
-      "markings": [
-        {
-          "kind": "observed-marking",
-          "role": "print-identity",
-          "text": "yellow Pikachu 30th anniversary logo"
-        }
-      ],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "PROMO",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:cameo-charmander:ID:M-P:138/M-P:base"
-        ]
-      },
-      "completenessStatus": "positive-evidence-only",
-      "releaseDate": null,
-      "releaseDatePrecision": null,
-      "releaseApproximate": false,
-      "releaseSortKey": "9999|LOCALIZATION:ID:id|m-p|000000000138|claim:CLAIM:source-first:ID:M-P:138:base",
-      "imageAssetId": "asset-57d0a936-0753-50ff-b369-f06776168713",
-      "imageScope": "card-release",
-      "sourceLinks": [
-        "https://asia.pokemon-card.com/id/card-img/id00019148.png",
-        "https://asia.pokemon-card.com/id/card-search/detail/19148/",
-        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/indonesian/mega-evolution-promos.json"
-      ],
-      "evidenceLinks": [
-        "https://asia.pokemon-card.com/id/card-img/id00019148.png",
-        "https://asia.pokemon-card.com/id/card-search/detail/19148/",
-        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/indonesian/mega-evolution-promos.json"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Charmander+%E2%80%94+M-P+%E2%80%94+Kartu+Promo+138+%28verified-printing%29&row-id=item-a8454425-fc38-4e8d-b725-ef5b01f352c1&card-name=Charmander&set-code=M-P+%E2%80%94+Kartu+Promo&card-number=138&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fprint-identity%2Fyellow+Pikachu+30th+anniversary+logo+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-e9388cfb-3f07-4c6d-9daf-21af2c68c4b4",
@@ -108169,214 +108434,6 @@
         "https://www.pokemon-card.com/card-search/details.php/card/31157/regu/all"
       ],
       "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Chespin+%E2%80%94+XY-P+%E2%80%94+XY+Promos+148+%28verified-printing%29&row-id=item-87fdaf44-6e3f-438e-8027-99792fbbbb1c&card-name=Chespin&set-code=XY-P+%E2%80%94+XY+Promos&card-number=148&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fdistribution-promo%2FMarumiya+logo+Distribution%3A+unknown+Card+size%3A+standard"
-    },
-    {
-      "itemId": "item-5afa5818-1d9d-4df8-ab7e-7245da841995",
-      "legacyChecklistIds": [],
-      "active": true,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Charmander-Ember-30th-promo",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:KR:Korean:M-P",
-      "localSetId": "LOCALSET:KR:M-P",
-      "cardReleaseId": "RELEASE:KR:Korean:M-P:059:Charmander-Ember-30th-promo",
-      "artworkGroup": "charmander-30th-snorlax-pixel",
-      "physicalPrintingId": "PHYSICAL:source-first:KR:M-P:059/M-P:base",
-      "sourcePrintingId": null,
-      "finishUnitId": "F0730",
-      "sourceClaimRefs": [
-        "CLAIM:source-first:KR:M-P:059:base"
-      ],
-      "localizationId": "LOCALIZATION:KR:ko",
-      "cardName": "Charmander",
-      "localCardName": "파이리",
-      "localSetCode": "M-P",
-      "localSetName": "MEGA 프로모 카드",
-      "collectorNumber": "059",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000059",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "pending",
-      "finish": null,
-      "finishFamily": null,
-      "finishGroupId": "finish-group-9e21e64a-8680-4b7e-885e-c9e00de4dab3",
-      "foilPattern": null,
-      "markings": [
-        {
-          "kind": "observed-marking",
-          "role": "print-identity",
-          "text": "yellow Pikachu 30th anniversary logo"
-        }
-      ],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "PROMO",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:cameo-charmander:KR:M-P:059/M-P:base"
-        ]
-      },
-      "completenessStatus": "positive-evidence-only",
-      "releaseDate": null,
-      "releaseDatePrecision": null,
-      "releaseApproximate": false,
-      "releaseSortKey": "9999|LOCALIZATION:KR:ko|m-p|000000000059|claim:CLAIM:source-first:KR:M-P:059:base",
-      "imageAssetId": null,
-      "imageScope": "unknown",
-      "sourceLinks": [
-        "https://pokemoncard.co.kr/cards/detail/MP000000086",
-        "https://pokemoncard.co.kr/public-assets/home/data/cards.image_www/data/wmimages/MEGA/M-P/M-P_059.webp"
-      ],
-      "evidenceLinks": [
-        "https://pokemoncard.co.kr/cards/detail/MP000000086",
-        "https://pokemoncard.co.kr/public-assets/home/data/cards.image_www/data/wmimages/MEGA/M-P/M-P_059.webp"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Charmander+%E2%80%94+M-P+%E2%80%94+MEGA+%ED%94%84%EB%A1%9C%EB%AA%A8+%EC%B9%B4%EB%93%9C+059+%28verified-printing%29&row-id=item-5afa5818-1d9d-4df8-ab7e-7245da841995&card-name=Charmander&set-code=M-P+%E2%80%94+MEGA+%ED%94%84%EB%A1%9C%EB%AA%A8+%EC%B9%B4%EB%93%9C&card-number=059&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fprint-identity%2Fyellow+Pikachu+30th+anniversary+logo+Distribution%3A+unknown+Card+size%3A+standard"
-    },
-    {
-      "itemId": "item-94edbedc-7423-483f-87cf-a83f46d9021f",
-      "legacyChecklistIds": [],
-      "active": true,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Charmander-Ember-30th-promo",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:TH:Thai:M-P",
-      "localSetId": "LOCALSET:TH:M-P",
-      "cardReleaseId": "RELEASE:TH:Thai:M-P:114:Charmander-Ember-30th-promo",
-      "artworkGroup": "charmander-30th-snorlax-pixel",
-      "physicalPrintingId": "PHYSICAL:source-first:TH:M-P:114/M-P:base",
-      "sourcePrintingId": null,
-      "finishUnitId": "F0782",
-      "sourceClaimRefs": [
-        "CLAIM:source-first:TH:M-P:114:base"
-      ],
-      "localizationId": "LOCALIZATION:TH:th",
-      "cardName": "Charmander",
-      "localCardName": "ฮิโตคาเงะ",
-      "localSetCode": "M-P",
-      "localSetName": "การ์ดโปรโม วิวัฒนาการเมก้า",
-      "collectorNumber": "114",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000114",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "pending",
-      "finish": null,
-      "finishFamily": null,
-      "finishGroupId": "finish-group-78d45500-d0e3-4f39-8679-f72c218bdc77",
-      "foilPattern": null,
-      "markings": [
-        {
-          "kind": "observed-marking",
-          "role": "print-identity",
-          "text": "yellow Pikachu 30th anniversary logo"
-        }
-      ],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "PROMO",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:cameo-charmander:TH:M-P:114/M-P:base"
-        ]
-      },
-      "completenessStatus": "positive-evidence-only",
-      "releaseDate": null,
-      "releaseDatePrecision": null,
-      "releaseApproximate": false,
-      "releaseSortKey": "9999|LOCALIZATION:TH:th|m-p|000000000114|claim:CLAIM:source-first:TH:M-P:114:base",
-      "imageAssetId": "asset-6ae20965-104c-595b-a21d-901b92219945",
-      "imageScope": "card-release",
-      "sourceLinks": [
-        "https://asia.pokemon-card.com/th/card-img/th00014495.png",
-        "https://asia.pokemon-card.com/th/card-search/detail/14495/",
-        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/mega-evolution-promos.json"
-      ],
-      "evidenceLinks": [
-        "https://asia.pokemon-card.com/th/card-img/th00014495.png",
-        "https://asia.pokemon-card.com/th/card-search/detail/14495/",
-        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/thai/mega-evolution-promos.json"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Charmander+%E2%80%94+M-P+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%82%E0%B8%A1+%E0%B8%A7%E0%B8%B4%E0%B8%A7%E0%B8%B1%E0%B8%92%E0%B8%99%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%A1%E0%B8%81%E0%B9%89%E0%B8%B2+114+%28verified-printing%29&row-id=item-94edbedc-7423-483f-87cf-a83f46d9021f&card-name=Charmander&set-code=M-P+%E2%80%94+%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%82%E0%B8%A1+%E0%B8%A7%E0%B8%B4%E0%B8%A7%E0%B8%B1%E0%B8%92%E0%B8%99%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%A1%E0%B8%81%E0%B9%89%E0%B8%B2&card-number=114&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fprint-identity%2Fyellow+Pikachu+30th+anniversary+logo+Distribution%3A+unknown+Card+size%3A+standard"
-    },
-    {
-      "itemId": "item-90ba1346-dfeb-40cf-82c4-f66783dcd5eb",
-      "legacyChecklistIds": [],
-      "active": true,
-      "itemKind": "verified-printing",
-      "progressClass": "current-known",
-      "workId": "WORK:Charmander-Ember-30th-promo",
-      "workMappingState": "mapped",
-      "setEditionId": "EDITION:TW:T-Chinese:M-P",
-      "localSetId": "LOCALSET:TW:M-P",
-      "cardReleaseId": "RELEASE:TW:T-Chinese:M-P:174:Charmander-Ember-30th-promo",
-      "artworkGroup": "charmander-30th-snorlax-pixel",
-      "physicalPrintingId": "PHYSICAL:source-first:TW:M-P:174/M-P:base",
-      "sourcePrintingId": null,
-      "finishUnitId": "F0776",
-      "sourceClaimRefs": [
-        "CLAIM:source-first:TW:M-P:174:base"
-      ],
-      "localizationId": "LOCALIZATION:TW:zh-Hant",
-      "cardName": "Charmander",
-      "localCardName": "小火龍",
-      "localSetCode": "M-P",
-      "localSetName": "特典卡 超級進化",
-      "collectorNumber": "174",
-      "collectorNumberDenominator": null,
-      "collectorNumberSortKey": "000000000174",
-      "edition": null,
-      "editionAssignmentStatus": "not-applicable",
-      "finishVerificationStatus": "pending",
-      "finish": null,
-      "finishFamily": null,
-      "finishGroupId": "finish-group-de90169b-3112-4e42-9873-e6b7ccab3367",
-      "foilPattern": null,
-      "markings": [
-        {
-          "kind": "observed-marking",
-          "role": "print-identity",
-          "text": "yellow Pikachu 30th anniversary logo"
-        }
-      ],
-      "distribution": null,
-      "cardSize": "standard",
-      "errorClass": null,
-      "rarity": {
-        "display": "PROMO",
-        "normalizedId": "promo",
-        "evidenceStatus": "source-backed",
-        "claimRefs": [
-          "RARITYCLAIM:cameo-charmander:TW:M-P:174/M-P:base"
-        ]
-      },
-      "completenessStatus": "positive-evidence-only",
-      "releaseDate": null,
-      "releaseDatePrecision": null,
-      "releaseApproximate": false,
-      "releaseSortKey": "9999|LOCALIZATION:TW:zh-Hant|m-p|000000000174|claim:CLAIM:source-first:TW:M-P:174:base",
-      "imageAssetId": "asset-f7ba0ea1-678f-58cf-92a8-db6d48b3f2eb",
-      "imageScope": "card-release",
-      "sourceLinks": [
-        "https://asia.pokemon-card.com/tw/card-img/tw00019721.png",
-        "https://asia.pokemon-card.com/tw/card-search/detail/19721/",
-        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hant/mega-evolution-promos.json"
-      ],
-      "evidenceLinks": [
-        "https://asia.pokemon-card.com/tw/card-img/tw00019721.png",
-        "https://asia.pokemon-card.com/tw/card-search/detail/19721/",
-        "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hant/mega-evolution-promos.json"
-      ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Charmander+%E2%80%94+M-P+%E2%80%94+%E7%89%B9%E5%85%B8%E5%8D%A1+%E8%B6%85%E7%B4%9A%E9%80%B2%E5%8C%96+174+%28verified-printing%29&row-id=item-90ba1346-dfeb-40cf-82c4-f66783dcd5eb&card-name=Charmander&set-code=M-P+%E2%80%94+%E7%89%B9%E5%85%B8%E5%8D%A1+%E8%B6%85%E7%B4%9A%E9%80%B2%E5%8C%96&card-number=174&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fprint-identity%2Fyellow+Pikachu+30th+anniversary+logo+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-ec5e3484-9e31-4f03-b656-6529d26a180e",
