@@ -677,8 +677,8 @@
     "jumbo-pre076": { width: 134, height: 188, columns: 1, rows: 1, gapX: 0, label: "jumbo PRE 076", measured: "German card" },
     // The Fan Club special postcards, scaled from a collector's scans beside a standard card (#1508, 2026-12-16).
     "jumbo-postcard": { width: 97, height: 147, columns: 1, rows: 1, gapX: 0, label: "Fan Club postcard", measured: "collector's scan" },
-    // Jumbo families still unmeasured in #1369 print at the SM05 size until measured (owner, 2026-12-10).
-    jumbo: { width: 144, height: 201, columns: 1, rows: 1, gapX: 0, label: "jumbo", provisional: true },
+    // Jumbo families still unmeasured in #1369 print at the PRE 076 size until measured (owner, 2026-12-23).
+    jumbo: { width: 134, height: 188, columns: 1, rows: 1, gapX: 0, label: "jumbo", provisional: true },
   };
   const JUMBO_FAMILIES = { "SM|05": "jumbo-sm05", "PRE|076": "jumbo-pre076", "UNP|": "jumbo-postcard" };
   const proxySelection = new Set();

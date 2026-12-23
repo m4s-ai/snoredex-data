@@ -22,8 +22,8 @@ The photographs, by SHA-256:
 - Each measured size applies to its whole product family: all six SM05 languages and all five
   PRE 076 languages. The languages come from the same product, but only the German card was
   measured.
-- The SSH 141 and SSH 142 jumbos are unmeasured. They print at the SM05 size and are marked
-  provisional (owner decision, 2026-12-10).
+- The SSH 141 and SSH 142 jumbos are unmeasured. They print at the PRE 076 size and are marked
+  provisional (owner decision, 2026-12-23; until then the SM05 size).
 - The owner has further jumbos on the way. Their measurements may adjust a family or split off a
   smaller size. Until then, the measurement of every printing other than these two German cards
   stays open in [#1369](https://github.com/m4s-ai/snoredex-data/issues/1369).
