@@ -1439,6 +1439,8 @@ def corner_review_view(page, root):
     assert page.request.get(f"{base}jobs/{ids[0]}/closeup?box=0,0,1701,20").status == 400, "outside the photo"
     waiting = page.locator("#jobs li.job").count()
     assert str(waiting) in page.locator("#review-start").text_content()
+    others = lambda url: "/closeup" in url and ids[0] not in url
+    page.route(others, lambda route: route.abort())
     page.locator(f'li.job[data-job="{ids[0]}"] .corners-check-review').click()
     corners = page.locator("#review-corners canvas")
     corners.first.wait_for()
@@ -1473,8 +1475,12 @@ def corner_review_view(page, root):
     page.locator("#review-title", has_text="Letzter Rahmen" if waiting == 2 else f"Noch {waiting - 1} Rahmen").wait_for()
     stored = read_job(root / ids[0])
     assert stored["corners"][0] == [296, 400] and stored["numberConfirmedAt"], "the corrected frame, the number confirmed"
-    corners.first.wait_for()
+    page.locator("#review-error:not(:empty)").wait_for()
+    page.wait_for_timeout(200)
+    assert page.locator("#review-approve").is_hidden() and page.locator("#review-skip").is_enabled(), \
+        "a photo that did not load is never approved with the frame of the one before it"
     page.locator("#review-close").click()
+    page.unroute(others)
     assert "corners" not in read_job(root / ids[1]), "closing approves nothing"
     page.select_option("#job-view", "all")
 

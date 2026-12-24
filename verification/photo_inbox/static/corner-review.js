@@ -54,6 +54,7 @@ function reviewView(name) {
   field("review-cover").hidden = name !== "cover";
   field("review-question").hidden = name !== "question";
   field("review-actions").hidden = !["corners", "cover"].includes(name);
+  field("review-approve").hidden = field("review-look").hidden = false;
   field("review-look").textContent = name === "cover" ? "Ecken" : "Titelbild";
   field("review-hint").textContent = {
     corners: "Die Linie muss auf der Kartenkante liegen. Sonst schiebe das Foto unter der Ecke zurecht.",
@@ -72,7 +73,7 @@ function openReview(first) {
 async function showReview() {
   const [item] = review.items;
   if (!item) return field("review").close();
-  Object.assign(review, {item, found: null});
+  Object.assign(review, {item, found: null, quad: null});
   reviewView("loading");
   field("review-error").textContent = "";
   field("review-title").textContent = review.items.length === 1 ? "Letzter Rahmen" : `Noch ${review.items.length} Rahmen`;
@@ -89,13 +90,11 @@ async function showReview() {
   } catch (error) {
     if (review.item !== item) return;
     review.next = null;
-    field("review-actions").hidden = false;  // "Überspringen" still works
-    field("review-approve").disabled = field("review-look").disabled = true;
+    field("review-actions").hidden = false;  // only "Überspringen": without the photo there is nothing to approve
+    field("review-approve").hidden = field("review-look").hidden = field("review-reset").hidden = true;
     field("review-hint").textContent = "";
     field("review-error").textContent = error.message;
-    return;
   }
-  field("review-approve").disabled = field("review-look").disabled = false;
 }
 
 const reviewScale = (canvas) => Math.min(canvas.clientWidth, canvas.clientHeight) / (REVIEW_SPAN * cardWidth(review.found.quad));
