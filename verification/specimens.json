@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1979,
+  "count": 1989,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -42306,6 +42306,221 @@
       "recordedAt": "2026-12-24",
       "citedBy": [
         "F0567-P01"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "basis": "Flat print without foil in the artwork, card body and border."
+      }
+    },
+    {
+      "specimenId": "SPEC-1981",
+      "setCode": "MEW",
+      "number": "143/165",
+      "variant": "base",
+      "language": "Portuguese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "OLX Brazil seller listing 1534921906, photograph 1. 960x1280 JPEG downloaded from the image link on 2026-12-24, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
+      "photograph": "SPEC-1981.jpg",
+      "photographSource": "https://img.olx.com.br/images/54/547628206339354.jpg",
+      "photographSha256": "sha256:c7cf32c46af9fe1df87c24074b7df5b6cd13aab5015bb8651f1b0719d627c039",
+      "listingUrl": "https://sp.olx.com.br/sao-paulo-e-regiao/artigos-infantis/brinquedos/cartas-kit-pokemon-snorlax-1534921906",
+      "observed": "Nine Snorlax cards in sleeves in three rows, eight Portuguese and one Korean. Five of them carry this record. Row 1, left: MEW PT 143/165, PS150 with Esfomeado and Compressão de Baque 130, regulation G, uncommon mark, no foil. Row 1, middle: CRZ 109/159, PS160 with Impacto Pesado 80, Ilust. Asako Ito, regulation E, star, no foil. Row 1, right: FST 206/264, PS160 with Impacto Pesado 80, Ilust. Oswaldo KATO, regulation E, common mark, no foil. Row 3, middle: Pokémon GO 055/078, PS150 with Bloquear and Colapso 150, Ilust. N-DESIGN Inc., regulation F, vertical foil lines across the artwork and a plain card body. Row 3, right: the same Pokémon GO 055/078 card with the reverse pattern of stars and hexagon columns in the card body. The small print of the five cards matches the official Portuguese images. The photograph is cut per card.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "F0230-P01",
+        "F0050-P01",
+        "F0131-P01",
+        "F0254-P01",
+        "F0254-P02"
+      ],
+      "physicalObservation": {
+        "basis": "MEW 143, CRZ 109 and FST 206 are flat prints without foil; one Pokémon GO 055 shows vertical foil lines in the artwork only (holo), the other the star pattern in the card body (reverse holo). The finish differs per card, so none is set for the whole photograph."
+      }
+    },
+    {
+      "specimenId": "SPEC-1982",
+      "setCode": "MEW",
+      "number": "143/165",
+      "variant": "reverse-holo",
+      "language": "Portuguese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "OLX Brazil seller listing 1375231528, photograph 1. 1280x973 JPEG downloaded from the image link on 2026-12-24, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
+      "photograph": "SPEC-1982.jpg",
+      "photographSource": "https://img.olx.com.br/images/67/673582664052407.jpg",
+      "photographSha256": "sha256:8f48d0793c9b5b873dd3a054a70620b6a329ab4013e04dbd208c7be190ebf8bb",
+      "listingUrl": "https://sp.olx.com.br/regiao-de-sorocaba/hobbies-e-colecoes/deck-snorlax-cartas-originais-de-pokemon-1375231528",
+      "observed": "Complete Portuguese Snorlax face, second card from the left in the top row of a lot photograph, lying over another copy, PS150 with Esfomeado and Compressão de Baque 130, regulation G, printed 143/165 with an uncommon mark. The card body shows the reverse pattern of stars and energy shapes.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "F0230-P02"
+      ],
+      "physicalObservation": {
+        "finish": "reverse-holo",
+        "basis": "Star and energy pattern in the card body, artwork flat."
+      }
+    },
+    {
+      "specimenId": "SPEC-1983",
+      "setCode": "30C PT",
+      "number": "147/128",
+      "variant": "base",
+      "language": "Portuguese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "OLX Brazil seller listing 1549975131, photograph 1. 960x1280 JPEG downloaded from the image link on 2026-12-24, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
+      "photograph": "SPEC-1983.jpg",
+      "photographSource": "https://img.olx.com.br/images/64/640602343466137.jpg",
+      "photographSha256": "sha256:ad5096bae17e7ad7fc60f2290212a6e540d1ea1ecb38b38139a51851ea940b74",
+      "listingUrl": "https://pr.olx.com.br/regiao-de-maringa/hobbies-e-colecoes/carta-pokemon-fuecoco-ex-sar-147-128-nm-1549975131",
+      "observed": "Complete Portuguese Fuecoco ex face in a sleeve and toploader, PS210 with Chamuscada and Fogo Feliz 70×, Ilust. Atsushi Furusawa, regulation J, printed 30C PT 147/128 with two stars and the yellow Pikachu 30th anniversary logo. The border and artwork glitter.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "CLAIM:source-first:WEST:30C PT:147/128:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Textured glitter foil across artwork and border."
+      }
+    },
+    {
+      "specimenId": "SPEC-1984",
+      "setCode": "SCR",
+      "number": "152/142",
+      "variant": "base",
+      "language": "Portuguese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "OLX Brazil seller listing 1524787562, photograph 1. 960x1280 JPEG downloaded from the image link on 2026-12-24, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
+      "photograph": "SPEC-1984.jpg",
+      "photographSource": "https://img.olx.com.br/images/33/334600797607805.jpg",
+      "photographSha256": "sha256:6cc4ac98205dab4c5de8fec1aba02763c3f2fe33f3b373998e7e5929b175e3f3",
+      "listingUrl": "https://rn.olx.com.br/rio-grande-do-norte/hobbies-e-colecoes/carta-pokemon-milcery-1524787562",
+      "observed": "Complete Portuguese Milcery face in a sleeve, PS60 with Resmungo 20, Ilust. Dsuke, regulation H, printed SCR PT 152/142 with a gold star. Diagonal foil light bands cross the artwork.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "CLAIM:source-first:WEST:SCR PT:152/142:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Diagonal foil light bands across the full artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1985",
+      "setCode": "PGO",
+      "number": "072/078",
+      "variant": "base",
+      "language": "Portuguese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "OLX Brazil seller listing 1541167550, photograph 1. 961x1280 JPEG downloaded from the image link on 2026-12-24, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
+      "photograph": "SPEC-1985.jpg",
+      "photographSource": "https://img.olx.com.br/images/83/834631099694317.jpg",
+      "photographSha256": "sha256:da6db0db15fffce260a4aebbcb983a3d2dfa83ae2e0cc8c00c4884b78e5cef3d",
+      "listingUrl": "https://sp.olx.com.br/regiao-de-ribeirao-preto/hobbies-e-colecoes/mewtwo-v-pokemon-tcg-pokemon-go-nm-1541167550",
+      "observed": "Complete Portuguese Mewtwo V face in a sleeve, PS220 with Super-raio Psíquico 50 and Transferência Intensa 160, Ilust. N-DESIGN Inc., regulation F, printed 072/078 with a star and the Pokémon GO logo. The full artwork shows fine etched foil lines.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "CLAIM:source-first:WEST:PGO PT:072/078:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Etched foil lines and metallic reflection across the full artwork and border."
+      }
+    },
+    {
+      "specimenId": "SPEC-1986",
+      "setCode": "TWM",
+      "number": "187/167",
+      "variant": "base",
+      "language": "Portuguese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "OLX Brazil seller listing 1558043283, photograph 1. 960x1280 JPEG downloaded from the image link on 2026-12-24, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
+      "photograph": "SPEC-1986.jpg",
+      "photographSource": "https://img.olx.com.br/images/20/207680952930939.jpg",
+      "photographSha256": "sha256:b6ed24fff7ce1a3365c5d127e73b9df50153c4b718772278e764a0fa5b2004ea",
+      "listingUrl": "https://df.olx.com.br/distrito-federal-e-regiao/hobbies-e-colecoes/chansey-foly-187-167-1558043283",
+      "observed": "Complete Portuguese Chansey face in a sleeve, PS120 with Ligação Sortuda and Poder Ilimitado 80, Ilust. Toshinao Aoki, regulation H, printed TWM PT 187/167 with a gold star. The photograph shows no clear foil reflection.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "CLAIM:source-first:WEST:TWM PT:187/167:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1987",
+      "setCode": "CBB5C",
+      "number": "0407/07",
+      "variant": "base",
+      "language": "S-Chinese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "OLX Brazil seller listing 1556939167, photograph 1. 960x1280 JPEG downloaded from the image link on 2026-12-24, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
+      "photograph": "SPEC-1987.jpg",
+      "photographSource": "https://img.olx.com.br/images/17/177645706131461.jpg",
+      "photographSha256": "sha256:93a500e62ce30830bf584075ffa2bc19cce08e8253d00fc62286edb469e44953",
+      "listingUrl": "https://rj.olx.com.br/rio-de-janeiro-e-regiao/hobbies-e-colecoes/carta-pokemon-chansey-0407-07-nm-1556939167",
+      "observed": "Complete Simplified Chinese Chansey (吉利蛋) face in a sleeve and toploader, HP120 with 幸运附着 and 潜力 80, Illus. Toshinao Aoki, regulation H, printed CBB5C 0407/07 with three stars. Diagonal foil light bands cross the artwork.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "CLAIM:source-first:CN:CBB5C:0407/07:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Diagonal foil light bands across the full artwork."
+      }
+    },
+    {
+      "specimenId": "SPEC-1988",
+      "setCode": "MEP",
+      "number": "038",
+      "variant": "base",
+      "language": "Portuguese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "OLX Brazil seller listing 1549330996, photograph 1. 960x1280 JPEG downloaded from the image link on 2026-12-24, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
+      "photograph": "SPEC-1988.jpg",
+      "photographSource": "https://img.olx.com.br/images/74/749679588197430.jpg",
+      "photographSha256": "sha256:ad4c2ceabce183203d8ee898a71da083caaa5d71be8586c3a8ac05d42635e25a",
+      "listingUrl": "https://mg.olx.com.br/regiao-de-divinopolis/hobbies-e-colecoes/carta-graduada-charmander-8-5-pokemon-tcg-1549330996",
+      "observed": "Complete Portuguese Charmander face in a Manafix grading case (8.5, label \"Portuguese | 038\"), PS80 with Brasa 30, Ilust. Saboteri, regulation J, printed MEP PT 038 with the promo star and the yellow Pikachu 30th anniversary logo. The photograph shows no clear foil reflection.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "CLAIM:source-first:WEST:MEP PT:038:base"
+      ]
+    },
+    {
+      "specimenId": "SPEC-1989",
+      "setCode": "PPS1 VIV",
+      "number": "VIV 131",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Kleinanzeigen seller listing 3604015960, photograph 1. 936x1600 JPEG downloaded from the image link on 2026-12-24, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
+      "photograph": "SPEC-1989.jpg",
+      "photographSource": "https://img.kleinanzeigen.de/api/v1/prod-ads/images/81/81d5915c-cdb0-45a2-bec2-47a3aec5d9bd?rule=$_57.JPG",
+      "photographSha256": "sha256:01b551ded15d9b6f900c0a83ecd19160d4516603b5c3355e5747203f41db9767",
+      "listingUrl": "https://www.kleinanzeigen.de/s-anzeige/3604015960",
+      "observed": "Complete German Relaxo face, KP130 with Schlemmen and Bodyslam 100, Illustr. Atsuko Nishida, regulation D, 131/185 with a star and the Vivid Voltage symbol. The Play! Pokémon Prize Pack logo is printed at the lower right of the artwork. Vertical foil lines cross the artwork.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "F0273-P02"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Vertical foil lines across the artwork, card body without a reverse pattern."
+      }
+    },
+    {
+      "specimenId": "SPEC-1990",
+      "setCode": "FST",
+      "number": "206/264",
+      "variant": "base",
+      "language": "Spanish",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "OLX Portugal seller listing IDIHSv7, photograph 1. 765x1020 JPEG downloaded from the image link on 2026-12-24, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
+      "photograph": "SPEC-1990.jpg",
+      "photographSource": "https://ireland.apollo.olxcdn.com/v1/files/rblg6nu53aeb-PT/image;s=2000x3000",
+      "photographSha256": "sha256:7ba5bb6c2c0a34c8213de2f691cf3cd5a9513024d3b0a3dfe5598040a3277b73",
+      "listingUrl": "https://www.olx.pt/d/anuncio/cartas-pokmom-pack-IDIHSv7.html",
+      "observed": "Complete Spanish Snorlax face, lower right of four cards in the photograph, PS160 with Impacto Pesado 80, Ilus. Oswaldo KATO, regulation E, 206/264 with a common mark and the Fusion Strike symbol, copyright line ©2021. The small print matches the official Spanish image. Artwork and card body show no foil pattern.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "F0130-P01"
       ],
       "physicalObservation": {
         "finish": "non-holo",
