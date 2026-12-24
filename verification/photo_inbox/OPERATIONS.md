@@ -90,7 +90,11 @@ bottom edge. On a dark or holo border before a dark backdrop the snap takes the 
 one that went wrong again with `--exact`, which keeps it as sent. The frame is stored as `corners-agent.json` with the agent's name; `GET /jobs` lists it as
 `cornersAgent`. Under the photo the inbox shows the title image it makes, with "Ecken freigeben" for a
 one-tap approval and "Ecken anpassen" for the editor (owner decision, 2026-12-21). After approval it
-scrolls to the next photo with a waiting frame, unless the photo's intake is still blocked. The
+scrolls to the next photo with a waiting frame, unless the photo's intake is still blocked. "Groß
+prüfen" opens the corner review (`static/corner-review.js`; owner, 2026-12-24): one waiting frame after
+the other on a full screen without scrolling, its four corners magnified from `GET /jobs/<id>/closeup` with
+lifted shadows, because a dark border on the dark backdrop cannot be judged on the small title image.
+A number mismatch or a duplicate is asked there before the next frame. The
 editor starts from the frame and says "Von <Agent> vorgeschlagen". The inbox's own suggestions stay a
 choice beside it. Approving stays the owner's.
 
@@ -271,6 +275,7 @@ A JPEG is decoded completely. A DNG is checked at header level only (a TIFF whos
 | `POST /jobs/<id>/corners/agent` | JSON `{"corners", "by"}`: an agent's frame as fractions of width and height, snapped to the card's edges and offered first; with `"exact": true` kept as sent; never an approval; 400 for an invalid frame or no name |
 | `POST /jobs/<id>/item/agent` | JSON `{"candidates", "by", "reading"}`: one to five active itemIds, the best first, and what the agent read; shown beside the printing field, never an assignment; 400 for an invalid suggestion, 409 when the photo has a printing, 503 without catalogue |
 | `POST /jobs/<id>/number` | the owner confirms the printing although the number read differs; 400 without a mismatch |
+| `GET /jobs/<id>/closeup?box=x0,y0,x1,y1` | that part of the upright photo, at most 3200 px, shadows lifted, for the corner review; 400 outside the photo |
 | `GET /jobs/<id>/cover?c=x1,y1,…` | the post's title image from these corners; a printing's render that cannot be read tones it with the gallery's median render instead and is logged as "cover tone of <itemId>" |
 | `DELETE /jobs/<id>` | moves an unfiled job to the trash; 409 when filed or without catalogue |
 | `GET /trash` | the trashed jobs; it deletes nothing: anything older than 30 days is deleted at startup and then hourly (#1477) |

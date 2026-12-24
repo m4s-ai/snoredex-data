@@ -9,6 +9,7 @@
 <title>SnoreDex-Fotoeingang</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='inbox.css') }}">
 <script src="{{ url_for('static', filename='inbox.js') }}" defer></script>
+<script src="{{ url_for('static', filename='corner-review.js') }}" defer></script>
 </head>
 <body>
 <header class="top">
@@ -67,6 +68,7 @@
         <option value="filed">Übernommen als SPEC</option>
       </select></label>
   </div>
+  <button type="button" id="review-start" class="primary" hidden></button>
   <p id="jobs-status" class="hint" role="status"></p>
   <ul id="jobs" class="jobs"></ul>
 </section>
@@ -175,6 +177,41 @@
 </footer>
 </main>
 
+<!-- the corner review (owner, 2026-12-24): one waiting frame after the other, four magnified corners, no scrolling -->
+<dialog id="review" aria-labelledby="review-title">
+  <div class="review-head">
+    <div><h2 id="review-title"></h2><p id="review-label"></p></div>
+    <button type="button" id="review-close" class="quiet">Schließen</button>
+  </div>
+  <div class="review-view">
+    <div id="review-corners"></div>
+    <img id="review-cover" alt="Titelbild aus diesen Ecken" width="1080" height="1350" hidden>
+    <div id="review-question" hidden>
+      <p id="review-asked" role="status"></p>
+      <div id="review-number">
+        <img id="review-strip" alt="Unterer Kartenrand mit der Nummer" hidden>
+        <div class="actions">
+          <button type="button" id="review-number-ok" class="primary">Zuordnung stimmt</button>
+          <button type="button" class="review-later quiet">Später klären</button>
+        </div>
+      </div>
+      <div id="review-duplicate" class="actions">
+        <button type="button" id="review-replace" class="primary">Altes Foto ersetzen</button>
+        <button type="button" id="review-keep" class="quiet">Nur als Beleg ablegen</button>
+        <button type="button" class="review-later quiet">Später klären</button>
+      </div>
+    </div>
+  </div>
+  <p id="review-hint" class="hint"></p>
+  <p id="review-error" class="error" role="status"></p>
+  <div id="review-actions">
+    <button type="button" id="review-approve" class="primary">Freigeben</button>
+    <button type="button" id="review-skip" class="quiet">Überspringen</button>
+    <button type="button" id="review-look" class="quiet">Titelbild</button>
+    <button type="button" id="review-reset" class="quiet" hidden>Zurücksetzen</button>
+  </div>
+</dialog>
+
 <template id="job-template">
   <li class="job">
     <a class="photo" target="_blank" rel="noopener"><img alt="" loading="lazy" width="400" height="400"></a>
@@ -184,18 +221,19 @@
            approved in one tap; the editor opens here too, so neither needs a scroll past the form -->
       <div class="corners-check" hidden>
         <p class="corners-check-status hint"></p>
-        <a class="corners-check-photo" target="_blank" rel="noopener"><img class="corners-check-cover" alt=""
-           width="1080" height="1350" loading="lazy"></a>
+        <button type="button" class="corners-check-photo" aria-label="Ecken groß prüfen"><img class="corners-check-cover" alt=""
+           width="1080" height="1350" loading="lazy"></button>
         <div class="corners-check-actions">
-          <button type="button" class="corners-check-approve primary">Ecken freigeben</button>
-          <button type="button" class="corners-check-adjust">Ecken anpassen</button>
+          <button type="button" class="corners-check-review primary">Groß prüfen</button>
+          <button type="button" class="corners-check-approve quiet">Ecken freigeben</button>
+          <button type="button" class="corners-check-adjust quiet">Ecken anpassen</button>
           <p class="corners-check-error error" role="status"></p>
         </div>
       </div>
       <button type="button" class="corners-open primary" hidden aria-expanded="false">Ecken festlegen</button>
       <section class="corners" hidden aria-label="Kartenecken">
         <p class="corners-status" role="status"></p>
-        <div class="choices actions"></div>
+        <details class="choices-more"><summary>Andere Vorschläge</summary><div class="choices actions"></div></details>
         <div class="stage">
           <img class="frame-photo" alt="" draggable="false">
           <svg class="frame" aria-hidden="true"><polygon></polygon></svg>
@@ -209,7 +247,7 @@
           <p class="approve-status error" role="status"></p>
           <div class="actions">
             <button type="button" class="approve primary">Ecken freigeben</button>
-            <button type="button" class="reset danger">Vorschlag wiederherstellen</button>
+            <button type="button" class="reset danger">Zurücksetzen</button>
           </div>
         </div>
       </section>

@@ -55,6 +55,7 @@ HOME_SUFFIXES = (".local", ".lan", ".home", ".home.arpa", ".internal", ".localho
 DNG_VERSION_TAG = 50706
 JOB_ID = re.compile(r"[0-9a-f]{64}")
 PREVIEW_SIZES = (400, 1600)
+CLOSEUP_SIZE = 3200  # the longer side of the corner review's picture
 # hidden, and never read by intake: it takes job folders named by their hash only
 TRASH = ".trash"
 DRAFTS = ".drafts"  # Instagram drafts, rebuilt from the checkout; intake reads hash folders only
@@ -400,6 +401,27 @@ def preview(folder, size):
         cached.with_suffix(".tmp").write_bytes(out.getvalue())
         os.replace(cached.with_suffix(".tmp"), cached)
     return cached
+
+
+def closeup(folder, box):
+    """A part of the upright photo at close to full resolution, its shadows lifted: a dark card border before
+    a dark backdrop shows its edge (owner, 2026-12-24). For judging a frame only; never filed or published."""
+    with Image.open(BytesIO(source_photo(folder))) as image:
+        part = ImageOps.exif_transpose(image).convert("RGB").crop(box)
+        profile = image.info.get("icc_profile")
+    part.thumbnail((CLOSEUP_SIZE, CLOSEUP_SIZE), Image.Resampling.LANCZOS)
+    out = BytesIO()
+    part.point([round(255 * (value / 255) ** 0.55) for value in range(256)] * 3).save(
+        out, "JPEG", quality=88, icc_profile=profile)
+    return out.getvalue()
+
+
+def photo_box(text, size):
+    """`x0,y0,x1,y1` inside the photo, else None."""
+    values = [int(value) for value in text.split(",") if value.strip().isdecimal()]
+    if len(values) != 4 or not (values[0] < values[2] <= size[0] and values[1] < values[3] <= size[1]):
+        return None
+    return values
 
 
 def source_photo(folder):
@@ -942,6 +964,14 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
 
         update_job(folder, decide)
         return jsonify(with_intake(job_summary(folder, catalogue), folder, runner))
+
+    @app.get("/jobs/<job_id>/closeup")
+    def corner_closeup(job_id):
+        folder = job_folder(root, job_id)
+        box = photo_box(request.args.get("box", ""), suggested_corners(folder)["size"])
+        if box is None:
+            return jsonify(error="Der Ausschnitt liegt nicht im Foto."), 400
+        return send_file(BytesIO(closeup(folder, box)), mimetype="image/jpeg")
 
     @app.get("/jobs/<job_id>/cover")
     def cover_preview(job_id):

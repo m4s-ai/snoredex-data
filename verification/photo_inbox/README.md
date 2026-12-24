@@ -27,10 +27,18 @@ photo was described differently in the meantime, reload it and edit again.
 
 ## Approve the card corners
 
-When an agent has suggested the corners, the photo shows the title image they make right under the
-photo. If the card sits straight and whole in it, tap **Ecken freigeben** there. The inbox then
-scrolls to the next photo with suggested corners, unless this photo still needs you (a number or
-duplicate question). Tap **Ecken anpassen** to drag them instead.
+When an agent has suggested corners, the **Fotos** tab offers **Kartenrahmen nacheinander prüfen**
+above the list; **Groß prüfen** under a photo starts there. Each photo fills the screen, without
+scrolling:
+
+- The four quarters show the four corners, magnified and brightened. The line must lie on the card's
+  edge. If it does not, push the photo in that quarter until it does.
+- **Freigeben** approves the frame and shows the next photo. A number that does not match, or a
+  printing that already shows a photo of yours, is asked first, right there.
+- **Titelbild** shows the post's title image, **Überspringen** leaves the photo for later.
+
+Under each photo the small title image stays, with **Ecken freigeben** for one tap and **Ecken
+anpassen** for the editor on the whole photo:
 
 1. On a photo with a printing, tap **Ecken festlegen** (or **Ecken anpassen**). The frame starts from
    an agent's or the inbox's suggestion, or from the middle.

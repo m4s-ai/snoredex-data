@@ -178,6 +178,8 @@ function jobItem(job) {
   const open = item.querySelector(".corners-open");
   resetCorners(item, job);
   open.addEventListener("click", () => toggleCorners(item, open));
+  item.querySelector(".corners-check-review").onclick = () => openReview(item);
+  item.querySelector(".corners-check-photo").onclick = () => openReview(item);
   item.querySelector(".corners-check-approve").onclick = () => approveAgentCorners(item);
   item.querySelector(".corners-check-adjust").onclick = () => {  // the editor replaces the check, not beside it
     item.querySelector(".corners-check").hidden = true;
@@ -405,12 +407,18 @@ function showDuplicate(item, job) {
   box.querySelector(".duplicate-keep").hidden = locked || chosen === "keep";
 }
 
-async function decideOwnerPhoto(item, decision) {
+async function sendOwnerPhoto(item, decision) {
   const shown = item.querySelector(".duplicate").dataset;  // the server refuses a choice for anything else (#1470)
+  const job = await call(`/jobs/${item.dataset.job}/owner-photo`,
+                         {method: "POST", headers: {"Content-Type": "application/json"},
+                          body: JSON.stringify({decision, itemId: shown.item, specimen: shown.specimen})});
+  showJob(item, job);
+  return job;
+}
+
+async function decideOwnerPhoto(item, decision) {
   try {
-    showJob(item, await call(`/jobs/${item.dataset.job}/owner-photo`,
-                             {method: "POST", headers: {"Content-Type": "application/json"},
-                              body: JSON.stringify({decision, itemId: shown.item, specimen: shown.specimen})}));
+    await sendOwnerPhoto(item, decision);
   } catch (error) {
     item.querySelector(".duplicate-status").textContent = error.message;
   }
@@ -440,13 +448,19 @@ function showNumber(item, job) {
   box.querySelector(".number-confirm").hidden = !pending;
 }
 
+async function sendNumberConfirmation(item) {
+  const shown = item.querySelector(".number").dataset;
+  const job = await call(`/jobs/${item.dataset.job}/number`,
+                         {method: "POST", headers: {"Content-Type": "application/json"},
+                          body: JSON.stringify({itemId: shown.item, checkedAt: shown.checked})});
+  showJob(item, job);
+  return job;
+}
+
 async function confirmNumber(item) {
   if (!confirm("Die gelesene Nummer passt nicht zum Druck. Ist die Zuordnung trotzdem richtig?")) return;
-  const shown = item.querySelector(".number").dataset;
   try {
-    showJob(item, await call(`/jobs/${item.dataset.job}/number`,
-                             {method: "POST", headers: {"Content-Type": "application/json"},
-                              body: JSON.stringify({itemId: shown.item, checkedAt: shown.checked})}));
+    await sendNumberConfirmation(item);
   } catch (error) {
     item.querySelector(".number-status").textContent = error.message;
   }
@@ -469,6 +483,9 @@ function resetCorners(item, job) {
   open.setAttribute("aria-expanded", "false");
 }
 
+// the corner review (corner-review.js) counts the waiting frames anew
+const framesChanged = () => document.dispatchEvent(new Event("frameschanged"));
+
 // an agent's frame waiting for approval (#710): its title image and one tap, the editor only to adjust it
 function showCornerCheck(item, job) {
   const box = item.querySelector(".corners-check");
@@ -479,7 +496,6 @@ function showCornerCheck(item, job) {
   const cover = `/jobs/${job.id}/cover?c=${quad.flat().join(",")}`;
   box.querySelector(".corners-check-status").textContent =
     `Ecken von ${job.cornersBy} vorgeschlagen. Sitzt die Karte gerade und ganz im Titelbild, gib sie frei.`;
-  box.querySelector(".corners-check-photo").href = cover;
   const image = box.querySelector(".corners-check-cover");
   image.alt = "Titelbild aus den vorgeschlagenen Ecken";
   image.src = cover;
@@ -492,9 +508,7 @@ async function approveAgentCorners(item) {
   const button = box.querySelector(".corners-check-approve");
   button.disabled = true;
   try {
-    const job = await call(`/jobs/${item.dataset.job}/corners`, {method: "POST", headers: {"Content-Type": "application/json"},
-                                                                    body: JSON.stringify({corners: box.quad})});
-    approvedCorners(item, job);
+    showAfterApproval(item, await approveQuad(item, box.quad));
   } catch (error) {
     box.querySelector(".corners-check-error").textContent = error.message;
   } finally {
@@ -502,7 +516,14 @@ async function approveAgentCorners(item) {
   }
 }
 
-// after an approval: the opener says so, and unless this photo still needs the owner the next frame shows
+async function approveQuad(item, quad) {
+  const job = await call(`/jobs/${item.dataset.job}/corners`, {method: "POST", headers: {"Content-Type": "application/json"},
+                                                                  body: JSON.stringify({corners: quad})});
+  approvedCorners(item, job);
+  return job;
+}
+
+// after an approval the photo's opener says so
 function approvedCorners(item, job) {
   const open = item.querySelector(".corners-open");
   const approved = `Ecken freigegeben am ${DATE.format(new Date(job.cornersApprovedAt))}`;
@@ -513,6 +534,12 @@ function approvedCorners(item, job) {
   item.querySelector(".corners-check").hidden = true;
   open.hidden = false;
   showJob(item, job);
+  framesChanged();
+}
+
+// unless this photo still needs the owner, the next waiting frame shows
+function showAfterApproval(item, job) {
+  const open = item.querySelector(".corners-open");
   if (!(job.intake && job.intake.blocked) && showNextWaiting(item, ".corners-check")) return;
   open.focus();
   open.scrollIntoView({block: "start", behavior: "smooth"});
@@ -538,7 +565,7 @@ async function toggleCorners(item, open) {
 }
 
 function startQuad(found) {
-  // a copy: dragging must never change the stored suggestion that "Vorschlag wiederherstellen" returns to
+  // a copy: dragging must never change the stored suggestion that "Zurücksetzen" returns to
   if (found.approved) return found.approved.map((point) => [...point]);
   if (found.candidates.length) return found.candidates[0].map((point) => [...point]);
   const [width, height] = found.size;  // nothing found: a card-shaped frame in the middle to drag from
@@ -588,8 +615,10 @@ function cornerStatus(editor, found) {
 
 function showChoices(editor, found) {
   const choices = editor.panel.querySelector(".choices");
-  choices.hidden = found.candidates.length < 2;
-  choices.replaceChildren(...(choices.hidden ? [] : found.candidates).map((quad, index) => {
+  const more = editor.panel.querySelector(".choices-more");
+  more.hidden = found.candidates.length < 2;
+  more.open = !found.agent;  // beside an agent's frame the inbox's own guesses stay folded: eight buttons hid the photo
+  choices.replaceChildren(...(more.hidden ? [] : found.candidates).map((quad, index) => {
     const button = Object.assign(document.createElement("button"), {type: "button", className: "primary", textContent: index === 0 && found.agent ? found.agent.by : `Karte ${index + 1}`});
     button.addEventListener("click", () => { editor.quad = quad.map((p) => [...p]); drawQuad(editor); refreshCover(editor); });
     return button;
@@ -675,8 +704,7 @@ async function approveCorners(item, editor) {
   button.textContent = "Wird gespeichert und gelesen …";
   status.textContent = "";
   try {
-    approvedCorners(item, await call(`/jobs/${editor.job}/corners`, {method: "POST",
-      headers: {"Content-Type": "application/json"}, body: JSON.stringify({corners: editor.quad})}));
+    showAfterApproval(item, await approveQuad(item, editor.quad));
   } catch (error) {
     status.textContent = error.message;
   } finally {
@@ -722,6 +750,7 @@ async function save(item, itemId, picked = false) {
     showJob(item, reply);
     saved.className = "saved ok";
     saved.textContent = "Gespeichert.";
+    framesChanged();
     if (picked) showNextWaiting(item, ".item-agent");
     showOverview();
   } catch (error) {
@@ -762,6 +791,7 @@ async function showJobs(reading = call("/jobs")) {
     const jobs = reply.jobs.filter(JOB_VIEWS[field("job-view").value]);
     field("jobs").replaceChildren(...jobs.map(jobItem));
     field("jobs-status").textContent = jobs.length ? "" : "Keine Fotos.";
+    framesChanged();
   } catch {
     field("jobs-status").textContent = "Die Liste konnte nicht geladen werden.";
   }
