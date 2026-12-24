@@ -888,6 +888,7 @@ def corner_checks(root, repo):
     assert approve(CARD).status_code == 409, "a filed job's corners are the catalogue's"
     number_checks(client, root)
     owner_photo_checks(client, root)
+    comparison_checks(client, root, repo)
 
 
 def owner_photo_checks(client, root):
@@ -899,7 +900,7 @@ def owner_photo_checks(client, root):
     listed = client.post(f"/jobs/{job}", json={"itemId": ITEMS["none"]}).json
     assert listed["ownerPhotoOf"] is None and decide("keep").status_code == 400, "no owner photo, nothing to decide"
     listed = client.post(f"/jobs/{job}", json={"itemId": ITEMS["filed"]}).json
-    assert listed["ownerPhotoOf"] == {"specimen": "SPEC-0902", "preview": None}, listed["ownerPhotoOf"]
+    assert listed["ownerPhotoOf"] == {"specimen": "SPEC-0902", "preview": None, "recordedAt": None}, listed["ownerPhotoOf"]
     rewrite(root / job / "job.json", lambda record: record.update(corners=CARD))  # as approved
     summary = lambda: next(row for row in client.get("/jobs").json["jobs"] if row["id"] == job)
     assert "SPEC-0902" in inbox.intake_blocked(root / job, summary()), "flagged until the owner decides"
@@ -925,6 +926,42 @@ def owner_photo_checks(client, root):
     assert client.post(f"/jobs/{job}/owner-photo", json={"decision": "keep"}).status_code == 409, "a choice names what it saw"
     chosen = decide("keep", item=ITEMS["online"], specimen=online).json
     assert chosen["ownerPhoto"]["specimen"] == online, "the current view decides"
+
+
+def gallery_picture(repo, stage, colour):
+    """The printing's present photo as the gallery keeps it: a small and a large picture in the checkout."""
+    images = []
+    for width in (240, 1200):
+        path = f"images/gallery/{stage}-{width}.webp"
+        (repo / path).parent.mkdir(parents=True, exist_ok=True)
+        Image.new("RGB", (width, round(width * 1.4)), colour).save(repo / path, "WEBP")
+        images.append({"width": width, "path": path})
+    rewrite(repo / "data/images.json", lambda data: data["galleryImages"].append(
+        {"itemId": ITEMS[stage], "mediaKind": "photo", "images": images}))
+
+
+def comparison_checks(client, root, repo):
+    """The two pictures the comparison shows: the printing's present photo from the checkout, only the one
+    that view names, and the new photo's card face from its approved corners."""
+    job = post(client, card_photo(number="8/64")).json["id"]
+    client.post(f"/jobs/{job}", json={"itemId": ITEMS["online"]})
+    old = lambda specimen: client.get(f"/jobs/{job}/owner-photo?specimen={specimen}")
+    assert old("SPEC-0903").status_code == 404, "no gallery picture in the checkout"
+    gallery_picture(repo, "online", (30, 60, 200))
+    with Image.open(BytesIO(old("SPEC-0903").data)) as image:
+        assert image.size == (1200, 1680), "the largest picture, not the thumbnail"
+    assert old("SPEC-0902").status_code == 409, "another photo than the view names is refused"
+    face = lambda: client.get(f"/jobs/{job}/face")
+    assert face().status_code == 404, "no approved corners, no face"
+    client.post(f"/jobs/{job}/corners", json={"corners": CARD})
+    for _ in range(2):  # made, then kept beside the job
+        with Image.open(BytesIO(face().data)) as image:
+            red, green, blue = image.convert("RGB").getpixel((40, 40))
+            assert image.width >= 1000 and min(red, green) > blue + 60, "the card fills the picture, no backdrop"
+    kept = list((root / job).glob("face-*"))
+    client.post(f"/jobs/{job}/corners", json={"corners": [[x + 30, y + 30] for x, y in CARD]})
+    face()
+    assert len(kept) == 1 and len(list((root / job).glob("face-*.webp"))) == 2, "another frame, another face"
 
 
 def agent_checks(client, job):
@@ -1300,6 +1337,7 @@ def browser_checks(root, files, repo, command, photos):
             agent_view(page)
             corner_check_view(page)
             corner_review_view(page, root)
+            comparison_view(page, root, repo)
             item_agent_view(page)
             blocked_view(page)
             posts_page(page, root, uploader)
@@ -1465,23 +1503,101 @@ def corner_review_view(page, root):
     page.locator("#review-look").click()
     wait_until(page.locator("#review-cover"), "image => image.complete && image.naturalWidth === 1080",
                "the title image did not load", tries=100)
-    read = lambda *_: {"result": "mismatch", "read": ["99/64"], "expected": "1", "itemId": ITEMS["none"], "checkedAt": inbox.now()}
+    # the answer to an approval comes late: the next frame shows meanwhile, then the number is asked
+    answer = threading.Event()
+    read = lambda *_: answer.wait(20) and {"result": "mismatch", "read": ["99/64"], "expected": "1", "itemId": ITEMS["none"], "checkedAt": inbox.now()}
     with patch.object(inbox, "number_reading", read):
-        page.locator("#review-approve").click()
-        page.locator("#review-number-ok").wait_for()
+        page.keyboard.press("Enter")
+        page.locator("#review-title", has_text="Letzter Rahmen" if waiting == 2 else f"Noch {waiting - 1} Rahmen").wait_for()
+        assert "corners" not in read_job(root / ids[0]), "the next frame did not wait for the reading"
+        page.locator("#review-error:not(:empty)").wait_for()
+        assert page.locator("#review-approve").is_hidden() and page.locator("#review-skip").is_enabled(), \
+            "a photo that did not load is never approved with the frame of the one before it"
+        page.keyboard.press("Enter")  # nothing to approve: the key does nothing
+        answer.set()
+        page.wait_for_function("() => !review.sending.size")
+    page.keyboard.press("s")
+    page.locator("#review-number-ok").wait_for()
     assert "gelesen 99/64" in page.locator("#review-asked").text_content()
     wait_until(page.locator("#review-strip"), "image => image.complete && image.naturalWidth > 0", "no number strip")
-    page.locator("#review-number-ok").click()
-    page.locator("#review-title", has_text="Letzter Rahmen" if waiting == 2 else f"Noch {waiting - 1} Rahmen").wait_for()
+    page.keyboard.press("j")
+    page.locator("#review-number-ok").wait_for(state="hidden")
     stored = read_job(root / ids[0])
     assert stored["corners"][0] == [296, 400] and stored["numberConfirmedAt"], "the corrected frame, the number confirmed"
-    page.locator("#review-error:not(:empty)").wait_for()
-    page.wait_for_timeout(200)
-    assert page.locator("#review-approve").is_hidden() and page.locator("#review-skip").is_enabled(), \
-        "a photo that did not load is never approved with the frame of the one before it"
-    page.locator("#review-close").click()
+    if waiting == 2:  # both frames had their turn: the review closed on its own
+        page.locator("#review").wait_for(state="hidden")
+    else:
+        page.locator("#review-close").click()
     page.unroute(others)
     assert "corners" not in read_job(root / ids[1]), "closing approves nothing"
+    page.select_option("#job-view", "all")
+
+
+def comparison_view(page, root, repo):
+    """A photo of a printing that shows the owner's own photo already (owner, 2026-12-24): approving its corners
+    asks nothing, it waits as "doppelt", and old and new are decided side by side on one phone screen."""
+    base = page.url.split("#")[0]
+    gallery_picture(repo, "online", (30, 60, 200))
+    ids = [api(page, "uploads", card_photo(number=number)).json()["id"] for number in ("4/64", "04/64")]
+    for job in ids:
+        api(page, f"jobs/{job}", {"itemId": ITEMS["online"]})
+        api(page, f"jobs/{job}/corners/agent",
+            {"corners": [[x / 1700, y / 2300] for x, y in CARD], "by": "Claude", "exact": True})
+    page.goto(base + "#fotos")
+    page.reload()
+    choose_view(page, "duplicate", ids[0])
+    item = page.locator(f'li.job[data-job="{ids[0]}"]')
+    assert item.locator(".state").text_content() == "doppelt"
+    assert item.locator(".duplicate-compare").is_hidden(), "corners first: they make the face to compare"
+    page.keyboard.press("p")
+    for left in ("Noch 2 Rahmen", "Letzter Rahmen"):
+        page.locator("#review-title", has_text=left).wait_for()
+        page.locator("#review-approve").wait_for()
+        page.wait_for_timeout(400)  # a new picture takes no answer in its first moment
+        page.keyboard.press("Enter")
+    page.locator("#review").wait_for(state="hidden")
+    assert all("ownerPhoto" not in read_job(root / job) for job in ids), "no choice was asked for or made"
+    assert page.locator("#compare-start").text_content() == "2 doppelte Fotos vergleichen"
+    assert item.locator(".intake").is_hidden() and item.locator(".duplicate-compare").is_visible()
+    page.keyboard.press("v")
+    pictures = page.locator(".compare-pane img")
+    pictures.nth(1).wait_for()
+    old, new = (picture.bounding_box() for picture in pictures.all())
+    assert abs(old["width"] - new["width"]) < 2 and old["x"] + old["width"] <= new["x"], ("side by side, one size", old, new)
+    for part in ("#compare-old", "#compare-new", "#compare-keep", "#compare-replace", "#compare-later"):
+        box = page.locator(part).bounding_box()
+        assert box["y"] >= 0 and box["y"] + box["height"] <= 812 and box["height"] >= 44, ("no scrolling", part, box)
+    page.locator("#compare-new").click(position={"x": 60, "y": 200})
+    old, new = (picture.bounding_box() for picture in pictures.all())
+    panes = [page.locator(pane).bounding_box() for pane in ("#compare-old", "#compare-new")]
+    assert old["width"] > 2 * panes[0]["width"], "a tap magnifies"
+    assert abs((old["x"] - panes[0]["x"]) - (new["x"] - panes[1]["x"])) < 4, "both at the same spot"
+    page.keyboard.press("ArrowRight")
+    assert pictures.first.bounding_box()["x"] < old["x"], "the arrow keys move the detail"
+    page.keyboard.press("z")
+    page.wait_for_timeout(400)
+    first = page.evaluate("compare.job.id")
+    page.keyboard.press("n")
+    page.locator("#compare-title", has_text="Alt und neu vergleichen").wait_for()
+    assert read_job(root / first)["ownerPhoto"]["decision"] == "replace"
+    other = next(job for job in ids if job != first)
+    pictures.nth(1).wait_for()
+    page.wait_for_timeout(400)
+    page.keyboard.press("a")
+    page.locator("#compare").wait_for(state="hidden")
+    assert read_job(root / other)["ownerPhoto"]["decision"] == "keep"
+    decided = page.locator(f'li.job[data-job="{first}"]')
+    assert decided.locator(".state").text_content() == "beschrieben"
+    assert page.locator("#compare-start").is_hidden()
+    missing = lambda url: "/owner-photo?" in url
+    page.route(missing, lambda route: route.abort())
+    decided.locator(".duplicate-compare", has_text="Entscheidung ändern").click()
+    page.locator("#compare-keep").wait_for()
+    assert page.locator("#compare-replace").is_disabled(), "an old photo that is not shown is never replaced"
+    page.locator("#compare-close").click()
+    page.unroute(missing)
+    page.fill(f'li.job[data-job="{first}"] textarea', "v und p")
+    assert page.locator("dialog[open]").count() == 0, "typing presses no button"
     page.select_option("#job-view", "all")
 
 

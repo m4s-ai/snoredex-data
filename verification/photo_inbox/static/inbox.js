@@ -163,7 +163,6 @@ function jobItem(job) {
   showPreview(item.querySelector("img"), `/jobs/${job.id}/preview?size=400`, `Foto ${job.file}, Auftrag ${job.id.slice(0, 8)}`,
               "Keine Vorschau für dieses Foto.");
   item.querySelector(".when").textContent = `${job.file.endsWith(".dng") ? "DNG" : "JPEG"} · ${DATE.format(new Date(job.receivedAt))}`;
-  setState(item, job);
   const form = item.querySelector("form");
   form.specimen.value = job.specimenHint || "";
   form.item.value = itemLabel(job.itemId);
@@ -187,8 +186,8 @@ function jobItem(job) {
     toggleCorners(item, open);
   };
   item.querySelector(".number-confirm").onclick = () => confirmNumber(item);
-  item.querySelector(".duplicate-replace").onclick = () => decideOwnerPhoto(item, "replace");
-  item.querySelector(".duplicate-keep").onclick = () => decideOwnerPhoto(item, "keep");
+  item.querySelector(".duplicate-pair").onclick = () => openCompare(item);
+  item.querySelector(".duplicate-compare").onclick = () => openCompare(item);
   item.querySelector(".intake-start").onclick = () => startIntake(item);
   showJob(item, job);
   return item;
@@ -334,7 +333,8 @@ function intakeText(intake) {
 
 function showIntake(item, job) {
   const box = item.querySelector(".intake");
-  box.hidden = !job.intake || (Boolean(job.filedAs) && !job.intake.run);
+  // a waiting comparison already says what is missing, right under the photo
+  box.hidden = !job.intake || (Boolean(job.filedAs) && !job.intake.run) || comparable(job);
   if (box.hidden) return;
   const status = (job.intake.run || {}).status;
   const line = box.querySelector(".intake-status");
@@ -347,6 +347,7 @@ function showIntake(item, job) {
 
 // what the server answers about a job after any change: the number line and the intake box follow it
 function showJob(item, job) {
+  setState(item, job);
   showNumber(item, job);
   showDuplicate(item, job);
   showIntake(item, job);
@@ -377,51 +378,54 @@ async function startIntake(item) {
   await showRuns();  // the Läufe tab and its count follow the run just queued (#685)
 }
 
-// --- a printing that already shows the owner's own photo: replace it or file this one as evidence ---
+// --- a printing that already shows the owner's own photo: decided in the comparison (photo-compare.js) ---
 
-function duplicateText(shown, decision) {
-  if (decision === "replace") return `Dieser Druck zeigt schon dein Foto ${shown}. Dieses Foto ersetzt es.`;
-  if (decision === "keep") return `Dieser Druck zeigt schon dein Foto ${shown}. Dieses wird nur als Beleg abgelegt.`;
-  return `Doppelt: dieser Druck zeigt schon dein Foto ${shown}. Ersetzen oder nur als Beleg ablegen?`;
+const ownerDecision = (job) => job.ownerPhoto && job.ownerPhoto.specimen === job.ownerPhotoOf.specimen ? job.ownerPhoto.decision : null;
+const pendingDuplicate = (job) => Boolean(job.ownerPhotoOf) && !ownerDecision(job) && !(job.intake && job.intake.locked);
+// only approved corners make the card face that is compared with the present photo
+const comparable = (job) => pendingDuplicate(job) && Boolean(job.corners);
+
+function duplicateText(job, decision) {
+  const shown = job.ownerPhotoOf.specimen;
+  if (decision === "replace") return `Dieses Foto ersetzt dein bisheriges Foto ${shown}.`;
+  if (decision === "keep") return `Dein Foto ${shown} bleibt. Dieses wird nur als Beleg abgelegt.`;
+  return `Dieser Druck zeigt schon dein Foto ${shown}.` +
+    (job.corners ? "" : " Gib zuerst die Ecken frei, dann lassen sich beide vergleichen.");
 }
 
 function showDuplicate(item, job) {
   const box = item.querySelector(".duplicate");
   const shown = job.ownerPhotoOf;
+  box.job = job;  // what the comparison shows and a choice there is for (#1470)
   box.hidden = !shown;
   if (!shown) return;
-  Object.assign(box.dataset, {item: job.itemId, specimen: shown.specimen});  // what a choice here is for (#1470)
-  const chosen = job.ownerPhoto && job.ownerPhoto.specimen === shown.specimen ? job.ownerPhoto.decision : null;
+  const decision = ownerDecision(job);
   const status = box.querySelector(".duplicate-status");
-  status.textContent = duplicateText(shown.specimen, chosen);
-  status.className = `duplicate-status ${chosen ? "ok" : "error"}`;
-  const photo = box.querySelector(".duplicate-photo");
-  photo.hidden = !shown.preview;
-  if (shown.preview) {
-    photo.href = shown.preview;
-    photo.querySelector("img").src = shown.preview;
-    photo.querySelector("img").alt = `Vorhandenes Foto ${shown.specimen}`;
+  status.textContent = duplicateText(job, decision);
+  status.className = `duplicate-status ${decision ? "ok" : "open"}`;
+  const open = Boolean(job.corners) && !(job.intake && job.intake.locked);
+  const pair = box.querySelector(".duplicate-pair");
+  pair.hidden = !open;
+  if (open) {
+    pair.querySelector(".duplicate-old").src = shown.preview || oldPhoto(job);
+    pair.querySelector(".duplicate-new").src = newPhoto(job);
   }
-  const locked = Boolean(job.intake && job.intake.locked);
-  box.querySelector(".duplicate-replace").hidden = locked || chosen === "replace";
-  box.querySelector(".duplicate-keep").hidden = locked || chosen === "keep";
+  const compare = box.querySelector(".duplicate-compare");
+  compare.hidden = !open;
+  compare.textContent = decision ? "Entscheidung ändern" : "Alt und neu vergleichen";
+  compare.className = `duplicate-compare ${decision ? "quiet" : "primary"}`;
 }
 
-async function sendOwnerPhoto(item, decision) {
-  const shown = item.querySelector(".duplicate").dataset;  // the server refuses a choice for anything else (#1470)
-  const job = await call(`/jobs/${item.dataset.job}/owner-photo`,
+const oldPhoto = (job) => `/jobs/${job.id}/owner-photo?specimen=${job.ownerPhotoOf.specimen}`;
+const newPhoto = (job) => `/jobs/${job.id}/face?c=${job.corners.flat().join(",")}`;  // another frame, another picture
+
+async function sendOwnerPhoto(item, seen, decision) {
+  const job = await call(`/jobs/${seen.id}/owner-photo`,  // the server refuses a choice for anything else (#1470)
                          {method: "POST", headers: {"Content-Type": "application/json"},
-                          body: JSON.stringify({decision, itemId: shown.item, specimen: shown.specimen})});
+                          body: JSON.stringify({decision, itemId: seen.itemId, specimen: seen.ownerPhotoOf.specimen})});
   showJob(item, job);
+  framesChanged();
   return job;
-}
-
-async function decideOwnerPhoto(item, decision) {
-  try {
-    await sendOwnerPhoto(item, decision);
-  } catch (error) {
-    item.querySelector(".duplicate-status").textContent = error.message;
-  }
 }
 
 // --- number check (#658): what Tesseract read against the printing, a guard only ---
@@ -483,7 +487,7 @@ function resetCorners(item, job) {
   open.setAttribute("aria-expanded", "false");
 }
 
-// the corner review (corner-review.js) counts the waiting frames anew
+// the corner review and the comparison count what waits for them anew
 const framesChanged = () => document.dispatchEvent(new Event("frameschanged"));
 
 // an agent's frame waiting for approval (#710): its title image and one tap, the editor only to adjust it
@@ -524,7 +528,8 @@ async function approveQuad(item, quad) {
 }
 
 // after an approval the photo's opener says so
-function approvedCorners(item, job) {
+function approvedCorners(sent, job) {
+  const item = field(sent.id) || sent;  // the list may have been rendered again while the number was read
   const open = item.querySelector(".corners-open");
   const approved = `Ecken freigegeben am ${DATE.format(new Date(job.cornersApprovedAt))}`;
   item.querySelector(".corners-status").textContent = `${approved}.`;
@@ -540,7 +545,9 @@ function approvedCorners(item, job) {
 // unless this photo still needs the owner, the next waiting frame shows
 function showAfterApproval(item, job) {
   const open = item.querySelector(".corners-open");
-  if (!(job.intake && job.intake.blocked) && showNextWaiting(item, ".corners-check")) return;
+  // a duplicate waits in its own state for the comparison and holds up nothing here (owner, 2026-12-24)
+  const stays = pendingDuplicate(job) ? !item.querySelector(".number-confirm").hidden : job.intake && job.intake.blocked;
+  if (!stays && showNextWaiting(item, ".corners-check")) return;
   open.focus();
   open.scrollIntoView({block: "start", behavior: "smooth"});
 }
@@ -715,10 +722,11 @@ async function approveCorners(item, editor) {
 
 function setState(item, job) {
   item.dataset.described = job.described;
-  const label = job.filedAs ? `übernommen als ${job.filedAs}` : job.described ? "beschrieben" : "ohne Angabe";
+  const doubled = pendingDuplicate(job);
+  const label = job.filedAs ? `übernommen als ${job.filedAs}` : doubled ? "doppelt" : job.described ? "beschrieben" : "ohne Angabe";
   const badge = item.querySelector(".state");
   badge.textContent = label;
-  badge.className = "state " + (job.described || job.filedAs ? "ok" : "open");
+  badge.className = "state " + ((job.described && !doubled) || job.filedAs ? "ok" : "open");
 }
 
 // what this view showed, so a save changes only the fields the owner edited here (#1470)
@@ -739,7 +747,6 @@ async function save(item, itemId, picked = false) {
   const body = JSON.stringify({specimen: form.specimen.value, note: form.note.value, itemId, base: form.base});
   try {
     const reply = await call(`/jobs/${item.dataset.job}`, {method: "POST", headers: {"Content-Type": "application/json"}, body});
-    setState(item, reply);
     // a filed job keeps the catalogue's SPEC and printing, so show what was stored
     form.specimen.value = reply.specimenHint || "";
     form.item.value = itemLabel(reply.itemId);
@@ -778,10 +785,11 @@ const JOB_VIEWS = {
   filed: (job) => Boolean(job.filedAs),
   agent: (job) => Boolean(job.cornersBy && !job.corners && !job.filedAs),
   "item-agent": (job) => Boolean(job.itemSuggestion && !job.itemId && !job.filedAs),
+  duplicate: (job) => pendingDuplicate(job),
   blocked: (job) => !job.filedAs && Boolean(job.intake && job.intake.blocked),
 };
 const forOwner = (job) => JOB_VIEWS.open(job) || JOB_VIEWS.agent(job) || JOB_VIEWS["item-agent"](job) ||
-  JOB_VIEWS.blocked(job);
+  JOB_VIEWS.duplicate(job) || JOB_VIEWS.blocked(job);
 
 async function showJobs(reading = call("/jobs")) {
   try {

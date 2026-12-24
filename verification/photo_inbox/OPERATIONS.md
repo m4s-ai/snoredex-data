@@ -94,7 +94,9 @@ scrolls to the next photo with a waiting frame, unless the photo's intake is sti
 prüfen" opens the corner review (`static/corner-review.js`; owner, 2026-12-24): one waiting frame after
 the other on a full screen without scrolling, its four corners magnified from `GET /jobs/<id>/closeup` with
 lifted shadows, because a dark border on the dark backdrop cannot be judged on the small title image.
-A number mismatch or a duplicate is asked there before the next frame. The
+"Freigeben" shows the next frame at once; the approvals are saved one after the other behind it, and
+two photos are loaded ahead. A number that does not match is asked there after the frame in view, a
+frame the server refuses comes back with its reason, and a duplicate asks nothing. The
 editor starts from the frame and says "Von <Agent> vorgeschlagen". The inbox's own suggestions stay a
 choice beside it. Approving stays the owner's.
 
@@ -122,15 +124,26 @@ the language packs of the collection (`tesseract-ocr-jpn`, `-deu`, `-chi-sim`, `
 `-ita`, `-spa`, `-ind`, …); `TESSERACT` names another binary.
 
 **Duplicate photo (2026-12-11).** When the assigned printing already shows one of the owner's own
-photos, the job shows a "Doppelt" warning with that photo (`ownerPhotoOf`). Detection is by printing,
-not by image bytes, so a second shot of the same card is caught. Intake waits until the owner chooses
-"Altes Foto ersetzen" or "Nur als Beleg ablegen". The choice is stored as `ownerPhoto` (`decision`,
+photos (`ownerPhotoOf`), the job's state is "doppelt" and the photos tab lists it under the view of that
+name. Detection is by printing, not by image bytes, so a second shot of the same card is caught. Nothing
+asks for a choice without showing both photos (owner decision, 2026-12-24). Once the corners are approved,
+"Alt und neu vergleichen" opens the comparison (`static/photo-compare.js`), one duplicate after the other:
+the present photo from the checkout (`GET /jobs/<id>/owner-photo`) beside the new card face, cropped and
+toned as the gallery would show it (`GET /jobs/<id>/face`, kept as `face-*.webp` beside the job). A tap
+magnifies both at the same spot. Intake waits until the owner chooses "Neues nehmen" (`replace`) or "Altes
+behalten" (`keep`); "Neues nehmen" stays closed while one of the photos cannot be shown. The choice is stored as `ownerPhoto` (`decision`,
 `specimen`, `decidedAt`) in `job.json`. It holds only against the photo it was made for, and another
-printing drops it. "Übernehmen" freezes the choice with the approval. "Ersetzen" makes the new photo
+printing drops it. "Übernehmen" freezes the choice with the approval. "Neues nehmen" makes the new photo
 the printing's image. While the old photo is not posted yet, the new photo also replaces it in the
 Instagram draft. The short link stays the printing's. A post of the old photo that is planned or under way blocks the
-replacement until it is cancelled in the Posts tab, so the card is not posted twice. "Nur als Beleg" files the new photo as a further
+replacement until it is cancelled in the Posts tab, so the card is not posted twice. "Altes behalten" files the new photo as a further
 piece of evidence, as before (D03). Each printing still has exactly one post.
+
+**Keys (2026-12-24).** On a computer each button of the corner review and the comparison shows its key
+(`data-key`, `static/hotkeys.js`). Photos tab: P opens the review, V the comparison. Review: Enter
+approves, S skips, T shows the title image, R resets, 1 to 4 pick a corner for the arrow keys, J confirms
+a number. Comparison: A keeps the old photo, N takes the new one, S leaves it for later, Z magnifies and
+the arrow keys move the detail. Esc closes. No key acts while a field is being typed in.
 
 ### Trash
 
