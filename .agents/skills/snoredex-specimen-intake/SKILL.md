@@ -59,6 +59,9 @@ about unresolved decisions.
 2. Inspect the original at sufficient resolution. Identify only visible facts: card identity,
    printed language and locality markers, finish or foil pattern, stamps or markings, distribution
    marks and size cues.
+   For a seller photo, compare the small print with the official image of the same card: the
+   copyright year and typeface, word spacing, and the decimal mark in the height line. A mismatch
+   there marks a counterfeit; do not file it, and do not explain a missing foil with another finish.
 3. Run the collision check below, then assign the next free `SPEC-nnnn`. Identical bytes reuse their
    existing record; never give identical bytes a second id.
 4. Scrub location. The photo repository is public, so a photograph never carries location metadata.
