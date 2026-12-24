@@ -566,6 +566,31 @@ def proxy_image_cases():
     return cases
 
 
+def imageless_edition_item():
+    """A printing with a printed edition and no picture of its own, chosen from the data: photographs keep
+    arriving, so a fixed example would stop being one. None once every such printing has its picture."""
+    images = json.loads((ROOT / "data/images.json").read_text(encoding="utf-8"))
+    pictured = {row["itemId"] for row in images["galleryImages"]}
+    exact = {row["assetId"] for row in images["assets"] if row.get("imageScope") == "exact-printing"}
+    return next((item for item in CANONICAL_ITEMS if item["edition"] and item["itemId"] not in pictured
+                 and item["imageAssetId"] not in exact), None)
+
+
+def check_imageless_edition(page):
+    item = imageless_edition_item()
+    if item is None:
+        return
+    page.check(f'.proxy-choice input[value="{item["itemId"]}"]')
+    page.click("#proxy-print")
+    page.wait_for_function("document.body.classList.contains('proxy-printing')")
+    label = page.locator(".proxy-card")
+    check("a printed card without its own image still names its edition",
+          "NO OWN IMAGE" in label.text_content() and item["edition"] in label.locator(".proxy-info").text_content(),
+          item["itemId"])
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    page.click("#proxy-clear")
+
+
 def proxy_card_geometry(card):
     return card.evaluate("""(card) => {
       const rect = card.getBoundingClientRect();
@@ -678,15 +703,7 @@ def check_proxies(browser, origin):
           stamp in by_id[cases["stamped"][0]]["text"] and not by_id[cases["render"][0]]["placeholder"])
     page.evaluate("window.dispatchEvent(new Event('afterprint'))")
     page.click("#proxy-clear")
-    edition_id = "item-bffdd1fe-0a91-5c0f-936f-54388d38c0b8"  # Jungle 11/64, Spanish (Europe), 1st Edition
-    page.check(f'.proxy-choice input[value="{edition_id}"]')
-    page.click("#proxy-print")
-    page.wait_for_function("document.body.classList.contains('proxy-printing')")
-    label = page.locator(".proxy-card")
-    check("a printed card without its own image still names its edition",
-          "NO OWN IMAGE" in label.text_content() and "1st Edition" in label.locator(".proxy-info").text_content())
-    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
-    page.click("#proxy-clear")
+    check_imageless_edition(page)
     promo_id = "item-b6fdf806-2265-5097-b3c1-2614e7bf805a"  # PRE 076, German, stamped render beside its set logo
     page.check(f'.proxy-choice input[value="{promo_id}"]')
     page.click("#proxy-print")
