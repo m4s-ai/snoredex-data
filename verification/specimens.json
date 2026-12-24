@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1977,
+  "count": 1980,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -42266,6 +42266,72 @@
         "finish": "non-holo",
         "edition": "1st Edition",
         "basis": "Flat print without foil in the artwork and text box; 1st Edition mark at the lower left."
+      }
+    },
+    {
+      "specimenId": "SPEC-1978",
+      "setCode": "PLS",
+      "number": "101/135",
+      "variant": "base",
+      "language": "Spanish",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Todocoleccion seller listing 635350964, photograph 1. 809x1103 JPEG downloaded from the image link on 2026-12-24, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
+      "photograph": "SPEC-1978.jpg",
+      "photographSource": "https://cloud10.todocoleccion.online/trading-cards/tc/2026/01/22/18/635350964_tcimg_574D95C8.jpg",
+      "photographSha256": "sha256:7b582211019aca0407f176e73ad33f711244f548a6244e178ce67872e2405ba8",
+      "listingUrl": "https://www.todocoleccion.net/trading-cards/101-135-snorlax-rara-b-w-tormenta-plasma-plasma-storm-pokemon-trading-card-carta~x635350964",
+      "observed": "Complete Spanish Snorlax face as a seller scan, PV130 with Bloqueo and Impacto Equipo 30×, Equipo Plasma, Ilus. 5ban Graphics, 101/135 with a rarity star and the Plasma Storm symbol. Artwork and card body show no foil. The site watermark lies below the card and touches its lower edge.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "F0263-P01"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "basis": "Flat print without foil in the artwork, card body and border."
+      }
+    },
+    {
+      "specimenId": "SPEC-1979",
+      "setCode": "TWM",
+      "number": "136/167",
+      "variant": "base",
+      "language": "Spanish",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Todocoleccion seller listing 492329157, photograph 1. 1200x1600 JPEG downloaded from the image link on 2026-12-24, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
+      "photograph": "SPEC-1979.jpg",
+      "photographSource": "https://cloud10.todocoleccion.online/trading-cards/tc/2024/07/22/17/492329157_tcimg_0ACD9458.jpg",
+      "photographSha256": "sha256:857fcd503621d56907981337d0fda5a3bce12f1ff1f11b08ae4a6e129a319b31",
+      "listingUrl": "https://www.todocoleccion.net/trading-cards/136-167-snorlax-pokemon-mascarada-crepuscular-escarlata-purpura-2024~x492329157",
+      "observed": "Complete Spanish Snorlax face, PS160 with Ante Todo, Comer and Impacto Pesado 160, Ilus. Souichirou Gunjima, regulation H, printed TWM ES 136/167 with an uncommon mark. Artwork and card body show no foil pattern.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "F0567-P01"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "basis": "Flat print without foil in the artwork, card body and border."
+      }
+    },
+    {
+      "specimenId": "SPEC-1980",
+      "setCode": "FST",
+      "number": "206/264",
+      "variant": "base",
+      "language": "Spanish",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Todocoleccion seller listing 428495602, photograph 1. 675x1200 JPEG downloaded from the image link on 2026-12-24, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
+      "photograph": "SPEC-1980.jpg",
+      "photographSource": "https://cloud10.todocoleccion.online/trading-cards/tc/2023/08/25/14/428495602.jpg",
+      "photographSha256": "sha256:0b83e4b84c5851a7acc6ff88c3064ba17b01a1f3dbd57c57738342b9a8a9e5ac",
+      "listingUrl": "https://www.todocoleccion.net/trading-cards/carta-pokemon-basico-snorlax-160-n-143-pokemon-dormer-aura-2-1-m-peso-460-0-kg-impacto-pesado~x428495602",
+      "observed": "Complete Spanish Snorlax face, photographed at an angle, PS160 with Impacto Pesado 80, Ilus. Oswaldo KATO, regulation E, 206/264 with a common mark and the Fusion Strike symbol. Artwork and card body show no foil pattern.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "F0130-P01"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "basis": "Flat print without foil in the artwork, card body and border."
       }
     }
   ]
