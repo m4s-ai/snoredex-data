@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 1980,
+  "count": 1979,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -42306,28 +42306,6 @@
       "recordedAt": "2026-12-24",
       "citedBy": [
         "F0567-P01"
-      ],
-      "physicalObservation": {
-        "finish": "non-holo",
-        "basis": "Flat print without foil in the artwork, card body and border."
-      }
-    },
-    {
-      "specimenId": "SPEC-1980",
-      "setCode": "FST",
-      "number": "206/264",
-      "variant": "base",
-      "language": "Spanish",
-      "heldBy": "third-party seller",
-      "inspectedFrom": "Todocoleccion seller listing 428495602, photograph 1. 675x1200 JPEG downloaded from the image link on 2026-12-24, bytes filed unchanged; no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
-      "photograph": "SPEC-1980.jpg",
-      "photographSource": "https://cloud10.todocoleccion.online/trading-cards/tc/2023/08/25/14/428495602.jpg",
-      "photographSha256": "sha256:0b83e4b84c5851a7acc6ff88c3064ba17b01a1f3dbd57c57738342b9a8a9e5ac",
-      "listingUrl": "https://www.todocoleccion.net/trading-cards/carta-pokemon-basico-snorlax-160-n-143-pokemon-dormer-aura-2-1-m-peso-460-0-kg-impacto-pesado~x428495602",
-      "observed": "Complete Spanish Snorlax face, photographed at an angle, PS160 with Impacto Pesado 80, Ilus. Oswaldo KATO, regulation E, 206/264 with a common mark and the Fusion Strike symbol. Artwork and card body show no foil pattern.",
-      "recordedAt": "2026-12-24",
-      "citedBy": [
-        "F0130-P01"
       ],
       "physicalObservation": {
         "finish": "non-holo",
