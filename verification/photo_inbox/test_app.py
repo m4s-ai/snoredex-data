@@ -1299,6 +1299,7 @@ def browser_checks(root, files, repo, command, photos):
             corner_page(page, root)
             agent_view(page)
             corner_check_view(page)
+            corner_review_view(page, root)
             item_agent_view(page)
             blocked_view(page)
             posts_page(page, root, uploader)
@@ -1421,6 +1422,61 @@ def corner_check_view(page):
     check.locator(".corners-check-approve").click()
     item.locator(".corners-open", has_text="Ecken freigegeben am").wait_for()
     assert check.is_hidden() and listed()["corners"] == frame, "one tap approves the frame the title image showed"
+
+
+def corner_review_view(page, root):
+    """The corner review (owner, 2026-12-24): four magnified corners and the approval on one phone screen, then
+    the next waiting frame; a number that does not match is asked right there."""
+    base = page.url.split("#")[0]
+    ids = [api(page, "uploads", card_photo(number=f"{number}/64")).json()["id"] for number in (21, 22)]
+    for job in ids:
+        api(page, f"jobs/{job}", {"itemId": ITEMS["none"]})
+        api(page, f"jobs/{job}/corners/agent",
+            {"corners": [[(x + 0.5) / 1700, (y + 0.5) / 2300] for x, y in CARD], "by": "Claude", "exact": True})
+    page.goto(base + "#fotos")
+    page.reload()
+    choose_view(page, "agent", ids[0])
+    assert page.request.get(f"{base}jobs/{ids[0]}/closeup?box=0,0,1701,20").status == 400, "outside the photo"
+    waiting = page.locator("#jobs li.job").count()
+    assert str(waiting) in page.locator("#review-start").text_content()
+    page.locator(f'li.job[data-job="{ids[0]}"] .corners-check-review').click()
+    corners = page.locator("#review-corners canvas")
+    corners.first.wait_for()
+    assert page.locator("#review-title").text_content() == f"Noch {waiting} Rahmen"
+    for part in (*corners.all(), page.locator("#review-approve"), page.locator("#review-skip")):
+        box = part.bounding_box()
+        assert box["y"] >= 0 and box["y"] + box["height"] <= 812 and box["height"] >= 44, ("no scrolling", box)
+    # the card's corner 30 % into its quarter: backdrop on one side of it, the card on the other
+    tone = lambda canvas, share: canvas.evaluate("""(canvas, share) => [...canvas.getContext("2d")
+        .getImageData(canvas.width * share, canvas.height * share, 1, 1).data].slice(0, 3)""", share)
+    assert max(tone(corners.first, .25)) < 120 and min(tone(corners.first, .35)[:2]) > 180, "the frame's corner is the card's"
+    box = corners.first.bounding_box()
+    page.mouse.move(box["x"] + 60, box["y"] + 60)
+    page.mouse.down()
+    page.mouse.move(box["x"] + 50, box["y"] + 60, steps=3)
+    page.mouse.up()
+    assert int(corners.first.get_attribute("aria-label").split(": ")[1].split(",")[0]) > CARD[0][0], \
+        "the photo pushed left moves the corner right on it"
+    page.locator("#review-reset").click()
+    assert corners.first.get_attribute("aria-label").endswith("300, 400"), "back to the agent's frame"
+    corners.first.press("ArrowLeft")
+    page.locator("#review-look").click()
+    wait_until(page.locator("#review-cover"), "image => image.complete && image.naturalWidth === 1080",
+               "the title image did not load", tries=100)
+    read = lambda *_: {"result": "mismatch", "read": ["99/64"], "expected": "1", "itemId": ITEMS["none"], "checkedAt": inbox.now()}
+    with patch.object(inbox, "number_reading", read):
+        page.locator("#review-approve").click()
+        page.locator("#review-number-ok").wait_for()
+    assert "gelesen 99/64" in page.locator("#review-asked").text_content()
+    wait_until(page.locator("#review-strip"), "image => image.complete && image.naturalWidth > 0", "no number strip")
+    page.locator("#review-number-ok").click()
+    page.locator("#review-title", has_text="Letzter Rahmen" if waiting == 2 else f"Noch {waiting - 1} Rahmen").wait_for()
+    stored = read_job(root / ids[0])
+    assert stored["corners"][0] == [296, 400] and stored["numberConfirmedAt"], "the corrected frame, the number confirmed"
+    corners.first.wait_for()
+    page.locator("#review-close").click()
+    assert "corners" not in read_job(root / ids[1]), "closing approves nothing"
+    page.select_option("#job-view", "all")
 
 
 def item_agent_view(page):
