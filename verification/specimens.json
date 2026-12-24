@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 2005,
+  "count": 2009,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -42870,6 +42870,94 @@
       "citedBy": [
         "CLAIM:source-first:LATAM:30C LA:147/128:base"
       ]
+    },
+    {
+      "specimenId": "SPEC-2007",
+      "setCode": "FST",
+      "number": "206/264",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11307911902, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261224/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
+      "photograph": "SPEC-2007.png",
+      "photographSource": "https://images1.vinted.net/t/06_0101e_KETF3C16skNKRGiMGjuGwAYa/f800/4880f311.webp?s=00f583ee68f3bd92e5c0c01cb648fd8937d8f3c2",
+      "photographSha256": "sha256:7f4618d1025b9648d4f19c24fbddd7fd261336aea7b820f1b07dbf947935cb84",
+      "listingUrl": "https://www.vinted.es/items/11307911902",
+      "observed": "Complete Italian Snorlax face held in a hand, PS160 with Impatto Pesante 80, Ill. Oswaldo KATO, regulation E, 206/264 with a common mark and the Fusion Strike symbol, copyright line ©2021. No foil is visible. The small print matches the official Italian image.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "F0129-P01"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "basis": "Flat print without foil in the artwork, card body and border."
+      }
+    },
+    {
+      "specimenId": "SPEC-2008",
+      "setCode": "RCL",
+      "number": "141/192",
+      "variant": "base",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11189481692, photograph 3. Original 600x800 WebP retained under verification/evidence/listing-photos-20261224/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
+      "photograph": "SPEC-2008.png",
+      "photographSource": "https://images1.vinted.net/t/03_01bf3_1uPe95nZA9Sufsxq7wbdHFd7/f800/2267e807.webp?s=42459a87ee05ed880b6acd537d92a4cf1fb6699f",
+      "photographSha256": "sha256:1996f4183ad1c73538c998fca3a052815c9d5928de16f137a83abf11aa019159",
+      "listingUrl": "https://www.vinted.es/items/11189481692",
+      "observed": "Page of a lot with four complete cards in pockets. Lower right: complete Italian Snorlax face, PS150 with Tassa and Collassare 120, Ill. Eri Yamaki, regulation D, 141/192 with a star and the Rebel Clash symbol, copyright line ©2020. No foil is visible. The small print matches the official Italian image.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "F0305-P01"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "basis": "Flat print without foil in the artwork, card body and border."
+      }
+    },
+    {
+      "specimenId": "SPEC-2009",
+      "setCode": "CRZ",
+      "number": "109/159",
+      "variant": "reverse-holo",
+      "language": "Italian",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 9297651813, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261224/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
+      "photograph": "SPEC-2009.png",
+      "photographSource": "https://images1.vinted.net/t/05_00d51_o5rsMNhyexjEsiP6QYzKQiQu/f800/91cf86f5.webp?s=3588a9ef35704f2fc7121434e3b146eea8565940",
+      "photographSha256": "sha256:f093b6e2dda625ee7ed2b7cb1119175f6256f69411f74edbf787d636d58e43f3",
+      "listingUrl": "https://www.vinted.es/items/9297651813",
+      "observed": "Lot of four complete Snorlax cards. Lower right: complete Italian Snorlax face, PS160 with Impatto Pesante 80, Ill. Asako Ito, regulation E, 109/159 with a star and the Crown Zenith symbol, copyright line ©2023. The card body shows the reverse pattern of stars and hexagon columns. The small print matches the official Italian image.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "F0048-P02"
+      ],
+      "physicalObservation": {
+        "finish": "reverse-holo",
+        "basis": "Reverse pattern of stars and hexagon columns in the card body, artwork flat."
+      }
+    },
+    {
+      "specimenId": "SPEC-2010",
+      "setCode": "PLF",
+      "number": "101/116",
+      "variant": "reverse-holo",
+      "language": "Spanish",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 9155003336, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261224/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-24.",
+      "photograph": "SPEC-2010.png",
+      "photographSource": "https://images1.vinted.net/t/06_02120_1yVi1dvq5SkUuqPgBX8WYxQW/f800/b4d8024b.webp?s=9783f51143e9df98dc080ec5eca7063724f558cc",
+      "photographSha256": "sha256:984a9f0de7584b7be939eee4456d2bdfd4963c8d95791aad302be1440dca8cd6",
+      "listingUrl": "https://www.vinted.es/items/9155003336",
+      "observed": "Complete Spanish Ghechis face in a sleeve, Entrenador Partidario, Equipo Plasma, Ilus. Yusuke Ohmura, 101/116 with a star and the Plasma Freeze symbol, copyright line ©2013 Pokémon. Coloured light reflections run through the header and the rules text and stop at the artwork. The text matches the official Spanish image.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "CLAIM:source-first:WEST:PLF ES:101/116:reverse"
+      ],
+      "physicalObservation": {
+        "finish": "reverse-holo",
+        "basis": "Rainbow light reflections across the header and the card body, artwork without foil."
+      }
     }
   ]
 }
