@@ -11,7 +11,7 @@ The owner decided on 28.11.2026 (#710, #662) that an agent working from its app 
 corners in the photo inbox: Claude, or ChatGPT/Codex. There is no API key in the Homelab and no
 trained model. OpenCV's own suggestion fails on the stand photos; the inbox snaps each side of the
 agent's frame to the card's edge, searching only within 7 % of the card width of each side
-([inbox README](../../../verification/photo_inbox/README.md), *Agent corners*), so the reading must
+([inbox operations](../../../verification/photo_inbox/OPERATIONS.md), *Agent corners*), so the reading must
 already be close. Approval stays the owner's: a suggestion never files, posts or approves anything.
 
 ## Before you start
@@ -46,9 +46,19 @@ already be close. Approval stays the owner's: a suggestion never files, posts or
    A 400 names the rule the frame broke (four corners in the photo, clockwise, a portrait card at
    least 600 px wide). Read the corners again rather than forcing them. Submitting again replaces
    your earlier frame.
-4. Skip a photo you cannot frame with confidence: several cards, a card cut off at the edge, or a
+4. Draw the corners `submit` prints (pixels of the upright photo) on the photo and check them. On a
+   dark or holo border the snap often takes the border's inner edge, which cuts the card. Then read the
+   outer corners again, check your own frame on the photo, and send it with `--exact`, which keeps it
+   as sent:
+
+   ```console
+   python verification/photo_inbox/agent_corners.py submit <job> --by Claude --exact X1 Y1 X2 Y2 X3 Y3 X4 Y4
+   ```
+
+   If `submit` says the inbox needs its update, stop there and tell the owner.
+5. Skip a photo you cannot frame with confidence: several cards, a card cut off at the edge, or a
    card hidden by glare. List those for the owner, with the reason, instead of guessing.
-5. Report to the owner how many photos were framed and which were skipped and why. In the inbox the
+6. Report to the owner how many photos were framed and which were skipped and why. In the inbox the
    owner checks each frame on its title image and approves it in one tap, or opens the editor to drag it.
 
 ## Boundaries

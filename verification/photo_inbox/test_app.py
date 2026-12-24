@@ -60,16 +60,19 @@ def off_card(quad):
     return max(abs(a - b) for p, q in zip(quad, CARD) for a, b in zip(p, q))
 
 
-def card_photo(number=None, woven=False):
+def card_photo(number=None, woven=False, border=False):
     """A phone photo stored sideways (orientation 6): one light card on a dark wall, as on its stand,
     with its collector number printed at the bottom right when given; `woven` gives the wall the hard
-    pixel-scale texture of the owner's fabric backdrop."""
+    pixel-scale texture of the owner's fabric backdrop; `border` gives the card a dark border."""
     upright = Image.new("RGB", (1700, 2300), (20, 20, 24))
     draw = ImageDraw.Draw(upright)
     for x in range(0, 1700, 8) if woven else ():
         draw.line([(x, 0), (x, 2300)], fill=(150, 150, 150), width=2)
         draw.line([(0, x), (1700, x)], fill=(150, 150, 150), width=2)
-    draw.polygon([tuple(p) for p in CARD], fill=(225, 205, 60))
+    draw.polygon([tuple(p) for p in CARD], fill=(48, 48, 56) if border else (225, 205, 60))
+    if border:
+        inner = [(x + (45 if x < 850 else -45), y + (45 if y < 1150 else -45)) for x, y in CARD]
+        draw.polygon(inner, fill=(225, 205, 60))
     if number:
         draw.text((1080, 1800), number, fill=(10, 10, 10), font=ImageFont.load_default(size=56))
     exif = Image.Exif()
@@ -945,6 +948,23 @@ def agent_checks(client, job):
     found = client.post(f"/jobs/{woven}/corners/agent", json={"corners": low, "by": "Claude"}).json
     assert off_card(found["candidates"][0]) <= 0.01 * 1080, \
         ("a bottom read 5.5 % high snaps past the fabric's texture", found["candidates"][0])
+    bordered = post(client, card_photo(border=True)).json["id"]
+    outline = [[(x + 0.5) / 1700, (y + 0.5) / 2300] for x, y in CARD]
+    send = lambda **more: client.post(f"/jobs/{bordered}/corners/agent", json={"corners": outline, "by": "Claude", **more})
+    found = send().json
+    assert off_card(found["candidates"][0]) > 0.02 * 1080 and found["agent"]["exact"] is False, \
+        ("a dark border on a dark backdrop: the snap takes its inner edge", found["candidates"][0])
+    found = send(exact=True).json
+    assert found["candidates"][0] == CARD and found["agent"]["exact"] is True, "a checked frame stays as sent"
+    assert client.get(f"/jobs/{bordered}/corners").json["approved"] is None, "still a suggestion"
+    assert send(exact=True, corners=outline[::-1]).status_code == 400, "the approval's frame rules hold for it too"
+    with patch.object(agent_corners, "call", lambda *_: json.dumps({"agent": {"corners": CARD}})):
+        try:
+            agent_corners.submit("http://inbox", bordered, "Claude", [0] * 8, exact=True)
+        except SystemExit as error:
+            assert "update" in str(error)
+        else:
+            raise AssertionError("an inbox that ignores --exact is named, not taken for a success")
     frame = [[int(x * 1700), int(y * 2300)] for x, y in rough]
     with patch.object(card_corners, "refine", lambda image, quad: [[-5, 0], [1800, 0], [1800, 2000], [-5, 2000]]):
         assert suggest(rough).json["candidates"][0] == frame, "only a frame the owner can approve unchanged"

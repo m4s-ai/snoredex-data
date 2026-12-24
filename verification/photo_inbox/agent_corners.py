@@ -1,12 +1,13 @@
 """Card corners suggested by an agent from its app, without an API key in the Homelab (#710).
 
     python verification/photo_inbox/agent_corners.py pending --out DIR
-    python verification/photo_inbox/agent_corners.py submit JOB --by Claude X1 Y1 X2 Y2 X3 Y3 X4 Y4
+    python verification/photo_inbox/agent_corners.py submit JOB --by Claude [--exact] X1 Y1 X2 Y2 X3 Y3 X4 Y4
 
 `pending` saves every photo still waiting for its corners and without an agent's frame as DIR/JOB.png,
 with a grid in per cent of width and height. The agent reads the card's four corners off that grid,
 clockwise from top left, and `submit`s them as per cent values; the inbox snaps them to the card's
-edges and offers them first. Approving stays the owner's. The inbox address comes from `--inbox` or
+edges and offers them first. With `--exact` it keeps them as sent, for a frame the agent has checked on
+the photo where the snap went wrong. Approving stays the owner's. The inbox address comes from `--inbox` or
 SNOREDEX_INBOX (http://host:8765), never from a file in the repository.
 """
 
@@ -75,9 +76,11 @@ def pending(base, out):
     print(f"{count} photos to frame in {out}", file=sys.stderr)
 
 
-def submit(base, job, by, values):
+def submit(base, job, by, values, exact=False):
     corners = [[values[i] / 100, values[i + 1] / 100] for i in range(0, 8, 2)]
-    found = json.loads(call(base, f"/jobs/{job}/corners/agent", {"corners": corners, "by": by}))
+    found = json.loads(call(base, f"/jobs/{job}/corners/agent", {"corners": corners, "by": by, "exact": exact}))
+    if exact and not found["agent"].get("exact"):
+        raise SystemExit(f"{job}: the inbox snapped the frame; it needs its update before --exact works")
     print(job, found["agent"]["corners"])
 
 
@@ -89,6 +92,7 @@ def main():
     sending = commands.add_parser("submit")
     sending.add_argument("job")
     sending.add_argument("--by", required=True, help="the agent, as the owner sees it: Claude, Codex")
+    sending.add_argument("--exact", action="store_true", help="keep the frame as sent, checked on the photo")
     sending.add_argument("values", type=float, nargs=8, help="x y per corner in per cent, clockwise from top left")
     args = parser.parse_args()
     if not args.inbox:
@@ -96,7 +100,7 @@ def main():
     if args.command == "pending":
         pending(args.inbox, args.out)
     else:
-        submit(args.inbox, args.job, args.by, args.values)
+        submit(args.inbox, args.job, args.by, args.values, args.exact)
 
 
 if __name__ == "__main__":

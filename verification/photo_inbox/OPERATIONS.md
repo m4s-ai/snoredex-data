@@ -85,7 +85,9 @@ woven backdrop's texture does not win. A side keeps the agent's line when fewer 
 cross-sections agree on an edge, or when the edge turns more than about six degrees against it.
 Measured on the 28 owner approvals, frames off by up to 6 % land within 2 % of the card width in 22
 of 28. On the first live batch, Claude's readings from four-photo sheets were up to 6 % off at the
-bottom edge. The frame is stored as `corners-agent.json` with the agent's name; `GET /jobs` lists it as
+bottom edge. On a dark or holo border before a dark backdrop the snap takes the border's inner edge:
+36 of 85 frames on 24.12.2026 came out too tight. So the agent checks the returned frame on the photo and sends
+one that went wrong again with `--exact`, which keeps it as sent. The frame is stored as `corners-agent.json` with the agent's name; `GET /jobs` lists it as
 `cornersAgent`. Under the photo the inbox shows the title image it makes, with "Ecken freigeben" for a
 one-tap approval and "Ecken anpassen" for the editor (owner decision, 2026-12-21). After approval it
 scrolls to the next photo with a waiting frame, unless the photo's intake is still blocked. The
@@ -266,7 +268,7 @@ A JPEG is decoded completely. A DNG is checked at header level only (a TIFF whos
 | `POST /jobs/<id>` | JSON `{"specimen", "note", "itemId", "base"}`: saves the description; another printing drops approved corners. With `base` (`specimenHint`, `note`, `itemId` as the page showed them) only the changed fields are saved, and a field changed elsewhere meanwhile answers 409 (#1470) |
 | `GET /jobs/<id>/corners` | the photo's upright size, the suggested card quads and the approved corners |
 | `POST /jobs/<id>/corners` | JSON `{"corners"}`: approves them and reads the number; 400 without printing or for invalid corners, 409 when filed |
-| `POST /jobs/<id>/corners/agent` | JSON `{"corners", "by"}`: an agent's frame as fractions of width and height, snapped to the card's edges and offered first; never an approval; 400 for an invalid frame or no name |
+| `POST /jobs/<id>/corners/agent` | JSON `{"corners", "by"}`: an agent's frame as fractions of width and height, snapped to the card's edges and offered first; with `"exact": true` kept as sent; never an approval; 400 for an invalid frame or no name |
 | `POST /jobs/<id>/item/agent` | JSON `{"candidates", "by", "reading"}`: one to five active itemIds, the best first, and what the agent read; shown beside the printing field, never an assignment; 400 for an invalid suggestion, 409 when the photo has a printing, 503 without catalogue |
 | `POST /jobs/<id>/number` | the owner confirms the printing although the number read differs; 400 without a mismatch |
 | `GET /jobs/<id>/cover?c=x1,y1,…` | the post's title image from these corners; a printing's render that cannot be read tones it with the gallery's median render instead and is logged as "cover tone of <itemId>" |
