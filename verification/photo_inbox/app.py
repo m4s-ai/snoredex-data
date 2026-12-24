@@ -455,6 +455,17 @@ def approved_corners(value, size):
     return quad
 
 
+def snapped_corners(folder, rough, size):
+    """An agent's rough frame snapped to the card's edges. The editor starts from it, so it must be one the
+    owner can approve unchanged; otherwise the rough frame stays."""
+    with Image.open(BytesIO(source_photo(folder))) as image:
+        quad = card_corners.refine(ImageOps.exif_transpose(image).convert("RGB"), rough)
+    try:
+        return approved_corners(quad, size)
+    except ValueError:
+        return approved_corners(rough, size)
+
+
 def repository_modules():
     root = Path(__file__).resolve().parents[2]
     for path in (root / "scripts", root / "verification"):
@@ -848,7 +859,8 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
     @app.post("/jobs/<job_id>/corners/agent")
     def agent_corners(job_id):
         """An agent's card frame as fractions of the upright photo, snapped to the card's edges and offered
-        first; never an approval, which stays the owner's (#710)."""
+        first; never an approval, which stays the owner's (#710). With `exact` the agent has checked the
+        frame on the photo and it stays as sent: on a dark or holo border the snap takes the inner edge."""
         folder = job_folder(root, job_id)
         form = request.get_json(silent=True) or {}
         size = suggested_corners(folder)["size"]
@@ -859,17 +871,14 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
         by = field(form, "by")[:40]
         if not by:
             return jsonify(error="Gib an, welcher Agent die Ecken vorschlägt."), 400
+        exact = form.get("exact") is True
         try:
-            approved_corners(rough, size)  # the same frame rules as an approval
+            quad = approved_corners(rough, size)  # the same frame rules as an approval
         except ValueError as error:
             return jsonify(error=str(error)), 400
-        with Image.open(BytesIO(source_photo(folder))) as image:
-            quad = card_corners.refine(ImageOps.exif_transpose(image).convert("RGB"), rough)
-        try:  # the editor starts from this frame, so it must be one the owner can approve unchanged
-            quad = approved_corners(quad, size)
-        except ValueError:
-            quad = approved_corners(rough, size)
-        write_json(folder / "corners-agent.json", {"corners": quad, "by": by, "at": now()})
+        if not exact:
+            quad = snapped_corners(folder, rough, size)
+        write_json(folder / "corners-agent.json", {"corners": quad, "by": by, "exact": exact, "at": now()})
         return jsonify(suggested_corners(folder))
 
     @app.post("/jobs/<job_id>/item/agent")
