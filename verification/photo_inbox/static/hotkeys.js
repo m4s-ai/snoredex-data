@@ -6,13 +6,25 @@
 const EDITABLE = 'input, textarea, select, [contenteditable]';
 
 function keyScope() {
-  const dialog = document.querySelector("dialog[open]");
+  const dialog = [...document.querySelectorAll("dialog[open]")].pop();  // the overview lies over the others
   return dialog || (field("panel-fotos").hidden ? null : field("panel-fotos"));
+}
+
+// opens over any tab or dialog and closes again; what lies below stays as it was
+function toggleHotkeys() {
+  const overview = field("hotkeys");
+  if (overview.open) return overview.close();
+  overview.showModal();
+  overview.focus();
 }
 
 function onHotkey(event) {
   if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.target.closest(EDITABLE)) return;
+  if (event.key === "?") {
+    event.preventDefault();
+    return toggleHotkeys();
+  }
   if (event.key === "Enter" && event.target.closest("button, a, summary")) return;  // the focused control's own key
   const scope = keyScope();
   const key = event.key.toLowerCase();
@@ -25,6 +37,8 @@ function onHotkey(event) {
 }
 
 document.addEventListener("keydown", onHotkey);
+field("hotkeys-open").onclick = toggleHotkeys;
+field("hotkeys-close").onclick = toggleHotkeys;
 // after a click or a tap the dialog has the focus again: Enter approves, it does not press the last button twice
 document.querySelectorAll("dialog.full").forEach((dialog) => dialog.addEventListener("click", (event) => {
   if (event.detail && event.target.closest("[data-key]") && dialog.open) dialog.focus();

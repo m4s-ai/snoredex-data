@@ -143,7 +143,8 @@ piece of evidence, as before (D03). Each printing still has exactly one post.
 (`data-key`, `static/hotkeys.js`). Photos tab: P opens the review, V the comparison. Review: Enter
 approves, S skips, T shows the title image, R resets, 1 to 4 pick a corner for the arrow keys, J confirms
 a number. Comparison: A keeps the old photo, N takes the new one, S leaves it for later, Z magnifies and
-the arrow keys move the detail. Esc closes. No key acts while a field is being typed in.
+the arrow keys move the detail. Esc closes. The key ? or
+"Tastenübersicht" in the photos tab lists them all. No key acts while a field is being typed in.
 
 ### Trash
 

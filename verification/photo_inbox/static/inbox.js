@@ -1286,7 +1286,7 @@ function movePost(delta) {
 function onPostKey(event) {
   if (field("panel-posts").hidden || event.defaultPrevented) return;
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  if (event.target.closest('input, textarea, select, [contenteditable], [role="tablist"], .post-calendar')) return;
+  if (event.target.closest('input, textarea, select, [contenteditable], [role="tablist"], .post-calendar, dialog')) return;
   const delta = {ArrowLeft: -1, ArrowRight: 1}[event.key];
   if (!delta) return;
   event.preventDefault();

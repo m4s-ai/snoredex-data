@@ -1559,6 +1559,14 @@ def comparison_view(page, root, repo):
     assert all("ownerPhoto" not in read_job(root / job) for job in ids), "no choice was asked for or made"
     assert page.locator("#compare-start").text_content() == "2 doppelte Fotos vergleichen"
     assert item.locator(".intake").is_hidden() and item.locator(".duplicate-compare").is_visible()
+    page.keyboard.press("?")
+    listed = set(page.locator("#hotkeys kbd").all_text_contents())
+    used = set(page.locator("[data-key]").evaluate_all("(parts) => parts.map((part) => part.dataset.key)"))
+    assert page.locator("#hotkeys").is_visible() and used <= listed, ("the overview names every key", used - listed)
+    page.keyboard.press("v")
+    assert page.locator("#compare").is_hidden(), "below the overview no key acts"
+    page.keyboard.press("?")
+    assert page.locator("#hotkeys").is_hidden()
     page.keyboard.press("v")
     pictures = page.locator(".compare-pane img")
     pictures.nth(1).wait_for()
@@ -1574,6 +1582,10 @@ def comparison_view(page, root, repo):
     assert abs((old["x"] - panes[0]["x"]) - (new["x"] - panes[1]["x"])) < 4, "both at the same spot"
     page.keyboard.press("ArrowRight")
     assert pictures.first.bounding_box()["x"] < old["x"], "the arrow keys move the detail"
+    page.keyboard.press("?")
+    page.keyboard.press("n")
+    page.keyboard.press("Escape")
+    assert page.locator("#compare").is_visible() and page.locator("#hotkeys").is_hidden(), "Esc closes the overview only"
     page.keyboard.press("z")
     page.wait_for_timeout(400)
     first = page.evaluate("compare.job.id")

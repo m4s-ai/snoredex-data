@@ -71,6 +71,7 @@
         <option value="filed">Übernommen als SPEC</option>
       </select></label>
   </div>
+  <button type="button" id="hotkeys-open" class="quiet keys" aria-haspopup="dialog">Tastenübersicht <kbd>?</kbd></button>
   <button type="button" id="review-start" class="primary" data-key="P" hidden></button>
   <button type="button" id="compare-start" class="primary" data-key="V" hidden></button>
   <p id="jobs-status" class="hint" role="status"></p>
@@ -202,7 +203,7 @@
     </div>
   </div>
   <p id="review-hint" class="hint"></p>
-  <p id="review-keys" class="hint keys">Tasten 1 bis 4 wählen eine Ecke, die Pfeiltasten schieben sie, mit Umschalt weiter.</p>
+  <p id="review-keys" class="hint keys">Tasten 1 bis 4 wählen eine Ecke, die Pfeiltasten schieben sie, mit Umschalt weiter. ? zeigt alle Tasten.</p>
   <p id="review-error" class="error" role="status"></p>
   <div id="review-actions">
     <button type="button" id="review-approve" class="primary" data-key="Enter">Freigeben</button>
@@ -234,6 +235,45 @@
     <button type="button" id="compare-later" class="quiet" data-key="S">Später</button>
     <button type="button" id="compare-zoom" class="quiet" data-key="Z">Vergrößern</button>
   </div>
+</dialog>
+
+<!-- every key in one place (owner, 2026-12-25); test_app.py compares it with the buttons' data-key -->
+<dialog id="hotkeys" aria-labelledby="hotkeys-title" tabindex="-1">
+  <div class="review-head"><h2 id="hotkeys-title">Tastenübersicht</h2>
+    <button type="button" id="hotkeys-close" class="quiet">Schließen</button></div>
+  <div class="hotkeys-groups">
+    <section><h3>Tab Fotos</h3><dl>
+      <div><dt><kbd>P</kbd></dt><dd>Kartenrahmen prüfen</dd></div>
+      <div><dt><kbd>V</kbd></dt><dd>Doppelte Fotos vergleichen</dd></div>
+    </dl></section>
+    <section><h3>Kartenrahmen prüfen</h3><dl>
+      <div><dt><kbd>Enter</kbd></dt><dd>Freigeben</dd></div>
+      <div><dt><kbd>S</kbd></dt><dd>Überspringen</dd></div>
+      <div><dt><kbd>T</kbd></dt><dd>Titelbild oder Ecken zeigen</dd></div>
+      <div><dt><kbd>R</kbd></dt><dd>Zurücksetzen</dd></div>
+      <div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dt><dd>Ecke wählen</dd></div>
+      <div><dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></dt><dd>Gewählte Ecke schieben, mit Umschalt weiter</dd></div>
+    </dl></section>
+    <section><h3>Nummer prüfen</h3><dl>
+      <div><dt><kbd>J</kbd></dt><dd>Zuordnung stimmt</dd></div>
+      <div><dt><kbd>S</kbd></dt><dd>Später klären</dd></div>
+    </dl></section>
+    <section><h3>Alt und neu vergleichen</h3><dl>
+      <div><dt><kbd>A</kbd></dt><dd>Altes behalten</dd></div>
+      <div><dt><kbd>N</kbd></dt><dd>Neues nehmen</dd></div>
+      <div><dt><kbd>S</kbd></dt><dd>Später</dd></div>
+      <div><dt><kbd>Z</kbd></dt><dd>Vergrößern oder ganze Karte</dd></div>
+      <div><dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></dt><dd>Vergrößerten Ausschnitt verschieben</dd></div>
+    </dl></section>
+    <section><h3>Tab Posts</h3><dl>
+      <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Vorheriger oder nächster Post</dd></div>
+    </dl></section>
+    <section><h3>Überall</h3><dl>
+      <div><dt><kbd>?</kbd></dt><dd>Diese Übersicht</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Fenster schließen</dd></div>
+    </dl></section>
+  </div>
+  <p class="hint">In Eingabefeldern lösen die Tasten nichts aus.</p>
 </dialog>
 
 <template id="job-template">
