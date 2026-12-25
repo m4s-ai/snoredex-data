@@ -11,9 +11,10 @@ const REVIEW_ANCHOR = 0.3;
 const REVIEW_AHEAD = 2;  // photos loaded while the owner looks at the one before them
 const SETTLE = 350;  // ms a new picture must have been in view: a double tap never answers for one unseen
 // items: the frames to come, the shown one first; asks: numbers to settle; ask: the one shown;
+// doubled: a duplicate was among the frames approved in this round;
 // sending: jobs whose approval is under way; refused: item -> the frame the server refused and why
 const review = {items: [], item: null, found: null, quad: null, view: null, shownAt: 0, loads: new Map(),
-                asks: [], ask: null, sending: new Set(), refused: new Map(), queue: Promise.resolve()};
+                asks: [], ask: null, doubled: false, sending: new Set(), refused: new Map(), queue: Promise.resolve()};
 
 const reviewWaiting = () => [...field("jobs").children].filter((item) =>
   !item.querySelector(".corners-check").hidden && !review.sending.has(item.dataset.job));
@@ -80,7 +81,7 @@ function openReview(first) {
   const start = Math.max(0, waiting.indexOf(first));
   review.items = [...waiting.slice(start), ...waiting.slice(0, start)];
   review.loads.clear();
-  Object.assign(review, {asks: [], ask: null});
+  Object.assign(review, {asks: [], ask: null, doubled: false});
   field("review").showModal();
   showReview();
 }
@@ -90,7 +91,7 @@ async function showReview() {
   field("review").focus();  // off the button just used: Enter means "Freigeben" again
   if (review.asks.length) return showReviewAsk(review.asks.shift());
   const [item] = review.items;
-  if (!item) return review.sending.size ? showReviewRest() : field("review").close();
+  if (!item) return review.sending.size ? showReviewRest() : finishReview();
   Object.assign(review, {item, found: null, quad: null});
   reviewView("loading");
   field("review-title").textContent = review.items.length === 1 ? "Letzter Rahmen" : `Noch ${review.items.length} Rahmen`;
@@ -236,7 +237,8 @@ async function sendApproval(item, quad, size) {
   const id = item.dataset.job;
   const shown = () => field(item.id) || item;  // the list may have been rendered again meanwhile
   try {
-    await approveQuad(item, quad);
+    const job = await approveQuad(item, quad);
+    review.doubled = review.doubled || comparable(job);
     // a number that does not match is asked before the next frame; a duplicate waits in its own state
     if (!shown().querySelector(".number-confirm").hidden) review.asks.push({item: shown(), quad, size});
   } catch (error) {
@@ -247,6 +249,12 @@ async function sendApproval(item, quad, size) {
   review.sending.delete(id);
   framesChanged();
   if (field("review").open && review.view === "rest") showReview();
+}
+
+// after the last frame the duplicates approved in this round follow at once (owner, 2026-12-25)
+function finishReview() {
+  field("review").close();
+  if (review.doubled) openCompare();
 }
 
 // every frame is answered, the last numbers are still being read
@@ -291,6 +299,18 @@ field("review-corners").append(...[0, 1, 3, 2].map((index) => {  // reading orde
   canvas.addEventListener("keydown", (event) => nudgeReviewCorner(event, index));
   return canvas;
 }));
+// 1 to 4 pick a corner, from the title image too; an arrow key without a corner picks the first one
+// (on the document: a focused corner that gets hidden leaves the focus on the page)
+document.addEventListener("keydown", (event) => {
+  if (keyScope() !== field("review") || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  const corners = [...field("review-corners").children];
+  const key = event.key.startsWith("Arrow") ? "1" : event.key;
+  const canvas = corners.find((entry) => entry.dataset.key === key);
+  if (!canvas || !["corners", "cover"].includes(review.view)) return;
+  event.preventDefault();
+  if (review.view === "cover") toggleReviewCover();
+  canvas.focus();
+});
 document.addEventListener("frameschanged", showReviewStart);
 showReviewStart();
 field("review-start").onclick = () => openReview();

@@ -143,7 +143,7 @@ piece of evidence, as before (D03). Each printing still has exactly one post.
 **Keys (2026-12-24).** On a computer each button of the corner review and the comparison shows its key
 (`data-key`, `static/hotkeys.js`). Photos tab: P opens the review, V the comparison. Review: Enter
 approves, S skips, T shows the title image, R resets, 1 to 4 pick a corner for the arrow keys, J confirms
-a number. Comparison: A keeps the old photo, N takes the new one, S leaves it for later, Z magnifies and
+a number. After the last frame the comparison opens by itself when a duplicate was approved in that round. Comparison: A keeps the old photo, N takes the new one, S leaves it for later, Z magnifies and
 the arrow keys move the detail. Esc closes. The key ? or
 "Tastenübersicht" in the photos tab lists them all. No key acts while a field is being typed in.
 

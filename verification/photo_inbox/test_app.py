@@ -1497,10 +1497,18 @@ def corner_review_view(page, root):
     page.mouse.up()
     assert int(corners.first.get_attribute("aria-label").split(": ")[1].split(",")[0]) > CARD[0][0], \
         "the photo pushed left moves the corner right on it"
-    page.locator("#review-reset").click()
+    page.keyboard.press("r")
     assert corners.first.get_attribute("aria-label").endswith("300, 400"), "back to the agent's frame"
-    corners.first.press("ArrowLeft")
-    page.locator("#review-look").click()
+    place = lambda: corners.first.get_attribute("aria-label").split(": ")[1]
+    page.keyboard.press("ArrowLeft")
+    assert place() == "300, 400" and corners.first.evaluate("canvas => canvas === document.activeElement"), \
+        "an arrow key without a corner picks the first one and moves nothing"
+    page.keyboard.press("t")
+    page.keyboard.press("1")
+    assert corners.first.is_visible(), "a corner's key leads back from the title image"
+    page.keyboard.press("ArrowLeft")
+    assert place() == "296, 400"
+    page.keyboard.press("t")
     wait_until(page.locator("#review-cover"), "image => image.complete && image.naturalWidth === 1080",
                "the title image did not load", tries=100)
     # the answer to an approval comes late: the next frame shows meanwhile, then the number is asked
@@ -1546,6 +1554,7 @@ def comparison_view(page, root, repo):
     page.goto(base + "#fotos")
     page.reload()
     choose_view(page, "duplicate", ids[0])
+    page.locator("#job-view").focus()  # as after choosing the view: the keys act from there too
     item = page.locator(f'li.job[data-job="{ids[0]}"]')
     assert item.locator(".state").text_content() == "doppelt"
     assert item.locator(".duplicate-compare").is_hidden(), "corners first: they make the face to compare"
@@ -1555,7 +1564,9 @@ def comparison_view(page, root, repo):
         page.locator("#review-approve").wait_for()
         page.wait_for_timeout(400)  # a new picture takes no answer in its first moment
         page.keyboard.press("Enter")
-    page.locator("#review").wait_for(state="hidden")
+    page.locator("#compare").wait_for()
+    assert page.locator("#review").is_hidden(), "after the last frame the duplicates follow by themselves"
+    page.keyboard.press("Escape")
     assert all("ownerPhoto" not in read_job(root / job) for job in ids), "no choice was asked for or made"
     assert page.locator("#compare-start").text_content() == "2 doppelte Fotos vergleichen"
     assert item.locator(".intake").is_hidden() and item.locator(".duplicate-compare").is_visible()
@@ -1567,6 +1578,12 @@ def comparison_view(page, root, repo):
     assert page.locator("#compare").is_hidden(), "below the overview no key acts"
     page.keyboard.press("?")
     assert page.locator("#hotkeys").is_hidden()
+    page.keyboard.press("v")
+    for left in ("Noch 2 doppelte Fotos", "Alt und neu vergleichen"):
+        page.locator("#compare-title", has_text=left).wait_for()
+        page.locator("#compare-later").wait_for()
+        page.keyboard.press("s")
+    page.locator("#compare").wait_for(state="hidden")
     page.locator(f'li.job[data-job="{ids[0]}"] .duplicate-compare').click()  # one photo's button: the others follow
     pictures = page.locator(".compare-pane img")
     pictures.nth(1).wait_for()

@@ -3,7 +3,7 @@
 // One key per button (owner, 2026-12-24): `data-key` names it, the style sheet shows it where a keyboard is
 // likely. A key presses the visible button of the open dialog, else of the photos tab.
 
-const EDITABLE = 'input, textarea, select, [contenteditable]';
+const EDITABLE = 'input, textarea, [contenteditable]';
 
 function keyScope() {
   const dialog = [...document.querySelectorAll("dialog[open]")].pop();  // the overview lies over the others
@@ -25,15 +25,14 @@ function onHotkey(event) {
     event.preventDefault();
     return toggleHotkeys();
   }
-  if (event.key === "Enter" && event.target.closest("button, a, summary")) return;  // the focused control's own key
+  if (event.key === "Enter" && event.target.closest("button, a, summary, select")) return;  // the focused control's own key
   const scope = keyScope();
   const key = event.key.toLowerCase();
-  const target = scope && [...scope.querySelectorAll("[data-key]")].find((entry) =>
+  const target = scope && [...scope.querySelectorAll("button[data-key]")].find((entry) =>
     entry.dataset.key.toLowerCase() === key && !entry.disabled && entry.getClientRects().length);
   if (!target) return;
   event.preventDefault();
-  if (target.matches("button")) target.click();
-  else target.focus();  // a corner: the arrow keys move it
+  target.click();
 }
 
 document.addEventListener("keydown", onHotkey);

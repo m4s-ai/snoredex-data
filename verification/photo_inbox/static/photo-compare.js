@@ -135,7 +135,7 @@ function touchCompare(event, pane) {
 function panCompare(event) {
   const step = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[event.key];
   const image = compare.images[0];
-  if (!step || compare.zoom === 1 || !image) return;
+  if (!step || compare.zoom === 1 || !image || keyScope() !== field("compare")) return;
   event.preventDefault();
   moveCompare(image.parentElement, image, compare.at[0] + step[0] * 0.08, compare.at[1] + step[1] * 0.08);
 }
@@ -180,6 +180,6 @@ field("compare-keep").onclick = () => decideCompare("keep");
 field("compare-replace").onclick = () => decideCompare("replace");
 field("compare-later").onclick = nextCompare;
 field("compare-zoom").onclick = () => zoomCompare(compare.zoom > 1 ? 1 : COMPARE_ZOOM);
-field("compare").addEventListener("keydown", panCompare);
+document.addEventListener("keydown", panCompare);
 for (const id of ["compare-old", "compare-new"]) field(id).addEventListener("pointerdown", (event) => touchCompare(event, field(id)));
 window.addEventListener("resize", () => field("compare").open && drawCompare());
