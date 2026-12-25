@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 2009,
+  "count": 2014,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -42957,6 +42957,117 @@
       "physicalObservation": {
         "finish": "reverse-holo",
         "basis": "Rainbow light reflections across the header and the card body, artwork without foil."
+      }
+    },
+    {
+      "specimenId": "SPEC-2011",
+      "setCode": "N1",
+      "number": "83/111",
+      "variant": "base",
+      "language": "French",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 6176232683, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261225/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-25.",
+      "photograph": "SPEC-2011.png",
+      "photographSource": "https://images1.vinted.net/t/01_0164f_yQHX3WRRCxxzZkQ97irqzXGU/f800/3aa04017.webp?s=9f73084cca3dde4efb5af570e8969b5d6bb176e2",
+      "photographSha256": "sha256:93160bb5747b7aaa63de4c5d940b58a4c92639a2b2c87115481e45443127cbce",
+      "listingUrl": "https://www.vinted.es/items/6176232683",
+      "observed": "Complete French Trainer face, Dresseur, Jeu d'arcade (Salle de jeu de Doublonville), with the 1st Edition stamp below the text box, Illus. K. Hoshiba, CR CG gangs, 83/111 with a star and the Neo Genesis symbol, copyright line ©1995-2001. No foil is visible. Text and small print match the filed unstamped French card.",
+      "recordedAt": "2026-12-25",
+      "citedBy": [
+        "CLAIM:source-first:WEST:N1 FR:83/111:1st-edition"
+      ],
+      "physicalObservation": {
+        "finish": "non-holo",
+        "edition": "1st Edition",
+        "basis": "Flat print without foil in the artwork, card body and border. 1st Edition mark visible on the face."
+      }
+    },
+    {
+      "specimenId": "SPEC-2012",
+      "setCode": "MA6 T",
+      "number": "156/130",
+      "variant": "base",
+      "language": "Thai",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10846458366, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261225/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-25.",
+      "photograph": "SPEC-2012.png",
+      "photographSource": "https://images1.vinted.net/t/04_00bb5_rMTp2vkxyzAH3pbNFXVKsZeG/f800/3edffb34.webp?s=dc9aa567c37dfaa4e4e4710e5f1f7e000d70521d",
+      "photographSha256": "sha256:14687c6d43e2a2239aaaed5cc787b94e7cf3e3e13a83be49803d3075283f0577",
+      "listingUrl": "https://www.vinted.es/items/10846458366",
+      "observed": "Complete Thai Pikachu ex face in a sleeve and a rigid holder, HP190, Illus. kantaro, regulation J, set code MA6 T, 156/130 SAR, copyright line ©2026. The text and the layout match the official Thai image.",
+      "recordedAt": "2026-12-25",
+      "citedBy": [
+        "CLAIM:source-first:TH:MA6 T:156/130:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Textured foil surface over the whole face with a silver foil border."
+      }
+    },
+    {
+      "specimenId": "SPEC-2013",
+      "setCode": "sv5M",
+      "number": "079/071",
+      "variant": "base",
+      "language": "Korean",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 9745046430, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261225/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-25.",
+      "photograph": "SPEC-2013.png",
+      "photographSource": "https://images1.vinted.net/t/06_02548_SL7mfZZdsYRYD6aEFHWjc4Ti/f800/494335a0.webp?s=876401740991f6323970624f4e5b266775a88ac1",
+      "photographSha256": "sha256:9821facbd6cba364b1bde158ce7a94d779ba0f267ea3270815698537fa20dba5",
+      "listingUrl": "https://www.vinted.es/items/9745046430",
+      "observed": "Complete Korean Excadrill face in a sleeve, 몰드류, HP130, Illus. Saboteri, regulation H, set code sv5M, 079/071 AR, copyright line ©2024.",
+      "recordedAt": "2026-12-25",
+      "citedBy": [
+        "CLAIM:source-first:KR:sv5M:079/071:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Coloured foil reflections in the full-face artwork, strongest at the lower left."
+      }
+    },
+    {
+      "specimenId": "SPEC-2014",
+      "setCode": "CBB5C",
+      "number": "2107/07",
+      "variant": "base",
+      "language": "S-Chinese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 11264932682, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261225/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-25.",
+      "photograph": "SPEC-2014.png",
+      "photographSource": "https://images1.vinted.net/t/01_015b9_uCSagtfA7S7XKoYRaiozWwpL/f800/5dcb3125.webp?s=6871e531e4916a8e93f38a7b000193b8f9e8a300",
+      "photographSha256": "sha256:bdeb5d2310552c8056f35524ff1dc40930d6856fd4734c063d57b25e3ed3df60",
+      "listingUrl": "https://www.vinted.es/items/11264932682",
+      "observed": "Complete Simplified Chinese Milcery face, 小仙奶, HP60, Illus. Dsuke, regulation H, set code CBB5C, 2107/07 with three stars, copyright line ©2026.",
+      "recordedAt": "2026-12-25",
+      "citedBy": [
+        "CLAIM:source-first:CN:CBB5C:2107/07:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Diagonal rainbow foil reflections across the full-face artwork and a silver foil border."
+      }
+    },
+    {
+      "specimenId": "SPEC-2015",
+      "setCode": "CBB4C",
+      "number": "1407/07",
+      "variant": "base",
+      "language": "S-Chinese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Vinted seller listing 10523155057, photograph 1. Original 600x800 WebP retained under verification/evidence/listing-photos-20261225/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-25.",
+      "photograph": "SPEC-2015.png",
+      "photographSource": "https://images1.vinted.net/t/06_0091f_MKrsEaKkwaACwuY55kQd5RNJ/f800/93e03513.webp?s=8fd1b7082be60d1cd46dc48ee194cdc58a7e1460",
+      "photographSha256": "sha256:955562a9bba14df5a8df5718af3f5286d380ad77cb27376c9be7bc433e064ea3",
+      "listingUrl": "https://www.vinted.es/items/10523155057",
+      "observed": "Complete Simplified Chinese Excadrill face, 龙头地鼠, HP130, Illus. Saboteri, regulation H, set code CBB4C, 1407/07 with three stars, copyright line ©2026.",
+      "recordedAt": "2026-12-25",
+      "citedBy": [
+        "CLAIM:source-first:CN:CBB4C:1407/07:base"
+      ],
+      "physicalObservation": {
+        "finish": "holo",
+        "basis": "Diagonal rainbow foil reflections across the full-face artwork."
       }
     }
   ]
