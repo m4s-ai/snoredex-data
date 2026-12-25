@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 2061,
+  "count": 2062,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -44336,6 +44336,33 @@
         ],
         "ownerAttestedAt": "2026-12-24",
         "basis": "The owner assigned this photograph to item-6e132be0-6a80-5803-a97a-cbf30666a3d6 (printing TW:SCA F:084/135:base) in the private photo inbox on 2026-12-24."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-2063",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-23, job ce31a46b9c79cb7b7b8c5ebad329bd226d61e8f3bd89c66fbd5b66aca9cf5c4a.",
+      "setCode": "cs2a C",
+      "number": "086/115",
+      "variant": "V1",
+      "language": "Chinese (Simplified)",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 8064x6048 stored, Exif orientation 6. Preview and gallery images are tone-matched to the median of the gallery's renders (black 0.086, white 0.995, saturation 0.212); the filed photograph is unchanged.",
+      "photograph": "SPEC-2063.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:e1d982138365b78818177a8f83a6fefbbde8200d5e15780fb2cb3b902e90da62",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0057-P01 (Chinese (Simplified) cs2a C 086/115); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "F0057-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-24",
+        "basis": "The owner assigned this photograph to item-8781f777-864b-5bf2-ac68-6443f3d8389e (printing F0057-P01) in the private photo inbox on 2026-12-24."
       },
       "listingUrl": null
     }
