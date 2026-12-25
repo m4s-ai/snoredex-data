@@ -13,8 +13,12 @@
 .kinds { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; border: 0; padding: 0; font-size: 13px; }
 .kinds label { white-space: nowrap; }
 .wanted-scroll { overflow-x: auto; }
-td.missing { min-width: 18rem; }
+td.missing, td.status, td.settle, td.language { white-space: normal; }
+td.missing, td.settle { min-width: 16rem; }
+td.language { min-width: 7rem; }
 td.more { display: none; }
+td.status { min-width: 14rem; }
+td.status .note { display: block; color: var(--muted); font-size: 12px; }
 .playbook { margin: 10px 0 14px; max-width: 72rem; }
 .playbook summary { cursor: pointer; font-weight: 650; }
 .playbook ol { padding-left: 1.4rem; }
@@ -29,7 +33,9 @@ td.more { display: none; }
   .wanted-scroll tbody td:empty, .wanted-scroll td.settle, .wanted-scroll td.id { display: none; }
   .wanted-scroll td.card { order: -2; flex-basis: 100%; font-weight: 650; }
   .wanted-scroll td.kind { order: -1; flex-basis: 100%; color: var(--muted); }
-  .wanted-scroll td.missing, .wanted-scroll td.more { display: block; order: 1; flex-basis: 100%; min-width: 0; }
+  .wanted-scroll td.missing, .wanted-scroll td.status, .wanted-scroll td.more { display: block; order: 1; flex-basis: 100%; min-width: 0; }
+  .wanted-scroll td.worked { order: 1; }
+  .wanted-scroll td.worked::before { content: "Last worked "; color: var(--muted); }
   .wanted-scroll td.set, .wanted-scroll td.number, .wanted-scroll td.language, .wanted-scroll td.finish { color: var(--muted); }
 }
 </style>
@@ -46,7 +52,8 @@ td.more { display: none; }
 <section id="wanted-list">
   <h2>Wanted list</h2>
   <p>One row per open point: a card with five open points has five rows. Built from the data on
-  {{data_as_of}}; a settled point leaves with the next build.</p>
+  {{data_as_of}}; a settled point leaves with the next build. Status and date name the last research round
+  on a point; the date links to its record.</p>
 
   <details class="playbook" id="playbook">
     <summary>Agent playbook: how to close points</summary>
@@ -78,6 +85,10 @@ td.more { display: none; }
       <code>completenessEvidence</code>; drop settled “source lists known finishes only” notes; leave
       not-applicable units alone. A rule for a whole rarity class goes to <code>rarityFinishRules</code>,
       which O1 enforces.</li>
+      <li><strong>Log the round.</strong> Add one entry to <code>verification/wanted_log.json</code> for the points
+      that stay open: <code>date</code>, <code>status</code> (<code>searched</code>, <code>narrowed</code>,
+      <code>lead</code> or <code>owner</code>), a short <code>note</code>, the issue comment as <code>ref</code> and the
+      point ids. The newest entry of a point is shown.</li>
       <li><strong>Gate.</strong> <code>scripts/regen.py</code>, <code>scripts/check.py --selftest</code>,
       <code>verification/test_site.py</code> when page code changes, then
       <code>regen.py --check --base origin/main</code> and <code>verification/publication_audit.py</code>.
@@ -93,6 +104,10 @@ td.more { display: none; }
       <div class="field field-search">
         <label for="w-q">Search</label>
         <input id="w-q" type="search" placeholder="card, set, number, language…" style="width:100%">
+      </div>
+      <div class="field">
+        <label for="w-status">Status</label>
+        <select id="w-status"><option value="">All</option></select>
       </div>
       <button type="button" class="ghost" id="w-all">All kinds</button>
       <button type="button" class="ghost" id="w-none">No kinds</button>
@@ -114,6 +129,8 @@ td.more { display: none; }
           <th scope="col" aria-sort="none"><button type="button" class="sort" data-key="language">Language</button></th>
           <th scope="col" aria-sort="none"><button type="button" class="sort" data-key="finish">Finish</button></th>
           <th scope="col" aria-sort="none"><button type="button" class="sort" data-key="missing">Missing</button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="sort" data-key="status">Status</button></th>
+          <th scope="col" aria-sort="none"><button type="button" class="sort" data-key="worked">Last worked</button></th>
           <th scope="col" aria-sort="none"><button type="button" class="sort" data-key="settle">Settled by</button></th>
           <th scope="col" aria-sort="none"><button type="button" class="sort" data-key="id">Point</button></th>
         </tr></thead>

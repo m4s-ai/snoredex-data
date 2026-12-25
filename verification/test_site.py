@@ -1084,8 +1084,26 @@ def check_wanted_list(browser, origin):
     page.fill("#w-q", "")
     page.locator("#w-kinds input").first.check()
     check_unassigned_rule_filter(page, points)
+    check_wanted_status(page, points)
     check_wanted_phone(page, len(points))
     page.close()
+
+
+def check_wanted_status(page, points):
+    """Status and date of the last round: shown with the note, linked to the record, filterable and sortable."""
+    logged = next(p for p in points if p["log"])
+    row = page.locator(f'#w-rows tr[data-point="{logged["id"]}"]')
+    check("wanted list shows status, note and date of the last round",
+          logged["status"] in row.locator("td.status").inner_text() and logged["note"] in row.locator("td.status").inner_text()
+          and row.locator("td.worked a").get_attribute("href") == logged["log"]
+          and row.locator("td.worked").inner_text() == logged["worked"])
+    page.select_option("#w-status", logged["status"])
+    check("wanted list filters by status",
+          page.locator("#w-rows tr").count() == sum(p["status"] == logged["status"] for p in points))
+    page.select_option("#w-status", "")
+    page.click('button.sort[data-key="worked"]')
+    dates = page.locator("#w-rows tr td.worked").all_inner_texts()
+    check("wanted list sorts by the last round", dates == sorted(dates) and len(dates) == len(points), dates[:3])
 
 
 def check_unassigned_rule_filter(page, points):

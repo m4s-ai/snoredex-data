@@ -15,6 +15,7 @@ before building anything on the data.
 | The facts themselves | the six files in `data/`, below |
 | Final owner decisions | [`verification/owner_adjudications.json`](verification/owner_adjudications.json) |
 | Inspected physical specimens | [`verification/specimens.json`](verification/specimens.json) |
+| What the last research round on an open point came to | [`verification/wanted_log.json`](verification/wanted_log.json), entered after each round |
 | The historical candidate universe | [`legacy-cardmarket-baseline.json`](legacy-cardmarket-baseline.json): provenance, not an all-locality manifest |
 
 Specimen records may name `photographedBy` and its supporting `photographedByBasis`.

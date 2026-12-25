@@ -50,7 +50,8 @@ CORE_STEPS = {("scripts/check.py",), ("scripts/build.py",), ("verification/test_
               ("verification/test_prose.py",), ("scripts/expect.py", "--baseline"),
               ("verification/publication_audit.py", "--tree-only")}
 DATA_ONLY_PATHS = ("data/*.json", "images/**", "verification/specimens.json",
-                   "verification/owner_adjudications.json", "verification/evidence/**", "*.md",
+                   "verification/owner_adjudications.json", "verification/wanted_log.json",
+                   "verification/evidence/**", "*.md",
                    "collector_catalogue.json", "index.html", "gallery.html", "wanted.html", "snoredex.sqlite",
                    "snoredex-tracker-template.sqlite", "publication-decisions.json")
 

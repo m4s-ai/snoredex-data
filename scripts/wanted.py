@@ -6,6 +6,7 @@ build. The page is published but linked from nowhere (owner decision, 2026-12-12
 """
 from __future__ import annotations
 
+import datetime
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -13,6 +14,7 @@ from pathlib import Path
 from expect import FAMILY, KNOWN_DEVIATIONS, finish_profiles, rarity_class, rule_holds
 
 OWNER = Path(__file__).resolve().parents[1] / "verification" / "owner_adjudications.json"
+WORK_LOG = OWNER.with_name("wanted_log.json")
 
 # kind -> (label, what would settle it); the evidence types follow METHODOLOGY's ladder.
 KINDS = {
@@ -33,6 +35,14 @@ KINDS = {
     "artist": ("Artist missing", "the credit printed on the card"),
     "deviation": ("Finish outside pattern and set rule", "an owner decision, a set rule assignment or a data correction"),
     "set-rule-unassigned": ("Set rule unassigned", "an approved finish-rule assignment with evidence for this local set"),
+}
+# What the last research round on a point came to; a point without a log entry is "open".
+STATUSES = {
+    "open": "Not worked yet",
+    "searched": "Searched, not found",
+    "narrowed": "Narrowed down, still open",
+    "lead": "Lead to check",
+    "owner": "Waits for the owner",
 }
 UNIT_FINISH_POINTS = {"finish-open", "finish-marketplace", "finish-unresolved"}
 ITEM_FINISH_POINTS = {"finish-unknown", "finish-candidate", "owner-attested"}
@@ -243,6 +253,35 @@ def unassigned_rule_points(model: dict, points: list[dict]) -> list[dict]:
     return found
 
 
+def check_entry(entry: dict, item_ids: set) -> None:
+    """One work-log entry: a known status, a real date, a result in words, its record, and well-formed point ids.
+    A point that has left the list may stay in the log, but an item id must exist, so a typo cannot pass unseen."""
+    assert entry["status"] in STATUSES.keys() - {"open"}, f"wanted log: unknown status {entry['status']}"
+    datetime.date.fromisoformat(entry["date"])
+    assert entry["note"].strip() and entry["ref"].startswith("https://"), f"wanted log: note or ref missing in {entry}"
+    for key in entry["points"]:
+        kind, _, target = key.partition(":")
+        assert kind in KINDS and target, f"wanted log: malformed point {key}"
+        assert not target.startswith("item-") or target in item_ids, f"wanted log: unknown item in {key}"
+
+
+def work_log(entries: list[dict], item_ids: set) -> dict:
+    """Point id -> its newest log entry; of two entries of one day the later one in the file counts."""
+    latest = {}
+    for entry in entries:
+        check_entry(entry, item_ids)
+        for key in entry["points"]:
+            if key not in latest or entry["date"] >= latest[key]["date"]:
+                latest[key] = entry
+    return latest
+
+
+def with_work(row: dict, entry: dict | None) -> dict:
+    entry = entry or {"status": "open", "date": "", "note": "", "ref": ""}
+    return {**row, "status": STATUSES[entry["status"]], "worked": entry["date"], "note": entry["note"],
+            "log": entry["ref"]}
+
+
 def wanted_points(document: dict, claims: dict, images: dict, sets: dict, rows: list) -> list[dict]:
     """Every open point, sorted by kind, set, number and language; ids are unique and stable."""
     items = [item for item in document["items"] if item["active"]]
@@ -259,4 +298,6 @@ def wanted_points(document: dict, claims: dict, images: dict, sets: dict, rows: 
     found.extend(unassigned_rule_points(model, found))
     ids = [row["id"] for row in found]
     assert len(ids) == len(set(ids)), "wanted list: a point id repeats"
+    log = work_log(json.loads(WORK_LOG.read_text(encoding="utf-8"))["entries"], set(model["byId"]))
+    found = [with_work(row, log.get(row["id"])) for row in found]
     return sorted(found, key=lambda row: (row["kind"], row["set"], row["number"], row["language"], row["id"]))
