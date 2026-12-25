@@ -1563,8 +1563,19 @@ def comparison_view(page, root, repo):
         page.locator("#review-title", has_text=left).wait_for()
         page.locator("#review-approve").wait_for()
         page.wait_for_timeout(400)  # a new picture takes no answer in its first moment
+        if left == "Letzter Rahmen":
+            break
         page.keyboard.press("Enter")
-    page.locator("#compare").wait_for()
+    page.wait_for_function("() => !review.sending.size")
+    answer = threading.Event()
+    with patch.object(inbox, "number_reading", lambda *_: answer.wait(20) and None):
+        page.keyboard.press("Enter")
+        page.locator("#review-title", has_text="Alle Rahmen geprüft").wait_for()
+        page.keyboard.press("?")
+        page.locator("#hotkeys").wait_for()
+        answer.set()
+        page.locator("#compare").wait_for()
+    assert page.locator("#hotkeys").is_hidden(), "the overview does not keep the keys below the comparison"
     assert page.locator("#review").is_hidden(), "after the last frame the duplicates follow by themselves"
     page.keyboard.press("Escape")
     assert all("ownerPhoto" not in read_job(root / job) for job in ids), "no choice was asked for or made"

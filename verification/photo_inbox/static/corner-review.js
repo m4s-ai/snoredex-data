@@ -254,7 +254,9 @@ async function sendApproval(item, quad, size) {
 // after the last frame the duplicates approved in this round follow at once (owner, 2026-12-25)
 function finishReview() {
   field("review").close();
-  if (review.doubled) openCompare();
+  if (!review.doubled) return;
+  field("hotkeys").close();  // opened while the last number was read, it would keep the keys from the comparison
+  openCompare();
 }
 
 // every frame is answered, the last numbers are still being read
