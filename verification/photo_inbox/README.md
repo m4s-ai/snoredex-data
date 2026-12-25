@@ -53,7 +53,7 @@ After approval the inbox reads the collector number from the card:
 |---|---|---|
 | a number that contradicts the printing | the printing may be wrong | correct the printing, or tap **Zuordnung stimmt trotzdem** |
 | unreadable, or no number check available | nothing is known | nothing; intake goes on |
-| **Doppelt** with an earlier photo | the printing already shows one of your photos | choose **Altes Foto ersetzen** or **Nur als Beleg ablegen** |
+| **Doppelt** with an earlier photo | the printing already shows one of your photos | open **Alt und neu vergleichen** and choose **Altes behalten** or **Neues nehmen** |
 
 The number check is a guard, never evidence. Replacing an old photo waits while that photo's post is
 planned or under way; cancel the post in **Posts** first.

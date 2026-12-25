@@ -515,6 +515,27 @@ def cover(folder, quad, repo=None):
     return post_image(source_photo(folder), [tuple(pair) for pair in quad], target)[0]
 
 
+def card_face(folder, job, repo=None):
+    """The new photo as the gallery would show it: the approved corners' card face, toned like the filed one,
+    to compare with the printing's present photo. Kept beside the job, one per frame and printing."""
+    quad = [tuple(pair) for pair in job["corners"]]
+    name = sha256(json.dumps([quad, job.get("itemId")]).encode()).hexdigest()[:16]
+    cached = folder / f"face-{name}.webp"
+    if not cached.is_file():
+        repository_modules()
+        from gallery_prepare import RENDER_TONE, extract, render_tone, tone, webp_renditions
+        target = RENDER_TONE
+        if repo:
+            rows = json.loads((Path(repo) / "data/images.json").read_text(encoding="utf-8"))["galleryImages"]
+            target = render_tone(rows, job.get("itemId"), repo)[0]
+        with Image.open(BytesIO(source_photo(folder))) as image:
+            face, _ = extract(ImageOps.exif_transpose(image).convert("RGB"), quad)
+        staged = cached.with_suffix(f".{threading.get_ident()}.tmp")  # the list and the comparison may both ask
+        staged.write_bytes(webp_renditions(tone(face, target))[-1][0])
+        os.replace(staged, cached)
+    return cached
+
+
 def number_reading(folder, quad, item, language):
     """The collector number read from the card face these corners frame, against the printing (#658)."""
     repository_modules()
@@ -964,6 +985,25 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
 
         update_job(folder, decide)
         return jsonify(with_intake(job_summary(folder, catalogue), folder, runner))
+
+    @app.get("/jobs/<job_id>/owner-photo")
+    def shown_owner_photo(job_id):
+        """The photo the printing shows now, for the comparison; only the one that view names."""
+        shown = job_summary(job_folder(root, job_id), catalogue)
+        if (shown["ownerPhotoOf"] or {}).get("specimen") != request.args.get("specimen"):
+            raise PermissionError(STALE_VIEW)
+        picture = catalogue.owner_photo_file(shown["itemId"]) if shown["ownerPhotoOf"] else None
+        if picture is None:
+            abort(404)
+        return send_file(BytesIO(picture.read_bytes()), mimetype="image/webp")
+
+    @app.get("/jobs/<job_id>/face")
+    def new_card_face(job_id):
+        folder = job_folder(root, job_id)
+        job = read_job(folder)
+        if not job.get("corners"):
+            abort(404)
+        return send_file(BytesIO(card_face(folder, job, repo).read_bytes()), mimetype="image/webp")
 
     @app.get("/jobs/<job_id>/closeup")
     def corner_closeup(job_id):

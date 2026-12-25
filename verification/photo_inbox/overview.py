@@ -110,6 +110,8 @@ class Catalogue:
         self.social = {row["itemId"]: row for row in social}
         self.thumbs = {row["itemId"]: min(row["images"], key=lambda image: image["width"])["path"]
                        for row in images["galleryImages"] if row.get("images")}
+        self.largest = {row["itemId"]: max(row["images"], key=lambda image: image["width"])["path"]
+                        for row in images["galleryImages"] if row.get("images")}
         self.index_specimens(specimens["specimens"])
 
     def index_specimens(self, specimens):
@@ -173,7 +175,13 @@ class Catalogue:
         if not specimen:
             return None
         thumb = self.thumbs.get(item_id)
-        return {"specimen": specimen, "preview": self.base + thumb if thumb else None}
+        return {"specimen": specimen, "preview": self.base + thumb if thumb else None,
+                "recordedAt": self.owner[specimen].get("recordedAt")}
+
+    def owner_photo_file(self, item_id):
+        """That photo's largest gallery picture in the checkout, which may be ahead of the site, else None."""
+        path = self.owner_photo(item_id) and self.largest.get(item_id)
+        return self.repo / path if path and (self.repo / path).is_file() else None
 
     def stage(self, social, specimen, jobs, online):
         reached = [bool(jobs), bool(specimen), online,

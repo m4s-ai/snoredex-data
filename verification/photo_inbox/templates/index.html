@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='inbox.css') }}">
 <script src="{{ url_for('static', filename='inbox.js') }}" defer></script>
 <script src="{{ url_for('static', filename='corner-review.js') }}" defer></script>
+<script src="{{ url_for('static', filename='photo-compare.js') }}" defer></script>
+<script src="{{ url_for('static', filename='hotkeys.js') }}" defer></script>
 </head>
 <body>
 <header class="top">
@@ -63,12 +65,15 @@
         <option value="open">Ohne Angabe</option>
         <option value="agent">Ecken von KI vorgeschlagen, freizugeben</option>
         <option value="item-agent">Druck von KI vorgeschlagen, zu bestätigen</option>
+        <option value="duplicate">Doppelt: altes und neues Foto vergleichen</option>
         <option value="unclassified">Unklassifiziert: keinem Druck zugeordnet</option>
         <option value="blocked">Übernahme noch nicht möglich</option>
         <option value="filed">Übernommen als SPEC</option>
       </select></label>
+    <button type="button" id="hotkeys-open" class="quiet keys" aria-haspopup="dialog">Tastenübersicht <kbd>?</kbd></button>
   </div>
-  <button type="button" id="review-start" class="primary" hidden></button>
+  <button type="button" id="review-start" class="primary" data-key="P" hidden></button>
+  <button type="button" id="compare-start" class="primary" data-key="V" hidden></button>
   <p id="jobs-status" class="hint" role="status"></p>
   <ul id="jobs" class="jobs"></ul>
 </section>
@@ -178,7 +183,7 @@
 </main>
 
 <!-- the corner review (owner, 2026-12-24): one waiting frame after the other, four magnified corners, no scrolling -->
-<dialog id="review" aria-labelledby="review-title">
+<dialog id="review" class="full" aria-labelledby="review-title" tabindex="-1">
   <div class="review-head">
     <div><h2 id="review-title"></h2><p id="review-label"></p></div>
     <button type="button" id="review-close" class="quiet">Schließen</button>
@@ -191,25 +196,84 @@
       <div id="review-number">
         <img id="review-strip" alt="Unterer Kartenrand mit der Nummer" hidden>
         <div class="actions">
-          <button type="button" id="review-number-ok" class="primary">Zuordnung stimmt</button>
-          <button type="button" class="review-later quiet">Später klären</button>
+          <button type="button" id="review-number-ok" class="primary" data-key="J">Zuordnung stimmt</button>
+          <button type="button" id="review-later" class="quiet" data-key="S">Später klären</button>
         </div>
-      </div>
-      <div id="review-duplicate" class="actions">
-        <button type="button" id="review-replace" class="primary">Altes Foto ersetzen</button>
-        <button type="button" id="review-keep" class="quiet">Nur als Beleg ablegen</button>
-        <button type="button" class="review-later quiet">Später klären</button>
       </div>
     </div>
   </div>
   <p id="review-hint" class="hint"></p>
+  <p id="review-keys" class="hint keys">Tasten 1 bis 4 wählen eine Ecke, die Pfeiltasten schieben sie, mit Umschalt weiter. ? zeigt alle Tasten.</p>
   <p id="review-error" class="error" role="status"></p>
   <div id="review-actions">
-    <button type="button" id="review-approve" class="primary">Freigeben</button>
-    <button type="button" id="review-skip" class="quiet">Überspringen</button>
-    <button type="button" id="review-look" class="quiet">Titelbild</button>
-    <button type="button" id="review-reset" class="quiet" hidden>Zurücksetzen</button>
+    <button type="button" id="review-approve" class="primary" data-key="Enter">Freigeben</button>
+    <button type="button" id="review-skip" class="quiet" data-key="S">Überspringen</button>
+    <button type="button" id="review-look" class="quiet" data-key="T">Titelbild</button>
+    <button type="button" id="review-reset" class="quiet" data-key="R" hidden>Zurücksetzen</button>
   </div>
+</dialog>
+
+<!-- the comparison (owner, 2026-12-24): a printing's present photo and the new one, never a choice without both -->
+<dialog id="compare" class="full" aria-labelledby="compare-title" tabindex="-1">
+  <div class="review-head">
+    <div><h2 id="compare-title"></h2><p id="compare-label"></p></div>
+    <button type="button" id="compare-close" class="quiet">Schließen</button>
+  </div>
+  <div class="compare-view">
+    <p class="compare-name"><strong>Alt</strong> <span id="compare-old-facts"></span></p>
+    <p class="compare-name new"><strong>Neu</strong> <span id="compare-new-facts"></span></p>
+    <div id="compare-old" class="compare-pane"></div>
+    <div id="compare-new" class="compare-pane new"></div>
+  </div>
+  <p id="compare-hint" class="hint"></p>
+  <p id="compare-error" class="error" role="status"></p>
+  <div id="compare-actions">
+    <button type="button" id="compare-keep" class="primary" data-key="A">Altes behalten</button>
+    <button type="button" id="compare-replace" class="primary" data-key="N">Neues nehmen</button>
+    <p class="hint">Das neue Foto wird nur als Beleg abgelegt.</p>
+    <p class="hint">Das neue Foto wird das Bild des Drucks.</p>
+    <button type="button" id="compare-later" class="quiet" data-key="S">Später</button>
+    <button type="button" id="compare-zoom" class="quiet" data-key="Z">Vergrößern</button>
+  </div>
+</dialog>
+
+<!-- every key in one place (owner, 2026-12-25); test_app.py compares it with the buttons' data-key -->
+<dialog id="hotkeys" aria-labelledby="hotkeys-title" tabindex="-1">
+  <div class="review-head"><h2 id="hotkeys-title">Tastenübersicht</h2>
+    <button type="button" id="hotkeys-close" class="quiet">Schließen</button></div>
+  <div class="hotkeys-groups">
+    <section><h3>Tab Fotos</h3><dl>
+      <div><dt><kbd>P</kbd></dt><dd>Kartenrahmen prüfen</dd></div>
+      <div><dt><kbd>V</kbd></dt><dd>Doppelte Fotos vergleichen</dd></div>
+    </dl></section>
+    <section><h3>Kartenrahmen prüfen</h3><dl>
+      <div><dt><kbd>Enter</kbd></dt><dd>Freigeben</dd></div>
+      <div><dt><kbd>S</kbd></dt><dd>Überspringen</dd></div>
+      <div><dt><kbd>T</kbd></dt><dd>Titelbild oder Ecken zeigen</dd></div>
+      <div><dt><kbd>R</kbd></dt><dd>Zurücksetzen</dd></div>
+      <div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dt><dd>Ecke wählen</dd></div>
+      <div><dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></dt><dd>Gewählte Ecke schieben, mit Umschalt weiter</dd></div>
+    </dl></section>
+    <section><h3>Nummer prüfen</h3><dl>
+      <div><dt><kbd>J</kbd></dt><dd>Zuordnung stimmt</dd></div>
+      <div><dt><kbd>S</kbd></dt><dd>Später klären</dd></div>
+    </dl></section>
+    <section><h3>Alt und neu vergleichen</h3><dl>
+      <div><dt><kbd>A</kbd></dt><dd>Altes behalten</dd></div>
+      <div><dt><kbd>N</kbd></dt><dd>Neues nehmen</dd></div>
+      <div><dt><kbd>S</kbd></dt><dd>Später</dd></div>
+      <div><dt><kbd>Z</kbd></dt><dd>Vergrößern oder ganze Karte</dd></div>
+      <div><dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></dt><dd>Vergrößerten Ausschnitt verschieben</dd></div>
+    </dl></section>
+    <section><h3>Tab Posts</h3><dl>
+      <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Vorheriger oder nächster Post</dd></div>
+    </dl></section>
+    <section><h3>Überall</h3><dl>
+      <div><dt><kbd>?</kbd></dt><dd>Diese Übersicht</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Fenster schließen</dd></div>
+    </dl></section>
+  </div>
+  <p class="hint">In Eingabefeldern lösen die Tasten nichts aus.</p>
 </dialog>
 
 <template id="job-template">
@@ -217,6 +281,15 @@
     <a class="photo" target="_blank" rel="noopener"><img alt="" loading="lazy" width="400" height="400"></a>
     <div class="body">
       <p class="facts"><span class="state"></span> <span class="when"></span></p>
+      <!-- a printing that already shows the owner's own photo: decided only in the comparison (owner, 2026-12-24) -->
+      <div class="duplicate" hidden>
+        <p class="duplicate-status" role="status"></p>
+        <button type="button" class="duplicate-pair" aria-label="Altes und neues Foto groß vergleichen">
+          <span>Alt<img class="duplicate-old" alt="" width="240" height="336" loading="lazy"></span>
+          <span>Neu<img class="duplicate-new" alt="" width="240" height="336" loading="lazy"></span>
+        </button>
+        <button type="button" class="duplicate-compare"></button>
+      </div>
       <!-- corners right under the photo (owner, 2026-12-21): an agent's frame is checked on its title image and
            approved in one tap; the editor opens here too, so neither needs a scroll past the form -->
       <div class="corners-check" hidden>
@@ -276,14 +349,6 @@
       <div class="number" hidden>
         <p class="number-status" role="status"></p>
         <button type="button" class="number-confirm danger" hidden>Zuordnung stimmt trotzdem</button>
-      </div>
-      <div class="duplicate" hidden>
-        <p class="duplicate-status" role="status"></p>
-        <a class="duplicate-photo" target="_blank" rel="noopener"><img alt="" width="120" height="168"></a>
-        <div class="actions">
-          <button type="button" class="duplicate-replace primary">Altes Foto ersetzen</button>
-          <button type="button" class="duplicate-keep">Nur als Beleg ablegen</button>
-        </div>
       </div>
       <div class="intake" hidden>
         <p class="intake-status" role="status"></p>

@@ -229,15 +229,16 @@ fieldset { margin: 0; padding: .5rem .75rem; border: 1px solid var(--line); bord
 .corners-check-error:empty { display: none; }
 
 /* the corner review (owner, 2026-12-24): the whole screen, its buttons in thumb reach, nothing to scroll */
-#review-start { width: 100%; }
-#review { width: 100%; max-width: 46rem; height: 100dvh; max-height: none; margin: 0 auto; border: 0; color: var(--text);
+#review-start, #compare-start { width: 100%; margin-bottom: .75rem; }
+.full { width: 100%; max-width: 46rem; height: 100dvh; max-height: none; margin: 0 auto; border: 0; color: var(--text);
   background: var(--bg); padding: calc(.6rem + env(safe-area-inset-top)) .75rem calc(.6rem + env(safe-area-inset-bottom)); }
-#review[open] { display: flex; flex-direction: column; gap: .5rem; }
+.full:focus { outline: none; }  /* takes the focus so that Enter approves; its buttons show theirs */
+.full[open] { display: flex; flex-direction: column; gap: .5rem; }
 .review-head { display: flex; justify-content: space-between; align-items: start; gap: .75rem; }
 .review-head h2 { margin: 0; font-size: 1.05rem; }
-#review-label { color: var(--muted); font-size: .85rem; line-height: 1.3; overflow-wrap: anywhere;
+#review-label, #compare-label { color: var(--muted); font-size: .85rem; line-height: 1.3; overflow-wrap: anywhere;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-#review-close { flex: none; }
+#review-close, #compare-close { flex: none; }
 .review-view { flex: 1; min-height: 0; display: grid; }
 #review-corners { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 4px; min-height: 0; }
 #review-corners canvas { width: 100%; height: 100%; min-height: 0; border-radius: .4rem; background: var(--surface);
@@ -246,14 +247,51 @@ fieldset { margin: 0; padding: .5rem .75rem; border: 1px solid var(--line); bord
 #review-question { align-self: center; display: grid; gap: 1rem; }
 #review-number { display: grid; gap: 1rem; }
 #review-strip { display: block; width: 100%; height: auto; border-radius: .4rem; }
-#review-hint { margin: 0; font-size: .85rem; line-height: 1.3; }
-#review-error:empty { display: none; }
+#review-hint, #review-keys, #compare .hint { margin: 0; font-size: .85rem; line-height: 1.3; }
+#review-error:empty, #compare-error:empty { display: none; }
 #review-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 #review-approve { flex: 1 0 100%; }
 #review-actions .quiet { flex: 1 1 auto; }
 
+/* the comparison (owner, 2026-12-24): old left, new right, on a phone too; each choice under its photo */
+#compare { max-width: 80rem; }
+.compare-view { flex: 1; min-height: 0; display: grid; grid-template: auto 1fr / 1fr 1fr; gap: .4rem .5rem; }
+.compare-name { font-size: .85rem; line-height: 1.3; }
+.compare-name strong { display: block; font-size: 1.05rem; }
+.compare-name span { color: var(--muted); }
+.compare-name.new strong { color: var(--accent); }
+.compare-pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: .4rem;
+  background: var(--surface); cursor: zoom-in; touch-action: none; user-select: none; }
+.compare-pane img { position: absolute; max-width: none; }
+.compare-pane li { padding: .75rem; list-style: none; }
+#compare-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .5rem; }
+
+/* a button's key, only where a keyboard is likely */
+.keys { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .keys { display: block; }
+  button[data-key]::after { content: attr(data-key); display: inline-block; margin-left: .6rem; padding: 0 .4rem;
+    border: 1px solid currentColor; border-radius: .3rem; font-size: .75rem; font-weight: 500; line-height: 1.35; opacity: .75; }
+}
+
+#hotkeys { width: min(100% - 2rem, 46rem); max-height: calc(100dvh - 2rem); padding: 1rem 1.25rem; border: 1px solid var(--line);
+  border-radius: .75rem; background: var(--bg); color: var(--text); }
+#hotkeys:focus { outline: none; }
+#hotkeys::backdrop { background: rgb(0 0 0 / .6); }
+.hotkeys-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: .75rem 2rem; }
+#hotkeys h3 { margin: .5rem 0 .25rem; font-size: 1rem; }
+#hotkeys dl { margin: 0; }
+#hotkeys dl div { display: grid; grid-template-columns: 7rem 1fr; gap: .75rem; padding: .25rem 0; font-size: .9rem; }
+#hotkeys dd { margin: 0; }
+#hotkeys-open { place-self: end; }  /* beside the view, on a wide screen only: it must not push the photos down */
+@media (max-width: 47.99rem) { #hotkeys-open { display: none; } }
+kbd { display: inline-block; min-width: 1.5rem; padding: 0 .35rem; border: 1px solid var(--line); border-radius: .3rem;
+  background: var(--surface); font: inherit; font-size: .8rem; text-align: center; }
+
 .number, .intake, .duplicate { display: grid; gap: .5rem; }
-.duplicate-photo img { width: 120px; height: auto; border-radius: 4px; }
+.duplicate-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; max-width: 20rem; padding: 0; border: 0;
+  background: none; color: var(--muted); text-align: left; cursor: zoom-in; }
+.duplicate-pair img { display: block; width: 100%; height: auto; border-radius: .4rem; background: var(--surface); }
 
 .counts { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
 .counts li { padding: .2rem .6rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--surface);

@@ -8,9 +8,15 @@ const REVIEW_SPAN = 0.22;  // a quarter shows this share of the card's width
 const REVIEW_MARGIN = 0.35;  // photo around the frame that is loaded, in card widths: room to correct a corner
 // where the corner sits in its quarter, from the outer edge: most of the picture runs along the card's sides
 const REVIEW_ANCHOR = 0.3;
-const review = {items: [], item: null, found: null, quad: null, view: null, next: null};
+const REVIEW_AHEAD = 2;  // photos loaded while the owner looks at the one before them
+const SETTLE = 350;  // ms a new picture must have been in view: a double tap never answers for one unseen
+// items: the frames to come, the shown one first; asks: numbers to settle; ask: the one shown;
+// sending: jobs whose approval is under way; refused: item -> the frame the server refused and why
+const review = {items: [], item: null, found: null, quad: null, view: null, shownAt: 0, loads: new Map(),
+                asks: [], ask: null, sending: new Set(), refused: new Map(), queue: Promise.resolve()};
 
-const reviewWaiting = () => [...field("jobs").children].filter((item) => !item.querySelector(".corners-check").hidden);
+const reviewWaiting = () => [...field("jobs").children].filter((item) =>
+  !item.querySelector(".corners-check").hidden && !review.sending.has(item.dataset.job));
 
 function showReviewStart() {
   const count = reviewWaiting().length;
@@ -41,11 +47,18 @@ async function loadReview(item) {
   return {quad, size: found.size, closeup: await loadCloseup(job, quad, found.size)};
 }
 
-// loaded ahead while the owner looks at the photo before it; a failure shows when it is that photo's turn
-function preloadReview() {
-  const item = review.items[1];
-  review.next = item ? {item, loading: loadReview(item)} : null;
-  if (review.next) review.next.loading.catch(() => {});
+function reviewLoad(item) {
+  if (!review.loads.has(item)) {
+    const loading = loadReview(item);
+    loading.catch(() => review.loads.delete(item));  // shown when it is that photo's turn, then tried again
+    review.loads.set(item, loading);
+  }
+  return review.loads.get(item);
+}
+
+// loaded ahead, one after the other, so the photo in turn never waits behind them
+async function preloadReview() {
+  for (const item of review.items.slice(1, 1 + REVIEW_AHEAD)) await reviewLoad(item).catch(() => {});
 }
 
 function reviewView(name) {
@@ -56,6 +69,7 @@ function reviewView(name) {
   field("review-actions").hidden = !["corners", "cover"].includes(name);
   field("review-approve").hidden = field("review-look").hidden = false;
   field("review-look").textContent = name === "cover" ? "Ecken" : "Titelbild";
+  field("review-keys").hidden = name !== "corners";
   field("review-hint").textContent = {
     corners: "Die Linie muss auf der Kartenkante liegen. Sonst schiebe das Foto unter der Ecke zurecht.",
     cover: "Titelbild wird geladen …"}[name] || "";
@@ -65,31 +79,36 @@ function openReview(first) {
   const waiting = reviewWaiting();
   const start = Math.max(0, waiting.indexOf(first));
   review.items = [...waiting.slice(start), ...waiting.slice(0, start)];
-  review.next = null;
+  review.loads.clear();
+  Object.assign(review, {asks: [], ask: null});
   field("review").showModal();
   showReview();
 }
 
 async function showReview() {
+  field("review-error").textContent = "";
+  field("review").focus();  // off the button just used: Enter means "Freigeben" again
+  if (review.asks.length) return showReviewAsk(review.asks.shift());
   const [item] = review.items;
-  if (!item) return field("review").close();
+  if (!item) return review.sending.size ? showReviewRest() : field("review").close();
   Object.assign(review, {item, found: null, quad: null});
   reviewView("loading");
-  field("review-error").textContent = "";
   field("review-title").textContent = review.items.length === 1 ? "Letzter Rahmen" : `Noch ${review.items.length} Rahmen`;
   field("review-label").textContent = item.querySelector("form").item.value;
   field("review-hint").textContent = "Foto wird geladen …";
   try {
-    const found = await (review.next && review.next.item === item ? review.next.loading : loadReview(item));
+    const found = await reviewLoad(item);
     if (review.item !== item || !field("review").open) return;  // skipped or closed meanwhile
-    Object.assign(review, {found, quad: found.quad.map((point) => [...point])});
-    field("review-reset").hidden = true;
+    const refused = review.refused.get(item);
+    Object.assign(review, {found, quad: (refused ? refused.quad : found.quad).map((point) => [...point]),
+                           shownAt: performance.now()});
+    field("review-reset").hidden = !refused;
+    field("review-error").textContent = refused ? refused.message : "";
     reviewView("corners");
     drawReview();
     preloadReview();
   } catch (error) {
     if (review.item !== item) return;
-    review.next = null;
     field("review-actions").hidden = false;  // only "Überspringen": without the photo there is nothing to approve
     field("review-approve").hidden = field("review-look").hidden = field("review-reset").hidden = true;
     field("review-hint").textContent = "";
@@ -182,7 +201,8 @@ function toggleReviewCover() {
 }
 
 function nextReview() {
-  review.items.shift();
+  if (review.ask) review.ask = null;
+  else review.loads.delete(review.items.shift());
   showReview();
 }
 
@@ -200,25 +220,51 @@ async function reviewStep(step) {
   }
 }
 
-const approveReview = () => reviewStep(async (item) => {
-  field("review-approve").textContent = "Wird gelesen …";
-  try {
-    askReview(item, await approveQuad(item, review.quad));
-  } finally {
-    field("review-approve").textContent = "Freigeben";
-  }
-});
+// the next frame shows at once (owner, 2026-12-24: "manchmal bisschen langsam"): saving reads the number, which
+// takes seconds. One approval at a time, so the next photos do not wait behind the readings.
+function approveReview() {
+  if (performance.now() - review.shownAt < SETTLE) return;
+  const {item, quad, found: {size}} = review;
+  review.sending.add(item.dataset.job);
+  review.refused.delete(item);
+  review.queue = review.queue.then(() => sendApproval(item, quad, size));
+  framesChanged();
+  nextReview();
+}
 
-// what still needs the owner after an approval is asked right here: the number, then an older photo
-function askReview(item, job) {
-  const number = !item.querySelector(".number-confirm").hidden;
-  const duplicate = Boolean(job.ownerPhotoOf) && !(job.ownerPhoto && job.ownerPhoto.specimen === job.ownerPhotoOf.specimen);
-  if (!number && !duplicate) return nextReview();
+async function sendApproval(item, quad, size) {
+  const id = item.dataset.job;
+  const shown = () => field(item.id) || item;  // the list may have been rendered again meanwhile
+  try {
+    await approveQuad(item, quad);
+    // a number that does not match is asked before the next frame; a duplicate waits in its own state
+    if (!shown().querySelector(".number-confirm").hidden) review.asks.push({item: shown(), quad, size});
+  } catch (error) {
+    review.refused.set(item, {quad, message: error.message});
+    shown().querySelector(".corners-check-error").textContent = error.message;
+    review.items.push(item);  // back in line, with what the owner had set
+  }
+  review.sending.delete(id);
+  framesChanged();
+  if (field("review").open && review.view === "rest") showReview();
+}
+
+// every frame is answered, the last numbers are still being read
+function showReviewRest() {
+  review.item = null;
+  reviewView("rest");
+  field("review-title").textContent = "Alle Rahmen geprüft";
+  field("review-label").textContent = "";
+  field("review-hint").textContent = "Die letzten Nummern werden noch gelesen. Du kannst schließen, es läuft weiter.";
+}
+
+function showReviewAsk(ask) {
+  Object.assign(review, {ask, item: ask.item, quad: ask.quad, found: {size: ask.size}});
   reviewView("question");
-  field("review-asked").textContent = item.querySelector(number ? ".number-status" : ".duplicate-status").textContent;
-  field("review-number").hidden = !number;
-  field("review-duplicate").hidden = number;
-  if (number) showNumberStrip(item);
+  field("review-title").textContent = "Nummer prüfen";
+  field("review-label").textContent = ask.item.querySelector("form").item.value;
+  field("review-asked").textContent = ask.item.querySelector(".number-status").textContent;
+  showNumberStrip(ask.item);
 }
 
 // the card's bottom edge, where the collector number is printed, to compare with what was read
@@ -236,11 +282,10 @@ async function showNumberStrip(item) {
   } catch { /* the question stands without the picture */ }
 }
 
-const answerReview = (step) => reviewStep(async (item) => askReview(item, await step(item)));
-
 field("review-corners").append(...[0, 1, 3, 2].map((index) => {  // reading order: top left, top right, bottom left, bottom right
   const canvas = Object.assign(document.createElement("canvas"), {tabIndex: 0});
   canvas.dataset.corner = index;
+  canvas.dataset.key = [1, 2, 4, 3][index];  // numbered in reading order
   canvas.setAttribute("role", "img");
   canvas.addEventListener("pointerdown", (event) => dragReviewCorner(event, canvas, index));
   canvas.addEventListener("keydown", (event) => nudgeReviewCorner(event, index));
@@ -260,8 +305,10 @@ field("review-reset").onclick = () => {
   reviewView("corners");
   drawReview();
 };
-field("review-number-ok").onclick = () => answerReview(sendNumberConfirmation);
-field("review-replace").onclick = () => answerReview((item) => sendOwnerPhoto(item, "replace"));
-field("review-keep").onclick = () => answerReview((item) => sendOwnerPhoto(item, "keep"));
-document.querySelectorAll(".review-later").forEach((button) => { button.onclick = nextReview; });
+field("review-number-ok").onclick = () => reviewStep(async (item) => {
+  await sendNumberConfirmation(item);
+  nextReview();
+});
+field("review-later").onclick = nextReview;
+window.addEventListener("beforeunload", (event) => { if (review.sending.size) event.preventDefault(); });
 window.addEventListener("resize", () => review.found && field("review").open && drawReview());
