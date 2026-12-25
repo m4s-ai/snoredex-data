@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build  # noqa: E402
 from expect import as_legacy_profiles  # noqa: E402
-from wanted import KINDS, unassigned_rule_points, wanted_points  # noqa: E402
+from wanted import KINDS, STATUSES, unassigned_rule_points, wanted_points, with_work, work_log  # noqa: E402
 import publish  # noqa: E402
 
 
@@ -160,12 +160,39 @@ def check_promo_series_dates(docs: dict, base: dict) -> None:
     assert all(restored[key] == row for key, row in base.items())
 
 
+def refused(entry: dict) -> bool:
+    try:
+        work_log([entry], {"item-a"})
+    except (AssertionError, ValueError):
+        return True
+    return False
+
+
+def check_work_log(base: dict) -> None:
+    """The newest entry of a point is shown, a point without one is open, and a malformed entry stops the build."""
+    entry = {"date": "2026-12-02", "status": "searched", "note": "nothing found", "ref": "https://example.org/1",
+             "points": ["date:item-a", "image:item-a"]}
+    older = dict(entry, date="2026-12-01", status="narrowed", points=["date:item-a"])
+    same_day = dict(entry, status="lead", points=["image:item-a"])
+    log = work_log([entry, older, same_day], {"item-a"})
+    assert log["date:item-a"]["status"] == "searched" and log["image:item-a"]["status"] == "lead"
+    row = with_work({"id": "date:item-a"}, log["date:item-a"])
+    assert (row["status"], row["worked"], row["log"]) == (STATUSES["searched"], "2026-12-02", entry["ref"])
+    assert with_work({"id": "x"}, None)["status"] == STATUSES["open"]
+    for bad in ({"status": "done"}, {"status": "open"}, {"date": "2026-13-01"}, {"note": " "}, {"ref": ""},
+                {"points": ["date:item-b"]}, {"points": ["nonsense:item-a"]}):
+        assert refused(dict(entry, **bad)), bad
+    assert all(row["status"] in STATUSES.values() and bool(row["worked"]) == (row["status"] != STATUSES["open"])
+               for row in base.values())
+
+
 def main() -> int:
     base_docs = model()
     base = points(base_docs)
     legacy = as_legacy_profiles(base_docs["sets.json"])
     assert existing_points(points({**base_docs, "sets.json": legacy})) == existing_points(base)
     check_unassigned_rules()
+    check_work_log(base)
     check_promo_series_dates(base_docs, base)
     for kind, opener in OPENERS.items():
         docs = copy.deepcopy(base_docs)
