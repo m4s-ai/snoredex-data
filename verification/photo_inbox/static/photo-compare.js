@@ -25,9 +25,12 @@ function preloadCompare() {
   compare.next = job ? {job, loading: loadPair(job)} : null;
 }
 
-// from a photo's own button only that photo, so a decision can be changed without the others
-function openCompare(only) {
-  compare.items = only ? [only] : compareWaiting();
+// from a waiting photo's own button that one first, then the others; a decision to change comes alone
+function openCompare(first) {
+  const waiting = compareWaiting();
+  const start = waiting.indexOf(first);
+  compare.items = first && start < 0 ? [first] : [...waiting.slice(Math.max(start, 0)), ...waiting.slice(0, Math.max(start, 0))];
+  field("compare-notes").replaceChildren();
   compare.next = null;
   field("compare").showModal();
   showCompare();
@@ -132,7 +135,7 @@ function touchCompare(event, pane) {
 function panCompare(event) {
   const step = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[event.key];
   const image = compare.images[0];
-  if (!step || compare.zoom === 1 || !image) return;
+  if (!step || compare.zoom === 1 || !image || keyScope() !== field("compare")) return;
   event.preventDefault();
   moveCompare(image.parentElement, image, compare.at[0] + step[0] * 0.08, compare.at[1] + step[1] * 0.08);
 }
@@ -140,6 +143,14 @@ function panCompare(event) {
 function nextCompare() {
   compare.items.shift();
   showCompare();
+}
+
+// a saved choice always moves on (owner, 2026-12-25); what still stops its intake, such as a planned post of the
+// old photo, waits above the photo list
+function noteBlocked(item, job) {
+  const note = message(`${itemLabel(job.itemId)}: Neues Foto gewählt, aber noch nicht bereit. ${job.intake.blocked} `, "open");
+  note.append(link(`#${item.id}`, "Zum Foto"));
+  field("compare-notes").append(note);
 }
 
 async function decideCompare(decision) {
@@ -150,8 +161,7 @@ async function decideCompare(decision) {
   let refused = "";
   try {
     const job = await sendOwnerPhoto(compare.item, compare.job, decision);
-    // a planned post of the old photo stops a replacement: said here, where the other choice is one tap away
-    if (decision === "replace" && job.intake && job.intake.blocked) refused = `Gespeichert, aber noch nicht bereit: ${job.intake.blocked}`;
+    if (decision === "replace" && job.intake && job.intake.blocked) noteBlocked(compare.item, job);
   } catch (error) {
     refused = error.message;
   }
@@ -170,6 +180,6 @@ field("compare-keep").onclick = () => decideCompare("keep");
 field("compare-replace").onclick = () => decideCompare("replace");
 field("compare-later").onclick = nextCompare;
 field("compare-zoom").onclick = () => zoomCompare(compare.zoom > 1 ? 1 : COMPARE_ZOOM);
-field("compare").addEventListener("keydown", panCompare);
+document.addEventListener("keydown", panCompare);
 for (const id of ["compare-old", "compare-new"]) field(id).addEventListener("pointerdown", (event) => touchCompare(event, field(id)));
 window.addEventListener("resize", () => field("compare").open && drawCompare());

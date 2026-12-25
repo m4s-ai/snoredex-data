@@ -131,7 +131,8 @@ asks for a choice without showing both photos (owner decision, 2026-12-24). Once
 the present photo from the checkout (`GET /jobs/<id>/owner-photo`) beside the new card face, cropped and
 toned as the gallery would show it (`GET /jobs/<id>/face`, kept as `face-*.webp` beside the job). A tap
 magnifies both at the same spot. Intake waits until the owner chooses "Neues nehmen" (`replace`) or "Altes
-behalten" (`keep`); "Neues nehmen" stays closed while one of the photos cannot be shown. The choice is stored as `ownerPhoto` (`decision`,
+behalten" (`keep`); "Neues nehmen" stays closed while one of the photos cannot be shown. A saved choice always moves on to the next duplicate;
+what still stops the intake of a chosen photo, such as a planned post, is listed above the photos. The choice is stored as `ownerPhoto` (`decision`,
 `specimen`, `decidedAt`) in `job.json`. It holds only against the photo it was made for, and another
 printing drops it. "Übernehmen" freezes the choice with the approval. "Neues nehmen" makes the new photo
 the printing's image. While the old photo is not posted yet, the new photo also replaces it in the
@@ -142,7 +143,7 @@ piece of evidence, as before (D03). Each printing still has exactly one post.
 **Keys (2026-12-24).** On a computer each button of the corner review and the comparison shows its key
 (`data-key`, `static/hotkeys.js`). Photos tab: P opens the review, V the comparison. Review: Enter
 approves, S skips, T shows the title image, R resets, 1 to 4 pick a corner for the arrow keys, J confirms
-a number. Comparison: A keeps the old photo, N takes the new one, S leaves it for later, Z magnifies and
+a number. After the last frame the comparison opens by itself when a duplicate was approved in that round. Comparison: A keeps the old photo, N takes the new one, S leaves it for later, Z magnifies and
 the arrow keys move the detail. Esc closes. The key ? or
 "Tastenübersicht" in the photos tab lists them all. No key acts while a field is being typed in.
 
