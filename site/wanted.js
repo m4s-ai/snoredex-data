@@ -2,9 +2,11 @@
 (() => {
   "use strict";
   const POINTS = JSON.parse(document.getElementById("wanted").textContent);
-  const KEYS = ["kind", "card", "set", "number", "language", "finish", "missing", "settle", "id"];
+  const KEYS = ["kind", "card", "set", "number", "language", "finish", "missing", "status", "worked", "settle", "id"];
+  const EXPORT = KEYS.concat("note", "log", "link", "ref");
   const kinds = [...new Set(POINTS.map((p) => p.kind))].sort();
-  const state = { q: "", kinds: new Set(kinds), key: "set", dir: 1 };
+  const statuses = [...new Set(POINTS.map((p) => p.status))].sort();
+  const state = { q: "", status: "", kinds: new Set(kinds), key: "set", dir: 1 };
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
   const escapeHTML = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -14,16 +16,24 @@
     box.insertAdjacentHTML("beforeend", `<label><input type="checkbox" value="${escapeHTML(kind)}" checked> ${escapeHTML(kind)} (${n})</label>`);
   });
 
+  const statusBox = document.getElementById("w-status");
+  statuses.forEach((status) => {
+    const n = POINTS.filter((p) => p.status === status).length;
+    statusBox.insertAdjacentHTML("beforeend", `<option value="${escapeHTML(status)}">${escapeHTML(status)} (${n})</option>`);
+  });
+
   function shown() {
     const q = state.q.toLowerCase();
-    return POINTS.filter((p) => state.kinds.has(p.kind)
-      && (!q || KEYS.some((k) => String(p[k]).toLowerCase().includes(q))))
+    return POINTS.filter((p) => state.kinds.has(p.kind) && (!state.status || p.status === state.status)
+      && (!q || KEYS.concat("note").some((k) => String(p[k]).toLowerCase().includes(q))))
       .sort((a, b) => state.dir * collator.compare(a[state.key], b[state.key]) || collator.compare(a.id, b.id));
   }
 
   function cell(p, key) {
     if (key === "card" && p.link) return `<a href="${escapeHTML(p.link)}">${escapeHTML(p.card)}</a>`;
     if (key === "id" && /^https?:/.test(p.ref)) return `<a href="${escapeHTML(p.ref)}">${escapeHTML(p.id)}</a>`;
+    if (key === "status" && p.note) return `${escapeHTML(p.status)}<span class="note">${escapeHTML(p.note)}</span>`;
+    if (key === "worked" && p.log) return `<a href="${escapeHTML(p.log)}">${escapeHTML(p.worked)}</a>`;
     return escapeHTML(p[key]);
   }
 
@@ -41,6 +51,7 @@
   }
 
   document.getElementById("w-q").addEventListener("input", (e) => { state.q = e.target.value; render(); });
+  statusBox.addEventListener("change", (e) => { state.status = e.target.value; render(); });
   box.addEventListener("change", (e) => {
     if (e.target.checked) state.kinds.add(e.target.value); else state.kinds.delete(e.target.value);
     render();
@@ -61,8 +72,8 @@
   });
   document.getElementById("w-tsv").addEventListener("click", () => {
     const clean = (s) => String(s).replace(/[\t\r\n]+/g, " ");
-    const text = [KEYS.concat("link", "ref").join("\t"),
-      ...shown().map((p) => KEYS.concat("link", "ref").map((k) => clean(p[k])).join("\t"))].join("\n") + "\n";
+    const text = [EXPORT.join("\t"),
+      ...shown().map((p) => EXPORT.map((k) => clean(p[k])).join("\t"))].join("\n") + "\n";
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([text], { type: "text/tab-separated-values" }));
     link.download = "snoredex-wanted.tsv";
