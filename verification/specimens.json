@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 2030,
+  "count": 2031,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -43499,6 +43499,33 @@
         ],
         "ownerAttestedAt": "2026-12-24",
         "basis": "The owner assigned this photograph to item-c2e68742-1041-5d57-8884-6d2f04e03a1f (printing LATAM:SVP LA:184:base) in the private photo inbox on 2026-12-24."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-2032",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-24, job 2084a3ddf1129779978bec29c796ff5f03334e0141eaf8b07f55eb36fb9b83dd.",
+      "setCode": "JTG DE",
+      "number": "JTG 117",
+      "variant": "base",
+      "language": "German",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 8064x6048 stored, Exif orientation 6. Preview and gallery images are tone-matched to the median of the gallery's renders (black 0.086, white 0.995, saturation 0.212); the filed photograph is unchanged.",
+      "photograph": "SPEC-2032.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:dd212acc63f3353f780599bb4b42e7c6ea591e4bf641677148c80139d045848a",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0285-P01 (German JTG DE JTG 117); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "F0285-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-24",
+        "basis": "The owner assigned this photograph to item-2c1ad085-c2c4-5622-bf98-aa1e137fa94a (printing F0285-P01) in the private photo inbox on 2026-12-24."
       },
       "listingUrl": null
     }
