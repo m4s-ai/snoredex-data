@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 2035,
+  "count": 2036,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -43634,6 +43634,33 @@
         ],
         "ownerAttestedAt": "2026-12-24",
         "basis": "The owner assigned this photograph to item-4acd4945-b309-5610-8357-a133b843d69d (printing F0208-P01) in the private photo inbox on 2026-12-24."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-2037",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-24, job 2810809b6c8e55a78c0ffafaf50a39c23314ef47e322a5eee8a04c4f8305fbd2.",
+      "setCode": "m2a F",
+      "number": "136/193",
+      "variant": "base",
+      "language": "Chinese (Traditional)",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 8064x6048 stored, Exif orientation 6. Preview and gallery images are tone-matched to the printing's render images/gallery/f1aa5fdbc1febf74b9204620dd07eb09730ac7b031e3e55034da192f9b9e6542.webp (black 0.102, white 0.988, saturation 0.141); the filed photograph is unchanged.",
+      "photograph": "SPEC-2037.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:2c72506107ae794309616337ae36f0ca02a9b8a3b5aca7525127646712d97105",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0210-P01 (Chinese (Traditional) m2a F 136/193); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "F0210-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-24",
+        "basis": "The owner assigned this photograph to item-0d1708db-fae8-56d3-9f55-7d303b646b98 (printing F0210-P01) in the private photo inbox on 2026-12-24."
       },
       "listingUrl": null
     }
