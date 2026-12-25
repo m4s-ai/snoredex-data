@@ -25,9 +25,12 @@ function preloadCompare() {
   compare.next = job ? {job, loading: loadPair(job)} : null;
 }
 
-// from a photo's own button only that photo, so a decision can be changed without the others
-function openCompare(only) {
-  compare.items = only ? [only] : compareWaiting();
+// from a waiting photo's own button that one first, then the others; a decision to change comes alone
+function openCompare(first) {
+  const waiting = compareWaiting();
+  const start = waiting.indexOf(first);
+  compare.items = first && start < 0 ? [first] : [...waiting.slice(Math.max(start, 0)), ...waiting.slice(0, Math.max(start, 0))];
+  field("compare-notes").replaceChildren();
   compare.next = null;
   field("compare").showModal();
   showCompare();
@@ -142,6 +145,14 @@ function nextCompare() {
   showCompare();
 }
 
+// a saved choice always moves on (owner, 2026-12-25); what still stops its intake, such as a planned post of the
+// old photo, waits above the photo list
+function noteBlocked(item, job) {
+  const note = message(`${itemLabel(job.itemId)}: Neues Foto gewählt, aber noch nicht bereit. ${job.intake.blocked} `, "open");
+  note.append(link(`#${item.id}`, "Zum Foto"));
+  field("compare-notes").append(note);
+}
+
 async function decideCompare(decision) {
   if (performance.now() - compare.shownAt < SETTLE) return;
   const buttons = field("compare-actions").querySelectorAll("button");
@@ -150,8 +161,7 @@ async function decideCompare(decision) {
   let refused = "";
   try {
     const job = await sendOwnerPhoto(compare.item, compare.job, decision);
-    // a planned post of the old photo stops a replacement: said here, where the other choice is one tap away
-    if (decision === "replace" && job.intake && job.intake.blocked) refused = `Gespeichert, aber noch nicht bereit: ${job.intake.blocked}`;
+    if (decision === "replace" && job.intake && job.intake.blocked) noteBlocked(compare.item, job);
   } catch (error) {
     refused = error.message;
   }

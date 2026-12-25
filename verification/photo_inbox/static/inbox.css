@@ -253,6 +253,7 @@ fieldset { margin: 0; padding: .5rem .75rem; border: 1px solid var(--line); bord
 #review-approve { flex: 1 0 100%; }
 #review-actions .quiet { flex: 1 1 auto; }
 
+#compare-notes:empty { display: none; }
 /* the comparison (owner, 2026-12-24): old left, new right, on a phone too; each choice under its photo */
 #compare { max-width: 80rem; }
 .compare-view { flex: 1; min-height: 0; display: grid; grid-template: auto 1fr / 1fr 1fr; gap: .4rem .5rem; }

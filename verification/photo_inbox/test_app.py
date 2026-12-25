@@ -1567,7 +1567,7 @@ def comparison_view(page, root, repo):
     assert page.locator("#compare").is_hidden(), "below the overview no key acts"
     page.keyboard.press("?")
     assert page.locator("#hotkeys").is_hidden()
-    page.keyboard.press("v")
+    page.locator(f'li.job[data-job="{ids[0]}"] .duplicate-compare').click()  # one photo's button: the others follow
     pictures = page.locator(".compare-pane img")
     pictures.nth(1).wait_for()
     old, new = (picture.bounding_box() for picture in pictures.all())
@@ -1589,6 +1589,9 @@ def comparison_view(page, root, repo):
     page.keyboard.press("z")
     page.wait_for_timeout(400)
     first = page.evaluate("compare.job.id")
+    order = root / ".posts" / page.evaluate("compare.job.ownerPhotoOf.specimen") / "order.json"
+    order.parent.mkdir(parents=True, exist_ok=True)
+    order.write_text("{}", encoding="utf-8", newline="\n")  # a planned post of the old photo stops the intake
     page.keyboard.press("n")
     page.locator("#compare-title", has_text="Alt und neu vergleichen").wait_for()
     assert read_job(root / first)["ownerPhoto"]["decision"] == "replace"
@@ -1601,6 +1604,9 @@ def comparison_view(page, root, repo):
     decided = page.locator(f'li.job[data-job="{first}"]')
     assert decided.locator(".state").text_content() == "beschrieben"
     assert page.locator("#compare-start").is_hidden()
+    notes = page.locator("#compare-notes li")
+    assert notes.count() == 1 and "Post geplant" in notes.first.text_content(), "it moved on, and says what is left to do"
+    shutil.rmtree(order.parent)
     missing = lambda url: "/owner-photo?" in url
     page.route(missing, lambda route: route.abort())
     decided.locator(".duplicate-compare", has_text="Entscheidung ändern").click()

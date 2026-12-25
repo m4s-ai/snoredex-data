@@ -131,7 +131,8 @@ asks for a choice without showing both photos (owner decision, 2026-12-24). Once
 the present photo from the checkout (`GET /jobs/<id>/owner-photo`) beside the new card face, cropped and
 toned as the gallery would show it (`GET /jobs/<id>/face`, kept as `face-*.webp` beside the job). A tap
 magnifies both at the same spot. Intake waits until the owner chooses "Neues nehmen" (`replace`) or "Altes
-behalten" (`keep`); "Neues nehmen" stays closed while one of the photos cannot be shown. The choice is stored as `ownerPhoto` (`decision`,
+behalten" (`keep`); "Neues nehmen" stays closed while one of the photos cannot be shown. A saved choice always moves on to the next duplicate;
+what still stops the intake of a chosen photo, such as a planned post, is listed above the photos. The choice is stored as `ownerPhoto` (`decision`,
 `specimen`, `decidedAt`) in `job.json`. It holds only against the photo it was made for, and another
 printing drops it. "Übernehmen" freezes the choice with the approval. "Neues nehmen" makes the new photo
 the printing's image. While the old photo is not posted yet, the new photo also replaces it in the
