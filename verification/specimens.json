@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 2068,
+  "count": 2069,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -44525,6 +44525,33 @@
         ],
         "ownerAttestedAt": "2026-12-24",
         "basis": "The owner assigned this photograph to item-2c2df99c-323f-57b4-82d4-8220b8e7b430 (printing F0578-P01) in the private photo inbox on 2026-12-24."
+      },
+      "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-2070",
+      "photographedBy": "collection owner",
+      "photographedByBasis": "Owner decision of 2026-11-23: every photograph in the private photo inbox is the collection owner's own. Uploaded through the private photo inbox on 2026-12-23, job 4f808a263051f2efd5e1a38aa3314757d7c0a636762797921e6cf6a33fa1e750.",
+      "setCode": "VIV",
+      "number": "131/185",
+      "variant": "V1",
+      "language": "German",
+      "heldBy": "collection owner",
+      "inspectedFrom": "Owner photograph uploaded through the private photo inbox as a DNG, whose embedded full-size preview JPEG was extracted byte for byte; metadata reduced to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake script (#656): 8064x6048 stored, Exif orientation 6. Preview and gallery images are tone-matched to the printing's render images/gallery/7676a9fb3f08034b434994dc76f402f21392c6c4afe81a8a58f39cc720eaa54e.webp (black 0.110, white 0.988, saturation 0.211); the filed photograph is unchanged.",
+      "photograph": "SPEC-2070.jpg",
+      "photographSource": null,
+      "photographSha256": "sha256:bdde7ef80484a13dae3845c4464be3cc50339d314dd371282874dcb9a4a03017",
+      "observed": "Not read from the face: filed by the inbox intake script. The photograph's identity rests on the owner's assignment to printing F0580-P01 (German VIV 131/185); no finish, edition or marking is recorded from it.",
+      "recordedAt": "2026-12-24",
+      "citedBy": [
+        "F0580-P01"
+      ],
+      "physicalObservation": {
+        "ownerAttestedFields": [
+          "identity"
+        ],
+        "ownerAttestedAt": "2026-12-24",
+        "basis": "The owner assigned this photograph to item-d5f0c4d7-4d3a-5eaf-8ee2-353574978355 (printing F0580-P01) in the private photo inbox on 2026-12-24."
       },
       "listingUrl": null
     }
