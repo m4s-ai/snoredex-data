@@ -283,7 +283,8 @@ fieldset { margin: 0; padding: .5rem .75rem; border: 1px solid var(--line); bord
 #hotkeys dl { margin: 0; }
 #hotkeys dl div { display: grid; grid-template-columns: 7rem 1fr; gap: .75rem; padding: .25rem 0; font-size: .9rem; }
 #hotkeys dd { margin: 0; }
-#hotkeys-open { width: fit-content; margin-bottom: .75rem; }
+#hotkeys-open { place-self: end; }  /* beside the view, on a wide screen only: it must not push the photos down */
+@media (max-width: 47.99rem) { #hotkeys-open { display: none; } }
 kbd { display: inline-block; min-width: 1.5rem; padding: 0 .35rem; border: 1px solid var(--line); border-radius: .3rem;
   background: var(--surface); font: inherit; font-size: .8rem; text-align: center; }
 
