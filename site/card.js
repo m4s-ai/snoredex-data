@@ -169,7 +169,7 @@ async function loadCard() {
     status.textContent = item ? "This printing is no longer in the active collection." : "Printing not found.";
     return;
   }
-  showCard(item, sets, evidence.printings.find((entry) => entry.itemId === itemId));
+  showCard(item, sets, evidence.printingEvidence.find((entry) => entry.itemId === itemId));
   showSiblings(item, printings.printings, sets);
   const name = cardName(item);
   const image = imageFor(item, images);
