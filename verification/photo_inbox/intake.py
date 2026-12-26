@@ -223,7 +223,7 @@ def specimen_record(specimen, job, facts, summary):
         "specimenId": specimen, "photographedBy": "collection owner",
         "photographedByBasis": f"{OWNER_BASIS} Uploaded through the private photo inbox on "
                                f"{job['receivedAt'][:10]}, job {job['id']}.",
-        "setCode": facts["setCode"], "number": facts["number"], "variant": facts["variant"],
+        "setCode": facts["setCode"], "number": facts["number"] or None, "variant": facts["variant"],
         "language": facts["language"], "heldBy": "collection owner",
         "inspectedFrom": f"Owner photograph uploaded through the private photo inbox as a {kind}; metadata reduced "
                          "to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data "

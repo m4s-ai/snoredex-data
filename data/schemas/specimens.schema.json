@@ -50,10 +50,12 @@
             "type": "string"
           },
           "number": {
+            "description": "As printed; null for an unnumbered card.",
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "minLength": 1
           },
           "variant": {
             "$ref": "vocabularies.schema.json#/$defs/specimen-variant"
