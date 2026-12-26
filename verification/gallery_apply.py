@@ -24,9 +24,9 @@ def merge(rows, key, record):
 
 
 def normalized_number(number, set_code):
-    if set_code == "SWSH":
+    if number and set_code == "SWSH":
         number = number.removeprefix("SWSH")
-    return number.lstrip("0")
+    return (number or "").lstrip("0")
 
 
 def same_number(row, item):

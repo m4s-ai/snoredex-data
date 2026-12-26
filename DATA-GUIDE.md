@@ -21,7 +21,8 @@ before building anything on the data.
 Specimen records may name `photographedBy` and its supporting `photographedByBasis`.
 A `photographSource` is a URL or a description in words, never a local filing path; no JSON value
 in `verification/evidence/` is one either.
-The photographer is independent of the card holder (`heldBy`). A missing photographer means unknown.
+The photographer is independent of the card holder (`heldBy`, a closed list; `heldByNote` keeps what the
+list cannot say, such as a certificate number or an uncertain holder). A missing photographer means unknown.
 The collection header counts registered owner-held specimen IDs and distinct documented owner
 photos shown on their exact printings. The photo count uses the archive SHA-256 to count each
 original once. An owner-photo badge requires documented authorship and a match to the exact
@@ -79,9 +80,10 @@ current record. They qualify coverage, not the positive card records already ret
 
 ## The catalogue contract
 
-`collector_catalogue.json` is pinned by an external collector app that keys personal state by
-`itemId`. Its collections are `localizations`, `localSets`, `setEditions`, `works`, `artworks`,
-`setRelationTypes`, `setRelations`, `items` and `assets`, plus `meta` and `qualitySummary`; the JSON
+`collector_catalogue.json` was made for an external collector app that keys personal state by
+`itemId`. That app is paused, so the format may change without regard to it
+([project scope](AGENTS.md#project-scope)). The catalogue's collections are `localizations`,
+`localSets`, `setEditions`, `works`, `artworks`, `setRelationTypes`, `setRelations`, `items` and `assets`, plus `meta` and `qualitySummary`; the JSON
 schema is
 [`collector_catalogue.schema.json`](collector_catalogue.schema.json). `meta.catalogueFingerprint`
 hashes the whole document. Contract 1.1.0 added, without changing an existing value, the set
@@ -109,8 +111,17 @@ ones; it is a historical compatibility count, not an open research queue.
 ## The files in `data/`
 
 The model files are UTF-8 JSON with one record per line, sorted by id; `data/social.json` is
-indented JSON. `scripts/check.py` validates format, schema, references and the domain rules; the
-catalogue, pages and database are built from these files and add only derived fields.
+indented JSON. Each file's fields, types and closed value lists are declared once, as JSON Schema in
+`data/schemas/`, and a model file names its schema in `$schema`, so an editor can check it while you
+type. The schemas also cover `verification/specimens.json`, `verification/owner_adjudications.json`
+and `verification/wanted_log.json`. The closed lists stand in
+[`vocabularies.schema.json`](data/schemas/vocabularies.schema.json); a new value is added there in
+the change that first uses it. A missing value is `null` or its field is absent, never an empty
+string or a dash; the one exception is an owner decision's `number`, where `""` names the unnumbered
+card and `null` the whole set. A date of checking or recording is a day.
+
+`scripts/check.py` validates format, schema, references and the domain rules; the catalogue, pages
+and database are built from these files and add only derived fields.
 
 ### data/printings.json
 
@@ -236,7 +247,7 @@ exception profiles are source data used by `scripts/expect.py` and the wanted li
   family of the same list across localities is a star around its Japanese set (without one, around
   the smallest id); a different numbering of the same cards stays `identical-list` with a `note`. A
   similar code, a shared Cardmarket set or a run match is only a candidate, never a relation.
-- `finishRules` — the shared rules in `data/sets.json` source schema `1.1.0` (`meta.schemaVersion`).
+- `finishRules` — the shared rules in `data/sets.json`.
   Each rule has a `ruleId`, `name`, `byRarity` and `basis` with a `sourceRef` to the approved inventory.
   `byRarity` holds the `expects` and `excludes` arrays for each covered rarity class. An omitted class
   has no clause. The rule's `basis` records approval of the definition. Applied exclusions still need
@@ -282,9 +293,9 @@ printing they vary).
 ### data/evidence.json
 
 `providers` (every source with display name, category, `authorityTier`,
-coverage, usage, attribution, notes and hosts) and `printings` (per item: its `sourceLinks`, and for
+coverage, usage, attribution, notes and hosts) and `printingEvidence` (per item: its `sourceLinks`, and for
 a verified printing the `languageEvidence` provider, `corroborated` and `checkable`, plus the
-`dateSource` of its release date). An item dated by its set edition cites that edition's release
+`dateSource` of its release date, its provider named by `providerId`). An item dated by its set edition cites that edition's release
 event URL there (rule D3), so correcting an edition date means correcting its items' `dateSource`.
 
 ### data/claims.json
@@ -331,6 +342,7 @@ card pages and the photo inbox read it.
 Keep the stored `itemId`, `physicalPrintingId`, `finishGroupId` and `legacyChecklistIds` stable.
 An id is an opaque key: read a set code, locality or language from its own field, never from a part of
 an id. One printed rarity keeps one `rarity.normalizedId` (RA1).
+The ids `sr`, `hr`, `ur` and `n` stand for the printed mark alone and equate it with no named rarity.
 A new printing receives a fresh ID. If evidence requires removing or re-keying a record, describe
 the change in the commit. Compare all compatible candidates before refining an unknown field.
 Refine it only when one value remains. Reordering candidates must preserve identity, provenance

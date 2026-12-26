@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://m4s-ai.github.io/snoredex-data/data/schemas/evidence.schema.json",
+  "title": "Snoredex providers and per-printing evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "providers",
+    "printingEvidence"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "schemas/evidence.schema.json"
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "providerId",
+          "displayName",
+          "organization",
+          "homepage",
+          "category",
+          "authorityTier",
+          "coverage",
+          "usedFor",
+          "attribution",
+          "notes",
+          "hosts"
+        ],
+        "properties": {
+          "providerId": {
+            "$ref": "vocabularies.schema.json#/$defs/provider-id"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "organization": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "homepage": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/web-address"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "$ref": "vocabularies.schema.json#/$defs/provider-category"
+          },
+          "authorityTier": {
+            "enum": [
+              1,
+              2,
+              3,
+              5
+            ]
+          },
+          "coverage": {
+            "type": "string"
+          },
+          "usedFor": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "attribution": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "supportsAbsence": {
+            "type": "boolean"
+          },
+          "absenceScopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "printingEvidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "itemId",
+          "sourceLinks"
+        ],
+        "properties": {
+          "itemId": {
+            "$ref": "vocabularies.schema.json#/$defs/item-id"
+          },
+          "sourceLinks": {
+            "type": "array",
+            "items": {
+              "$ref": "vocabularies.schema.json#/$defs/web-address"
+            }
+          },
+          "languageEvidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "providerId",
+              "corroborated",
+              "checkable"
+            ],
+            "properties": {
+              "providerId": {
+                "$ref": "vocabularies.schema.json#/$defs/provider-id"
+              },
+              "corroborated": {
+                "type": "boolean"
+              },
+              "checkable": {
+                "type": "boolean"
+              }
+            }
+          },
+          "dateSource": {
+            "description": "Where the release date comes from.",
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "providerId"
+                ],
+                "properties": {
+                  "providerId": {
+                    "$ref": "vocabularies.schema.json#/$defs/provider-id"
+                  },
+                  "url": {
+                    "anyOf": [
+                      {
+                        "$ref": "vocabularies.schema.json#/$defs/web-address"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "page": {
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "evidencePath": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "type": "string"
+                  },
+                  "retrievedAt": {
+                    "$ref": "vocabularies.schema.json#/$defs/day"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

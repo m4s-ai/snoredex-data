@@ -1,6 +1,7 @@
-# The build needs only the inbox, the scripts and the verification modules; everything else stays out.
+# The build needs only the inbox, the scripts, the data schemas and the verification modules; everything else stays out.
 *
 !scripts
+!data/schemas
 !verification
 verification/archive
 verification/cache

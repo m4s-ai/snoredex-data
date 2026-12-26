@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://m4s-ai.github.io/snoredex-data/data/schemas/wanted-log.schema.json",
+  "title": "Snoredex research log of open points",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entries"
+  ],
+  "properties": {
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "status",
+          "note",
+          "ref",
+          "points"
+        ],
+        "properties": {
+          "date": {
+            "$ref": "vocabularies.schema.json#/$defs/day"
+          },
+          "status": {
+            "enum": [
+              "lead",
+              "narrowed",
+              "owner",
+              "searched"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          }
+        }
+      }
+    }
+  }
+}

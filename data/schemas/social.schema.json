@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://m4s-ai.github.io/snoredex-data/data/schemas/social.schema.json",
+  "title": "Snoredex printings shared on social media",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "itemId",
+      "specimenId",
+      "instagramPosts",
+      "shortAlias"
+    ],
+    "properties": {
+      "itemId": {
+        "$ref": "vocabularies.schema.json#/$defs/item-id"
+      },
+      "specimenId": {
+        "$ref": "vocabularies.schema.json#/$defs/specimen-id"
+      },
+      "instagramPosts": {
+        "type": "array",
+        "items": {
+          "$ref": "vocabularies.schema.json#/$defs/web-address"
+        },
+        "uniqueItems": true
+      },
+      "shortAlias": {
+        "type": "string"
+      },
+      "facebookPosts": {
+        "type": "array",
+        "items": {
+          "$ref": "vocabularies.schema.json#/$defs/web-address"
+        },
+        "uniqueItems": true
+      },
+      "threadsPosts": {
+        "type": "array",
+        "items": {
+          "$ref": "vocabularies.schema.json#/$defs/web-address"
+        },
+        "uniqueItems": true
+      },
+      "postCorners": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "minItems": 4,
+        "maxItems": 4
+      },
+      "toneTarget": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "carousel": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "specimenId",
+            "altText"
+          ],
+          "properties": {
+            "specimenId": {
+              "$ref": "vocabularies.schema.json#/$defs/specimen-id"
+            },
+            "altText": {
+              "type": "string"
+            },
+            "postCorners": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        },
+        "minItems": 1,
+        "maxItems": 19
+      }
+    }
+  }
+}

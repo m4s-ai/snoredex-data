@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://m4s-ai.github.io/snoredex-data/data/schemas/specimens.schema.json",
+  "title": "Snoredex specimen register",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schemaVersion",
+    "note",
+    "count",
+    "specimens"
+  ],
+  "properties": {
+    "schema": {
+      "const": "snoredex-specimens"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "note": {
+      "type": "string"
+    },
+    "count": {
+      "type": "integer"
+    },
+    "specimens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "specimenId",
+          "setCode",
+          "number",
+          "variant",
+          "language",
+          "heldBy",
+          "inspectedFrom",
+          "photograph",
+          "observed",
+          "recordedAt",
+          "citedBy"
+        ],
+        "properties": {
+          "specimenId": {
+            "$ref": "vocabularies.schema.json#/$defs/specimen-id"
+          },
+          "setCode": {
+            "type": "string"
+          },
+          "number": {
+            "description": "As printed; null for an unnumbered card.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "variant": {
+            "$ref": "vocabularies.schema.json#/$defs/specimen-variant"
+          },
+          "language": {
+            "type": "string"
+          },
+          "heldBy": {
+            "$ref": "vocabularies.schema.json#/$defs/held-by"
+          },
+          "inspectedFrom": {
+            "type": "string"
+          },
+          "photograph": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "observed": {
+            "type": "string"
+          },
+          "recordedAt": {
+            "$ref": "vocabularies.schema.json#/$defs/day"
+          },
+          "citedBy": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "heldByNote": {
+            "type": "string"
+          },
+          "photographedBy": {
+            "enum": [
+              "collection owner"
+            ]
+          },
+          "photographedByBasis": {
+            "type": "string"
+          },
+          "photographSource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "photographSha256": {
+            "$ref": "vocabularies.schema.json#/$defs/sha256"
+          },
+          "listingUrl": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/web-address"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "physicalObservation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "basis"
+                ],
+                "properties": {
+                  "basis": {
+                    "type": "string"
+                  },
+                  "finish": {
+                    "anyOf": [
+                      {
+                        "$ref": "vocabularies.schema.json#/$defs/finish"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "foilPattern": {
+                    "anyOf": [
+                      {
+                        "$ref": "vocabularies.schema.json#/$defs/foil-pattern"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "edition": {
+                    "anyOf": [
+                      {
+                        "$ref": "vocabularies.schema.json#/$defs/edition"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "markings": {
+                    "type": [
+                      "string",
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "markingRole": {
+                    "anyOf": [
+                      {
+                        "$ref": "vocabularies.schema.json#/$defs/marking-role"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "cardSize": {
+                    "$ref": "vocabularies.schema.json#/$defs/card-size"
+                  },
+                  "distribution": {
+                    "$ref": "vocabularies.schema.json#/$defs/distribution"
+                  },
+                  "ownerAttestedFields": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "identity",
+                        "finish",
+                        "foilPattern",
+                        "edition"
+                      ]
+                    },
+                    "uniqueItems": true
+                  },
+                  "ownerAttestedAt": {
+                    "$ref": "vocabularies.schema.json#/$defs/day"
+                  },
+                  "coversMultipleCards": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "photographAllowSmall": {
+            "type": "boolean"
+          },
+          "allowUnprojected": {
+            "type": "boolean"
+          },
+          "sameCardAs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "specimenId",
+              "basis"
+            ],
+            "properties": {
+              "specimenId": {
+                "$ref": "vocabularies.schema.json#/$defs/specimen-id"
+              },
+              "basis": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

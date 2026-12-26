@@ -1,0 +1,599 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://m4s-ai.github.io/snoredex-data/data/schemas/claims.schema.json",
+  "title": "Snoredex legacy claims and finish store",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "meta",
+    "legacyProducts",
+    "languageClaims",
+    "releaseRows",
+    "finishUnits",
+    "finishPrintings"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "schemas/claims.schema.json"
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "legacyDatabase"
+      ],
+      "properties": {
+        "legacyDatabase": {
+          "type": "object"
+        }
+      }
+    },
+    "legacyProducts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "productId",
+          "cardName",
+          "setCode",
+          "collectorNumber",
+          "setName",
+          "rarity",
+          "variantToken",
+          "variantName",
+          "variantNameSource",
+          "cardKey",
+          "market",
+          "isCodeCard",
+          "artist",
+          "artistSource",
+          "artistSourceUrl",
+          "imagePath",
+          "imageUrl",
+          "cardmarketUrl",
+          "axes"
+        ],
+        "properties": {
+          "productId": {
+            "type": "integer"
+          },
+          "cardName": {
+            "type": "string"
+          },
+          "setCode": {
+            "type": "string"
+          },
+          "collectorNumber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "setName": {
+            "type": "string"
+          },
+          "rarity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "variantToken": {
+            "type": "string"
+          },
+          "variantName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "variantNameSource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cardKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "market": {
+            "type": "string"
+          },
+          "isCodeCard": {
+            "type": "boolean"
+          },
+          "artist": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "artistSource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "artistSourceUrl": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/web-address"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "imagePath": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "$ref": "vocabularies.schema.json#/$defs/web-address"
+          },
+          "cardmarketUrl": {
+            "$ref": "vocabularies.schema.json#/$defs/web-address"
+          },
+          "axes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "languageClaims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unitId",
+          "productId",
+          "languageCode",
+          "repositoryVerdict",
+          "applicationStatus",
+          "adjudicationId",
+          "providerId",
+          "corroborated",
+          "sourceUrl",
+          "sourceRef",
+          "sourceType",
+          "evidence",
+          "evidenceGranularity",
+          "evidenceInference",
+          "checkedAt",
+          "editions"
+        ],
+        "properties": {
+          "unitId": {
+            "$ref": "vocabularies.schema.json#/$defs/language-unit-id"
+          },
+          "productId": {
+            "type": "integer"
+          },
+          "languageCode": {
+            "type": "string"
+          },
+          "repositoryVerdict": {
+            "$ref": "vocabularies.schema.json#/$defs/claim-verdict"
+          },
+          "applicationStatus": {
+            "$ref": "vocabularies.schema.json#/$defs/claim-status"
+          },
+          "adjudicationId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "providerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "corroborated": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "sourceUrl": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/web-address"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidenceGranularity": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/granularity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidenceInference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checkedAt": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/day"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "editions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "edition",
+                "editionSystem",
+                "source"
+              ],
+              "properties": {
+                "edition": {
+                  "enum": [
+                    "first-edition",
+                    "no-edition-system",
+                    "unlimited"
+                  ]
+                },
+                "editionSystem": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "releaseRows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rowId",
+          "productId",
+          "edition",
+          "releaseDate",
+          "datePrecision",
+          "dateApproximate",
+          "sourceProviderId",
+          "sourceUrl",
+          "sourcePage",
+          "sourceField"
+        ],
+        "properties": {
+          "rowId": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "integer"
+          },
+          "edition": {
+            "description": "Null where the row names no edition.",
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/edition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "releaseDate": {
+            "$ref": "vocabularies.schema.json#/$defs/stored-date"
+          },
+          "datePrecision": {
+            "$ref": "vocabularies.schema.json#/$defs/date-precision"
+          },
+          "dateApproximate": {
+            "type": "boolean"
+          },
+          "sourceProviderId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceUrl": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/web-address"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourcePage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceField": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "finishUnits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "finishUnitId",
+          "cardName",
+          "setCode",
+          "collectorNumber",
+          "languageCode",
+          "applicabilityStatus",
+          "availabilityStatus",
+          "completenessStatus",
+          "productMappingStatus",
+          "patternStatus",
+          "availableFinishes",
+          "finishStatus",
+          "unresolved",
+          "products"
+        ],
+        "properties": {
+          "finishUnitId": {
+            "$ref": "vocabularies.schema.json#/$defs/finish-unit-id"
+          },
+          "cardName": {
+            "type": "string"
+          },
+          "setCode": {
+            "type": "string"
+          },
+          "collectorNumber": {
+            "description": "Null for an unnumbered card.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "languageCode": {
+            "type": "string"
+          },
+          "applicabilityStatus": {
+            "enum": [
+              "applicable",
+              "not-applicable"
+            ]
+          },
+          "availabilityStatus": {
+            "$ref": "vocabularies.schema.json#/$defs/unit-availability"
+          },
+          "completenessStatus": {
+            "$ref": "vocabularies.schema.json#/$defs/completeness"
+          },
+          "productMappingStatus": {
+            "$ref": "vocabularies.schema.json#/$defs/unit-mapping"
+          },
+          "patternStatus": {
+            "$ref": "vocabularies.schema.json#/$defs/unit-mapping"
+          },
+          "availableFinishes": {
+            "type": "array",
+            "items": {
+              "$ref": "vocabularies.schema.json#/$defs/known-finish"
+            },
+            "uniqueItems": true
+          },
+          "finishStatus": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "holo",
+              "mirror-holo",
+              "non-holo",
+              "reverse-holo"
+            ],
+            "properties": {
+              "holo": {
+                "$ref": "vocabularies.schema.json#/$defs/unit-availability"
+              },
+              "mirror-holo": {
+                "$ref": "vocabularies.schema.json#/$defs/unit-availability"
+              },
+              "non-holo": {
+                "$ref": "vocabularies.schema.json#/$defs/unit-availability"
+              },
+              "reverse-holo": {
+                "$ref": "vocabularies.schema.json#/$defs/unit-availability"
+              }
+            }
+          },
+          "unresolved": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "productId",
+                "claimStatus"
+              ],
+              "properties": {
+                "productId": {
+                  "type": "integer"
+                },
+                "claimStatus": {
+                  "enum": [
+                    "confirmed",
+                    "contradicted"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "finishPrintings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "printingId",
+          "sources"
+        ],
+        "properties": {
+          "printingId": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "integer"
+          },
+          "releaseDate": {
+            "$ref": "vocabularies.schema.json#/$defs/stored-date"
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "providerId",
+                "source"
+              ],
+              "properties": {
+                "providerId": {
+                  "anyOf": [
+                    {
+                      "$ref": "vocabularies.schema.json#/$defs/provider-id"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "source": {
+                  "description": "The finish store's source record, verbatim.",
+                  "type": "object",
+                  "required": [
+                    "sourceType",
+                    "evidence"
+                  ]
+                },
+                "sourceRef": {
+                  "type": "string",
+                  "pattern": "^specimen:SPEC-\\d{4,}$"
+                }
+              }
+            }
+          },
+          "finishUnitId": {
+            "$ref": "vocabularies.schema.json#/$defs/finish-unit-id"
+          },
+          "finish": {
+            "$ref": "vocabularies.schema.json#/$defs/finish"
+          },
+          "foilPattern": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/foil-pattern"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cardSize": {
+            "$ref": "vocabularies.schema.json#/$defs/card-size"
+          },
+          "verificationStatus": {
+            "enum": [
+              "confirmed",
+              "owner-attested",
+              "marketplace-claimed",
+              "pending"
+            ]
+          },
+          "distribution": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/distribution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "markings": {
+            "type": "array",
+            "items": {
+              "$ref": "vocabularies.schema.json#/$defs/marking"
+            }
+          },
+          "physicalPrintingId": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

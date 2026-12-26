@@ -19,8 +19,8 @@ def selection_checks():
     assert regen.selected_steps(None) == regen.STEPS, "no comparison means the full suite"
     assert set(regen.selected_steps(["data/printings.json", "collector_catalogue.json"])) == regen.CORE_STEPS
     assert set(regen.selected_steps(["README.md", "images/new.webp"])) == regen.CORE_STEPS
-    for path in ("scripts/check.py", "collector_catalogue.schema.json", "templates/schema.sql",
-                 ".github/workflows/release-gate.yml", "new-file", "images/unexpected.py"):
+    for path in ("scripts/check.py", "collector_catalogue.schema.json", "data/schemas/sets.schema.json",
+                 "templates/schema.sql", ".github/workflows/release-gate.yml", "new-file", "images/unexpected.py"):
         assert regen.selected_steps([path]) == regen.STEPS, path
     assert ("scripts/check.py",) in regen.CORE_STEPS
     assert ("scripts/build.py",) in regen.CORE_STEPS

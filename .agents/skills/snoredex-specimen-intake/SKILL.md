@@ -92,7 +92,8 @@ about unresolved decisions.
    changed, renamed or deleted afterwards; a wrong photograph gets a new record, not an overwrite.
 7. Record. Add the register entry to `verification/specimens.json` here, keeping the fields existing
    records use: `specimenId`, `setCode`, `number`, `variant`, `language` (the `language` name in
-   `data/sets.json` `localizations`, such as `T-Chinese`, never its `displayName`), `heldBy`,
+   `data/sets.json` `localizations`, such as `T-Chinese`, never its `displayName`), `heldBy` and
+   `variant` (closed lists in `data/schemas/vocabularies.schema.json`; `heldByNote` for any detail),
    `inspectedFrom`, `observed`, `recordedAt` (the real inspection date), `photograph` (the file
    name), `photographSha256` (the hash just computed), `photographSource` (the issue or image URL)
    and `listingUrl` for a seller photo (never invent one), `photographedBy` and
@@ -102,7 +103,7 @@ about unresolved decisions.
    Preserve existing records and their order; append the new entry without sorting or reformatting
    the whole register. Once the staged evidence is settled and the archive reservation is pushed,
    apply the register, supported catalogue changes and image associations together, then validate.
-8. Record visible physical properties under `physicalObservation` (`finish`, `foilPattern`,
+8. Record visible physical properties under `physicalObservation` (`finish`, `foilPattern` from the closed list,
    `markings`, `markingRole`, `cardSize`, `edition`) with a `basis` that quotes what the image
    shows. Leave a property unset when the image does not establish it. An explicit owner
    determination is recorded as `ownerAttestedFields` with `ownerAttestedAt`. For a set printed in

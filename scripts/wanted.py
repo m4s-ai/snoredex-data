@@ -72,7 +72,7 @@ def unit_card(unit: dict, model: dict) -> dict:
     if linked:
         return dict(item_card(linked, model["languages"]), finish="")
     languages = model["unitLanguages"]
-    return {"card": unit["cardName"], "set": unit["setCode"], "number": unit["collectorNumber"],
+    return {"card": unit["cardName"], "set": unit["setCode"], "number": unit["collectorNumber"] or "",
             "language": languages.get(unit["languageCode"], unit["languageCode"]), "finish": "",
             "link": ""}
 
@@ -157,7 +157,7 @@ def claim_points(model: dict) -> list[dict]:
     for claim in model["claims"]["languageClaims"]:
         if claim["applicationStatus"] in ("needs-evidence", "disputed"):
             product = products[claim["productId"]]
-            card = {"card": product["cardName"], "set": product["setCode"], "number": product["collectorNumber"],
+            card = {"card": product["cardName"], "set": product["setCode"], "number": product["collectorNumber"] or "",
                     "language": model["unitLanguages"].get(claim["languageCode"], claim["languageCode"]),
                     "finish": product["variantName"] or product["variantToken"] or "", "link": ""}
             found.append(point("language-claim", claim["unitId"], card,

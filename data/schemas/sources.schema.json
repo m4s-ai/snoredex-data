@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://m4s-ai.github.io/snoredex-data/data/schemas/sources.schema.json",
+  "title": "Snoredex sources of rarities, sets and finishes",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "sources"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "schemas/sources.schema.json"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceId",
+          "kind",
+          "providerIds",
+          "urls",
+          "evidencePath",
+          "specimenIds",
+          "statedValue",
+          "checkedAt",
+          "note"
+        ],
+        "properties": {
+          "sourceId": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "finish",
+              "local-set",
+              "rarity"
+            ]
+          },
+          "providerIds": {
+            "type": "array",
+            "items": {
+              "$ref": "vocabularies.schema.json#/$defs/provider-id"
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "urls": {
+            "type": "array",
+            "items": {
+              "$ref": "vocabularies.schema.json#/$defs/web-address"
+            },
+            "uniqueItems": true
+          },
+          "evidencePath": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "specimenIds": {
+            "type": "array",
+            "items": {
+              "$ref": "vocabularies.schema.json#/$defs/specimen-id"
+            },
+            "uniqueItems": true
+          },
+          "statedValue": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checkedAt": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/day"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

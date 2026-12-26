@@ -28,6 +28,7 @@ from collections import Counter
 from pathlib import Path
 
 from expect import FAMILY, RARITY_CLASSES, assigned_profiles, rarity_class, rule_holds
+from json_schema import errors as schema_errors, read_schema, vocabulary
 from owner_photo import photographer_problem
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,137 +39,45 @@ SPECIMENS = ROOT / "verification" / "specimens.json"
 PHOTO_DIR = "verification/specimens/"  # the originals' path, in the photo repository
 TEXTS = frozenset((".json", ".html", ".md", ".txt", ".py", ".tsv", ".sha256"))  # retained evidence that is no image
 
-NONE = type(None)
-S, OS, I, B, OB, L, D, OD = (str,), (str, NONE), (int,), (bool,), (bool, NONE), (list,), (dict,), (dict, NONE)
 RESOLVED = ("confirmed", "contradicted")  # the verdicts that resolve a claim
-GRANULARITIES = frozenset(("specimen-or-card", "product-or-set", "market-or-era", "sibling-derived",
-                           "unclassified"))  # how far a claim's evidence reaches
-FINISHES = frozenset(("non-holo", "holo", "reverse-holo", "mirror-holo", "unknown"))  # technical finishes
-COMPLETENESS = frozenset(("owner-adjudicated", "positive-evidence-only", "pending", "not-applicable"))
-# a set or edition is identified, or a placeholder awaiting its local code (build.py edition_record)
-IDENTITY = frozenset(("identified", "needs-local-identifier"))
-MARKING_ROLES = frozenset(("print-identity", "reverse-holo-treatment", "distribution-promo"))
+FINISHES = vocabulary("finish")
+GRANULARITIES = vocabulary("granularity")
+COMPLETENESS = vocabulary("completeness")
+IDENTITY = vocabulary("identity-state")
+MARKING_ROLES = vocabulary("marking-role")
 MAPPED, UNMAPPED = ("mapped", "mapped-by-explicit-equivalence"), ("needs-explicit-equivalence", "unmapped")
 SPECIMEN_PROVIDERS = ("inspected-specimen", "cardmarket-listing-photo", "seller-listing-photo")  # cite a SPEC (S14)
-
-
-def enum(*values) -> frozenset:
-    return frozenset(values)
-
-
-PRECISION = enum("day", "month", "year", None)
-# collection -> (id field, sort field, fields); a field ending in "?" may be absent.
+# collection -> the field that identifies its records; data/schemas/ declares every other field
 COLLECTIONS = {
-    "printings.printings": ("itemId", "itemId", {
-        "itemId": S, "identityAnchor": S, "legacyChecklistIds": L, "active": B,
-        "itemKind": enum("verified-printing", "finish-candidate", "research-placeholder"),
-        "progressClass": enum("current-known", "research"), "workId": OS,
-        "workMappingState": enum(*MAPPED, *UNMAPPED), "setEditionId": S, "cardReleaseId": S,
-        "physicalPrintingId": OS, "sourcePrintingId": OS, "finishUnitId": S, "sourceClaimRefs": L,
-        "cardName": S, "localCardName": OS, "collectorNumber": OS, "collectorNumberDenominator": OS,
-        "edition": enum("1st Edition", "Unlimited", None),
-        "editionAssignmentStatus": enum("assigned", "not-applicable", "unresolved"),
-        # the finish-status vocabulary; the table shows a status pill for every value but pending (build.py finish_view)
-        "finishVerificationStatus": enum("pending", "other-product", "unmapped", "marketplace-claimed",
-                                         "owner-attested", "observed", "confirmed"),
-        "finish": FINISHES | {None}, "finishGroupId": S, "foilPattern": OS, "markings": L, "distribution": OD,
-        "cardSize": S, "errorClass": OS, "rarity": D, "completenessStatus": COMPLETENESS,
-        "completenessEvidence?": D, "imageAssetId": OS, "releaseDate?": OS, "releaseDatePrecision?": PRECISION,
-        "releaseApproximate?": B, "artist?": S}),
-    "printings.meta": (None, None, {"dataAsOf": S, "previousFingerprint": OS,
-                                    "legacyQuality": D}),
-    "sets.meta": (None, None, {"schemaVersion": enum("1.1.0")}),
-    "sets.localizations": ("localizationId", "localizationId", {
-        "localizationId": S, "locality": S, "languageId": S, "language": S, "languageTag": S, "script": OS,
-        "displayName": S, "displayOrder": I}),
-    "sets.languages": ("languageCode", "displayOrder", {
-        "languageCode": S, "sourceName": S, "displayName": S, "region": S, "displayOrder": I}),
-    "sets.localSets": ("localSetId", "localSetId", {
-        "localSetId": S, "locality": S, "localSetCode": OS, "baseSetCode?": S, "localSetName": OS, "productKind": S,
-        "identityState": IDENTITY, "sourceRefs": L, "finishRule?": D}),
-    "sets.setEditions": ("setEditionId", "setEditionId", {
-        "setEditionId": S, "localSetId": S, "localizationId": S, "identityState": IDENTITY, "releaseDate": OS,
-        "releaseDatePrecision": PRECISION, "releaseApproximate": B, "releaseEventId": OS}),
-    "sets.releaseEvents": ("releaseEventId", "releaseEventId", {  # an edition's date and its source
-        "releaseEventId": S, "releaseDate": S, "releaseDatePrecision": PRECISION - {None}, "releaseApproximate": B,
-        "providerId": S, "sourceUrl": OS, "sourceRef": OS, "evidence": S, "checkedAt": OS}),
-    "sets.setEditionCodes": ("setEditionId", "setEditionId", {  # the set code an edition prints, and its proof
-        "setEditionId": S, "printedSetCode": S, "printedBaseCode": OS, "localityMarker": OS, "providerId": S,
-        "sourceRef": OS, "sourceUrl": OS, "evidence": OS, "corroborated": B, "checkedAt": S}),
-    "sets.works": ("workId", "workId", {"workId": S, "cardKey": S}),
-    # Cardmarket bookkeeping: the x-prefixed Cardmarket code of a base set, never a local set of its own
-    "sets.cardmarketVariantSets": ("variantOfLocalSetId", "variantOfLocalSetId", {
-        "variantOfLocalSetId": S, "cardmarketSetCode": S, "variantPrefix": S, "checkedAt": S}),
-    "sets.localityMarkers": ("localizationId", "localizationId", {  # one printed marker per localization
-        "localizationId": S, "marker": S, "status": enum("active", "retired"), "sourceRef": S}),
-    "sets.setRelationTypes": ("relationTypeId", "relationTypeId", {  # rules read these properties, not names
-        "relationTypeId": S, "label": S, "description": S, "symmetric": B, "mergesAvailability": B,
-        "requiresCoverage": B, "status": enum("active", "retired"), "addedAt": S}),
-    "sets.finishProfiles": ("profileId", "profileId", {  # a set's finishes per rarity class (expect.py, #1452)
-        "profileId": S, "localSetId": S, "rarityClass": RARITY_CLASSES,
-        "expects": L, "excludes": L, "itemIds": L, "basis": enum("owner-adjudication", "source-stated", None),
-        "adjudicationId": OS, "providerId": OS, "sourceUrl": OS, "sourceRef": OS, "evidence": OS, "note": S}),
-    "sets.finishRules": ("ruleId", "ruleId", {
-        "ruleId": S, "name": S, "byRarity": D, "basis": enum("owner-approved-inventory"), "sourceRef": S}),
-    "sets.setRelations": ("relationId", "relationId", {
-        "relationId": S, "fromLocalSetId": S, "toLocalSetId": S, "relationType": S,
-        "coverage": enum("full", "partial", None), "cardRange": OS, "note": OS, "differences": L,
-        "basis": enum("source-stated", "owner-attested"), "providerId": S, "sourceUrl": OS, "sourceRef": OS,
-        "evidence": S, "checkedAt": S, "decidedBy": S}),
-    "images.assets": ("assetId", "assetId", {
-        "assetId": S, "path": S, "sha256": S, "imageScope": enum("exact-printing", "card-release", "legacy-product"),
-        "altTextBasis": S, "preview?": S}),
-    "images.galleryImages": ("itemId", "itemId", {
-        "itemId": S, "recipe": S, "mediaKind": enum("photo", "render"),
-        "scope": enum("exact-printing", "representative"), "source": S, "images": L,
-        "stamp?": S}),  # what a representative image does not show, written onto it (owner, #1368)
-    "images.artworkGroups": ("cardReleaseId", "cardReleaseId", {"cardReleaseId": S, "group": S}),
-    # one illustration; a cameo shows Snorlax on a card that does not name it (#1452)
-    "images.artworks": ("group", "group", {"group": S, "cameo": B}),
-    "images.placeholders": ("id", "id", {
-        "id": S, "baseItemId": S, "finish": FINISHES, "foilPattern": OS, "distribution": OS, "status": S,
-        "note": OS, "sources": L}),
-    "evidence.providers": ("providerId", "providerId", {
-        "providerId": S, "displayName": S, "organization": OS, "homepage": OS, "category": S, "authorityTier": I,
-        "coverage": S, "usedFor": L, "attribution": S, "notes": S, "hosts": L,
-        "supportsAbsence?": B, "absenceScopes?": L}),  # declared so that E9, not the schema, owns them
-    "evidence.printings": ("itemId", "itemId", {
-        "itemId": S, "sourceLinks": L, "languageEvidence?": D, "dateSource?": OD}),
-    "sources.meta": (None, None, {"schema": enum("snoredex-sources"), "schemaVersion": enum("1.0.0")}),
-    "sources.sources": ("sourceId", "sourceId", {  # what a rarity, a local set or a finish rests on
-        "sourceId": S, "kind": enum("rarity", "local-set", "finish"), "providerIds": L, "urls": L,
-        "evidencePath": OS, "specimenIds": L, "statedValue": OS, "checkedAt": OS, "note": OS}),
-    "claims.meta": (None, None, {"legacyDatabase": D}),
-    "claims.legacyProducts": ("productId", "productId", {
-        "productId": I, "cardName": S, "setCode": S, "collectorNumber": OS, "setName": S, "rarity": OS,
-        "variantToken": S, "variantName": OS, "variantNameSource": OS, "cardKey": OS, "market": S,
-        "isCodeCard": B, "artist": OS, "artistSource": OS, "artistSourceUrl": OS, "imagePath": S,
-        "imageUrl": S, "cardmarketUrl": S, "axes": L}),
-    "claims.languageClaims": ("unitId", "unitId", {
-        "unitId": S, "productId": I, "languageCode": S,
-        "repositoryVerdict": enum("confirmed", "contradicted", "needs-manual-review", "pending", "out-of-scope"),
-        "applicationStatus": enum("exists", "needs-evidence", "not-printed", "disputed", "unresolved",
-                                  "out-of-scope"),
-        "adjudicationId": OS, "providerId": OS, "corroborated": OB, "sourceUrl": OS, "sourceRef": OS,
-        "sourceType": OS, "evidence": OS, "evidenceGranularity": GRANULARITIES | {None},
-        "evidenceInference": OS, "checkedAt": OS, "editions": L}),
-    "claims.releaseRows": ("rowId", "rowId", {
-        "rowId": S, "productId": I, "edition": S, "releaseDate": S, "datePrecision": PRECISION - {None},
-        "dateApproximate": B, "sourceProviderId": OS, "sourceUrl": OS, "sourcePage": OS, "sourceField": OS}),
-    "claims.finishUnits": ("finishUnitId", "finishUnitId", {
-        "finishUnitId": S, "cardName": S, "setCode": S, "collectorNumber": OS, "languageCode": S,
-        "applicabilityStatus": enum("applicable", "not-applicable"),  # the finish-unit state vocabularies
-        "availabilityStatus": enum("confirmed", "owner-attested", "marketplace-claimed", "pending", "not-applicable"),
-        "completenessStatus": COMPLETENESS,
-        "productMappingStatus": enum("confirmed", "partial", "pending", "not-applicable"),
-        "patternStatus": enum("confirmed", "partial", "pending", "not-applicable"),
-        "availableFinishes": L, "finishStatus": D, "unresolved": L, "products": L}),
-    "claims.finishPrintings": ("printingId", "printingId", {
-        "printingId": S, "productId?": I, "releaseDate?": S, "image?": OS, "sources": L, "finishUnitId?": S,
-        "finish?": FINISHES, "foilPattern?": OS, "cardSize?": S,
-        "verificationStatus?": enum("confirmed", "owner-attested", "marketplace-claimed", "pending"),
-        "distribution?": OD, "markings?": L, "physicalPrintingId?": S}),
+    "printings.printings": "itemId",
+    "sets.localizations": "localizationId",
+    "sets.languages": "languageCode",
+    "sets.localSets": "localSetId",
+    "sets.setEditions": "setEditionId",
+    "sets.releaseEvents": "releaseEventId",
+    "sets.setEditionCodes": "setEditionId",
+    "sets.works": "workId",
+    "sets.cardmarketVariantSets": "variantOfLocalSetId",
+    "sets.localityMarkers": "localizationId",
+    "sets.setRelationTypes": "relationTypeId",
+    "sets.finishProfiles": "profileId",
+    "sets.finishRules": "ruleId",
+    "sets.setRelations": "relationId",
+    "images.assets": "assetId",
+    "images.galleryImages": "itemId",
+    "images.artworkGroups": "cardReleaseId",
+    "images.artworks": "group",
+    "images.placeholders": "id",
+    "evidence.providers": "providerId",
+    "evidence.printingEvidence": "itemId",
+    "sources.sources": "sourceId",
+    "claims.legacyProducts": "productId",
+    "claims.languageClaims": "unitId",
+    "claims.releaseRows": "rowId",
+    "claims.finishUnits": "finishUnitId",
+    "claims.finishPrintings": "printingId",
 }
+SORTED_BY = {"sets.languages": "displayOrder"}  # every other collection is sorted by its id
 
 
 def dump(document: dict) -> str:
@@ -183,6 +92,18 @@ def dump(document: dict) -> str:
     return "{\n" + ",\n".join(parts) + "\n}\n"
 
 
+def load_evidence(root: Path) -> dict:
+    """The retained evidence: every path, the text of each JSON file, and which images carry a location."""
+    folder = root / "verification/evidence"
+    paths = {path.relative_to(root).as_posix(): path for path in (folder, *sorted(folder.rglob("*")))}
+    files = {name: path for name, path in paths.items() if path.is_file()}
+    return {"evidence_paths": set(paths),
+            "evidence_files": {name: path.read_text(encoding="utf-8") for name, path in files.items()
+                               if name.endswith(".json")},
+            "evidence_images": {name: carries_location(path.read_bytes()) for name, path in files.items()
+                                if path.suffix.lower() not in TEXTS}}
+
+
 def load(root: Path = ROOT) -> dict:
     raw = {name: (root / "data" / f"{name}.json").read_bytes() for name in FILES}
     model = {}
@@ -191,18 +112,13 @@ def load(root: Path = ROOT) -> dict:
             model[name] = json.loads(raw[name].decode("utf-8-sig"))
         except ValueError as error:  # UnicodeDecodeError and JSONDecodeError
             raise SystemExit(f"check: data/{name}.json is not UTF-8 JSON: {error}")
-    owner = json.loads((root / "verification/owner_adjudications.json").read_text(encoding="utf-8"))
-    specimens = json.loads((root / "verification/specimens.json").read_text(encoding="utf-8"))["specimens"]
+    owner, register, social, wanted_log = (json.loads((root / path).read_text(encoding="utf-8")) for path in (
+        "verification/owner_adjudications.json", "verification/specimens.json", "data/social.json",
+        "verification/wanted_log.json"))
+    specimens = register["specimens"]
     photographs = {PHOTO_DIR + row["photograph"]: row.get("photographSha256") for row in specimens if row.get("photograph")}
-    evidence = {path.relative_to(root).as_posix(): path.read_text(encoding="utf-8")
-                for path in sorted((root / "verification/evidence").rglob("*.json"))}
-    located = {path.relative_to(root).as_posix(): carries_location(path.read_bytes())
-               for path in sorted((root / "verification/evidence").rglob("*"))
-               if path.is_file() and path.suffix.lower() not in TEXTS}
-    folder = root / "verification/evidence"
-    retained = {path.relative_to(root).as_posix() for path in (folder, *folder.rglob("*"))}
-    return dict(model, raw=raw, owner=owner, evidence_paths=retained, specimens={row["specimenId"]: row for row in specimens},
-                photographs=photographs, evidence_files=evidence, evidence_images=located)
+    return dict(model, raw=raw, owner=owner, register=register, social=social, wanted_log=wanted_log,
+                specimens={row["specimenId"]: row for row in specimens}, photographs=photographs, **load_evidence(root))
 
 
 def rows(model: dict, name: str) -> list:
@@ -212,7 +128,7 @@ def rows(model: dict, name: str) -> list:
 
 
 def ids(model: dict, name: str, key: str | None = None) -> set:
-    return {row[key or COLLECTIONS[name][0]] for row in rows(model, name)}
+    return {row[key or COLLECTIONS[name]] for row in rows(model, name)}
 
 
 def missing(pairs, targets: set) -> tuple[int, list]:
@@ -236,9 +152,8 @@ def file_format(model: dict) -> tuple[int, list]:
 
 def id_order(model: dict) -> tuple[int, list]:
     errors, total = [], 0
-    for name, (key, sort, _) in COLLECTIONS.items():
-        if key is None:
-            continue
+    for name, key in COLLECTIONS.items():
+        sort = SORTED_BY.get(name, key)
         records = rows(model, name)
         total += len(records)
         dupes = [value for value, n in Counter(row.get(key) for row in records).items() if n > 1]
@@ -249,79 +164,52 @@ def id_order(model: dict) -> tuple[int, list]:
     return total, errors
 
 
-def bad_value(value, spec) -> bool:
-    if isinstance(spec, frozenset):  # a bool is not the integer it compares equal to
-        return isinstance(value, bool) or not isinstance(value, (str, int, NONE)) or value not in spec
-    return type(value) not in spec
+def documents(model: dict) -> dict:
+    """Every file a schema describes, by the schema's name."""
+    register = dict(model["register"], specimens=list(model["specimens"].values()))
+    return {**{name: model[name] for name in FILES}, "specimens": register, "owner-adjudications": model["owner"],
+            "social": model["social"], "wanted-log": model["wanted_log"]}
 
 
-def record_errors(name: str, record: dict, fields: dict) -> list:
-    declared = {field.rstrip("?"): spec for field, spec in fields.items()}
-    label = f"{name}:{record.get(COLLECTIONS[name][0]) if COLLECTIONS[name][0] else 'meta'}"
-    errors = [f"{label}: unknown field {field}" for field in record if field not in declared]
-    errors += [f"{label}: missing {field}" for field in fields if not field.endswith("?") and field not in record]
-    errors += [f"{label}: {field}={record[field]!r} has the wrong type or value"
-               for field, spec in declared.items() if field in record and bad_value(record[field], spec)]
-    return errors
+VALIDATED = {}  # id(record) -> (record, rule, errors): the selftest revisits the same thousands of records
+
+
+def record_errors(record, rule: dict, root: dict) -> list:
+    known = VALIDATED.get(id(record))
+    if known is None or known[0] is not record or known[1] is not rule:
+        known = VALIDATED[id(record)] = (record, rule, list(schema_errors(record, rule, root)))
+    return known[2]
+
+
+def document_errors(name: str, document) -> tuple[int, list]:
+    root = read_schema(name)
+    if isinstance(document, list):
+        lists, found = {name: (document, root["items"])}, []
+    else:
+        lists = {f"{name}.{key}": (value, root["properties"][key]["items"]) for key, value in document.items()
+                 if isinstance(value, list) and "items" in root["properties"].get(key, ())}
+        shell = {key: [] if f"{name}.{key}" in lists else value for key, value in document.items()}
+        found = list(schema_errors(shell, root, root, name))
+    for label, (records, rule) in lists.items():
+        found += [f"{label}:{next(iter(record.values()), None)}{error[1:]}" for record in records
+                  for error in record_errors(record, rule, root)]
+    return sum(len(records) for records, _ in lists.values()), found
 
 
 def schema(model: dict) -> tuple[int, list]:
-    errors, total = [], 0
-    for file in FILES:
-        known = {name.split(".")[1] for name in COLLECTIONS if name.startswith(file + ".")}
-        errors += [f"{file}.json: unknown collection {key}" for key in set(model[file]) - known]
-        errors += [f"{file}.json: missing collection {key}" for key in known - set(model[file])]
-    for name, (_, _, fields) in COLLECTIONS.items():
-        for record in rows(model, name):
-            total += 1
-            errors += record_errors(name, record, fields)
-    return total, errors + finish_rule_schema(model)
+    results = [document_errors(name, document) for name, document in documents(model).items()]
+    return sum(count for count, _ in results), [e for _, found in results for e in found] + finish_rule_errors(model)
 
 
-ASSIGNMENT_FIELDS = {"ruleId": S, "basis": enum("owner-adjudication", "source-stated", None),
-                     "adjudicationId": OS, "providerId": OS, "sourceUrl": OS, "sourceRef": OS, "evidence": OS,
-                     "itemIdsByRarity": D}
+def valid_finish_clause(clause: dict) -> bool:
+    """Named finishes only, and never one that is both expected and excluded; the schema checks the shape."""
+    expects, excludes = (clause.get(key) or [] for key in ("expects", "excludes"))
+    return {*expects, *excludes} <= FINISHES - {"unknown"} and set(expects).isdisjoint(excludes)
 
 
-def valid_finish_clause(clause: object) -> bool:
-    allowed = FINISHES - {"unknown"}
-    return (isinstance(clause, dict) and clause.keys() == {"expects", "excludes"} and all(
-        isinstance(values, list) and all(not bad_value(value, allowed) for value in values)
-        and len(values) == len(set(values)) for values in clause.values())
-        and set(clause["expects"]).isdisjoint(clause["excludes"]))
-
-
-def rule_definition_errors(rule: dict) -> list:
-    clauses = rule.get("byRarity")
-    if not isinstance(clauses, dict):
-        return []  # the top-level record check reports this
-    if not clauses or clauses.keys() - RARITY_CLASSES or not all(map(valid_finish_clause, clauses.values())):
-        return [f"{rule.get('ruleId')}: invalid rarity clauses"]
-    return []
-
-
-def assignment_errors(row: dict) -> list:
-    assignment = row.get("finishRule")
-    if not isinstance(assignment, dict):
-        return []  # absent, or already reported by the top-level record check
-    local_id = row["localSetId"]
-    if assignment.keys() != ASSIGNMENT_FIELDS.keys() or any(
-        bad_value(assignment[key], spec) for key, spec in ASSIGNMENT_FIELDS.items()
-    ):
-        return [f"{local_id}: invalid finishRule fields"]
-    return [f"{local_id}: invalid finishRule item IDs for {rarity}"
-            for rarity, values in assignment["itemIdsByRarity"].items()
-            if rarity not in RARITY_CLASSES or not valid_item_ids(values)]
-
-
-def valid_item_ids(values: object) -> bool:
-    return isinstance(values, list) and all(isinstance(value, str) for value in values)
-
-
-def finish_rule_schema(model: dict) -> list:
-    definitions = rows(model, "sets.finishRules")
-    return ([error for row in definitions for error in rule_definition_errors(row)]
-            + [error for row in rows(model, "sets.localSets") for error in assignment_errors(row)])
+def finish_rule_errors(model: dict) -> list:
+    return [f"{rule.get('ruleId')}: invalid rarity clauses" for rule in rows(model, "sets.finishRules")
+            if not rule.get("byRarity") or not all(map(valid_finish_clause, rule["byRarity"].values()))]
 
 
 # --- mutations for --selftest (copy-on-write, so the loaded base model stays intact) ---
@@ -505,7 +393,7 @@ def foreign_marker(m: dict) -> None:
 # --- references: (check, negative case); an unresolved id is reported by its own reference only ---
 
 def pairs(model: dict, name: str, field: str):
-    return ((row[COLLECTIONS[name][0]], row.get(field)) for row in rows(model, name))
+    return ((row[COLLECTIONS[name]], row.get(field)) for row in rows(model, name))
 
 
 # (source collection, field, target collection, target field or None for its id, negative case or None)
@@ -550,8 +438,8 @@ def simple_ref(source: str, field: str, target: str, key: str | None):
 
 
 def provider_refs(model: dict) -> tuple[int, list]:
-    found = [(r["itemId"], r["languageEvidence"]["providerId"])
-             for r in rows(model, "evidence.printings") if "languageEvidence" in r]
+    found = [(r["itemId"], r[field]["providerId"]) for r in rows(model, "evidence.printingEvidence")
+             for field in ("languageEvidence", "dateSource") if r.get(field)]
     found += [*pairs(model, C, "providerId"), *pairs(model, "claims.releaseRows", "sourceProviderId")]
     found += [*pairs(model, REL, "providerId"), *pairs(model, EV, "providerId"), *pairs(model, CODE, "providerId")]
     found += [(r["printingId"], s["providerId"]) for r in rows(model, FP) for s in r["sources"]]
@@ -614,8 +502,7 @@ def profile_item_error(profile: dict, item: dict | None, edition_sets: dict) -> 
 def finish_evidence(model: dict) -> list:
     """Check assignments and exception profiles separately, including clauses shadowed by an exception."""
     assigned = [profile for profile in assigned_profiles(model["sets"])
-                if valid_finish_clause({key: profile.get(key) for key in ("expects", "excludes")})
-                and valid_item_ids(profile["itemIds"])]
+                if valid_finish_clause({key: profile.get(key) for key in ("expects", "excludes")})]
     return [*rows(model, PROF), *assigned]
 
 
@@ -724,7 +611,8 @@ def unused_finish_rules(model: dict) -> list:
 
 def unregistered_finish_rule(model: dict) -> None:
     local = edit(model, LS, lambda row: row["localSetId"] == "LOCALSET:WEST:B2")
-    local["finishRule"] = dict.fromkeys(ASSIGNMENT_FIELDS)
+    local["finishRule"] = dict.fromkeys(
+        read_schema("sets")["properties"]["localSets"]["items"]["properties"]["finishRule"]["required"])
     local["finishRule"].update(ruleId="FR-missing", itemIdsByRarity={})
 
 
@@ -812,9 +700,9 @@ def unique(values) -> tuple[int, list]:
 REFERENCES = {
     **{f"{s}.{f} -> {t}" + (f".{k}" if k else ""): (simple_ref(s, f, t, k), (case or (lambda: break_ref(s, f)))())
        for s, f, t, k, case in SIMPLE_REFS},
-    "evidence.printings 1:1 printings.printings": (
-        lambda m: (len(rows(m, "evidence.printings")), sorted(ids(m, P) ^ ids(m, "evidence.printings"))),
-        replace("evidence", printings=lambda records: records[1:])),
+    "evidence.printingEvidence 1:1 printings.printings": (
+        lambda m: (len(rows(m, "evidence.printingEvidence")), sorted(ids(m, P) ^ ids(m, "evidence.printingEvidence"))),
+        replace("evidence", printingEvidence=lambda records: records[1:])),
     "every providerId -> evidence.providers": (provider_refs, break_ref("claims.releaseRows", "sourceProviderId")),
     "finishUnits.products.productId -> claims.legacyProducts": (
         lambda m: missing(((label, pid) for label, pid, _ in unit_products(m)), ids(m, "claims.legacyProducts")),
@@ -1011,13 +899,17 @@ def decision_keys(rows_: list) -> tuple[dict, dict]:
     return by_unit, {(d["setCode"], d["number"], d["language"]): d for d in rows_ if "finishUnitId" not in d}
 
 
+def unit_key(unit: dict, names: dict) -> tuple:
+    """A finish unit as an owner decision names it: a decision writes an unnumbered card as ""."""
+    return unit["setCode"], unit["collectorNumber"] or "", names.get(unit["languageCode"])
+
+
 def finish_decisions(model: dict) -> tuple[int, list]:
     """Owner finishDecisions, keyed by set code, number and language name, against the finish units."""
     names = {row["languageCode"]: row["sourceName"] for row in rows(model, "sets.languages")}
     by_unit, decisions = decision_keys(model["owner"]["finishDecisions"])
     printed = {r["finishUnitId"] for r in rows(model, P)} | {r.get("finishUnitId") for r in rows(model, FP)}
-    pairs = [(u, by_unit.get(u["finishUnitId"]) or decisions.get((u["setCode"], u["collectorNumber"],
-                                                                   names[u["languageCode"]])))
+    pairs = [(u, by_unit.get(u["finishUnitId"]) or decisions.get(unit_key(u, names)))
              for u in rows(model, FU) if u["languageCode"] in names]  # an unresolved language: its reference
     problems = [decision_problem(unit, decision, printed) for unit, decision in pairs]
     problems += [f"{unit}: no such finish unit" for unit in by_unit.keys() - ids(model, FU)]
@@ -1311,7 +1203,7 @@ def inherited_date_sources(model: dict) -> list:
     editions = {e["setEditionId"]: e for e in rows(model, ED)}
     events = {e["releaseEventId"]: e for e in rows(model, EV)}
     found = []
-    for row in rows(model, "evidence.printings"):
+    for row in rows(model, "evidence.printingEvidence"):
         printing = printings.get(row["itemId"])
         if printing is None or "releaseDate" in printing:
             continue  # an unknown item is the reference rule's; an own date, or an own null, brings its own source
@@ -1329,8 +1221,8 @@ def inherited_date_source(model: dict) -> tuple[int, list]:
 
 def stale_date_source(m: dict) -> None:
     item_id = next(t[0] for t in inherited_date_sources(m) if t[2])
-    edit(m, "evidence.printings", lambda r: r["itemId"] == item_id)["dateSource"] = {
-        "provider": "Bulbapedia", "url": "https://bulbapedia.bulbagarden.net/wiki/Base_Set_(TCG)",
+    edit(m, "evidence.printingEvidence", lambda r: r["itemId"] == item_id)["dateSource"] = {
+        "providerId": "bulbapedia", "url": "https://bulbapedia.bulbagarden.net/wiki/Base_Set_(TCG)",
         "page": "Base Set (TCG)", "field": "enrelease"}
 
 
@@ -1463,7 +1355,7 @@ def marked_base(m: dict) -> None:
 
 def records(name: str, test, subset=None):
     """A rule failing every record of `name` (or `subset(model)`) that `test` rejects."""
-    key = COLLECTIONS[name][0]
+    key = COLLECTIONS[name]
     return lambda m: failing(subset(m) if subset else rows(m, name), test, lambda row: row[key])
 
 
@@ -1482,7 +1374,7 @@ def specimen_languages(model: dict) -> tuple[int, list]:
 def decision_units(model: dict) -> tuple[int, list]:
     """OA1: a decision on one card finds its finish unit; a set-wide decision carries no number."""
     names, codes = language_names(model), {r["languageCode"]: r["sourceName"] for r in rows(model, "sets.languages")}
-    units = {(u["setCode"], u["collectorNumber"], codes.get(u["languageCode"])) for u in rows(model, FU)}
+    units = {unit_key(u, codes) for u in rows(model, FU)}
     lost = lambda d: d["language"] not in names or (  # noqa: E731
         d["number"] is not None and "finishUnitId" not in d
         and (d["setCode"], d["number"], d["language"]) not in units)
@@ -1812,14 +1704,15 @@ def selftest(base: dict) -> int:
         if model["raw"] is base["raw"]:  # the documents changed: re-serialize them
             model["raw"] = {f: base["raw"][f] if model[f] is base[f] else dump(model[f]).encode("utf-8")
                             for f in FILES}
-        assert fired(model) == {name}, (name, fired(model))
+        seen = fired(model)  # the schema may see the same broken field; no other domain rule may
+        assert name in seen and seen <= {name, "schema"}, (name, seen)
     bom = dict(base, raw=dict(base["raw"], sets=b"\xef\xbb\xbf" + base["raw"]["sets"]))  # load() tolerates it
     assert fired(bom) == {"format: canonical serialization"}, fired(bom)
     decision_scope_selftest()
     standalone_assignment_selftest(base)
     unused_finish_rules_selftest(base)
     link_scheme_selftest(base)
-    print(f"selftest ok: each of {len(RULES)} rules fires on exactly its own mutation")
+    print(f"selftest ok: each of {len(RULES)} rules fires on its own mutation, and only the schema beside it")
     return 0
 
 

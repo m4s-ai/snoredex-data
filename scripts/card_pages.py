@@ -180,7 +180,8 @@ def card_facts(item_id: str, data: dict, social: dict) -> dict:
         "images": {"galleryImages": [row for row in images["galleryImages"] if row["itemId"] == item_id],
                    "assets": [row for row in images["assets"] if row["assetId"] == asset_id
                               or (owned and row["path"].startswith(owned))]},
-        "evidence": {"printings": [row for row in data["evidence"]["printings"] if row["itemId"] == item_id]},
+        "evidence": {"printingEvidence": [row for row in data["evidence"]["printingEvidence"]
+                                          if row["itemId"] == item_id]},
     }
 
 def facts_files(root: Path, social: dict) -> dict[str, str]:

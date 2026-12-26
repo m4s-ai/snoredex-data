@@ -361,7 +361,7 @@ def fingerprint(document: dict) -> str:
 def catalogue(printings_doc: dict, sets: dict, images: dict, evidence: dict, claims: dict) -> dict:
     local_sets, editions = set_tables(sets, printings_doc["printings"], claims)
     assets = {row["assetId"]: catalogue_asset(row) for row in images["assets"]}
-    links = {row["itemId"]: row["sourceLinks"] for row in evidence["printings"]}
+    links = {row["itemId"]: row["sourceLinks"] for row in evidence["printingEvidence"]}
     groups = {row["cardReleaseId"]: row["group"] for row in images["artworkGroups"]}
     items = sorted((catalogue_item(row, editions[row["setEditionId"]], assets, links[row["itemId"]], groups)
                     for row in printings_doc["printings"]), key=lambda row: (row["releaseSortKey"], row["itemId"]))
@@ -484,7 +484,7 @@ def table_row(item: dict, localization: dict, printing: dict, asset: dict, grade
         "rarity": item["rarity"]["display"], "artist": printing.get("artist"),
         "edition": edition_label(item),
         "dateSort": date_sort, "dateDisplay": display, "dateStatus": date_status,
-        "dateSource": grades["dateSource"], "image": row_image(asset),
+        "dateSource": date_source(grades, providers), "image": row_image(asset),
         "imageKind": image_kind(item, asset),
         # An error or test print is its own collecting category beside 1st Edition and Unlimited (owner, 2026-12-02).
         "errorClass": item.get("errorClass"),
@@ -517,6 +517,12 @@ def row_search(row: dict, local_name: str | None) -> str:
     return " ".join(str(value).lower() for value in words)
 
 
+def date_source(grade: dict, providers: dict) -> dict | None:
+    """Where an item's release date comes from, with the provider by its display name."""
+    source = grade.get("dateSource")
+    return source and {"provider": providers[source["providerId"]]["displayName"], **without_keys(source, "providerId")}
+
+
 def cameo_artworks(document: dict) -> set:
     return {row["artworkGroup"] for row in document["artworks"] if row["cameo"]}
 
@@ -524,7 +530,7 @@ def cameo_artworks(document: dict) -> set:
 def table_rows(document: dict, printings: dict, images: dict, evidence: dict, ranks: dict) -> list[dict]:
     localizations = {row["localizationId"]: row for row in document["localizations"]}
     assets = {row["assetId"]: row for row in images["assets"]}
-    grades = {row["itemId"]: row for row in evidence["printings"]}
+    grades = {row["itemId"]: row for row in evidence["printingEvidence"]}
     providers = {row["providerId"]: row for row in evidence["providers"]}
     editions = {row["setEditionId"]: row for row in document["setEditions"]}
     local_sets = {row["localSetId"]: row for row in document["localSets"]}
@@ -712,7 +718,7 @@ def cited_sources(claims: dict, evidence: dict) -> tuple[list, list, list, set]:
 def cited_urls(claims: dict, evidence: dict, sources: list) -> set:
     urls = {c["sourceUrl"] for c in claims["languageClaims"]} | {r["sourceUrl"] for r in claims["releaseRows"]}
     urls |= {s["source"].get(key) for s in sources for key in ("url", "identityUrl")}
-    urls |= {url for row in evidence["printings"] for url in row["sourceLinks"]}
+    urls |= {url for row in evidence["printingEvidence"] for url in row["sourceLinks"]}
     return urls - {None}
 
 
@@ -724,7 +730,7 @@ def source_counts(claims: dict, evidence: dict) -> dict:
     non-url-evidence that are actually cited; distinct sources = unique URLs + non-URL classes."""
     resolved, sources, releases, urls = cited_sources(claims, evidence)
     cited = {row["providerId"] for row in resolved + sources} | {row["sourceProviderId"] for row in releases}
-    cited |= {row["languageEvidence"]["providerId"] for row in evidence["printings"] if "languageEvidence" in row}
+    cited |= {row["languageEvidence"]["providerId"] for row in evidence["printingEvidence"] if "languageEvidence" in row}
     non_url = {p["providerId"] for p in evidence["providers"] if p["category"] == "non-url-evidence"} & cited
     return {"claimsAttributed": len(resolved) + len(sources) + len(releases), "uniqueUrls": len(urls),
             "nonUrlEvidenceClasses": len(non_url), "evidenceRecords": len(urls) + len(non_url)}
@@ -912,7 +918,8 @@ def finish_printing_rows(items: list, assets: dict, finish_printings: list) -> l
 
 
 def printing_records(document: dict, printings: dict, evidence: dict) -> list[dict]:
-    grades = {row["itemId"]: row for row in evidence["printings"]}
+    providers = {row["providerId"]: row for row in evidence["providers"]}
+    grades = {row["itemId"]: row for row in evidence["printingEvidence"]}
     records = []
     for item in sorted(document["items"], key=lambda row: row["itemId"]):
         stored, grade = printings[item["itemId"]], grades[item["itemId"]]
@@ -921,7 +928,7 @@ def printing_records(document: dict, printings: dict, evidence: dict) -> list[di
                         "identityAnchor": stored["identityAnchor"], "artist": stored.get("artist"),
                         "languageProviderId": language.get("providerId"),
                         "languageCorroborated": language.get("corroborated"),
-                        "languageCheckable": language.get("checkable"), "dateSource": grade.get("dateSource")})
+                        "languageCheckable": language.get("checkable"), "dateSource": date_source(grade, providers)})
     return records
 
 
@@ -965,7 +972,8 @@ def claim_tables(model: dict) -> list[tuple]:
         ("legacy_products", claims["legacyProducts"]),
         ("owner_adjudications", sorted(owner, key=lambda row: row["adjudicationId"])),
         ("language_claims", claims["languageClaims"]),
-        ("release_rows", (dict(row, dateSort=release_sort(row["releaseDate"])) for row in claims["releaseRows"])),
+        ("release_rows", (dict(row, edition=row["edition"] or "—", dateSort=release_sort(row["releaseDate"]))
+                          for row in claims["releaseRows"])),  # the database column is never null
         ("finish_units", (without_keys(unit, "products") for unit in units)),
         ("finish_unit_products", ({"finishUnitId": u["finishUnitId"], **p} for u in units for p in u["products"])),
         ("finish_printings", model["finishRows"]),

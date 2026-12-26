@@ -37,7 +37,7 @@ class YourlsTests(unittest.TestCase):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
             names = [f"data/{name}.json" for name in (*FILES, "social")]
-            names += ["verification/specimens.json", "verification/owner_adjudications.json", self.preview]
+            names += ["verification/specimens.json", "verification/wanted_log.json", "verification/owner_adjudications.json", self.preview]
             for name in names:
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)

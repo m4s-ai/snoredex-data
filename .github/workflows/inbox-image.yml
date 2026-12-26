@@ -12,6 +12,7 @@ on:
       # Shared modules feed the renderer and the intake's local release audit.
       - verification/*.py
       - scripts/**
+      - data/schemas/**
       - images/previews/SPEC-1125.png
       - requirements.txt
       - .github/workflows/inbox-image.yml
