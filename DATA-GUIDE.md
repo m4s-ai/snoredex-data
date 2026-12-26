@@ -12,7 +12,7 @@ before building anything on the data.
 | A ready-to-use application database | [`snoredex.sqlite`](snoredex.sqlite), starting from its `app_*` views ([DATABASE.md](DATABASE.md)) |
 | A versioned collector-app contract | [`collector_catalogue.json`](collector_catalogue.json) (contract 1.2.0), [schema](collector_catalogue.schema.json), [fixture](collector_catalogue.fixture.json) |
 | A personal have/need tracker | [`snoredex-tracker-template.sqlite`](snoredex-tracker-template.sqlite) and `scripts/collection.py` |
-| The facts themselves | the six files in `data/`, below |
+| The facts themselves | the files in `data/`, below |
 | Final owner decisions | [`verification/owner_adjudications.json`](verification/owner_adjudications.json) |
 | Inspected physical specimens | [`verification/specimens.json`](verification/specimens.json) |
 | What the last research round on an open point came to | [`verification/wanted_log.json`](verification/wanted_log.json), entered after each round |
@@ -106,9 +106,9 @@ and gallery. In `qualitySummary.counts`, `items` counts all retained records; `a
 `legacyCompatibility.counts` still accounts for all retained predecessor rows, including inactive
 ones; it is a historical compatibility count, not an open research queue.
 
-## The six files in `data/`
+## The files in `data/`
 
-The five model files are UTF-8 JSON with one record per line, sorted by id; `data/social.json` is
+The model files are UTF-8 JSON with one record per line, sorted by id; `data/social.json` is
 indented JSON. `scripts/check.py` validates format, schema, references and the domain rules; the
 catalogue, pages and database are built from these files and add only derived fields.
 
@@ -298,6 +298,17 @@ and their sources), `finishUnits` (one card number in one language: applicabilit
 completeness, mapping and pattern statuses, available finishes, per-finish status, and the products
 it names) and `finishPrintings` (every finish-store printing with its sources verbatim; the facts an
 item already carries are not repeated). `meta` keeps the metadata of the previous database.
+
+### data/sources.json
+
+`sources`: one record per reference in `rarity.claimRefs`, `localSets.sourceRefs` and
+`CLAIM:reviewed-positive-evidence:…` (rules SR1 to SR3). `sourceId` is the opaque key those fields
+name. `kind` says what it supports (`rarity`, `local-set` or `finish`), `providerIds` who states it,
+and `urls`, `evidencePath` and `specimenIds` where to check it. `statedValue` keeps the source's own
+wording, `checkedAt` the day it was read, and `note` any reasoning. Some records were rebuilt from the
+source links of the printing that cites them; their `note` says so and their `checkedAt` is null,
+because the original reading is no longer held. A new rarity or local set needs its source record in
+the same change; a source nothing cites is removed.
 
 ### data/social.json
 

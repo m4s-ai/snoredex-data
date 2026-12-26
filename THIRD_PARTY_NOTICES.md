@@ -62,7 +62,8 @@ The project owner will replace the preview when a cleared photograph of this exa
 ## Provider inventory
 
 `providers` in `data/evidence.json` is the provider inventory: stable provider IDs, attribution
-wording, coverage limits and evidence use. `METHODOLOGY.md` explains how each source is used.
+wording, coverage limits and evidence use. `data/sources.json` names the provider behind each rarity
+and set reference. `METHODOLOGY.md` explains how each source is used.
 
 External evidence is positive only; marketplace metadata and internal derivations are separately
 labelled and do not become independent verification. An official Pokémon page or checklist confirms only

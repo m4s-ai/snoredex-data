@@ -72,6 +72,7 @@ FILES = [
     "data/images.json",
     "data/evidence.json",
     "data/claims.json",
+    "data/sources.json",
     "verification/owner_adjudications.json",
 ]
 
