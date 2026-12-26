@@ -1736,6 +1736,9 @@ def corner_page(page, root):
     page.keyboard.press("Shift+ArrowRight")
     assert int(label().split(": ")[1].split(",")[0]) == before + 40, label()
     assert item.locator(".loupe").is_visible(), "the loupe shows the corner under the thumb"
+    # the photo gives the frame its height: until it has loaded, the lower handles still move down
+    wait_until(item.locator(".frame-photo"), "image => image.complete && image.naturalWidth > 0",
+               "the photo under the frame did not load", tries=100)
     # a thumb drags a handle it sees: in view first, else the mouse lands outside the viewport, where
     # what it hits depends on timing and the browser version (#681, seen with Chromium 159)
     handles.nth(2).scroll_into_view_if_needed()
