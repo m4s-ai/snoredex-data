@@ -74,8 +74,7 @@ def prepared_bytes(root, output, prefix, dimensions):
     require(digest(data) == output["sha256"], f"Prepared image hash mismatch: {staged.name}")
     with Image.open(io.BytesIO(data)) as image:
         require(tuple(dimensions) == image.size, f"Prepared image dimensions mismatch: {dest.name}")
-        require(image.format == ("WEBP" if prefix == "images/gallery/" else "PNG"),
-                f"Unexpected output format: {dest.name}")
+        require(image.format == "WEBP", f"Unexpected output format: {dest.name}")
         image.verify()
     require(not dest.exists() or dest.read_bytes() == data, f"Existing image has different bytes: {dest.name}")
     return dest, data
@@ -91,7 +90,7 @@ def prepare_outputs(root, stage, specimen_id):
         require(output["canonicalPath"] == f"images/gallery/{output['sha256']}.webp", "Non-canonical gallery path.")
         files.append(prepared_bytes(root, output, "images/gallery/", (output["width"], output["height"])))
     preview = stage["preview"]
-    require(preview["canonicalPath"] == f"images/previews/{specimen_id}.png", "Non-canonical preview path.")
+    require(preview["canonicalPath"] == f"images/previews/{specimen_id}.webp", "Non-canonical preview path.")
     require(preview["dimensions"][0] == 360, "Unexpected preview width.")
     files.append(prepared_bytes(root, preview, "images/previews/", preview["dimensions"]))
     return files, [{"width": output["width"], "height": output["height"], "path": output["canonicalPath"],

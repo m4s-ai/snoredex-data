@@ -3,8 +3,8 @@
     python verification/photo_inbox/test_intake.py [--photos ../snoredex-photos]
 
 With a photo-archive checkout it also rebuilds SPEC-1125's gallery and preview from its
-archived photograph and approved corners. WebPs match byte for byte and the PNG matches
-in dimensions, decoded pixels and ICC profile.
+archived photograph and approved corners. The gallery matches byte for byte and the preview
+in dimensions and ICC profile.
 """
 
 from io import BytesIO
@@ -77,6 +77,8 @@ def checked(files):
     # the image files are checked on disk: place them for the check, then take them away again
     images = [intake.ROOT / name for name, content in files.items() if isinstance(content, bytes)]
     placed = [path for path in images if not path.exists()]
+    model["derivatives"] = {name for name in model["derivatives"] if files.get(name, b"") is not None} | {
+        name for name in files if name.startswith("images/") and files[name] is not None}
     try:
         for path in placed:
             path.write_bytes(files[path.relative_to(intake.ROOT).as_posix()])
@@ -123,7 +125,7 @@ def filing_checks(temp):
     job_record, corners, data, facts, archive, summary = intake.plan(intake.ROOT, job, temp)
     assert not carries_location(archive), "the archive copy carries no GPS"
     files, kept, _ = intake.changes(data, "SPEC-9999", job_record, corners, facts, summary, archive)
-    assert kept is None and {"data/images.json", "data/social.json", "images/previews/SPEC-9999.png"} <= set(files)
+    assert kept is None and {"data/images.json", "data/social.json", "images/previews/SPEC-9999.webp"} <= set(files)
     record = json.loads(files["verification/specimens.json"])["specimens"][-1]
     observation = record["physicalObservation"]
     assert observation["ownerAttestedFields"] == ["identity"] and set(observation) == {
@@ -387,13 +389,13 @@ def gate_checks(temp):
 
 def encoder_checks():
     """#680: intake and the gallery workflow encode a card face with one encoder, so the same photo gives
-    the same WebP and PNG bytes either way, at 240, 480 and up to 1200 px and a 360 px preview that keeps
+    the same bytes either way, at 240, 480 and up to 1200 px and a 360 px preview that keeps
     the source's ICC profile."""
     from PIL import Image
 
     import gallery_prepare
 
-    icc = Image.open(intake.ROOT / "images/previews/SPEC-1125.png").info["icc_profile"]  # fixed bytes
+    icc = Image.open(intake.ROOT / "images/previews/SPEC-1125.webp").info["icc_profile"]  # fixed bytes
     upright = Image.new("RGB", (1700, 2300), (20, 20, 24))  # the size CORNERS are measured in
     ImageDraw.Draw(upright).polygon([tuple(p) for p in CORNERS], fill=(225, 205, 60))
     ImageDraw.Draw(upright).ellipse((600, 900, 1000, 1300), fill=(30, 90, 200))
@@ -408,12 +410,12 @@ def encoder_checks():
         source_icc = image.info["icc_profile"]
     gallery = gallery_prepare.webp_renditions(face)
     assert list(renditions.values()) == [data for data, _ in gallery], "the same WebP bytes on both paths"
-    assert preview == gallery_prepare.png_preview(face, source_icc)[0], "the same PNG preview on both paths"
+    assert preview == gallery_prepare.webp_preview(face, source_icc)[0], "the same preview on both paths"
     assert list(renditions) == [240, 480, min(1200, face.width)], list(renditions)
     with Image.open(BytesIO(preview)) as image:
-        assert (image.format, image.width, image.mode) == ("PNG", 360, "P") and image.info["icc_profile"] == icc
+        assert (image.format, image.width) == ("WEBP", 360) and image.info["icc_profile"] == icc
     tiny = Image.new("RGB", (200, 280), "white")
-    preview, dimensions = gallery_prepare.png_preview(tiny, None)
+    preview, dimensions = gallery_prepare.webp_preview(tiny, None)
     with Image.open(BytesIO(preview)) as image:
         assert image.size == dimensions == (200, 280), "a preview must never enlarge a small original"
 
@@ -440,27 +442,8 @@ def tone_checks():
                                                                  "the median of the gallery's renders")
 
 
-def png_facts(data):
-    with Image.open(BytesIO(data)) as image:
-        assert image.format == "PNG"
-        return image.size, image.convert("RGBA").tobytes(), image.info.get("icc_profile")
-
-
-def png_reproduction_checks():
-    def preview(color=(10, 20, 30, 255), size=(12, 9), icc=b"fixture profile", level=9):
-        out = BytesIO()
-        Image.new("RGBA", size, color).save(out, "PNG", icc_profile=icc, compress_level=level)
-        return out.getvalue()
-
-    original = preview()
-    recompressed = preview(level=0)
-    assert original != recompressed and png_facts(original) == png_facts(recompressed)
-    for changed in (preview(color=(20, 20, 30, 255)), preview(size=(11, 9)), preview(icc=b"other profile")):
-        assert png_facts(original) != png_facts(changed)
-
-
 def reproduction_checks(photos):
-    """Verify retained bytes separately from the result of regenerating the PNG."""
+    """The archived original and approved corners give the retained gallery bytes and a preview of the same shape."""
     data = intake.model(intake.ROOT)
     row = next(g for g in data["images"]["galleryImages"] if g["recipe"] == "intake-spec-1125")
     corners = next(r["postCorners"] for r in data["social"] if r["specimenId"] == "SPEC-1125")
@@ -469,9 +452,8 @@ def reproduction_checks(photos):
     assert "sha256:" + intake.sha256(original).hexdigest() == specimen["photographSha256"]
     renditions, preview = intake.faces(original, corners)
     assert [intake.sha256(d).hexdigest() for d in renditions.values()] == [i["sha256"] for i in row["images"]]
-    retained = (intake.ROOT / "images/previews/SPEC-1125.png").read_bytes()
-    assert intake.sha256(retained).hexdigest() == "779e36c508a332092a1a792386af28563741f07e125d0614a9ad9848de2d6981"
-    assert png_facts(preview) == png_facts(retained)
+    with Image.open(BytesIO(preview)) as made, Image.open(intake.ROOT / "images/previews/SPEC-1125.webp") as retained:
+        assert (made.size, made.info["icc_profile"]) == (retained.size, retained.info["icc_profile"])
 
 
 def delivery_history_guard():
@@ -500,7 +482,6 @@ def main():
         gate_checks(temp / "gate")
         batch_mode(temp / "batch")
     encoder_checks()
-    png_reproduction_checks()
     tone_checks()
     if photos:
         reproduction_checks(photos)

@@ -119,14 +119,10 @@ def webp_renditions(face):
     return [encode(resize(face, width), "WEBP", **WEBP_OPTIONS) for width in (240, 480, min(1200, face.width))]
 
 
-def png_preview(face, icc):
-    """The PNG preview up to 360 px wide: 256 colours by median cut with Floyd-Steinberg
-    dithering, optimised, carrying the source's ICC profile; as (bytes, size)."""
-    from PIL import Image
-
-    thumb = resize(face, min(PREVIEW_WIDTH, face.width)).quantize(colors=256, method=Image.Quantize.MEDIANCUT,
-                                                 dither=Image.Dither.FLOYDSTEINBERG)
-    return encode(thumb, "PNG", optimize=True, icc_profile=icc)
+def webp_preview(face, icc):
+    """The WebP preview up to 360 px wide, carrying the source's ICC profile; as (bytes, size)."""
+    profile = {"icc_profile": icc} if icc else {}
+    return encode(resize(face, min(PREVIEW_WIDTH, face.width)), "WEBP", quality=85, method=6, **profile)
 
 
 def output(root, stage, name, data, size):
@@ -144,7 +140,7 @@ def preview_output(root, stage, row, face, icc):
     from PIL import Image
 
     specimen = row["specimenId"]
-    target = f"images/previews/{specimen}.png"
+    target = f"images/previews/{specimen}.webp"
     existing = local_path(root, target, "images/previews/")
     if existing.is_file():
         registry = read(root / REGISTER)["specimens"]
@@ -153,9 +149,9 @@ def preview_output(root, stage, row, face, icc):
                     for spec in registry), f"Existing preview belongs to another original: {specimen}")
         data = existing.read_bytes()
         with Image.open(io.BytesIO(data)) as image:
-            require(image.format == "PNG" and image.width == PREVIEW_WIDTH, f"Invalid retained preview: {specimen}")
+            require(image.format == "WEBP" and image.width == PREVIEW_WIDTH, f"Invalid retained preview: {specimen}")
             return output(root, stage, target, data, image.size)
-    return output(root, stage, target, *png_preview(face, icc))
+    return output(root, stage, target, *webp_preview(face, icc))
 
 
 def render(root, folder, candidate, specimen, photo, corners):
@@ -188,4 +184,4 @@ def render(root, folder, candidate, specimen, photo, corners):
     write(manifest_path, manifest)
     row.update(previewPath=preview["canonicalPath"], previewSha256=preview["sha256"])
     write(folder / "intake.json", plan)
-    print("Prepared three WebP renditions and one PNG preview. Inspect the final card face before applying.")
+    print("Prepared three WebP renditions and one WebP preview. Inspect the final card face before applying.")

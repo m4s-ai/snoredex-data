@@ -103,6 +103,11 @@ def load_evidence(root: Path) -> dict:
                                 if path.suffix.lower() not in TEXTS}}
 
 
+def derivative_files(root: Path) -> set:
+    return {path.relative_to(root).as_posix() for folder in ("images/gallery", "images/previews")
+            for path in (root / folder).glob("*")}
+
+
 def load(root: Path = ROOT) -> dict:
     raw = {name: (root / "data" / f"{name}.json").read_bytes() for name in FILES}
     model = {}
@@ -117,7 +122,8 @@ def load(root: Path = ROOT) -> dict:
     specimens = register["specimens"]
     photographs = {PHOTO_DIR + row["photograph"]: row.get("photographSha256") for row in specimens if row.get("photograph")}
     return dict(model, raw=raw, owner=owner, register=register, social=social, wanted_log=wanted_log,
-                specimens={row["specimenId"]: row for row in specimens}, photographs=photographs, **load_evidence(root))
+                specimens={row["specimenId"]: row for row in specimens}, photographs=photographs,
+                derivatives=derivative_files(root), **load_evidence(root))
 
 
 def rows(model: dict, name: str) -> list:
@@ -482,6 +488,20 @@ def repository_files(model: dict) -> tuple[int, list]:
     return len(paths), [path for path in paths if not (ROOT / path).is_file()]
 
 
+def unused_derivatives(model: dict) -> tuple[int, list]:
+    """images/gallery and images/previews hold what data/images.json names and nothing else; a preview is WebP
+    and carries its specimen's number."""
+    files, assets = model["derivatives"], [a for a in rows(model, "images.assets") if "preview" in a]
+    errors = [f"{path}: data/images.json names it nowhere" for path in sorted(files - set(image_paths(model)))]
+    errors += [f"{a['assetId']}: preview {a['preview']}" for a in assets
+               if not re.fullmatch(rf"images/previews/{Path(a['path']).stem}(-[a-z]+)?\.webp", a["preview"])]
+    return len(files) + len(assets), errors
+
+
+def add_derivative(model: dict) -> None:
+    model["derivatives"] = model["derivatives"] | {"images/gallery/unused.webp"}
+
+
 def specimen_originals(model: dict) -> tuple[int, list]:
     """A specimen original lives in the photo repository, so data/ may name it only as a registered
     photograph, and every registered photograph records its SHA-256; check.py --photos then proves the
@@ -714,6 +734,7 @@ REFERENCES = {
         FP, lambda r: "finishUnitId" in r, finishUnitId="F0000")),
     "image files exist in the repository (originals excepted)": (repository_files, change(
         "images.assets", lambda a: "preview" not in a, path="images/none.png")),
+    "images/gallery and images/previews hold only what data/images.json names": (unused_derivatives, add_derivative),
     "specimen original path -> a photograph verification/specimens.json names, same SHA-256": (
         specimen_originals, change("images.galleryImages", lambda r: r["source"].startswith(PHOTO_DIR),
                                    source=PHOTO_DIR + "SPEC-9999.png")),

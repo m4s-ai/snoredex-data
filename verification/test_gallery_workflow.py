@@ -101,7 +101,7 @@ class GalleryWorkflowTests(unittest.TestCase):
 
     def test_same_archive_keeps_existing_asset_description(self):
         prior = {"assetId": "a", "path": "verification/specimens/SPEC-0688.jpg",
-                 "sha256": "original", "imageScope": "exact-printing", "preview": "images/previews/SPEC-0688.png",
+                 "sha256": "original", "imageScope": "exact-printing", "preview": "images/previews/SPEC-0688.webp",
                  "altTextBasis": "Existing description"}
         assets = {"a": prior}
         merge_asset(assets, dict(prior, altTextBasis="New description"))
@@ -136,7 +136,7 @@ class GalleryWorkflowTests(unittest.TestCase):
         self.assertTrue(specimen_matches(dict(specimen, number="131/185"), row))
         self.assertFalse(specimen_matches(dict(specimen, number="131/198"), row))
 
-    def test_signoff_rejects_replaced_jpeg_or_png_preview(self):
+    def test_signoff_rejects_replaced_preview(self):
         with TemporaryDirectory() as directory, patch("gallery_workflow.git", return_value=b"head"):
             root = Path(directory).resolve()
             for name in ("gallery.html", "index.html", "card.html", "collector_catalogue.json", "snoredex.sqlite",
@@ -144,7 +144,7 @@ class GalleryWorkflowTests(unittest.TestCase):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.touch()
-            previews = ["images/previews/registered.jpg", "images/previews/registered.png"]
+            previews = ["images/previews/registered.webp", "images/previews/second.webp"]
             (root / previews[0]).parent.mkdir(parents=True)
             write(root / IMAGES, {"assets": [{"preview": path} for path in previews]})
             for preview in previews:

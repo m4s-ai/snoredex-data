@@ -189,11 +189,11 @@ standard site build does not need it. SPEC-0742 is the worked example.
   incomplete face means no gallery image; the specimen is still evidence.
 - **Size:** a cropped face narrower than 600 px gets no gallery image, only the table preview. Never
   enlarge. The full size is the crop width, downscaled to 1200 px when wider.
-- **Outputs:** `images/previews/SPEC-nnnn.png`, the crop at 360 px width (narrower when the crop is
-  narrower) as a palette PNG; and `images/gallery/<sha256>.webp` at 240 px, 480 px and the full
+- **Outputs:** `images/previews/SPEC-nnnn.webp`, the crop at 360 px width (narrower when the crop is
+  narrower) at WebP quality 85; and `images/gallery/<sha256>.webp` at 240 px, 480 px and the full
   size, WebP quality 90 with a Lanczos downscale, each named by the SHA-256 of its own bytes.
   Use `verification/gallery_prepare.py`: `extract` bounds perspective correction by native edge
-  lengths; `webp_renditions` and `png_preview` are the shared encoders (#680); `output` writes
+  lengths; `webp_renditions` and `webp_preview` are the shared encoders (#680); `output` writes
   derivatives only into a cache staging directory. Record the original hash, corner coordinates,
   output dimensions and derivative hashes. These helpers do not establish that the chosen corners
   include the whole card: that requires visual inspection. A standard card's proportions must

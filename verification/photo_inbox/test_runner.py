@@ -622,7 +622,7 @@ def further_evidence():
             go(root, github, data, photos)
         state = runner.read_state(root / JOB)
         assert state["status"] == "done" and state["publish"] is False and github.dispatched == [], state
-    assert runner.public(["data/claims.json"]) and runner.public(["images/previews/SPEC-0001.png"])
+    assert runner.public(["data/claims.json"]) and runner.public(["images/previews/SPEC-0001.webp"])
     assert not runner.public(["verification/specimens.json", "images/notes.txt", "scripts/build.py"])
 
 

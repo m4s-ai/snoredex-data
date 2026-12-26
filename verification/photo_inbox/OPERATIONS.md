@@ -526,8 +526,8 @@ python verification/photo_inbox/intake.py I:\<job> --photos <photo checkout> [--
   bytes and reused. Otherwise the next number after `origin/main` and the photo archive is reserved
   by pushing the copy; when another intake pushed first, the run takes the next one.
 - Preview and gallery images come from the approved corners, with the gallery workflow's own encoder
-  (`gallery_prepare.webp_renditions` and `png_preview`, #680): WebP at 240, 480 and up to 1200 px
-  and a 360 px PNG preview carrying the source's ICC profile, so the same face gives the same bytes
+  (`gallery_prepare.webp_renditions` and `webp_preview`, #680): WebP at 240, 480 and up to 1200 px
+  and a 360 px WebP preview carrying the source's ICC profile, so the same face gives the same bytes
   on both paths. Before encoding, intake tones the face towards the printing's render, or the
   gallery's median render when it has none (owner decision 2026-12-10, variant B): levels stretched
   to the render's black and white point, saturation raised by 1.15 to 1.6, a light unsharp mask
@@ -741,10 +741,8 @@ What each suite covers:
   without an owner photo, every `check.py` rule on the result, the refusals, an orphaned archive
   copy, two intakes racing for a number, the single gate run with the archive (#677) and one encoder
   for intake and gallery (#680), and render toning. With the photo archive, the test verifies
-  SPEC-1125's original and retained preview hashes, gallery WebP byte identity, and PNG
-  dimensions, decoded RGBA pixels and ICC profile. The PNG compression
-  can differ between zlib implementations even when these facts match. This check compares
-  generated pixels without rewriting the retained preview.
+  SPEC-1125's original hash, gallery WebP byte identity, and the
+  preview's dimensions and ICC profile.
 - `test_number_check.py`: the misreadings seen in #655 as verdicts, and when the guard stops intake.
 - `test_posting.py`: the uploader client's error messages (#741), and that a photo moved to another printing,
   or an unreadable catalogue, sends no account the old caption: mixed targets, a retry, a restart (#1469);

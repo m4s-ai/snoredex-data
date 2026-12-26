@@ -33,7 +33,7 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "verification")]
 from card_pages import checked_corners  # noqa: E402
 from check import dump  # noqa: E402
 from derive import derive  # noqa: E402
-from gallery_prepare import extract, png_preview, render_tone, tone, webp_renditions  # noqa: E402
+from gallery_prepare import extract, webp_preview, render_tone, tone, webp_renditions  # noqa: E402
 
 PHOTO_DIR = "verification/specimens"
 ASSET_NAMESPACE = "https://github.com/m4s-ai/snoredex-data/asset/v1/"
@@ -211,7 +211,7 @@ def faces(archive, corners, target=None):
     if target:
         face = tone(face, target)
     # the gallery's own encoder (#680): the same face gives the same bytes as the gallery workflow
-    return {size[0]: data for data, size in webp_renditions(face)}, png_preview(face, icc)[0]
+    return {size[0]: data for data, size in webp_renditions(face)}, webp_preview(face, icc)[0]
 
 
 def specimen_record(specimen, job, facts, summary):
@@ -317,6 +317,10 @@ def changes(data, specimen, job, corners, facts, summary, archive):
     return out, kept, replaced
 
 
+def rendition_paths(images):
+    return {size["path"] for row in images["galleryImages"] for size in row["images"]}
+
+
 def imaging(data, specimen, item, facts, corners, archive):
     path = f"{PHOTO_DIR}/{specimen}.jpg"
     target, towards = render_tone(data["images"]["galleryImages"], item["itemId"], ROOT)
@@ -328,10 +332,11 @@ def imaging(data, specimen, item, facts, corners, archive):
                                 "photograph is unchanged.")
     asset_id = f"asset-{uuid.uuid5(uuid.NAMESPACE_URL, ASSET_NAMESPACE + path)}"
     images = data["images"]
+    before = rendition_paths(images)
     images["assets"] = sorted(images["assets"] + [{
         "assetId": asset_id, "path": path, "sha256": f"sha256:{sha256(archive).hexdigest()}",
         "imageScope": "exact-printing", "altTextBasis": f"{item['cardName']} — {facts['setName']}; exact-printing",
-        "preview": f"images/previews/{specimen}.png"}], key=lambda a: a["assetId"])
+        "preview": f"images/previews/{specimen}.webp"}], key=lambda a: a["assetId"])
     images["galleryImages"] = sorted([g for g in images["galleryImages"] if g["itemId"] != item["itemId"]] +
                                      [gallery_row(item["itemId"], specimen, path, renditions)],
                                      key=lambda g: g["itemId"])
@@ -344,14 +349,19 @@ def imaging(data, specimen, item, facts, corners, archive):
     elif not share["instagramPosts"]:  # a replaced photo not posted yet: the draft follows the new one
         share.update(specimenId=specimen, postCorners=corners, toneTarget=list(target))
     files = {f"images/gallery/{sha256(d).hexdigest()}.webp": d for d in renditions.values()}
-    files[f"images/previews/{specimen}.png"] = preview
+    files[f"images/previews/{specimen}.webp"] = preview
+    files.update(dict.fromkeys(before - rendition_paths(images)))  # no printing shows these any more
     return {"data/images.json": dump(images), "data/printings.json": dump(data["printings"]),
             "data/social.json": json.dumps(data["social"], ensure_ascii=False, indent=2) + "\n", **files}
 
 
 def write_files(root, files):
+    """Write each file by its repository path; None removes it."""
     for name, content in files.items():
         path = root / name
+        if content is None:
+            path.unlink(missing_ok=True)
+            continue
         path.parent.mkdir(parents=True, exist_ok=True)
         if isinstance(content, bytes):
             path.write_bytes(content)
