@@ -1,5 +1,7 @@
 "use strict";
 
+const OFFLINE = "Keine Verbindung. Ist das Handy im Heim-WLAN?";
+const STALL_MS = 60000;  // an upload may take long, but not stay silent this long
 const field = (id) => document.getElementById(id);
 const DATE = new Intl.DateTimeFormat("de-DE", {dateStyle: "medium", timeStyle: "short"});
 const BERLIN = "Europe/Berlin";
@@ -41,7 +43,7 @@ function showPreview(image, src, alt, missing) {
 }
 
 async function call(url, options) {
-  const response = await fetch(url, options);
+  const response = await fetch(url, options).catch(() => { throw new Error(OFFLINE); });
   const reply = await response.json();
   if (!response.ok) throw new Error(reply.error || `Fehler (HTTP ${response.status})`);
   return reply;
@@ -53,14 +55,23 @@ function send(file, onProgress) {
     const request = new XMLHttpRequest();
     request.open("POST", "/uploads");
     request.setRequestHeader("Content-Type", "application/octet-stream");
-    request.upload.onprogress = (event) => event.lengthComputable && onProgress(event.loaded / event.total);
+    let timer;
+    const alive = () => { clearTimeout(timer); timer = setTimeout(() => request.abort(), STALL_MS); };
+    const lost = (error) => resolve({ok: false, lost: true, reply: {error}});
+    request.upload.onprogress = (event) => {
+      alive();
+      if (event.lengthComputable) onProgress(event.loaded / event.total);
+    };
+    request.onloadend = () => clearTimeout(timer);
     request.onload = () => {
       let reply = {};
       try { reply = JSON.parse(request.responseText); } catch { /* waitress answers 413 itself */ }
       if (request.status === 413) reply.error = "Bitte wähle ein Foto bis 200 MB.";
       resolve({ok: request.status < 300, reply, status: request.status});
     };
-    request.onerror = () => resolve({ok: false, reply: {error: "Keine Verbindung. Ist das Handy im Heim-WLAN?"}});
+    request.onerror = () => lost(OFFLINE);
+    request.onabort = () => lost("Die Verbindung hängt, der Upload wurde abgebrochen.");
+    alive();
     request.send(file);
   });
 }
@@ -73,12 +84,14 @@ async function upload(event) {
     return;
   }
   const button = event.target.querySelector("button");
-  button.disabled = true;
+  button.disabled = field("photos").disabled = true;
   field("transfers").replaceChildren();
+  const unsent = new DataTransfer();  // what a lost connection kept from arriving stays selected (#1738)
   for (const file of files) {
     const line = field("transfers").appendChild(message(`${file.name}: wird hochgeladen …`));
     const result = await send(file, (part) => { line.textContent = `${file.name}: ${Math.round(part * 100)} %`; });
     if (!result.ok) {
+      if (result.lost) unsent.items.add(file);
       line.className = "error";
       line.textContent = `${file.name}: ${result.reply.error || `Fehler (HTTP ${result.status})`}`;
     } else {
@@ -86,15 +99,17 @@ async function upload(event) {
       line.textContent = `${file.name}: ${result.reply.existing ? "schon vorhanden" : "neu im Eingang"}`;
     }
   }
-  button.disabled = false;
-  event.target.reset();
+  button.disabled = field("photos").disabled = false;
+  field("photos").files = unsent.files;
   showChosen();
+  if (unsent.files.length) button.textContent = "Erneut versuchen";
   await refresh();
 }
 
 function showChosen() {
   const count = field("photos").files.length;
   field("chosen").textContent = count ? `${count} ${count === 1 ? "Foto" : "Fotos"} gewählt.` : "Noch keine Fotos gewählt.";
+  field("upload").querySelector("button").textContent = "Hochladen";
 }
 
 // tabs after the WAI-ARIA tabs pattern: automatic activation, arrows, Home and End, one hash per tab.
@@ -111,6 +126,7 @@ function activate(name, focus) {
     field(entry.getAttribute("aria-controls")).hidden = !selected;
   }
   if (focus) tab.focus();
+  else tab.scrollIntoView({block: "nearest", inline: "nearest"});  // enlarged text makes the bar scroll (#1740)
   // the runs change on the server (the nightly round, a run finishing): opening the tab reads them anew (#685);
   // only this read-only tab, since a reload of Fotos would drop a description being typed
   if (tabName(tab) === "laeufe") showRuns();

@@ -982,6 +982,8 @@ def check_retained_search_rows(browser, origin):
     assert int(english.locator(".facet-count").inner_text()) == count
     # More filters holds several fieldsets: opening it fills the counts of each, not only the first.
     page.locator(".facet-menu.morefilters > summary").click()
+    page.wait_for_function("""() => [...document.querySelectorAll('.morefilters .facet-count')]
+      .some((label) => label.textContent)""")  # the toggle event that fills them follows the click
     blank = page.evaluate("""() => [...document.querySelectorAll('.morefilters .facet')]
       .filter((set) => set.querySelector('.facet-option')
         && [...set.querySelectorAll('.facet-count')].every((label) => label.textContent === ''))
@@ -1059,6 +1061,50 @@ def check_deployment_footer(browser, origin):
     }""")
     check("the heading and its coverage line fit a 320 px phone", fits)
     phone.close()
+
+
+def check_loading_hint(browser, origin):
+    """#1739: until the script has filled the table the page says so; without JavaScript it says why."""
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    held = []
+    page.route("**/site/app.js*", lambda route: held.append(route))  # the connection is still busy with the script
+    page.goto(origin + "/index.html", wait_until="commit")
+    hint = page.locator("#loading")
+    hint.wait_for()
+    check("a loading hint stands in the first screen before the table is there",
+          "Loading" in hint.inner_text() and hint.bounding_box()["y"] < 844 and not page.locator("#rows tr").count())
+    page.wait_for_timeout(200)
+    held[0].continue_()
+    page.wait_for_selector("#rows tr")
+    check("the first render removes the loading hint", hint.count() == 0)
+    check("the hint leaves the intro in the phone's About panel",
+          "Every confirmed physical" in page.locator(".phone-tools .phone-panel > p").first.text_content())
+    page.close()
+    # Playwright's switched-off JavaScript does not render <noscript>, so the markup is checked
+    fallback = "".join(re.findall(r"<noscript>(.*?)</noscript>", INDEX.read_text(encoding="utf-8"), re.S))
+    check("without JavaScript the page says the table needs it",
+          "#loading{display:none}" in fallback and "Enable JavaScript to load the collection table" in fallback)
+
+
+def check_enlarged_text(browser, origin):
+    """#1740: at 200 % text the Sections button stays clear of the wordmark and nothing scrolls sideways."""
+    page = browser.new_page()
+    for width in (320, 390, 480):
+        page.set_viewport_size({"width": width, "height": 844})
+        page.goto(origin + "/index.html")
+        page.wait_for_selector("#rows tr")
+        for size in (1, 2):
+            found = page.evaluate("""(size) => {
+              [...document.querySelectorAll('body, body *')]
+                .map(node => [node, parseFloat(getComputedStyle(node).fontSize)])
+                .forEach(([node, was]) => { node.style.fontSize = was * size + 'px'; });
+              const [a, b] = ['.brand', '#nav-toggle'].map(s => document.querySelector(s).getBoundingClientRect());
+              return {overlap: a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
+                      beyond: document.documentElement.scrollWidth - innerWidth};
+            }""", size)
+            check(f"wordmark and Sections button stay apart at {width}px and {size * 100} % text",
+                  not found["overlap"] and found["beyond"] <= 0, str(found))
+    page.close()
 
 
 def check_wanted_list(browser, origin):
@@ -2407,6 +2453,8 @@ def main() -> int:
         check_cameo_filter(browser, origin)
         check_wanted_list(browser, origin)
         check_deployment_footer(browser, origin)
+        check_loading_hint(browser, origin)
+        check_enlarged_text(browser, origin)
         print("[ok ] Western and Japanese names, canonical name, set/language/number in list, grid and matrix")
         browser.close()
         shutil.rmtree(scratch, ignore_errors=True)

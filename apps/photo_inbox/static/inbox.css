@@ -24,7 +24,8 @@ h1 { margin: 0; padding: .7rem 1rem; font-size: 1.15rem; }
 
 /* phone: the tab bar sits at the bottom, in thumb reach, above the home indicator */
 .tabs {
-  position: fixed; inset: auto 0 0 0; display: grid; grid-template-columns: repeat(7, 1fr);
+  position: fixed; inset: auto 0 0 0; display: grid;
+  grid-template-columns: repeat(7, minmax(min-content, 1fr)); overflow-x: auto;  /* enlarged labels scroll, never overlap (#1740) */
   background: var(--surface); border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -34,6 +35,7 @@ h1 { margin: 0; padding: .7rem 1rem; font-size: 1.15rem; }
   color: var(--muted); font: inherit; font-size: min(.72rem, 2.8vw); cursor: pointer;  /* seven labels fit down to 320 px */
   line-height: 1.2;  /* a label broken at its soft hyphen stays inside the bar */
 }
+.tabs button:focus-visible { outline-offset: -3px; }  /* the scrolling bar would cut an outer ring off */
 .tabs svg { width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 1.8;
   stroke-linecap: round; stroke-linejoin: round; }
 .tabs [aria-selected="true"] { color: var(--accent); font-weight: 650; }
