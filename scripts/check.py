@@ -1523,14 +1523,20 @@ def claim_references(model: dict) -> tuple[int, list]:
     return count, errors
 
 
+def source_grounded(source: dict, providers: set) -> bool:
+    """Named by registered providers, with something a reader can check or the owner's own word."""
+    named = set(source["providerIds"])
+    proof = source["urls"] or source["evidencePath"] or source["specimenIds"] or "owner-attestation" in named
+    return bool(named and named <= providers and proof)
+
+
 def source_problem(source: dict, providers: set, model: dict) -> bool:
-    """SR2: registered providers, filed specimens, a retained path, a day, and something a reader can check."""
-    proof = source["urls"] or source["evidencePath"] or source["specimenIds"]
-    return (not source["providerIds"] or not set(source["providerIds"]) <= providers
+    """SR2: grounded, with filed specimens, a retained path and a day."""
+    path, day = source["evidencePath"], source["checkedAt"]
+    return (not source_grounded(source, providers)
             or not set(source["specimenIds"]) <= model["specimens"].keys()
-            or (source["evidencePath"] is not None and source["evidencePath"] not in model["evidence_paths"])
-            or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", source["checkedAt"] or "2026-01-01")
-            or not (proof or "owner-attestation" in source["providerIds"]))
+            or not (path is None or path in model["evidence_paths"])
+            or not (day is None or re.fullmatch(r"\d{4}-\d{2}-\d{2}", day)))
 
 
 def source_records(model: dict) -> tuple[int, list]:
