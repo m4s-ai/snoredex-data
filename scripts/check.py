@@ -32,7 +32,7 @@ from owner_photo import photographer_problem
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
-FILES = ("printings", "sets", "images", "evidence", "claims")
+FILES = ("printings", "sets", "images", "evidence", "claims", "sources")
 OWNER = ROOT / "verification" / "owner_adjudications.json"
 SPECIMENS = ROOT / "verification" / "specimens.json"
 PHOTO_DIR = "verification/specimens/"  # the originals' path, in the photo repository
@@ -134,6 +134,10 @@ COLLECTIONS = {
         "supportsAbsence?": B, "absenceScopes?": L}),  # declared so that E9, not the schema, owns them
     "evidence.printings": ("itemId", "itemId", {
         "itemId": S, "sourceLinks": L, "languageEvidence?": D, "dateSource?": OD}),
+    "sources.meta": (None, None, {"schema": enum("snoredex-sources"), "schemaVersion": enum("1.0.0")}),
+    "sources.sources": ("sourceId", "sourceId", {  # what a rarity, a local set or a finish rests on
+        "sourceId": S, "kind": enum("rarity", "local-set", "finish"), "providerIds": L, "urls": L,
+        "evidencePath": OS, "specimenIds": L, "statedValue": OS, "checkedAt": OS, "note": OS}),
     "claims.meta": (None, None, {"legacyDatabase": D}),
     "claims.legacyProducts": ("productId", "productId", {
         "productId": I, "cardName": S, "setCode": S, "collectorNumber": OS, "setName": S, "rarity": OS,
@@ -195,7 +199,9 @@ def load(root: Path = ROOT) -> dict:
     located = {path.relative_to(root).as_posix(): carries_location(path.read_bytes())
                for path in sorted((root / "verification/evidence").rglob("*"))
                if path.is_file() and path.suffix.lower() not in TEXTS}
-    return dict(model, raw=raw, owner=owner, specimens={row["specimenId"]: row for row in specimens},
+    folder = root / "verification/evidence"
+    retained = {path.relative_to(root).as_posix() for path in (folder, *folder.rglob("*"))}
+    return dict(model, raw=raw, owner=owner, evidence_paths=retained, specimens={row["specimenId"]: row for row in specimens},
                 photographs=photographs, evidence_files=evidence, evidence_images=located)
 
 
@@ -321,6 +327,7 @@ def finish_rule_schema(model: dict) -> list:
 # --- mutations for --selftest (copy-on-write, so the loaded base model stays intact) ---
 
 P, C, FP, FU = "printings.printings", "claims.languageClaims", "claims.finishPrintings", "claims.finishUnits"
+SRC = "sources.sources"
 RESOLVED_CLAIM = lambda c: c["repositoryVerdict"] in RESOLVED
 SPECIMEN = lambda c: RESOLVED_CLAIM(c) and c["providerId"] in SPECIMEN_PROVIDERS
 
@@ -330,7 +337,7 @@ def image_locations(model: dict) -> tuple[int, list]:
     return len(images), [path for path, located in images.items() if located]
 
 
-LINK_KEY = re.compile(r"(url|links|homepage|decidedby)$", re.IGNORECASE)
+LINK_KEY = re.compile(r"(urls?|links|homepage|decidedby)$", re.IGNORECASE)
 WEB_ADDRESS = re.compile(r"https?://[^\s\x00-\x20\x7f]+")
 
 
@@ -1238,8 +1245,8 @@ def adjudicated_sets(model: dict) -> tuple[int, list]:
 
 def not_printed_source(m: dict) -> None:
     unit = next(c["unitId"] for c in rows(m, C) if c["applicationStatus"] == "not-printed")
-    record = edit(m, LS)
-    record["sourceRefs"] = record["sourceRefs"] + ["CLAIM:legacy:" + unit]
+    for name, field in ((LS, "sourceRefs"), (P, "sourceClaimRefs")):  # SR1 wants a printing behind the claim
+        edit(m, name)[field].append("CLAIM:legacy:" + unit)
 
 
 DATED = ((P, "releaseDatePrecision"), (ED, "releaseDatePrecision"), (EV, "releaseDatePrecision"),
@@ -1489,6 +1496,63 @@ def misspelled_decision(m: dict) -> None:
                                               setCode="~", language="Chinese (Traditional)"))
 
 
+SOURCE_CLAIM = "CLAIM:reviewed-positive-evidence:"  # the claim names a record of data/sources.json
+
+
+def cited_sources(model: dict) -> list:
+    """(citing record, source id) for each reference data/sources.json has to resolve."""
+    cited = [(r["itemId"], ref) for r in rows(model, P) for ref in r["rarity"]["claimRefs"]]
+    cited += [(r["itemId"], ref.removeprefix(SOURCE_CLAIM)) for r in rows(model, P) for ref in r["sourceClaimRefs"]
+              if ref.startswith(SOURCE_CLAIM)]
+    return cited + [(s["localSetId"], ref) for s in rows(model, LS) for ref in s["sourceRefs"]
+                    if not ref.startswith("CLAIM:")]
+
+
+def claim_references(model: dict) -> tuple[int, list]:
+    """SR1: rarity and set sources are records; a legacy or specimen claim names its claim or specimen; and a set
+    cites no other claim than one of its printings carries."""
+    count, errors = missing(cited_sources(model), ids(model, SRC))
+    carried = {ref for r in rows(model, P) for ref in r["sourceClaimRefs"]}
+    claims = [(r["itemId"], ref) for r in rows(model, P) for ref in r["sourceClaimRefs"]
+              if ref.startswith(("CLAIM:legacy:", "CLAIM:specimen:"))]
+    known = {"CLAIM:legacy:" + unit for unit in ids(model, C)} | {"CLAIM:specimen:" + key for key in model["specimens"]}
+    of_sets = [(s["localSetId"], ref) for s in rows(model, LS) for ref in s["sourceRefs"] if ref.startswith("CLAIM:")]
+    for pairs, targets in ((claims, known), (of_sets, carried)):
+        n, unresolved = missing(pairs, targets)
+        count, errors = count + n, errors + unresolved
+    return count, errors
+
+
+def source_grounded(source: dict, providers: set) -> bool:
+    """Named by registered providers, with something a reader can check or the owner's own word."""
+    named = set(source["providerIds"])
+    proof = source["urls"] or source["evidencePath"] or source["specimenIds"] or "owner-attestation" in named
+    return bool(named and named <= providers and proof)
+
+
+def source_problem(source: dict, providers: set, model: dict) -> bool:
+    """SR2: grounded, with filed specimens, a retained path and a day."""
+    path, day = source["evidencePath"], source["checkedAt"]
+    return (not source_grounded(source, providers)
+            or not set(source["specimenIds"]) <= model["specimens"].keys()
+            or not (path is None or path in model["evidence_paths"])
+            or not (day is None or re.fullmatch(r"\d{4}-\d{2}-\d{2}", day)))
+
+
+def source_records(model: dict) -> tuple[int, list]:
+    providers = ids(model, "evidence.providers")
+    return failing(rows(model, SRC), lambda s: source_problem(s, providers, model), lambda s: s["sourceId"])
+
+
+def unused_sources(model: dict) -> tuple[int, list]:
+    used = {ref for _, ref in cited_sources(model)}
+    return failing(rows(model, SRC), lambda s: s["sourceId"] not in used, lambda s: s["sourceId"])
+
+
+def cite_unknown_source(m: dict) -> None:
+    edit(m, P)["rarity"]["claimRefs"].append("RARITYCLAIM:none")
+
+
 def citation_targets(model: dict) -> set:
     """What a specimen may name in citedBy: a printing, its claim (with or without the claim prefix), a language
     claim or a set edition."""
@@ -1660,6 +1724,10 @@ DOMAIN = {
         specimen_languages, change_specimen(language="Chinese (Traditional)")),
     "SP2: every specimen citedBy resolves to a printing, claim or set edition": (
         specimen_citations, change_specimen(citedBy=[None])),
+    "SR1: every claim, rarity and set reference resolves": (claim_references, cite_unknown_source),
+    "SR2: a source names registered providers and something a reader can check": (
+        source_records, change(SRC, providerIds=["none"])),
+    "SR3: every source is cited": (unused_sources, add_row(SRC, lambda m: [dict(rows(m, SRC)[0], sourceId="~")])),
     "OA1: an owner finish decision names a known language and, for one card, an existing finish unit": (
         decision_units, misspelled_decision),
     "RA1: one printed rarity has one normalizedId": (rarity_ids, split_rarity),

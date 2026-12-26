@@ -13,6 +13,7 @@ from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from check import FILES
 from yourls_cards import LEGACY_BASE_URLS, ROOT, SHORT_BASE, UnexpectedStatus, batch_plans, card_plan, main, provision, provision_result, run_batch, verify_public_page, verify_redirect
 
 POKE = "item-b26a638d-ed89-538b-ab49-a5c879572f60"
@@ -35,7 +36,7 @@ class YourlsTests(unittest.TestCase):
     def test_plan_uses_the_selected_checkout_without_changing_globals(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
-            names = [f"data/{name}.json" for name in ("printings", "sets", "images", "evidence", "claims", "social")]
+            names = [f"data/{name}.json" for name in (*FILES, "social")]
             names += ["verification/specimens.json", "verification/owner_adjudications.json", self.preview]
             for name in names:
                 target = root / name
