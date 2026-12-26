@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 2099,
+  "count": 2100,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -45355,6 +45355,29 @@
         "basis": "The owner assigned this photograph to item-a9dd2560-311a-591f-8c33-757c18f908a0 (printing F0051-P02) in the private photo inbox on 2026-12-24."
       },
       "listingUrl": null
+    },
+    {
+      "specimenId": "SPEC-2101",
+      "setCode": "CSV10C",
+      "number": "175/222",
+      "variant": "master-ball",
+      "language": "S-Chinese",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Cardmarket seller photograph 2222999987, front and back side by side. The collection owner supplied it as a 2980x1976 PNG copy on 2026-12-26 with the image address; the original JPEG could not be fetched. The PNG is filed unchanged; no Exif, no GPS. Listing page not established. Visually inspected at native resolution on 2026-12-26.",
+      "observed": "Complete Simplified Chinese Hop's Snorlax face, 赫普的卡比兽, HP150 with 慷慨 and 强劲压制 140, Illus. GOSSAN, regulation I, set code CSV10C, 175/222 with the R mark, copyright line ©2026 Pokémon/Nintendo/Creatures/GAME FREAK. One large Master Ball outline with its M lies in the text field and the lower card body. The back shows the blue Pokémon card back.",
+      "recordedAt": "2026-12-26",
+      "photograph": "SPEC-2101.png",
+      "photographSha256": "sha256:e9ef5b186f176a792498ac5d5645d4e031e34a121d99b12c4ac59afb39edc6ba",
+      "photographSource": "https://marketplace-article-scans.s3.cardmarket.com/2222999987/2222999987.jpg",
+      "listingUrl": null,
+      "citedBy": [
+        "CN:CSV10C:175/222:master-ball"
+      ],
+      "physicalObservation": {
+        "finish": "reverse-holo",
+        "foilPattern": "master-ball",
+        "basis": "Green to copper foil reflections in the card body outside the artwork, with one large Master Ball outline below the artwork."
+      }
     }
   ]
 }
