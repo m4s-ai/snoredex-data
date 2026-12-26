@@ -4,21 +4,19 @@ name: Inbox image
 # and runs the number guard tests and the inbox smoke test (#626, #657, #658, #681).
 # Beside it the inbox's own suites run: the page, intake on synthetic data and the Instagram
 # exporter (#677). Documentation alone starts neither; the release gate runs on every pull request
-# and stays the required check. verification/test_inbox_ci.py checks this filter.
+# and stays the required check. tests/test_inbox_ci.py checks this filter.
 on:
   pull_request:
     paths:
-      - verification/photo_inbox/**
+      - apps/photo_inbox/**
       # Shared modules feed the renderer and the intake's local release audit.
       - verification/*.py
+      - tests/test_instagram_package.py
       - scripts/**
       - data/schemas/**
       - images/previews/SPEC-1125.webp
       - requirements.txt
       - .github/workflows/inbox-image.yml
-      # The required release gate runs the documentation checks on every pull request.
-      - "!verification/test_links.py"
-      - "!verification/test_prose.py"
       - "!**/*.md"
   workflow_dispatch:
 
@@ -36,19 +34,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: compose.yaml and env.example are valid together
-        working-directory: verification/photo_inbox/docker
+        working-directory: apps/photo_inbox/docker
         run: cp env.example .env && cp env.example .env.bak && docker compose config -q
       - name: Build the image (with the .env present, as on the Homelab)
         run: |
-          docker build -f verification/photo_inbox/docker/Dockerfile -t snoredex-inbox \
+          docker build -f apps/photo_inbox/docker/Dockerfile -t snoredex-inbox \
             --build-arg GIT_COMMIT="$(git rev-parse HEAD)" --build-arg BUILT_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)" .
       - name: Build and verify the separate sync runtime
         run: |
-          docker build --target sync -f verification/photo_inbox/docker/Dockerfile -t snoredex-inbox-sync .
+          docker build --target sync -f apps/photo_inbox/docker/Dockerfile -t snoredex-inbox-sync .
           docker run --rm --network none --entrypoint sh snoredex-inbox-sync -ec '
             test "$(id -u)" != 0
             git --version
-            test -f verification/photo_inbox/docker/entrypoint.sh
+            test -f apps/photo_inbox/docker/entrypoint.sh
             for tool in python python3 pip tesseract ssh; do
               if command -v "$tool"; then exit 1; fi
             done'
@@ -56,13 +54,13 @@ jobs:
       - name: The .env with the uploader key stays out of the image
         run: docker run --rm --entrypoint sh snoredex-inbox -ec 'test -z "$(find /app -name ".env*")"'
       - name: The image has the accepted tools and OCR languages (#681)
-        run: docker run --rm --entrypoint python snoredex-inbox verification/photo_inbox/toolchain.py --check
+        run: docker run --rm --entrypoint python snoredex-inbox apps/photo_inbox/toolchain.py --check
       - name: Number guard tests in the image
-        run: docker run --rm --entrypoint python snoredex-inbox verification/photo_inbox/test_number_check.py
+        run: docker run --rm --entrypoint python snoredex-inbox apps/photo_inbox/test_number_check.py
       - name: Intake run tests in the image (#659)
-        run: docker run --rm --entrypoint python snoredex-inbox verification/photo_inbox/test_runner.py
+        run: docker run --rm --entrypoint python snoredex-inbox apps/photo_inbox/test_runner.py
       - name: Shared nightly batch and recovery tests (#679)
-        run: docker run --rm --entrypoint python snoredex-inbox verification/photo_inbox/test_night_batch.py
+        run: docker run --rm --entrypoint python snoredex-inbox apps/photo_inbox/test_night_batch.py
       - name: Start the inbox against this checkout
         run: |
           mkdir -p "$RUNNER_TEMP/inbox" "$RUNNER_TEMP/photos"
@@ -73,7 +71,7 @@ jobs:
             -v "$RUNNER_TEMP/photos:/checkouts/snoredex-photos:ro" \
             snoredex-inbox
       - name: Smoke test inside the running container
-        run: docker exec inbox python verification/photo_inbox/docker/smoke.py http://127.0.0.1:8765
+        run: docker exec inbox python apps/photo_inbox/docker/smoke.py http://127.0.0.1:8765
       - name: Reject new HIGH or CRITICAL CVEs in automated base updates
         if: github.event.pull_request.user.login == 'dependabot[bot]'
         env:
@@ -86,7 +84,7 @@ jobs:
           mkdir "$RUNNER_TEMP/db"
           docker run --rm -v "$RUNNER_TEMP/db:/root/.cache/trivy" "$TRIVY" image --download-db-only
           for target in inbox sync; do
-            docker build --target "$target" -f "$RUNNER_TEMP/base/verification/photo_inbox/docker/Dockerfile" -t before "$RUNNER_TEMP/base"
+            docker build --target "$target" -f "$RUNNER_TEMP/base/apps/photo_inbox/docker/Dockerfile" -t before "$RUNNER_TEMP/base"
             candidate=snoredex-inbox
             if [ "$target" = sync ]; then candidate=snoredex-inbox-sync; fi
             for tag in before "$candidate"; do
@@ -114,7 +112,7 @@ jobs:
           python-version: "3.12"  # the image's Python
 
       - name: Install the browser requirements and the inbox's locked packages
-        run: python -m pip install -r requirements.txt -r verification/photo_inbox/requirements.lock
+        run: python -m pip install -r requirements.txt -r apps/photo_inbox/requirements.lock
 
       - name: Cache Playwright browsers
         uses: actions/cache@v6
@@ -127,15 +125,15 @@ jobs:
         run: python -m playwright install chromium
 
       - name: Inbox page, upload, trash, overview and corners (test_app.py)
-        run: python verification/photo_inbox/test_app.py
+        run: python apps/photo_inbox/test_app.py
 
       # Workers and sockets disabled: a synthetic inbox restored from a tar snapshot (#1477).
       - name: Backup restore drill (test_backup_restore.py)
-        run: python verification/photo_inbox/test_backup_restore.py
+        run: python apps/photo_inbox/test_backup_restore.py
 
       # Synthetic photos only; with a photo checkout, --photos also rebuilds SPEC-1125 byte for byte.
       - name: Intake on synthetic data (test_intake.py)
-        run: python verification/photo_inbox/test_intake.py
+        run: python apps/photo_inbox/test_intake.py
 
       - name: Instagram exporter (test_instagram_package.py)
-        run: python verification/test_instagram_package.py
+        run: python tests/test_instagram_package.py

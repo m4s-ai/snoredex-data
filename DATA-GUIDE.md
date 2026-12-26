@@ -9,13 +9,13 @@ before building anything on the data.
 
 | You want | Read |
 |---|---|
-| A ready-to-use application database | [`snoredex.sqlite`](snoredex.sqlite), starting from its `app_*` views ([DATABASE.md](DATABASE.md)) |
-| A versioned collector-app contract | [`collector_catalogue.json`](collector_catalogue.json) (contract 2.0.0), [schema](collector_catalogue.schema.json), [fixture](collector_catalogue.fixture.json) |
-| A personal have/need tracker | [`snoredex-tracker-template.sqlite`](snoredex-tracker-template.sqlite) and `scripts/collection.py` |
+| A ready-to-use application database | [`snoredex.sqlite`](https://www.snoredex.app/snoredex.sqlite), starting from its `app_*` views ([DATABASE.md](DATABASE.md)) |
+| A versioned collector-app contract | [`collector_catalogue.json`](https://www.snoredex.app/collector_catalogue.json) (contract 2.0.0), [schema](collector_catalogue.schema.json), [fixture](collector_catalogue.fixture.json) |
+| A personal have/need tracker | [`snoredex-tracker-template.sqlite`](https://www.snoredex.app/snoredex-tracker-template.sqlite) and `scripts/collection.py` |
 | The facts themselves | the files in `data/`, below |
-| Final owner decisions | [`verification/owner_adjudications.json`](verification/owner_adjudications.json) |
-| Inspected physical specimens | [`verification/specimens.json`](verification/specimens.json) |
-| What the last research round on an open point came to | [`verification/wanted_log.json`](verification/wanted_log.json), entered after each round |
+| Final owner decisions | [`data/owner_adjudications.json`](data/owner_adjudications.json) |
+| Inspected physical specimens | [`data/specimens.json`](data/specimens.json) |
+| What the last research round on an open point came to | [`data/wanted_log.json`](data/wanted_log.json), entered after each round |
 | The historical candidate universe | [`legacy-cardmarket-baseline.json`](legacy-cardmarket-baseline.json): provenance, not an all-locality manifest |
 
 Specimen records may name `photographedBy` and its supporting `photographedByBasis`.
@@ -119,8 +119,8 @@ and `inactiveItems` split that total, and the kind and progress totals count act
 The model files are UTF-8 JSON with one record per line, sorted by id; `data/social.json` is
 indented JSON. Each file's fields, types and closed value lists are declared once, as JSON Schema in
 `data/schemas/`, and a model file names its schema in `$schema`, so an editor can check it while you
-type. The schemas also cover `verification/specimens.json`, `verification/owner_adjudications.json`
-and `verification/wanted_log.json`. The closed lists stand in
+type. The schemas also cover `data/specimens.json`, `data/owner_adjudications.json`
+and `data/wanted_log.json`. The closed lists stand in
 [`vocabularies.schema.json`](data/schemas/vocabularies.schema.json); a new value is added there in
 the change that first uses it. A missing value is `null` or its field is absent, never an empty
 string or a dash; the one exception is an owner decision's `number`, where `""` names the unnumbered
@@ -273,7 +273,7 @@ exception profiles are source data used by `scripts/expect.py` and the wanted li
   `localSetId`, `rarityClass`, `expects`, `excludes`, `itemIds`, the same exclusion evidence fields
   as the assignment, and `note`. Both formats use the classes `low`, `rare`, `holo-rare`, `special`,
   `promo` and `unknown` from `expect.py`.
-- A rule for a whole rarity class lives in `verification/owner_adjudications.json`
+- A rule for a whole rarity class lives in `data/owner_adjudications.json`
   `rarityFinishRules`, not in a profile: `rarityClass`, `availableFinishes`, `rejectedFinishes` and the
   owner's ruling, optionally narrowed by `regions` (`west`, `asia`, `cn`), `before` (covers only cards
   released earlier), `from` (covers only cards released on that day or later; under either bound an undated
@@ -392,7 +392,7 @@ and every other finish is `pending`. Read the [status fields](#the-status-vocabu
 ### Specimen records
 
 Cite `specimen:SPEC-nnnn` in the relevant field. Register the source, photograph path and SHA-256
-in [the specimen register](verification/specimens.json). Keep the original with GPS removed
+in [the specimen register](data/specimens.json). Keep the original with GPS removed
 losslessly in the [photo archive](https://github.com/m4s-ai/snoredex-photos) before landing the
 record. Retain WebP originals. The original issue or listing URL records provenance. Preserve
 each registered photograph’s name and bytes. Write `language` as the `language` name in

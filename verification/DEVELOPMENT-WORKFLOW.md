@@ -4,7 +4,7 @@
 Priorities and task requirements live in the issue tracker. This workflow connects them to
 implementation. The authority table in [AGENTS.md](../AGENTS.md#authority-and-task-input) applies throughout.
 
-[Build and local checks](../CONTRIBUTING.md#commands) · [Photo inbox operations and tests](photo_inbox/OPERATIONS.md#check)
+[Build and local checks](../CONTRIBUTING.md#commands) · [Photo inbox operations and tests](../apps/photo_inbox/OPERATIONS.md#check)
 
 ## Before implementation
 

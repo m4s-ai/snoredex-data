@@ -4,11 +4,12 @@
 Reads data/, the collection template and legacy gallery redirect (site/gallery.html) and, in place,
 the owner's publication-decisions.json, owner adjudications and specimens. Writes
 collector_catalogue.json, index.html, gallery.html, snoredex.sqlite (its contract is
-templates/schema.sql) and snoredex-tracker-template.sqlite. It never reads the committed outputs.
+templates/schema.sql) and snoredex-tracker-template.sqlite. Git ignores these files: every check,
+the publisher and the photo inbox build them from data/.
 
-    python scripts/build.py              # write the repository's own outputs
-    python scripts/build.py --out DIR    # write them elsewhere
-    python scripts/build.py --check      # fail if the committed outputs are stale; writes nothing here
+    python scripts/build.py                   # write the outputs into the repository root
+    python scripts/build.py --out DIR         # write them elsewhere
+    python scripts/build.py --catalogue FILE  # write only the catalogue
 """
 from __future__ import annotations
 
@@ -24,7 +25,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
-sys.dont_write_bytecode = True  # build writes only into --out: no __pycache__ in the checkout
+sys.dont_write_bytecode = True  # the build leaves no __pycache__ in the checkout
 import collection  # noqa: E402
 from json_schema import vocabulary  # noqa: E402
 from owner_photo import owner_specimen  # noqa: E402
@@ -812,8 +813,8 @@ def gallery_page() -> str:
 SCHEMA_SQL = ROOT / "templates" / "schema.sql"
 DATABASE_SCHEMA = ("snoredex-database", "4.0.0")
 APPLICATION_ID = 0x534E4F52  # "SNOR", so `file` and readers can tell the file from other SQLite files
-OWNER_ADJUDICATIONS = ROOT / "verification" / "owner_adjudications.json"  # owner file, read in place
-SPECIMENS = ROOT / "verification" / "specimens.json"  # curated specimen store, read in place
+OWNER_ADJUDICATIONS = ROOT / "data" / "owner_adjudications.json"  # owner file, read in place
+SPECIMENS = ROOT / "data" / "specimens.json"  # curated specimen store, read in place
 
 
 def snake(key: str) -> str:
@@ -1029,14 +1030,28 @@ def write_database(path: Path, model: dict) -> dict:
     return counts
 
 
-OUTPUTS = ("collector_catalogue.json", "index.html", "gallery.html", "wanted.html", "snoredex.sqlite",
-           "snoredex-tracker-template.sqlite")
+def read_model() -> list[dict]:
+    return [read(name) for name in ("printings.json", "sets.json", "images.json", "evidence.json", "claims.json")]
+
+
+def catalogue_text(document: dict | None = None) -> str:
+    """collector_catalogue.json as this checkout builds it."""
+    return json.dumps(document or catalogue(*read_model()), ensure_ascii=False, indent=2) + "\n"
 
 
 def write_outputs(out: Path) -> str:
-    """Build everything from data/ into `out`; returns a one-line summary."""
-    printings_doc, sets, images, evidence, claims = (read(name) for name in (
-        "printings.json", "sets.json", "images.json", "evidence.json", "claims.json"))
+    """Build everything from data/ into `out`; returns a one-line summary. Every file replaces the old one
+    whole, so a build beside a running test or server leaves neither with half a file."""
+    out.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".build-", dir=out) as folder:
+        summary = build_into(Path(folder))
+        for path in Path(folder).iterdir():
+            path.replace(out / path.name)
+    return f"{out}: {summary}"
+
+
+def build_into(out: Path) -> str:
+    printings_doc, sets, images, evidence, claims = read_model()
     printings = {row["itemId"]: row for row in printings_doc["printings"]}
     document = catalogue(printings_doc, sets, images, evidence, claims)
     cards, ranks = card_records(document, images)
@@ -1047,14 +1062,13 @@ def write_outputs(out: Path) -> str:
     # dataAsOf, the data cutoff, is stored in data/printings.json meta and bumped by hand with a data change.
     # The pages state no build time; the published site reads its publication time from the deployment record.
     texts = {
-        "collector_catalogue.json": json.dumps(document, ensure_ascii=False, indent=2) + "\n",
+        "collector_catalogue.json": catalogue_text(document),
         "index.html": index_page(rows, printings_doc["meta"],
                                  page_counts(document, claims, evidence), owner_items, specimens,
                                  document["meta"]["catalogueFingerprint"]),
         "gallery.html": gallery_page(),
         "wanted.html": wanted_page(wanted_points(document, claims, images, sets, rows), printings_doc["meta"]),
     }
-    out.mkdir(parents=True, exist_ok=True)
     for name, text in texts.items():
         (out / name).write_text(text, encoding="utf-8", newline="\n")
     counts = write_database(out / "snoredex.sqlite", {
@@ -1063,46 +1077,20 @@ def write_outputs(out: Path) -> str:
         "finishRows": finish_printing_rows(document["items"], {a["assetId"]: a["path"] for a in images["assets"]},
                                            claims["finishPrintings"])})
     seeded = collection.init(out / "snoredex-tracker-template.sqlite", out / "snoredex.sqlite", force=True)
-    return (f"{out}: {len(document['items'])} items, {len(rows)} rows, {len(cards)} image-review cards; "
+    return (f"{len(document['items'])} items, {len(rows)} rows, {len(cards)} image-review cards; "
             f"{document['meta']['catalogueFingerprint']}; snoredex.sqlite {sum(counts.values())} rows in "
             f"{len(counts)} tables; tracker template {seeded} items")
-
-
-def sqlite_dump(path: Path) -> str:
-    """A logical dump: page layouts differ across SQLite builds even when every row is the same."""
-    db = collection.read_only(path)
-    try:
-        header = [db.execute(f"PRAGMA {name}").fetchone()[0] for name in ("application_id", "user_version")]
-        return "\n".join([str(header), *db.iterdump()])
-    finally:
-        db.close()
-
-
-def same(built: Path, committed: Path) -> bool:
-    if not committed.is_file():
-        return False
-    if built.suffix == ".sqlite":
-        return sqlite_dump(built) == sqlite_dump(committed)
-    return built.read_bytes() == committed.read_bytes()
-
-
-def check() -> int:
-    """Build into a temporary directory outside the checkout and compare; writes nothing here."""
-    with tempfile.TemporaryDirectory(prefix="snoredex-build-") as tmp:
-        write_outputs(Path(tmp))
-        stale = [name for name in OUTPUTS if not same(Path(tmp) / name, ROOT / name)]
-    print(f"stale: {', '.join(stale)}; run python scripts/build.py" if stale else "build outputs are current")
-    return 1 if stale else 0
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--out", type=Path, default=ROOT, help="directory to write into (default: the repository)")
-    mode.add_argument("--check", action="store_true", help="fail if the committed outputs are stale; write nothing")
+    mode.add_argument("--catalogue", type=Path, metavar="FILE", help="write only the catalogue, to FILE")
     args = parser.parse_args()
-    if args.check:
-        return check()
+    if args.catalogue:
+        args.catalogue.write_text(catalogue_text(), encoding="utf-8", newline="\n")
+        return 0
     print(write_outputs(args.out))
     return 0
 

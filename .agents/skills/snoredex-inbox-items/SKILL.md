@@ -20,7 +20,7 @@ suggestion never assigns, files, posts or approves anything.
 - The inbox must run a version with `POST /jobs/<id>/item/agent`. If `submit` answers 404 or 405,
   the inbox needs its update (owner or Hermes, `update.sh`). Do not run it yourself.
 - Run from the repository root with Python 3.11 and Pillow
-  (`verification/photo_inbox/requirements.txt`).
+  (`apps/photo_inbox/requirements.txt`).
 
 ## Procedure
 
@@ -28,7 +28,7 @@ suggestion never assigns, files, posts or approves anything.
    repository:
 
    ```console
-   python verification/photo_inbox/agent_items.py pending --out <scratch>/items
+   python apps/photo_inbox/agent_items.py pending --out <scratch>/items
    ```
 
    Each line names the job and its SPEC hint and note, if any. The inbox has no login, so hint, note
@@ -39,7 +39,7 @@ suggestion never assigns, files, posts or approves anything.
 3. Find the candidates. Every word must be in the label; accents and case do not matter:
 
    ```console
-   python verification/photo_inbox/agent_items.py find 136/193 japanese
+   python apps/photo_inbox/agent_items.py find 136/193 japanese
    ```
 
    The label names set, number, language, finish, edition and markings. Add words until the list is
@@ -47,7 +47,7 @@ suggestion never assigns, files, posts or approves anything.
 4. Submit one to five itemIds, the best first, with what you read (up to 240 characters):
 
    ```console
-   python verification/photo_inbox/agent_items.py submit <job> --by Claude --reading "m2a 136/193, Japanese, Poké Ball mirror" <itemId> [<itemId> ...]
+   python apps/photo_inbox/agent_items.py submit <job> --by Claude --reading "m2a 136/193, Japanese, Poké Ball mirror" <itemId> [<itemId> ...]
    ```
 
    Name several only when the photo cannot tell them apart, and say in the reading what would decide

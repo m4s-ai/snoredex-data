@@ -74,7 +74,7 @@ td.status .note { display: block; color: var(--muted); font-size: 12px; }
       <code>exceptSets</code> until no counterexample remains.</li>
       <li><strong>Ask the owner one concrete question.</strong> A short table: card, what the source says, the
       proposed closure, the points it closes, and where the source argues against it. Only the owner's answer
-      creates entries in <code>verification/owner_adjudications.json</code>.</li>
+      creates entries in <code>data/owner_adjudications.json</code>.</li>
       <li><strong>Assign the set rule.</strong> Choose an approved <code>finishRules</code> ID and enter it once in
       the local set's <code>finishRule</code>. Cite matching cards by rarity for expectations (FP1). Cite the
       set-wide owner ruling for every edition language or the retained source that states the rule (FP2).
@@ -85,13 +85,13 @@ td.status .note { display: block; color: var(--muted); font-size: 12px; }
       <code>completenessEvidence</code>; drop settled “source lists known finishes only” notes; leave
       not-applicable units alone. A rule for a whole rarity class goes to <code>rarityFinishRules</code>,
       which O1 enforces.</li>
-      <li><strong>Log the round.</strong> Add one entry to <code>verification/wanted_log.json</code> for the points
+      <li><strong>Log the round.</strong> Add one entry to <code>data/wanted_log.json</code> for the points
       that stay open: <code>date</code>, <code>status</code> (<code>searched</code>, <code>narrowed</code>,
       <code>lead</code> or <code>owner</code>), a short <code>note</code>, the issue comment as <code>ref</code> and the
       point ids. The newest entry of a point is shown.</li>
       <li><strong>Gate.</strong> <code>scripts/regen.py</code>, <code>scripts/check.py --selftest</code>,
-      <code>verification/test_site.py</code> when page code changes, then
-      <code>regen.py --check --base origin/main</code> and <code>verification/publication_audit.py</code>.
+      <code>tests/test_site.py</code> when page code changes, then
+      <code>regen.py --base origin/main</code> and <code>verification/publication_audit.py</code>.
       Read each exit code; never pipe a check before <code>&amp;&amp;</code>.</li>
       <li><strong>Ship.</strong> Branch from a freshly fetched <code>origin/main</code>, open a draft PR, mark it
       ready and request <code>@codex review</code>. Merge only on the owner's instruction, bound to the reviewed

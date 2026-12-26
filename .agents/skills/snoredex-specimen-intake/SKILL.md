@@ -1,6 +1,6 @@
 ---
 name: snoredex-specimen-intake
-description: File physical Snoredex card or seller-listing photographs as stable specimen records in verification/specimens.json, cite them from data/, and prepare an item's table preview and gallery images from them. Use for local images, issue attachments, scans or listing photos, and for moving a filed photograph that shows another printing; not for source pages without a card image.
+description: File physical Snoredex card or seller-listing photographs as stable specimen records in data/specimens.json, cite them from data/, and prepare an item's table preview and gallery images from them. Use for local images, issue attachments, scans or listing photos, and for moving a filed photograph that shows another printing; not for source pages without a card image.
 ---
 
 <!-- doc: role=specimen-intake workflow skill; stage=task -->
@@ -21,7 +21,7 @@ views, GitHub issue attachments) and [DATA-GUIDE.md](../../../DATA-GUIDE.md).
 ## Photo-inbox jobs: the intake script
 
 A job from the private photo inbox (#626) that the owner assigned to a printing, with approved card
-corners, is filed by `verification/photo_inbox/intake.py`, not by hand (owner decision, 2026-11-24,
+corners, is filed by `apps/photo_inbox/intake.py`, not by hand (owner decision, 2026-11-24,
 #654). The owner's assignment is an owner attestation of the printing's identity; the script records
 that and nothing read from the face. It reserves the SPEC in the photo archive, writes the record, its
 citation, preview, gallery images and share row, runs the checks and commits; `--pr` opens the pull
@@ -71,7 +71,7 @@ about unresolved decisions.
    SHA-256; state "Exif GPS removed before filing; image data unchanged" in `inspectedFrom`, without
    coordinates, device or person names; and delete the unscrubbed download. `check.py --photos` fails
    any photograph that still carries GPS, registered or not. A job from the private photo inbox (#626)
-   instead goes through `verification/photo_inbox/derive.py`, which writes the photograph with only
+   instead goes through `apps/photo_inbox/derive.py`, which writes the photograph with only
    orientation and colour profile kept (a DNG gives its embedded full-size preview) and proves the
    pixels unchanged; SPEC-1111 is the worked example.
 5. Prepare and review any needed images in `verification/cache/<task>/`, using the shared helpers
@@ -90,7 +90,7 @@ about unresolved decisions.
    commit and push the photograph to that repository's `main` directly: no pull request and no
    separate permission, it is part of intake. The pushed file is what reserves the id. It is never
    changed, renamed or deleted afterwards; a wrong photograph gets a new record, not an overwrite.
-7. Record. Add the register entry to `verification/specimens.json` here, keeping the fields existing
+7. Record. Add the register entry to `data/specimens.json` here, keeping the fields existing
    records use: `specimenId`, `setCode`, `number`, `variant`, `language` (the `language` name in
    `data/sets.json` `localizations`, such as `T-Chinese`, never its `displayName`), `heldBy` and
    `variant` (closed lists in `data/schemas/vocabularies.schema.json`; `heldByNote` for any detail),
@@ -127,14 +127,14 @@ about unresolved decisions.
    collection owner, add its `data/social.json` row (`itemId`, `specimenId`, empty
    `instagramPosts`) in the intake PR. After the merge, publishing, short links, the alias PR and the
    Instagram draft follow the AGENTS.md authority table and the
-   [publishing guide](../../../verification/photo_inbox/PUBLISHING.md).
+   [publishing guide](../../../apps/photo_inbox/PUBLISHING.md).
 
 ### WebP source photographs
 
 When the source itself serves WebP (a chat-pasted copy is not such a source; see step 1), keep the
 original WebP and convert losslessly; never ask for another format when the original bytes
 are reachable. A WebP with a location is scrubbed as in step 4 first, since `check.py` refuses a
-retained image that carries one. Retain the otherwise untouched WebP under `verification/evidence/<task>-<date>/`, decode to PNG
+retained image that carries one. Retain the otherwise untouched WebP under `verification/evidence/<YYYY-MM-DD>-<topic>/`, decode to PNG
 without cropping, resizing or enhancement, and require exact pixel equality between the decoded
 source and the reopened PNG in the same mode. Record the original URL, retrieval date, MIME type,
 size, dimensions and SHA-256, plus the PNG's path and SHA-256, the decoder and version and the
@@ -147,7 +147,7 @@ When a filed owner photograph turns out to show another printing, only the owner
 in chat or recorded by Hermes. The photo's bytes, SPEC number and archive copy stay; one data PR
 moves its records (owner decision, 2026-12-13, SPEC-1227 from CSVE2C 122 to CS1DC 152):
 
-1. `verification/specimens.json`: `setCode` and `number` as printed, `citedBy` the new printing, and
+1. `data/specimens.json`: `setCode` and `number` as printed, `citedBy` the new printing, and
    `observed` and `physicalObservation.basis` naming the old and the corrected assignment with dates.
 2. `data/claims.json`: move the `owner-attestation` identity source with `sourceRef: specimen:SPEC-n`
    to the new printing, quoting the owner's correction; drop it from the old one.
@@ -161,7 +161,7 @@ moves its records (owner decision, 2026-12-13, SPEC-1227 from CSVE2C 122 to CS1D
    provisioning recreates it there. The new printing needs a provisioning run before it can be
    posted.
 5. Close or rewrite any `unresolved` note that named the mismatch. Run the gate and
-   `python verification/test_site.py` (social rows are page inputs).
+   `python tests/test_site.py` (social rows are page inputs).
 
 The inbox follows the merged checkout. A filed job takes its printing from it, and the post queue
 withdraws a planned post of the photo that was never sent once the photo belongs to another printing
@@ -197,7 +197,7 @@ standard site build does not need it. SPEC-0742 is the worked example.
   derivatives only into a cache staging directory. Record the original hash, corner coordinates,
   output dimensions and derivative hashes. These helpers do not establish that the chosen corners
   include the whole card: that requires visual inspection. A standard card's proportions must
-  also be checked; unusual card sizes retain their own proportions. `verification/photo_inbox/corners.suggest`
+  also be checked; unusual card sizes retain their own proportions. `apps/photo_inbox/corners.suggest`
   returns candidate quadrilaterals, not one answer; in a slab, a stand or a sleeve it can frame the
   holder instead of the card. Then read the four corners off enlarged, labelled pixel grids of each
   corner region and crop with those.

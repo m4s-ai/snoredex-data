@@ -11,7 +11,7 @@ The owner decided on 28.11.2026 (#710, #662) that an agent working from its app 
 corners in the photo inbox: Claude, or ChatGPT/Codex. There is no API key in the Homelab and no
 trained model. OpenCV's own suggestion fails on the stand photos; the inbox snaps each side of the
 agent's frame to the card's edge, searching only within 7 % of the card width of each side
-([inbox operations](../../../verification/photo_inbox/OPERATIONS.md), *Agent corners*), so the reading must
+([inbox operations](../../../apps/photo_inbox/OPERATIONS.md), *Agent corners*), so the reading must
 already be close. Approval stays the owner's: a suggestion never files, posts or approves anything.
 
 ## Before you start
@@ -21,14 +21,14 @@ already be close. Approval stays the owner's: a suggestion never files, posts or
 - The inbox must run a version with `POST /jobs/<id>/corners/agent`. If `submit` answers 404 or
   405, the inbox needs its update (owner or Hermes, `update.sh`). Do not run it yourself.
 - Run from the repository root with Python 3.11 and Pillow
-  (`verification/photo_inbox/requirements.txt`).
+  (`apps/photo_inbox/requirements.txt`).
 
 ## Procedure
 
 1. Fetch the waiting photos into a scratch folder outside the repository:
 
    ```console
-   python verification/photo_inbox/agent_corners.py pending --out <scratch>/corners
+   python apps/photo_inbox/agent_corners.py pending --out <scratch>/corners
    ```
 
    This saves `<job>.png` for every photo whose intake waits for corners and that has no agent
@@ -40,7 +40,7 @@ already be close. Approval stays the owner's: a suggestion never files, posts or
 3. Submit each card, naming yourself as the owner should see it:
 
    ```console
-   python verification/photo_inbox/agent_corners.py submit <job> --by Claude X1 Y1 X2 Y2 X3 Y3 X4 Y4
+   python apps/photo_inbox/agent_corners.py submit <job> --by Claude X1 Y1 X2 Y2 X3 Y3 X4 Y4
    ```
 
    A 400 names the rule the frame broke (four corners in the photo, clockwise, a portrait card at
@@ -52,7 +52,7 @@ already be close. Approval stays the owner's: a suggestion never files, posts or
    as sent:
 
    ```console
-   python verification/photo_inbox/agent_corners.py submit <job> --by Claude --exact X1 Y1 X2 Y2 X3 Y3 X4 Y4
+   python apps/photo_inbox/agent_corners.py submit <job> --by Claude --exact X1 Y1 X2 Y2 X3 Y3 X4 Y4
    ```
 
    If `submit` says the inbox needs its update, stop there and tell the owner.

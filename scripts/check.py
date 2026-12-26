@@ -34,8 +34,8 @@ from owner_photo import photographer_problem
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 FILES = ("printings", "sets", "images", "evidence", "claims", "sources")
-OWNER = ROOT / "verification" / "owner_adjudications.json"
-SPECIMENS = ROOT / "verification" / "specimens.json"
+OWNER = ROOT / "data" / "owner_adjudications.json"
+SPECIMENS = ROOT / "data" / "specimens.json"
 PHOTO_DIR = "verification/specimens/"  # the originals' path, in the photo repository
 TEXTS = frozenset((".json", ".html", ".md", ".txt", ".py", ".tsv", ".sha256"))  # retained evidence that is no image
 
@@ -117,8 +117,8 @@ def load(root: Path = ROOT) -> dict:
         except ValueError as error:  # UnicodeDecodeError and JSONDecodeError
             raise SystemExit(f"check: data/{name}.json is not UTF-8 JSON: {error}")
     owner, register, social, wanted_log = (json.loads((root / path).read_text(encoding="utf-8")) for path in (
-        "verification/owner_adjudications.json", "verification/specimens.json", "data/social.json",
-        "verification/wanted_log.json"))
+        "data/owner_adjudications.json", "data/specimens.json", "data/social.json",
+        "data/wanted_log.json"))
     specimens = register["specimens"]
     photographs = {PHOTO_DIR + row["photograph"]: row.get("photographSha256") for row in specimens if row.get("photograph")}
     return dict(model, raw=raw, owner=owner, register=register, social=social, wanted_log=wanted_log,
@@ -735,10 +735,10 @@ REFERENCES = {
     "image files exist in the repository (originals excepted)": (repository_files, change(
         "images.assets", lambda a: "preview" not in a, path="images/none.png")),
     "images/gallery and images/previews hold only what data/images.json names": (unused_derivatives, add_derivative),
-    "specimen original path -> a photograph verification/specimens.json names, same SHA-256": (
+    "specimen original path -> a photograph data/specimens.json names, same SHA-256": (
         specimen_originals, change("images.galleryImages", lambda r: r["source"].startswith(PHOTO_DIR),
                                    source=PHOTO_DIR + "SPEC-9999.png")),
-    "adjudicationId -> a verification/owner_adjudications.json decision on that unit": (owner_links, owner_unit),
+    "adjudicationId -> a data/owner_adjudications.json decision on that unit": (owner_links, owner_unit),
     "every owner decision is cited by its claim": (uncited_decisions, add_decision),
     "completenessEvidence.adjudicationId -> owner finishDecisions": (
         lambda m: missing(((r["itemId"], r["completenessEvidence"].get("adjudicationId"))
@@ -746,7 +746,7 @@ REFERENCES = {
                           {d["adjudicationId"] for d in m["owner"]["finishDecisions"]}),
         lambda m: edit(m, P, lambda r: "completenessEvidence" in r)["completenessEvidence"].update(
             adjudicationId="OAF-none")),
-    "specimen:SPEC-nnnn -> verification/specimens.json": (specimen_refs, change(
+    "specimen:SPEC-nnnn -> data/specimens.json": (specimen_refs, change(
         C, SPECIMEN, sourceRef="specimen:SPEC-9999")),
     "legacyChecklistIds unique across printings": (
         lambda m: unique(legacy for r in rows(m, P) for legacy in r["legacyChecklistIds"]),

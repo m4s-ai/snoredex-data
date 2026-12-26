@@ -20,7 +20,9 @@ from typing import Any
 
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CATALOGUE = ROOT / "collector_catalogue.json"
+sys.path.insert(0, str(ROOT / "scripts"))
+from build import catalogue_text  # noqa: E402
+
 SCHEMA = "snoredex-gate-manifest"
 VERSION = "1.2.0"  # 1.2.0 dropped malieDigests with the Malie export at the cut
 FIELDS = {
@@ -61,19 +63,14 @@ def tree_fingerprint(commit: str) -> str:
     return sha256_bytes(git("ls-tree", "-r", "--full-tree", commit).replace(b"\r\n", b"\n"))
 
 
-def catalogue_state(path: pathlib.Path) -> tuple[str, str]:
-    document = json.loads(path.read_text(encoding="utf-8"))
+def catalogue_state() -> tuple[str, str]:
+    """Fingerprint and digest of the catalogue this checkout builds."""
+    text = catalogue_text()
+    document = json.loads(text)
     fingerprint = document.get("meta", {}).get("catalogueFingerprint")
     if not isinstance(fingerprint, str) or not fingerprint:
         raise ValueError("collector catalogue has no semantic fingerprint")
-    return fingerprint, sha256_bytes(path.read_bytes())
-
-
-def commit_contains_catalogue(commit: str, path: pathlib.Path) -> bool:
-    try:
-        return git("show", f"{commit}:collector_catalogue.json") == path.read_bytes()
-    except (OSError, subprocess.CalledProcessError):
-        return False
+    return fingerprint, sha256_bytes(text.encode("utf-8"))
 
 
 def now_utc() -> str:
@@ -84,7 +81,6 @@ def build_manifest(
     *,
     commit: str | None = None,
     gate_level: str = "L3",
-    catalogue: pathlib.Path = CATALOGUE,
     workflow: str | None = None,
     run_id: str | None = None,
     runner_os: str | None = None,
@@ -93,9 +89,7 @@ def build_manifest(
     if gate_level not in {"L3", "L4"}:
         raise ValueError("gate level must be L3 or L4")
     commit = current_commit(commit)
-    if not commit_contains_catalogue(commit, catalogue):
-        raise ValueError("checked commit does not contain the exact collector catalogue bytes")
-    catalogue_fingerprint, catalogue_digest = catalogue_state(catalogue)
+    catalogue_fingerprint, catalogue_digest = catalogue_state()
     manifest: dict[str, Any] = {
         "schema": SCHEMA,
         "schemaVersion": VERSION,
@@ -145,8 +139,8 @@ def contract_errors(manifest: dict[str, Any], expected_commit: str | None, expec
     return errors
 
 
-def checkout_errors(manifest: dict[str, Any], catalogue: pathlib.Path) -> list[str]:
-    """The manifest against the checkout: its tree (for the checked-out commit) and the catalogue bytes."""
+def checkout_errors(manifest: dict[str, Any]) -> list[str]:
+    """The manifest against the checkout: its tree (for the checked-out commit) and the catalogue it builds."""
     commit, errors = manifest.get("commit"), []
     try:
         actual_commit = current_commit()
@@ -155,13 +149,11 @@ def checkout_errors(manifest: dict[str, Any], catalogue: pathlib.Path) -> list[s
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         errors.append(f"could not verify checked-out tree: {error}")
     try:
-        catalogue_fingerprint, catalogue_digest = catalogue_state(catalogue)
+        catalogue_fingerprint, catalogue_digest = catalogue_state()
         if manifest.get("catalogueFingerprint") != catalogue_fingerprint:
-            errors.append("catalogueFingerprint differs from the checked-out catalogue")
+            errors.append("catalogueFingerprint differs from the catalogue this checkout builds")
         if manifest.get("catalogueDigest") != catalogue_digest:
-            errors.append("catalogueDigest differs from the checked-out catalogue")
-        if isinstance(commit, str) and FULL_SHA.fullmatch(commit) and not commit_contains_catalogue(commit, catalogue):
-            errors.append("checked commit does not contain the exact collector catalogue bytes")
+            errors.append("catalogueDigest differs from the catalogue this checkout builds")
     except (OSError, ValueError, json.JSONDecodeError, subprocess.CalledProcessError) as error:
         errors.append(f"could not verify catalogue: {error}")
     return errors
@@ -170,17 +162,15 @@ def checkout_errors(manifest: dict[str, Any], catalogue: pathlib.Path) -> list[s
 def validate_manifest(
     manifest: dict[str, Any],
     *,
-    catalogue: pathlib.Path = CATALOGUE,
     expected_commit: str | None = None,
     expected_gate: str | None = None,
 ) -> list[str]:
-    return contract_errors(manifest, expected_commit, expected_gate) + checkout_errors(manifest, catalogue)
+    return contract_errors(manifest, expected_commit, expected_gate) + checkout_errors(manifest)
 
 
 def validate_directory(
     directory: pathlib.Path,
     *,
-    catalogue: pathlib.Path = CATALOGUE,
     expected_commit: str | None = None,
     expected_gate: str | None = None,
     minimum: int = 1,
@@ -197,7 +187,7 @@ def validate_directory(
             errors.append(f"{path.name}: cannot read manifest: {error}")
             continue
         errors.extend(f"{path.name}: {error}" for error in validate_manifest(
-            manifest, catalogue=catalogue, expected_commit=expected_commit, expected_gate=expected_gate,
+            manifest, expected_commit=expected_commit, expected_gate=expected_gate,
         ))
         manifests.append(manifest)
     if manifests:
@@ -217,7 +207,6 @@ def main() -> int:
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--out", type=pathlib.Path)
     source.add_argument("--check-dir", type=pathlib.Path)
-    parser.add_argument("--catalogue", type=pathlib.Path, default=CATALOGUE)
     parser.add_argument("--commit")
     parser.add_argument("--gate-level", choices=("L3", "L4"), default="L3")
     parser.add_argument("--expected-gate", choices=("L3", "L4"))
@@ -225,7 +214,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         if args.out:
-            manifest = build_manifest(commit=args.commit, gate_level=args.gate_level, catalogue=args.catalogue)
+            manifest = build_manifest(commit=args.commit, gate_level=args.gate_level)
             write(args.out, manifest)
             print(
                 f"gate manifest: commit={manifest['commit']} gate={manifest['gateLevel']} "
@@ -234,7 +223,7 @@ def main() -> int:
             )
             return 0
         errors = validate_directory(
-            args.check_dir, catalogue=args.catalogue, expected_commit=args.commit,
+            args.check_dir, expected_commit=args.commit,
             expected_gate=args.expected_gate, minimum=args.minimum,
         )
         if errors:

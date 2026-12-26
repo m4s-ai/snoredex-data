@@ -117,7 +117,7 @@ def audit_history(decisions: dict, published: bool, candidate: str) -> None:
 
 
 def tracker_reachability(decisions: dict) -> None:
-    site = (ROOT / "index.html").read_text(encoding="utf-8") if (ROOT / "index.html").exists() else ""
+    site = (ROOT / "templates/index.html").read_text(encoding="utf-8") if (ROOT / "templates/index.html").exists() else ""
     links = len(re.findall(r"https://github\.com/m4s-ai/snoredex-data", site))
     public = decisions.get("repositoryVisibility") == "public" and decisions.get("repositoryPublicationApproved") is True
     check("P8", "A published site never points its correction links into a private tracker", "FAIL",

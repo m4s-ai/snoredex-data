@@ -303,7 +303,7 @@ CREATE TABLE legacy_products (
     axes_json TEXT NOT NULL
 ) STRICT;
 
--- One collection-owner decision; only these settle an absence (verification/owner_adjudications.json).
+-- One collection-owner decision; only these settle an absence (data/owner_adjudications.json).
 CREATE TABLE owner_adjudications (
     adjudication_id TEXT PRIMARY KEY,
     unit_id TEXT NOT NULL UNIQUE REFERENCES language_claims(unit_id),
@@ -448,7 +448,7 @@ CREATE TABLE rarity_finish_rules (
     evidence_refs_json TEXT NOT NULL
 ) STRICT;
 
--- One physical specimen the owner holds or inspected (verification/specimens.json). A photograph source
+-- One physical specimen the owner holds or inspected (data/specimens.json). A photograph source
 -- that is only a local filing path is left out.
 CREATE TABLE specimens (
     specimen_id TEXT PRIMARY KEY,

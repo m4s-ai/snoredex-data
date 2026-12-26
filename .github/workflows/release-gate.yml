@@ -105,9 +105,9 @@ jobs:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ "${GITHUB_EVENT_NAME}" = pull_request ]; then
-            python scripts/regen.py --check --base "${PR_BASE}"
+            python scripts/regen.py --base "${PR_BASE}"
           else
-            python scripts/regen.py --check
+            python scripts/regen.py
           fi
 
       - name: Fetch published pull-request heads
@@ -137,7 +137,7 @@ jobs:
 
       - name: Browser tests
         if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'
-        run: python verification/test_site.py
+        run: python tests/test_site.py
 
       - name: Public artifact contains only allowlisted files
         if: env.GATE_LEVEL == 'L4'

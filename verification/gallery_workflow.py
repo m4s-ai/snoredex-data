@@ -19,7 +19,7 @@ from build import card_records, catalogue
 ROOT = Path(__file__).resolve().parents[1]
 PHOTO = "verification/specimens/"
 IMAGES = "data/images.json"
-REGISTER = "verification/specimens.json"
+REGISTER = "data/specimens.json"
 
 
 def require(condition, message):
@@ -291,9 +291,9 @@ def gallery_files(root, cards):
 
 def verification_basis(root):
     paths = sorted((root / "data").glob("*.json"))
-    paths += [root / name for name in ("gallery.html", "index.html", "collector_catalogue.json",
-                                       "card.html", "snoredex.sqlite", "snoredex-tracker-template.sqlite", REGISTER)]
+    paths.append(root / "card.html")
     paths += sorted((root / "scripts").glob("*.py"))
+    paths += sorted(p for p in (root / "templates").glob("*") if p.is_file())
     paths += sorted(p for p in (root / "site").rglob("*") if p.is_file())
     paths += preview_paths(root)
     return {"head": git(root, "rev-parse", "HEAD").decode().strip(),
@@ -331,7 +331,7 @@ def verify_site(args):
         state = {}
         keys = cards
     files = gallery_files(root, cards)
-    check_command(root, "scripts/regen.py", "--check")
+    check_command(root, "scripts/regen.py")
     check_command(root, "scripts/check.py", "--photos", args.photos)
     artifact = root / "_site-gallery-review"
     file_artifact(root, artifact)
@@ -344,7 +344,7 @@ def verify_site(args):
         require(round_fingerprint(args.round_dir) == round_files, "Round decisions changed during validation.")
         result["roundFiles"] = round_files
     else:
-        check_command(root, "verification/test_site.py")
+        check_command(root, "tests/test_site.py")
         result.update(visualAcceptance="pending", physical=sum(c["kind"] != "research-placeholder" for c in cards.values()),
                       hypotheses=[c["id"] for c in cards.values() if c["kind"] == "research-placeholder"],
                       imageNeeds=[c["id"] for c in cards.values() if not c["preview"]])

@@ -30,7 +30,7 @@ rules override the general guidelines below wherever they are more specific.
 3. Read every changed hunk with enough surrounding code to trace callers and consumers. A change
    to a build output is judged at its source in `data/`, `templates/`, `site/` or `scripts/`.
 4. Run cheap observational checks only when they decide a finding: `python scripts/check.py`,
-   `python scripts/build.py --check` or `python scripts/regen.py --check`. Never run a write mode.
+   `python scripts/regen.py --base <merge-base>`. They write only files Git ignores.
 5. Verify each candidate finding by tracing a concrete path from a real input or caller to the
    wrong result, or by reproducing it with a minimal script or test run in a scratch directory
    outside the checkout. Drop speculation that names no provably affected code, and edge cases
@@ -41,8 +41,8 @@ rules override the general guidelines below wherever they are more specific.
 
 Flag these when the diff introduces them; they are bugs here even when the code runs:
 
-- A hand-edited build output (`collector_catalogue.json`, `index.html`, `gallery.html`, the two
-  `.sqlite` files) that `python scripts/build.py --check` would not reproduce from its sources.
+- A committed build output (`collector_catalogue.json`, `index.html`, `gallery.html`, `wanted.html`,
+  the two `.sqlite` files). Git ignores them; `scripts/build.py` makes them from their sources.
 - Evidence graded by its neighbour: a `providerId`, `corroborated` or specimen authority that
   the claim itself does not rest on (check.py rules "S13" and "S14"), or a Cardmarket
   filter/offer/count used as positive evidence.

@@ -38,7 +38,7 @@ jobs:
             /verification/publication_gate.py
             /scripts/collector_deployment.py
             /publication-decisions.json
-            /index.html
+            /templates/index.html
       - name: Require explicit publication decisions
         env:
           GH_TOKEN: ${{ github.token }}
