@@ -38,7 +38,7 @@ STARTS = [
     "verification/gallery_prepare.py",             # shared photo processing
     "verification/publication_audit.py",            # intake's pre-push audit
     "verification/sensitive_scan.py",
-    "images/previews/SPEC-1125.png",                 # retained intake colour profile
+    "images/previews/SPEC-1125.webp",                 # retained intake colour profile
     "data/schemas/vocabularies.schema.json",         # read when scripts/check.py is imported
     "scripts/build.py",                             # imported by intake and the exporter
     "scripts/card_pages.py",

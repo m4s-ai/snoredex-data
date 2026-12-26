@@ -284,8 +284,7 @@ def gallery_files(root, cards):
     previews = preview_paths(root)
     for path in previews:
         with Image.open(path) as image:
-            expected = {".png": "PNG", ".jpg": "JPEG"}.get(path.suffix.lower())
-            require(0 < image.width <= 360 and image.format == expected, f"Incorrect preview: {path}")
+            require(0 < image.width <= 360 and image.format == "WEBP" and path.suffix == ".webp", f"Incorrect preview: {path}")
             image.verify()
     return {"renditions": len(outputs), "previews": len(previews)}
 

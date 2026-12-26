@@ -64,9 +64,9 @@ class SymbolicLinkTests(unittest.TestCase):
 
 class PreviewFilterTests(unittest.TestCase):
     def test_only_previews_a_published_page_names_are_published(self):
-        paths = ["images/previews/SPEC-0001.png", "images/previews/SPEC-0002.png", "images/gallery/a.webp"]
-        pages = {"cards/x.html": '<img src="../images/previews/SPEC-0001.png">'}
-        self.assertEqual(filter_previews(paths, pages), ["images/previews/SPEC-0001.png", "images/gallery/a.webp"])
+        paths = ["images/previews/SPEC-0001.webp", "images/previews/SPEC-0002.webp", "images/gallery/a.webp"]
+        pages = {"cards/x.html": '<img src="../images/previews/SPEC-0001.webp">'}
+        self.assertEqual(filter_previews(paths, pages), ["images/previews/SPEC-0001.webp", "images/gallery/a.webp"])
 
 
 if __name__ == "__main__":
