@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Regression tests for gallery identity, replay and native crop geometry."""
+import json
 import sys
 import unittest
 from argparse import Namespace
@@ -86,12 +87,22 @@ class GalleryWorkflowTests(unittest.TestCase):
 
     def test_inventory_uses_canonical_data_without_a_generated_gallery(self):
         # A redirect (or a missing generated page) must not hide research from internal review.
-        with patch.object(Path, "read_text", autospec=True, side_effect=Path.read_text) as reading:
+        # The data may hold no open hypothesis, so the test adds one.
+        images = read(ROOT / IMAGES)
+        base = next(r["itemId"] for r in read(ROOT / "data/printings.json")["printings"] if r["active"])
+        images["placeholders"].append({
+            "id": "research-test", "baseItemId": base, "finish": "holo", "foilPattern": None,
+            "distribution": "Test prerelease", "status": "needs-evidence", "note": None, "sources": []})
+        original = Path.read_text
+
+        def with_hypothesis(path, *args, **kwargs):
+            return json.dumps(images) if path == ROOT / IMAGES else original(path, *args, **kwargs)
+
+        with patch.object(Path, "read_text", autospec=True, side_effect=with_hypothesis) as reading:
             cards = gallery_inventory(ROOT)
-        self.assertTrue(cards)
-        self.assertIn("research-cl-33-fr-prerelease", cards)
+            self.assertEqual(list(cards.values()), gallery_cards(ROOT))
+        self.assertEqual(cards["research-test"]["kind"], "research-placeholder")
         self.assertTrue(all(call.args[0].suffix == ".json" for call in reading.call_args_list))
-        self.assertEqual(list(cards.values()), gallery_cards(ROOT))
 
     def test_retained_registry_supports_legacy_and_source_first_citations(self):
         legacy = {"sourcePrintingId": "F0074-P03", "finishUnitId": "F0074",

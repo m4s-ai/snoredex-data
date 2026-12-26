@@ -426,7 +426,10 @@ SIMPLE_REFS = (
     (P, "artworkGroupId", "images.artworks", None, lambda: break_ref(P, "artworkGroupId", lone_release)),
     ("claims.releaseRows", "productId", "claims.legacyProducts", None, None),
     ("images.galleryImages", "itemId", P, None, None),
-    ("images.placeholders", "baseItemId", P, None, None),
+    ("images.placeholders", "baseItemId", P, None, lambda: add_row(  # a new row: the data may hold no hypothesis
+        "images.placeholders", lambda m: [{
+            "id": "research-~", "baseItemId": "item-~none", "finish": "holo", "foilPattern": None,
+            "distribution": None, "status": "needs-evidence", "note": None, "sources": []}])),
     (REL, "fromLocalSetId", LS, None, lambda: add_row(REL, lambda m: [relation(m, fromLocalSetId="LOCALSET:~none")])),
     (REL, "toLocalSetId", LS, None, lambda: add_row(REL, lambda m: [relation(m, toLocalSetId="LOCALSET:~none")])),
     (REL, "relationType", RTYPE, None, lambda: add_row(REL, lambda m: [relation(m, relationType="~none")])),
