@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keep a personal collection tracker beside the Snoredex catalogue, keyed by item_id.
 
-The tracker copies `app_checklist` from a built snoredex.sqlite (schema 2.x) and adds the user's
+The tracker copies `app_checklist` from a built snoredex.sqlite (schema 3.x) and adds the user's
 state: have, wanted, quantity, notes. `sync` refreshes catalogue fields, adds new items and marks
 vanished ones inactive; it never changes the user's state. `migrate` carries state from an old
 tracker keyed by checklist_id onto item_id and never writes to the old file.
@@ -55,7 +55,7 @@ def read_only(path: Path) -> sqlite3.Connection:
 
 
 def catalogue_rows(catalogue: Path) -> tuple[list, list, list, str]:
-    """Everything the tracker copies from a 2.x catalogue; any other file ends in one error line."""
+    """Everything the tracker copies from a 3.x catalogue; any other file ends in one error line."""
     try:
         with closing(read_only(catalogue)) as db:
             return read_catalogue(db)
@@ -65,8 +65,8 @@ def catalogue_rows(catalogue: Path) -> tuple[list, list, list, str]:
 
 def read_catalogue(db) -> tuple[list, list, list, str]:
     version = db.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone()
-    if not version or not version[0].startswith("2."):
-        raise sqlite3.DatabaseError("not a 2.x catalogue; build it with scripts/build.py")
+    if not version or not version[0].startswith("3."):
+        raise sqlite3.DatabaseError("not a 3.x catalogue; build it with scripts/build.py")
     cursor = db.execute("SELECT * FROM app_checklist ORDER BY item_id")
     columns, rows = [row[0] for row in cursor.description], cursor.fetchall()
     seed = db.execute("SELECT item_id, wanted FROM collection_tracker_seed ORDER BY item_id").fetchall()
@@ -84,6 +84,8 @@ def sync(tracker: Path, catalogue: Path, read=None) -> tuple[int, int]:
         db.executescript(VIEW)
     for column in (c for c in columns if c not in known | {"item_id"}):
         db.execute(f'ALTER TABLE items ADD COLUMN "{column}"')
+    for column in known - set(columns):  # items is a copy; a column the catalogue dropped would only go stale
+        db.execute(f'ALTER TABLE items DROP COLUMN "{column}"')
     before = {row[0] for row in db.execute("SELECT item_id FROM items")}
     updates = ", ".join(f'"{c}"=excluded."{c}"' for c in columns if c != "item_id")
     db.execute("UPDATE items SET active = 0")  # an item the catalogue no longer has stays, inactive
@@ -196,12 +198,12 @@ def migrate(old: Path, tracker: Path, catalogue: Path) -> int:
 
 
 def selftest_catalogue(path: Path, items: list) -> Path:
-    """A minimal 2.x catalogue: the three objects the tracker reads."""
+    """A minimal 3.x catalogue: the three objects the tracker reads."""
     path.unlink(missing_ok=True)
     db = sqlite3.connect(path)
     db.executescript("""
         CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT);
-        INSERT INTO metadata VALUES ('schema_version', '2.0.0'), ('catalogue_fingerprint', 'sha256:test');
+        INSERT INTO metadata VALUES ('schema_version', '3.0.0'), ('catalogue_fingerprint', 'sha256:test');
         CREATE TABLE app_checklist (item_id TEXT, active INTEGER, progress_class TEXT, card_name TEXT);
         CREATE TABLE printing_legacy_ids (item_id TEXT, legacy_checklist_id TEXT);
         CREATE VIEW collection_tracker_seed AS SELECT item_id, progress_class = 'current-known' AS wanted
@@ -238,13 +240,17 @@ def selftest_tracker(tmp: Path) -> Path:
         assert refused(lambda: init(tracker, bad)) and not tracker.exists(), bad
     assert init(tracker, catalogue) == 2
     set_state(tracker, "i1", "have", 2, "binder")
+    with closing(sqlite3.connect(tracker)) as db, db:
+        db.execute("ALTER TABLE items ADD COLUMN artwork_group")  # a column an earlier catalogue had
     assert sync(tracker, selftest_catalogue(tmp / "b.sqlite", [("i1", "current-known", "c1"),
                                                                ("i3", "current-known", "c3")])) == (1, 1)
     assert summary(tracker) == "active=2 have=1 need=1 skip=0 research=0", summary(tracker)
     db = sqlite3.connect(tracker)
     assert db.execute("SELECT have, quantity, notes FROM collection_state WHERE item_id='i1'").fetchone() == (
         1, 2, "binder")
-    assert db.execute("SELECT active FROM items WHERE item_id='i2'").fetchone() == (0,)
+    retired = db.execute("SELECT * FROM items WHERE item_id='i2'")
+    assert ([column[0] for column in retired.description], retired.fetchone()) == (
+        ["item_id", "active", "progress_class", "card_name"], ("i2", 0, "research", "Snorlax"))
     db.close()
     return tracker
 

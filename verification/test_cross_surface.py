@@ -71,9 +71,8 @@ def check_exports(out, dated, representative, retired):
     with closing(sqlite3.connect(out / "snoredex.sqlite")) as db:
         expected = ((1, None), (0,), ("card-release",))
         assert sql_facts(db, dated, representative, retired) == expected
-        stored = db.execute("SELECT specimen_json FROM specimens WHERE specimen_id=?", (SPECIMEN,)).fetchone()
-        specimen = json.loads(stored[0])
-        assert specimen["heldBy"] == "collection owner" and not specimen.get("photographedBy")
+        stored = db.execute("SELECT held_by, photographed_by FROM specimens WHERE specimen_id=?", (SPECIMEN,)).fetchone()
+        assert stored == ("collection owner", None)
         db.execute("UPDATE printings SET release_date='2000-01-01' WHERE item_id=?", (dated,))
         assert sql_facts(db, dated, representative, retired) != expected, "detect a stale SQL date"
         db.rollback()

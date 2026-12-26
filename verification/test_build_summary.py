@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from build import page_counts, proxy_image, quality_summary, write_outputs
+from build import page_counts, proxy_image, quality_summary, schema_sql, unindexed_foreign_keys, write_outputs
 from collection import VIEW
 
 
@@ -21,7 +21,9 @@ class SummaryTests(unittest.TestCase):
                  r"\\synthetic-private\share\scan.png", "file:///synthetic-private/scan.png",
                  "~/synthetic-private/scan.png"]
         public = ["https://example.org/scan.png", "Owner scan"]
-        specimens = [{"specimenId": f"SPEC-{n:04d}", "heldBy": "owner",
+        specimens = [{"specimenId": f"SPEC-{n:04d}", "heldBy": "collection owner", "setCode": "T", "number": "1",
+                      "variant": "base", "language": "English", "inspectedFrom": "scan", "observed": "card",
+                      "recordedAt": "2026-12-26", "citedBy": [],
                       "photograph": f"verification/specimens/SPEC-{n:04d}.png",
                       "photographSha256": "a" * 64, "photographSource": source}
                      for n, source in enumerate(local + public)]
@@ -35,14 +37,24 @@ class SummaryTests(unittest.TestCase):
             catalogue = out / "snoredex.sqlite"
             db = sqlite3.connect(catalogue)
             try:
-                rows = db.execute("SELECT specimen_id, specimen_json FROM specimens ORDER BY specimen_id").fetchall()
+                rows = db.execute("SELECT specimen_id, photograph_source FROM specimens ORDER BY specimen_id").fetchall()
             finally:
                 db.close()
             self.assertEqual(source_register.read_text(encoding="utf-8"), original)
             self.assertFalse(b"synthetic-private" in catalogue.read_bytes(), "local source reached the SQLite file")
-        expected = [(s["specimenId"], {k: v for k, v in s.items()
-                     if k != "photographSource" or s["photographSource"] in public}) for s in specimens]
-        self.assertEqual([(spec_id, json.loads(record)) for spec_id, record in rows], expected)
+        self.assertEqual(rows, [(s["specimenId"], s["photographSource"] if s["photographSource"] in public else None)
+                                for s in specimens])
+
+    def test_schema_refuses_unknown_values_and_finds_unindexed_keys(self):
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.executescript(schema_sql())
+            self.assertEqual(unindexed_foreign_keys(db), [])
+            insert = "INSERT INTO rarity_finish_rules VALUES ('A', ?, '[]', '[]', NULL, NULL, NULL, NULL, '', '', '', '', '[]')"
+            db.execute(insert, ("promo",))
+            with self.assertRaises(sqlite3.IntegrityError):
+                db.execute(insert, ("no-such-class",))
+            db.execute("DROP INDEX printings_local_set_id")
+            self.assertEqual(unindexed_foreign_keys(db), [("printings", "local_set_id")])
 
     def test_research_panel_uses_separate_populations(self):
         document = {"qualitySummary": {"counts": {"activeItems": 2}}}
