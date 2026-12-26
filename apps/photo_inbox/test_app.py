@@ -1374,7 +1374,7 @@ def lost_connection(browser, url):
     page.route("**/uploads", lambda route: next(answers, lambda late: late.continue_())(route))
     page.set_input_files("#photos", photos)
     button.click()
-    page.wait_for_function("document.querySelectorAll('#transfers li').length === 2")
+    lines.nth(1).wait_for()
     assert button.is_disabled() and page.locator("#photos").is_disabled(), "no second selection meanwhile"
     page.clock.fast_forward(50_000)
     assert lines.count() == 2, "a silence shorter than the limit is no failure"
