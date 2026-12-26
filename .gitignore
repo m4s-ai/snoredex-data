@@ -18,6 +18,15 @@ verification/parity/
 __pycache__/
 *.py[cod]
 
+# What scripts/build.py writes from data/
+/collector_catalogue.json
+/index.html
+/gallery.html
+/wanted.html
+/snoredex.sqlite
+/snoredex-tracker-template.sqlite
+/.build-*/
+
 # Generated Pages artifact
 _site/
 /_site-gallery-review/
@@ -26,7 +35,7 @@ _site/
 .work*/
 .work*.bundle
 
-# Personal collection state. The blank, reproducible template remains tracked.
+# Personal collection state. scripts/build.py makes the blank template.
 snoredex-tracker.sqlite
 snoredex-tracker.sqlite-shm
 snoredex-tracker.sqlite-wal
@@ -35,4 +44,6 @@ snoredex-collection.sqlite-shm
 snoredex-collection.sqlite-wal
 
 # the photo inbox's container settings on the Homelab: paths and the uploader key
+apps/photo_inbox/docker/.env
+# its place before the move of 2026-12-26
 verification/photo_inbox/docker/.env

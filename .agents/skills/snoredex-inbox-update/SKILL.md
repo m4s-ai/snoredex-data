@@ -8,9 +8,9 @@ description: Hermes only, on the Homelab - bring the photo inbox to the newest i
 # Snoredex inbox update
 
 The photo inbox runs as a Docker container on the Homelab, built from the snoredex-data checkout
-that holds `verification/photo_inbox/docker/compose.yaml`. A merge that changes inbox code reaches
+that holds `apps/photo_inbox/docker/compose.yaml`. A merge that changes inbox code reaches
 the running inbox only after `update.sh` rebuilds it
-([inbox deployment](../../../verification/photo_inbox/OPERATIONS.md#container-on-the-homelab)). The
+([inbox deployment](../../../apps/photo_inbox/OPERATIONS.md#container-on-the-homelab)). The
 owner's word, "Update" or the like, is the instruction for one update. It covers only the steps below.
 
 **Private details.** The inbox's address and the checkout's path come from your own Homelab notes.
@@ -24,7 +24,7 @@ curl -fsS "$INBOX/version"                       # code.commit, code.source, cod
 git -C "$CHECKOUT" fetch -q origin
 git -C "$CHECKOUT" rev-parse origin/main
 case "$RUNNING" in ''|*[!0-9a-f]*) echo "kein Commit" ;; *) git -C "$CHECKOUT" diff --quiet "$RUNNING" origin/main -- \
-  scripts verification/photo_inbox ':(glob)verification/*.py'; echo $? ;; esac
+  scripts apps/photo_inbox ':(glob)verification/*.py'; echo $? ;; esac
 ```
 
 `$RUNNING` is `code.commit` from `/version`.
@@ -48,7 +48,7 @@ and needs another "Erneut versuchen" (A00, #654).
   wait for their word.
 - The nightly round starts runs at 03:00 UTC. Between 02:55 and the end of that round's runs, wait.
 - A batch that an outage stopped retries itself 15 minutes later; a restart drops that retry and
-  leaves the batch to the next nightly round ([shared nightly round](../../../verification/photo_inbox/OPERATIONS.md#shared-nightly-round-679)). If a job's
+  leaves the batch to the next nightly round ([shared nightly round](../../../apps/photo_inbox/OPERATIONS.md#shared-nightly-round-679)). If a job's
   `intake.run.error` contains "Neuer Versuch automatisch", tell the owner and wait for
   their word.
 - Posting needs no pause: the uploader keeps every send, and the inbox follows it again after a
@@ -57,8 +57,19 @@ and needs another "Erneut versuchen" (A00, #654).
 ## 3. Update
 
 ```sh
-cd "$CHECKOUT/verification/photo_inbox/docker"
+cd "$CHECKOUT/apps/photo_inbox/docker"
 sh update.sh
+```
+
+Where `$CHECKOUT/verification/photo_inbox/docker/.env` still exists, the inbox has not yet followed the
+move to `apps/photo_inbox/` (2026-12-26). Then run this once instead; it moves only that file:
+
+```sh
+cd "$CHECKOUT"
+git sparse-checkout add /apps/
+git pull --ff-only
+mv verification/photo_inbox/docker/.env apps/photo_inbox/docker/.env
+sh apps/photo_inbox/docker/update.sh
 ```
 
 `update.sh` pulls `main` fast-forward, rebuilds the image with the commit it is built from, restarts
@@ -69,7 +80,7 @@ If it fails, stop and send the owner its last lines:
   `reset`, `stash`, `checkout` or force anything.
 - If the build fails, the old container keeps running.
 
-Never touch `.env`, the secrets, `compose.yaml`, the data folder or the photo checkout. Never run
+Apart from that move, never touch `.env`, the secrets, `compose.yaml`, the data folder or the photo checkout. Never run
 `docker compose down -v`, `docker system prune` or any other command that deletes images, volumes or
 data.
 
@@ -94,7 +105,7 @@ In German, short, in your private chat:
 
 ```text
 Eingang aktualisiert: <alt, 8 Zeichen> → <neu, 8 Zeichen>, Code aktuell.
-Neu im Eingang: #<PR> <Titel>, … (git log --first-parent --oneline <alt>..<neu> -- scripts verification/photo_inbox ':(glob)verification/*.py')
+Neu im Eingang: #<PR> <Titel>, … (git log --first-parent --oneline <alt>..<neu> -- scripts apps/photo_inbox ':(glob)verification/*.py')
 Laufende Übernahmen: keine unterbrochen.
 ```
 

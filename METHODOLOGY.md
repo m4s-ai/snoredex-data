@@ -34,7 +34,7 @@ uncommon, so read the tier beside a claim rather than assuming it.
 
 **Grade by what the claim rests on.** `providerId` is the source the claim would fall over without,
 not the strongest source standing near it. A specimen-backed claim cites its stable id
-(`sourceRef: "specimen:SPEC-nnnn"`, resolved in `verification/specimens.json`); only a cited
+(`sourceRef: "specimen:SPEC-nnnn"`, resolved in `data/specimens.json`); only a cited
 specimen may claim specimen authority. Owner attestations and absence adjudications keep their own
 evidence and do not imply a photographed card.
 
@@ -69,7 +69,7 @@ all stay unknown.
 
 A `contradicted` claim means an outside source disagrees with Cardmarket. Converging evidence from
 dependable sources is the material the collection owner weighs; only their adjudication
-(`verification/owner_adjudications.json`, cited by `adjudicationId`) turns a contradiction into
+(`data/owner_adjudications.json`, cited by `adjudicationId`) turns a contradiction into
 `not-printed`. Without one the application status is `disputed`, which never means "does not
 exist". `not-printed` means **no regular release**: a proof copy or an error card is a separate
 category and does not falsify it.

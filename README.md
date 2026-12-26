@@ -71,9 +71,9 @@ Open <http://localhost:8000/>. To change the data or the page and check a releas
 | Choose a download or interpret a JSON field | [Data guide and catalogue contract](DATA-GUIDE.md) |
 | Query the SQLite database or maintain a personal have/need tracker | [SQL examples and tracker commands](DATABASE.md) |
 | Check whether a source supports a language, finish or absence decision | [Evidence methodology](METHODOLOGY.md) |
-| Identify a specimen or trace a decision | [Specimen register](verification/specimens.json), [photo archive](https://github.com/m4s-ai/snoredex-photos) and [owner adjudications](verification/owner_adjudications.json) |
+| Identify a specimen or trace a decision | [Specimen register](data/specimens.json), [photo archive](https://github.com/m4s-ai/snoredex-photos) and [owner adjudications](data/owner_adjudications.json) |
 | Review earlier investigations | [Evidence directory guide](verification/evidence/README.md) |
-| Use the private owner photo inbox | [Upload, identify and publish a photo](verification/photo_inbox/README.md) |
+| Use the private owner photo inbox | [Upload, identify and publish a photo](apps/photo_inbox/README.md) |
 | Change the project or check a release | [Working rules](AGENTS.md), [development workflow](verification/DEVELOPMENT-WORKFLOW.md) and [issue tracker](https://github.com/m4s-ai/snoredex-data/issues) |
 
 ## Licence and authorship

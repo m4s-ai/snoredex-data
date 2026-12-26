@@ -1,12 +1,12 @@
 <!-- doc: role=application database and tracker contract; stage=reference -->
 # Application database and collection tracker
 
-[`snoredex.sqlite`](snoredex.sqlite) is the catalogue as a relational database, schema
+[`snoredex.sqlite`](https://www.snoredex.app/snoredex.sqlite) is the catalogue as a relational database, schema
 `snoredex-database` 4.0.0. It is built from the canonical model in `data/`
 ([`data/printings.json`](data/printings.json) and its neighbours) and holds the same facts: the
 catalogue items, their sets and localizations, images, providers, the legacy language claims with
 their Cardmarket products, release rows and finish evidence, plus the owner adjudications and
-specimens read from `verification/`. Its candidate denominator is the frozen legacy universe in
+specimens. Its candidate denominator is the frozen legacy universe in
 [`legacy-cardmarket-baseline.json`](legacy-cardmarket-baseline.json); it is not a complete
 all-locality catalogue, and a Cardmarket language filter is marketplace availability, not a print
 manifest.
@@ -18,11 +18,10 @@ the finished file carries the full lists. In exported specimen records, local fi
 omitted from photograph provenance; the SPEC ID, archive reference, custody and hash are retained.
 Reading the file needs SQLite 3.37 or newer, because its tables are `STRICT`.
 `metadata` names the schema version, the data date and the catalogue fingerprint.
-The file is built, never edited:
+The file is built, never edited, and Git does not hold it:
 
 ```console
 python scripts/build.py           # writes snoredex.sqlite and the other outputs
-python scripts/build.py --check   # fails if a committed output is stale
 ```
 
 ## Where an application should start
@@ -94,7 +93,7 @@ FROM app_language_claims WHERE application_status = 'not-printed';
 
 ## The collection tracker
 
-[`snoredex-tracker-template.sqlite`](snoredex-tracker-template.sqlite) is a blank personal tracker keyed
+[`snoredex-tracker-template.sqlite`](https://www.snoredex.app/snoredex-tracker-template.sqlite) is a blank personal tracker keyed
 by `item_id`. Personal state lives in your own copy (default `snoredex-collection.sqlite`, ignored by
 git) and is managed with `scripts/collection.py`:
 

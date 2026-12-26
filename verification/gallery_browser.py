@@ -3,9 +3,11 @@ from __future__ import annotations
 
 from collections import defaultdict
 from html import escape
+import sys
 from urllib.parse import unquote, urlencode, urlsplit
 
-from gallery_workflow import local_path, read, require, save, write
+from gallery_workflow import ROOT, local_path, read, require, save, write
+sys.path.insert(0, str(ROOT / "tests"))
 from test_site import serve_site
 
 VIEWPORTS = {

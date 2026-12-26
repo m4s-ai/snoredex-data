@@ -19,7 +19,7 @@ that owns it. Read [AGENTS.md](../../../AGENTS.md) first.
   `templates/card.html` via `scripts/card_pages.py`, each with a `facts.json` holding the rows the
   card page reads (#1479). Without it, as in a local preview, the card page reads the full `data/` files. Styles and scripts: `site/app.css`,
   `site/app.js`, `site/card.css`, `site/navigation.js`, `site/social.js`. Never edit a built page.
-- **Photo inbox.** `verification/photo_inbox/templates/index.html`, `static/inbox.js` and
+- **Photo inbox.** `apps/photo_inbox/templates/index.html`, `static/inbox.js` and
   `static/inbox.css`, served by `app.py` on the owner's LAN and used mostly on a phone. Its routes
   and JSON fields belong to `app.py`; a UI fix keeps them.
 - **Artwork.** The browser proposal editor was retired by owner instruction on 2026-10-10: do not
@@ -29,6 +29,6 @@ that owns it. Read [AGENTS.md](../../../AGENTS.md) first.
 
 ## Browser checks
 
-Use `python verification/test_site.py` for the public collection and
-`python verification/photo_inbox/test_app.py` for the phone inbox. For a published-page defect,
+Use `python tests/test_site.py` for the public collection and
+`python apps/photo_inbox/test_app.py` for the phone inbox. For a published-page defect,
 reproduce it against the output of `scripts/publish.py` so the rendered share pages are covered.

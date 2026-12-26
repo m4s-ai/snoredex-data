@@ -13,7 +13,7 @@
 
 ### 1. Local photo paths are in the live database — high, verified on Pages
 
-**47 distinct absolute local paths** occur in the `photographSource` fields of 47 records in the [specimen register](../specimens.json). The same count is present in `specimens.specimen_json` in the SQLite database downloaded from the public site. These are local filing details, not links a reader can use. They are intentionally not quoted here. This finding is about provenance text, not exposed credentials or GPS in a photograph.
+**47 distinct absolute local paths** occur in the `photographSource` fields of 47 records in the [specimen register](../../data/specimens.json). The same count is present in `specimens.specimen_json` in the SQLite database downloaded from the public site. These are local filing details, not links a reader can use. They are intentionally not quoted here. This finding is about provenance text, not exposed credentials or GPS in a photograph.
 
 **Why it crosses the boundary:** [The database builder](../../scripts/build.py) copies the specimen records verbatim. Omitting the register from the Pages file list therefore does not omit its contents. The existing publication audit passes; it is not a field-by-field privacy review of public downloads.
 
@@ -69,7 +69,7 @@ In mobile Chromium against the Pages artifact, searches for **Relaxo** and **Ron
 
 ### 9. An inbox outage can leave the overview saying “online” — medium, reproduced offline
 
-The [inbox guide](../photo_inbox/README.md) says that when the public site cannot be read, nothing counts as online. With a stand-in fetcher, a successful read followed by a failed refresh produced **both** a site error and stage `online` for the previously matched item. [`Catalogue.published`](../photo_inbox/overview.py) records the error but keeps the last good mapping, which `stage` still uses. This concerns the dashboard, not proof that the runner would publish or post incorrectly.
+The [inbox guide](../../apps/photo_inbox/README.md) says that when the public site cannot be read, nothing counts as online. With a stand-in fetcher, a successful read followed by a failed refresh produced **both** a site error and stage `online` for the previously matched item. [`Catalogue.published`](../../apps/photo_inbox/overview.py) records the error but keeps the last good mapping, which `stage` still uses. This concerns the dashboard, not proof that the runner would publish or post incorrectly.
 
 **Acceptance:** either show “last verified at …” with a stale marker or withhold the online stage until reverified. Test success → outage → recovery, not only an outage on first load.
 

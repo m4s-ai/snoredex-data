@@ -36,11 +36,11 @@ finish section of METHODOLOGY.md as well.
    characters, `evidenceGranularity`, `evidenceInference` and `checkedAt` (the real retrieval
    date). `applicationStatus` must follow the verdict, granularity and inference exactly as the
    check.py rule "application status follows verdict, granularity and inference" states. Retain a
-   capture of the source under `verification/evidence/<task>-<date>/` (URL, retrieval date,
+   capture of the source under `verification/evidence/<YYYY-MM-DD>-<topic>/` (URL, retrieval date,
    relevant content, SHA-256). Never reuse a neighbour's evidence or invent a reference. A new
    rarity or local-set reference needs its record in `data/sources.json` (rules SR1 to SR3).
 6. Treat an explicit collection-owner absence decision as adjudication input: the owner records it
-   in `verification/owner_adjudications.json` (owner-only), and the claim then cites its
+   in `data/owner_adjudications.json` (owner-only), and the claim then cites its
    `adjudicationId` with `applicationStatus: "not-printed"`. A scoped source may support the
    rationale but never produces `not-printed` itself; otherwise the claim stays `disputed`.
 7. Run `python scripts/check.py`. A failing rule is a finding to fix, never to silence. Then

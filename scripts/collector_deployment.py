@@ -83,13 +83,13 @@ def validate_manifest(
     return [message for ok, message in holds if not ok]
 
 
-def commit_contains_catalogue(commit: str, catalogue_path: Path) -> bool:
-    """The deployment identity must name the commit containing these bytes."""
-    result = subprocess.run(
-        ["git", "show", f"{commit}:collector_catalogue.json"], cwd=ROOT,
-        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-    )
-    return result.returncode == 0 and result.stdout == catalogue_path.read_bytes()
+def commit_builds_catalogue(commit: str, catalogue_path: Path) -> bool:
+    """The deployment identity must name the commit these bytes are built from: the checkout is that commit,
+    unchanged, and its build gives them."""
+    from build import catalogue_text  # the approval job reads this module without data/
+
+    unchanged = subprocess.run(["git", "diff", "--quiet", commit, "--"], cwd=ROOT, stderr=subprocess.DEVNULL)
+    return unchanged.returncode == 0 and catalogue_text().encode("utf-8") == catalogue_path.read_bytes()
 
 
 def main() -> int:
@@ -116,9 +116,9 @@ def main() -> int:
             return 0
         if not args.artifact_commit or not args.published_at:
             parser.error("--artifact-commit and --published-at are required when emitting")
-        if not commit_contains_catalogue(args.artifact_commit, args.catalogue):
+        if not commit_builds_catalogue(args.artifact_commit, args.catalogue):
             print(
-                "deployment manifest: artifact commit does not contain the exact catalogue bytes",
+                "deployment manifest: artifact commit does not build the exact catalogue bytes",
                 file=sys.stderr,
             )
             return 1

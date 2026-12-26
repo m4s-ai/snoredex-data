@@ -13,7 +13,7 @@ from pathlib import Path
 
 from expect import FAMILY, KNOWN_DEVIATIONS, finish_profiles, rarity_class, rule_holds
 
-OWNER = Path(__file__).resolve().parents[1] / "verification" / "owner_adjudications.json"
+OWNER = Path(__file__).resolve().parents[1] / "data" / "owner_adjudications.json"
 WORK_LOG = OWNER.with_name("wanted_log.json")
 
 # kind -> (label, what would settle it); the evidence types follow METHODOLOGY's ladder.

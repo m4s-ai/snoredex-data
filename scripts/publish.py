@@ -18,10 +18,14 @@ import json
 import posixpath
 import re
 import shutil
+import sqlite3
 import sys
+from contextlib import closing
 from pathlib import Path
 
+from build import write_outputs
 from card_pages import SOCIAL_FILE, render_pages
+from collection import read_only
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_PREFIX = "_site"
@@ -82,7 +86,7 @@ FILES = [
     "data/schemas/sources.schema.json",
     "data/schemas/social.schema.json",
     "data/schemas/owner-adjudications.schema.json",
-    "verification/owner_adjudications.json",
+    "data/owner_adjudications.json",
 ]
 
 # Created only after the containing commit exists. It is deliberately not a
@@ -240,6 +244,7 @@ def published_bytes(relative: str, pages: dict[str, str], published: set[str]) -
 
 def build(out: Path) -> None:
     out = validate_output(out)
+    write_outputs(ROOT)
     pages = render_pages(ROOT)
     if out.exists():
         shutil.rmtree(out)
@@ -260,12 +265,24 @@ def size_problems(size: int) -> list[str]:
             "ceiling below the 1 GB GitHub Pages site limit"]
 
 
+def sqlite_dump(path: Path) -> list[str]:
+    """A logical dump: page layouts differ across SQLite builds even when every row is the same."""
+    with closing(read_only(path)) as db:
+        header = [str(db.execute(f"PRAGMA {name}").fetchone()[0]) for name in ("application_id", "user_version")]
+        return header + list(db.iterdump())
+
+
+def same_file(relative: str, out: Path, pages: dict[str, str], published: set[str]) -> bool:
+    if relative.endswith(".sqlite"):
+        return sqlite_dump(out / relative) == sqlite_dump(ROOT / relative)
+    return (out / relative).read_bytes() == published_bytes(relative, pages, published)
+
+
 def changed_files(out: Path, pages: dict[str, str], published: set[str]) -> list[str]:
     """Files that differ from what this checkout publishes. The gate installs a browser suite from PyPI
     before it builds the artifact; the deploy's own job installs nothing, so its check is independent."""
     return [f"{relative}: not what this commit publishes" for relative in sorted(published)
-            if (out / relative).is_file()
-            and (out / relative).read_bytes() != published_bytes(relative, pages, published)]
+            if (out / relative).is_file() and not same_file(relative, out, pages, published)]
 
 
 def foreign_rows(facts: dict, canonical: dict) -> list[str]:
@@ -335,6 +352,7 @@ def verify(out: Path) -> int:
     if not out.is_dir():
         print(f"{out} does not exist; run without --verify first", file=sys.stderr)
         return 1
+    write_outputs(ROOT)
     pages = render_pages(ROOT)
     published = set(collect(pages)) | pages.keys()
     allowed = published | {".nojekyll"}
@@ -369,7 +387,7 @@ def main() -> int:
         if args.verify:
             return verify(out)
         build(out)
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, sqlite3.DatabaseError) as error:
         print(f"artifact build failed: {error}", file=sys.stderr)
         return 1
     # Count what is on disk, not what the allowlist asked for: build() also writes .nojekyll, so

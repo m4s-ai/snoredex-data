@@ -137,7 +137,7 @@ def finish_profiles(sets: dict) -> dict:
 def load(root: Path = ROOT) -> dict:
     read = lambda name: json.loads((root / "data" / name).read_text(encoding="utf-8"))  # noqa: E731
     sets, printings = read("sets.json"), read("printings.json")["printings"]
-    owner = json.loads((root / "verification" / "owner_adjudications.json").read_text(encoding="utf-8"))
+    owner = json.loads((root / "data" / "owner_adjudications.json").read_text(encoding="utf-8"))
     return {"sets": sets, "printings": [row for row in printings if row["active"]],
             "profiles": finish_profiles(sets),
             "editionSets": {row["setEditionId"]: row["localSetId"] for row in sets["setEditions"]},
