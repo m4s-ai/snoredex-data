@@ -316,7 +316,8 @@ evidence text, granularity, inference, check date, editions), `releaseRows` (leg
 and their sources), `finishUnits` (one card number in one language: applicability, availability,
 completeness, mapping and pattern statuses, available finishes, per-finish status, and the products
 it names) and `finishPrintings` (every finish-store printing with its sources verbatim; the facts an
-item already carries are not repeated). `meta` keeps the metadata of the previous database.
+item already carries are not repeated; `samePrintingAs` names the record of the same card under another
+legacy product). `meta` keeps the metadata of the previous database.
 
 ### data/sources.json
 
