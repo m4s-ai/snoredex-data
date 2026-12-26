@@ -1585,6 +1585,7 @@
   refreshCardPreview = initCardPreview();
   syncControls();
   render();
+  $("#loading").remove();
   // Columns hidden past the right edge are otherwise undiscoverable (no scrollbar until hovered).
   const scroller = $("#collection-table-scroll");
   const scrollHint = () => {

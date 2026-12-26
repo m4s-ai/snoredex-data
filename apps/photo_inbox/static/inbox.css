@@ -24,7 +24,8 @@ h1 { margin: 0; padding: .7rem 1rem; font-size: 1.15rem; }
 
 /* phone: the tab bar sits at the bottom, in thumb reach, above the home indicator */
 .tabs {
-  position: fixed; inset: auto 0 0 0; display: grid; grid-template-columns: repeat(7, 1fr);
+  position: fixed; inset: auto 0 0 0; display: grid;
+  grid-template-columns: repeat(7, minmax(min-content, 1fr)); overflow-x: auto;  /* enlarged labels scroll, never overlap (#1740) */
   background: var(--surface); border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
 }

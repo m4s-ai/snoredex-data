@@ -71,9 +71,9 @@ header.masthead a { color: inherit; }
 header.masthead :focus-visible { outline-color: var(--cream); }
 header.masthead .tagline { color: inherit; opacity: .92; }
 header.masthead .stat .k { color: inherit; opacity: .85; }
-.wordmark { display: flex; align-items: center; gap: 10px; text-transform: uppercase; letter-spacing: .05em;
-  font-stretch: condensed; font-weight: 800; font-size: 28px; }
-.mark { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 9px; flex: none;
+.wordmark { text-transform: uppercase; letter-spacing: .05em; font-stretch: condensed; font-weight: 800; font-size: 28px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; vertical-align: top; }
+.mark { display: inline-grid; place-items: center; width: 2.12em; height: 2.12em; border-radius: 9px; flex: none;
   background: var(--cream); color: #1d5a65; font-size: 18px; letter-spacing: 0; text-transform: none; }
 .latest { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center; flex: 0 1 320px;
   padding: 10px 14px 10px 10px; border-radius: 12px; background: rgba(0, 0, 0, .18); text-decoration: none; }
@@ -511,14 +511,16 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
 /* Stack filter fields on narrow screens. */
 @media (max-width: 480px) {
   header.masthead .wrap { padding-block: 12px; position: relative; container-type: inline-size; }
-  .wordmark { font-size: 21px; padding-right: 110px; overflow-wrap: anywhere; }
-  .mark { width: 32px; height: 32px; font-size: 15px; }
+  .wordmark { display: flow-root; font-size: 21px; overflow-wrap: anywhere; }
+  /* the room of the absolutely placed Sections button; enlarged text drops the name below it (#1740) */
+  .wordmark::before { content: ""; float: right; width: 5.25em; height: 1.55em; }
+  .mark { font-size: 15px; }
   nav.sections .nav-toggle {
     position: absolute; top: 12px; right: 10px; font-size: 13px;
     color: inherit; background: transparent; padding: 8px;
   }
   @container (max-width: 270px) {
-    .wordmark { padding-right: 0; }
+    .wordmark::before { display: none; }
     nav.sections .nav-toggle { position: static; margin-top: 8px; }
   }
   .masthead .tagline { margin: 9px 0; font-size: 14px; line-height: 1.4; }
@@ -537,13 +539,14 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   #f-q { font-size: 16px; height: 44px; background: var(--panel); }
   .view-switch { width: 100%; font-size: 14px; }
   .view-switch button { padding: 9px 5px; }
-  .phone-tools { display: flex; gap: 7px; margin-top: 9px; }
+  .phone-tools { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
   .phone-panel > summary { overflow-wrap: anywhere; cursor: pointer; list-style: none; }
   .phone-panel > summary::-webkit-details-marker { display: none; }
   .phone-panel > summary::after { content: " ▾"; }
   .phone-panel[open] > summary::after { content: " ▴"; }
   .phone-tools > details { flex: 1; min-width: 0; }
   .phone-tools:has(> details[open]) { flex-direction: column; }
+  .phone-tools:not(:has(> details[open])) > details { min-width: min-content; }  /* enlarged labels wrap (#1740) */
   .phone-tools > details > summary {
     background: var(--panel); border: 1px solid var(--line); border-radius: 7px;
     text-align: center; padding: 9px 2px; color: var(--accent); font-size: 14px; font-weight: 600;

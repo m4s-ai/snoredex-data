@@ -1352,9 +1352,74 @@ def browser_checks(root, files, repo, command, photos):
             assert page.evaluate("document.documentElement.scrollWidth") <= 375, "no sideways scroll on a phone"
             tab_checks(page, url)
             assert not problems, problems
+            lost_connection(browser, url)
+            enlarged_tabs(browser, url)
             browser.close()
     finally:
         server.close()
+
+
+def lost_connection(browser, url):
+    """#1738: photos a lost or silent connection kept from arriving stay selected for one more tap; a
+    refused file does not. A save without a connection says so in German and keeps the text."""
+    page = browser.new_page(viewport={"width": 375, "height": 812})
+    page.clock.install()
+    page.goto(url)
+    photos = [{"name": f"{name}.jpg", "mimeType": "image/jpeg", "buffer": body}
+              for name, body in (("a", jpeg((91, 0, 0))), ("b", jpeg((0, 91, 0))), ("bad", b"not a photo"))]
+    button, lines = page.locator("#upload button"), page.locator("#transfers li")
+    selected = lambda: page.evaluate("[...document.getElementById('photos').files].map(file => file.name)")
+    held = []  # the second upload is never answered: the connection hangs
+    answers = iter([lambda route: route.abort(), held.append])
+    page.route("**/uploads", lambda route: next(answers, lambda late: late.continue_())(route))
+    page.set_input_files("#photos", photos)
+    button.click()
+    page.wait_for_function("document.querySelectorAll('#transfers li').length === 2")
+    assert button.is_disabled() and page.locator("#photos").is_disabled(), "no second selection meanwhile"
+    page.clock.fast_forward(50_000)
+    assert lines.count() == 2, "a silence shorter than the limit is no failure"
+    page.clock.fast_forward(15_000)
+    page.locator("#upload button:enabled").wait_for()
+    said = lines.all_text_contents()
+    assert "Keine Verbindung" in said[0] and "Verbindung hängt" in said[1] and "JPEG- oder DNG-Foto" in said[2], said
+    assert selected() == ["a.jpg", "b.jpg"], "only what did not arrive stays selected"
+    assert button.text_content() == "Erneut versuchen"
+    assert page.locator("#chosen").text_content() == "2 Fotos gewählt."
+    button.click()
+    page.locator("#transfers li.ok").nth(1).wait_for()
+    page.locator("#upload button:enabled").wait_for()
+    assert all("neu im Eingang" in line for line in lines.all_text_contents()), lines.all_text_contents()
+    assert selected() == [] and button.text_content() == "Hochladen"
+
+    page.click("#tab-fotos")
+    item = page.locator(f'li.job[data-job="{sha256(photos[0]["buffer"]).hexdigest()}"]')
+    item.locator("textarea").fill("ohne Netz getippt")
+    page.route("**/jobs/*", lambda route: route.abort())
+    item.locator('button[type="submit"]').click()
+    item.get_by_text("Keine Verbindung").wait_for()
+    assert item.locator("textarea").input_value() == "ohne Netz getippt"
+    page.close()
+
+
+def enlarged_tabs(browser, url):
+    """#1740: at 200 % text the bar scrolls sideways; no label leaves its tab and the page stays put."""
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.goto(url)
+    bar = page.locator(".tabs")
+    assert bar.evaluate("bar => bar.scrollWidth <= bar.clientWidth"), "at normal size all seven fit"
+    page.evaluate("""() => [...document.querySelectorAll('body, body *')]
+        .map(node => [node, parseFloat(getComputedStyle(node).fontSize)])
+        .forEach(([node, size]) => { node.style.fontSize = size * 2 + 'px'; })""")
+    outside = page.locator('[role="tab"] span:not(.count)').evaluate_all("""labels => labels.filter(label => {
+        const own = label.getBoundingClientRect(), tab = label.parentElement.getBoundingClientRect();
+        return own.left < tab.left - 1 || own.right > tab.right + 1; }).map(label => label.textContent)""")
+    assert not outside, outside
+    page.evaluate("location.hash = 'papierkorb'")
+    page.locator("#panel-papierkorb").wait_for()
+    box = page.locator("#tab-papierkorb").bounding_box()
+    assert box["x"] >= 0 and box["x"] + box["width"] <= 391, ("the open tab is in view", box)
+    assert page.evaluate("document.documentElement.scrollWidth") <= 390, "no sideways scroll"
+    page.close()
 
 
 def locked_job(page, root, job_id):

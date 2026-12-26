@@ -13,7 +13,9 @@ short links.
 ## Upload and identify a photo
 
 1. **Hochladen:** pick any number of photos. They upload one by one with a result per file; a bad
-   file does not stop the rest. The same photo uploaded again is the same job.
+   file does not stop the rest. The same photo uploaded again is the same job. If the connection is
+   lost or stays silent for a minute, the photos that did not arrive stay selected: tap **Erneut
+   versuchen**.
 2. **Fotos:** open the photo and choose its exact printing from the catalogue. The label names what
    tells variants apart (foil pattern, markings, size, distribution). Add a SPEC number or a short
    note if useful, then **Speichern**.
