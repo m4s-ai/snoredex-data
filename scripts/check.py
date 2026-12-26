@@ -434,6 +434,25 @@ def add_row(name: str, make):
     return mutate
 
 
+def add_rows(*mutations):
+    """Several mutations as one negative case."""
+    def mutate(m: dict) -> None:
+        for mutation in mutations:
+            mutation(m)
+    return mutate
+
+
+def edition_of(m: dict, local_set: str) -> list:
+    """An undated copy of a set edition, for a synthetic local set."""
+    row = next(e for e in rows(m, ED) if e["releaseEventId"] is None)
+    return [dict(row, setEditionId="EDITION:~", localSetId=local_set)]
+
+
+def undecided(_: dict):
+    """A finish unit no owner decision names, so breaking it disturbs no decision."""
+    return lambda unit: unit["completenessStatus"] == "positive-evidence-only"
+
+
 def plain_sets(m: dict) -> list:
     return sorted(s["localSetId"] for s in rows(m, LS) if s["identityState"] == "identified")
 
@@ -489,12 +508,13 @@ SIMPLE_REFS = (
     (P, "imageAssetId", "images.assets", None, None),
     (P, "finishUnitId", FU, None, None),
     (P, "sourcePrintingId", FP, None, None),
-    ("sets.setEditions", "localSetId", "sets.localSets", None, lambda: break_ref(ED, "localSetId", uncoded)),
+    ("sets.setEditions", "localSetId", "sets.localSets", None, lambda: add_row(  # a copy: break_ref would leave a set
+        ED, lambda m: edition_of(m, "LOCALSET:~none"))),  # without its edition (LS2)
     ("sets.setEditions", "localizationId", "sets.localizations", None,
      lambda: break_ref(ED, "localizationId", uncoded)),
     (C, "productId", "claims.legacyProducts", None, lambda: add_claim(productId=-1)),
     (C, "languageCode", "sets.languages", None, lambda: add_claim(languageCode="xx")),
-    (FU, "languageCode", "sets.languages", None, None),
+    (FU, "languageCode", "sets.languages", None, lambda: break_ref(FU, "languageCode", undecided)),
     (FP, "productId", "claims.legacyProducts", None, None),
     (FP, "finishUnitId", FU, None, None),
     (FP, "physicalPrintingId", P, "physicalPrintingId", None),
@@ -706,6 +726,7 @@ def duplicate_finish_assignment(model: dict) -> None:
     duplicate = dict(local, localSetId="LOCALSET:~finish-rule-test")
     duplicate.pop("baseSetCode", None)
     model["sets"]["localSets"].append(duplicate)
+    add_row(ED, lambda m: edition_of(m, duplicate["localSetId"]))(model)
 
 
 def owner_links(model: dict) -> tuple[int, list]:
@@ -1439,6 +1460,81 @@ def records(name: str, test, subset=None):
     return lambda m: failing(subset(m) if subset else rows(m, name), test, lambda row: row[key])
 
 
+# --- names and references that nothing else resolves, so a slip in them stayed silent ---
+
+def language_names(model: dict) -> set:
+    """The one spelling of each language in specimens and owner decisions (sets.localizations `language`)."""
+    return {row["language"] for row in rows(model, "sets.localizations")}
+
+
+def specimen_languages(model: dict) -> tuple[int, list]:
+    names = language_names(model)
+    return failing(model["specimens"].values(), lambda s: s["language"] not in names, lambda s: s["specimenId"])
+
+
+def decision_units(model: dict) -> tuple[int, list]:
+    """OA1: a decision on one card finds its finish unit; a set-wide decision carries no number."""
+    names, codes = language_names(model), {r["languageCode"]: r["sourceName"] for r in rows(model, "sets.languages")}
+    units = {(u["setCode"], u["collectorNumber"], codes.get(u["languageCode"])) for u in rows(model, FU)}
+    lost = lambda d: d["language"] not in names or (  # noqa: E731
+        d["number"] is not None and "finishUnitId" not in d
+        and (d["setCode"], d["number"], d["language"]) not in units)
+    return failing(model["owner"]["finishDecisions"], lost, lambda d: d["adjudicationId"])
+
+
+def misspelled_decision(m: dict) -> None:
+    """Spell a set-wide decision's language as the page displays it; no finish profile cites the decision."""
+    m["owner"] = copy.deepcopy(m["owner"])
+    m["owner"]["finishDecisions"].append(dict(m["owner"]["finishDecisions"][0], adjudicationId="OAF-~", number=None,
+                                              setCode="~", language="Chinese (Traditional)"))
+
+
+def citation_targets(model: dict) -> set:
+    """What a specimen may name in citedBy: a printing, its claim (with or without the claim prefix), a language
+    claim or a set edition."""
+    refs = {ref for r in rows(model, P) for ref in r["sourceClaimRefs"]}
+    short = {re.sub("^CLAIM:(legacy|source-first|finish):", "", ref) for ref in refs}
+    return (refs | short | ids(model, P) | ids(model, P, "sourcePrintingId") | ids(model, C) | ids(model, ED)) - {None}
+
+
+def specimen_citations(model: dict) -> tuple[int, list]:
+    targets = citation_targets(model)
+    pairs = [(s["specimenId"], ref) for s in model["specimens"].values() for ref in s["citedBy"]]
+    return len(pairs), [f"{label} -> {ref}" for label, ref in pairs if ref not in targets]
+
+
+def change_specimen(**values):
+    """Change a specimen that no set edition code or locality marker rests on."""
+    def mutate(m: dict) -> None:
+        named = {str(r["sourceRef"]).removeprefix("specimen:") for r in rows(m, CODE) + rows(m, MARK)}
+        key = next(k for k in m["specimens"] if k not in named)
+        m["specimens"] = dict(m["specimens"], **{key: dict(m["specimens"][key], **values)})
+    return mutate
+
+
+def rarity_ids(model: dict) -> tuple[int, list]:
+    """RA1: one printed rarity has one normalizedId, whatever its case."""
+    found = {}
+    for item in rows(model, P):
+        rarity = item["rarity"]
+        found.setdefault((rarity["display"] or "").casefold(), set()).add(rarity["normalizedId"])
+    return len(found), sorted(display for display, values in found.items() if len(values) > 1)
+
+
+def split_rarity(m: dict) -> None:
+    row = edit(m, P, lambda r: r["rarity"]["normalizedId"] == "promo")
+    row["rarity"]["normalizedId"] = None
+
+
+def sets_without_edition(model: dict) -> tuple[int, list]:
+    return missing(((s["localSetId"], s["localSetId"]) for s in rows(model, LS)), ids(model, ED, "localSetId"))
+
+
+def orphan_set(m: dict) -> list:
+    return [dict(next(s for s in rows(m, LS) if "finishRule" not in s and "baseSetCode" not in s),
+                 localSetId="LOCALSET:~", localSetCode="~")]
+
+
 DOMAIN = {
     "rule 4: not-printed if and only if an owner adjudication is cited": (
         records(C, lambda c: (c["applicationStatus"] == "not-printed") != (c["adjudicationId"] is not None)),
@@ -1506,7 +1602,8 @@ DOMAIN = {
     "V1: a Cardmarket variant code is its base set's code plus the prefix": (
         variant_codes, change(VAR, variantPrefix="y")),
     "V2: no local set carries a Cardmarket variant code: x-sets are normalized into their base set": (
-        normalized_variants, add_row(LS, variant_set)),
+        normalized_variants, add_rows(
+            add_row(LS, variant_set), add_row(ED, lambda m: edition_of(m, "LOCALSET:~")))),
     "LM1: a locality marker cites a specimen of its language that shows it": (locality_markers, foreign_marker),
     "LS1: no local set rests on a claim the owner adjudicated not-printed": (adjudicated_sets, not_printed_source),
     "RE1: a release event's source is checkable or strong": (release_sources, weak_release),
@@ -1534,6 +1631,14 @@ DOMAIN = {
         profile_exclusions, lambda m: edit(m, PROF, lambda p: bool(p["excludes"])).update(  # a card decision does
             basis="owner-adjudication",  # not reach a set
             adjudicationId=m["owner"]["finishDecisions"][0]["adjudicationId"])),
+    "SP1: a specimen names its language as sets.localizations spells it": (
+        specimen_languages, change_specimen(language="Chinese (Traditional)")),
+    "SP2: every specimen citedBy resolves to a printing, claim or set edition": (
+        specimen_citations, change_specimen(citedBy=[None])),
+    "OA1: an owner finish decision names a known language and, for one card, an existing finish unit": (
+        decision_units, misspelled_decision),
+    "RA1: one printed rarity has one normalizedId": (rarity_ids, split_rarity),
+    "LS2: every local set has a set edition": (sets_without_edition, add_row(LS, orphan_set)),
     "FR1: each finish-rule assignment names a known rule": (known_finish_rules, unregistered_finish_rule),
     "FR2: a set has at most one finish-rule assignment per locality": (
         unique_finish_assignments, duplicate_finish_assignment),

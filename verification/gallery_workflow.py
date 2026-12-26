@@ -103,6 +103,15 @@ def freeze(root, output, ids, number):
     write(output, {"round": number, "basis": git(root, "rev-parse", "HEAD").decode().strip(), "targets": targets})
 
 
+def edition_facts(root):
+    """Each set edition's language name and local set code, read from its fields: its id is an opaque key."""
+    sets = read(root / "data/sets.json")
+    language = {row["localizationId"]: row["language"] for row in sets["localizations"]}
+    code = {row["localSetId"]: row["localSetCode"] for row in sets["localSets"]}
+    return {row["setEditionId"]: {"language": language[row["localizationId"]], "setCode": code[row["localSetId"]]}
+            for row in sets["setEditions"]}
+
+
 def round_inputs(root, folder):
     frozen = read(folder / "targets.json")
     targets = index(frozen["targets"], "itemId")
@@ -218,6 +227,7 @@ def verify_round(root, folder, photos):
     document = read(root / IMAGES)
     assets = {asset["path"]: asset for asset in document["assets"]}
     register = index(read(root / REGISTER)["specimens"], "specimenId")
+    editions = edition_facts(root)
     gallery = index(document["galleryImages"], "itemId")
     intake = read_optional(folder / "intake.json", {"intake": []})["intake"]
     for source in intake:
@@ -226,7 +236,8 @@ def verify_round(root, folder, photos):
         row = gallery[key]
         spec = register.get(Path(row["source"]).stem)
         if row["source"].startswith(PHOTO):
-            require(spec and spec["language"] == items[key]["setEditionId"].split(":")[-2], f"Source language: {key}")
+            require(spec and spec["language"] == editions[items[key]["setEditionId"]]["language"],
+                    f"Source language: {key}")
             require(photos, "Supply --photos to verify specimen originals.")
             verify_bytes(photos, row["source"], spec["photographSha256"], PHOTO)
         verify_round_files(root, row, assets.get(row["source"]))

@@ -82,14 +82,15 @@ def excluded(unit: dict, model: dict) -> set:
     set rule or a set-wide owner decision) or an owner rarity rule rejects (O1), so none of them is open."""
     items = [i for i in model["items"] if i["finishUnitId"] == unit["finishUnitId"]]
     found = [model["excludes"].get((i["localSetId"], rarity_class(i["rarity"]["display"])), set()) for i in items]
-    return (set.intersection(*found) if found else set()) | ruled(items, model["rarityRules"])
+    return (set.intersection(*found) if found else set()) | ruled(
+        items, model["rarityRules"], model["localities"])
 
 
-def ruled(items: list, rules: list) -> set:
+def ruled(items: list, rules: list, localities: dict) -> set:
     """The finishes an owner rarity rule rejects for a unit whose printings are all set cards it covers."""
     plain = items and not any(i["distribution"] for i in items)
     return {f for rule in rules if plain and all(
-        rule_holds(rule, i["rarity"]["display"], i["setEditionId"].split(":")[1], i["releaseDate"], i["localSetCode"])
+        rule_holds(rule, i["rarity"]["display"], localities[i["localizationId"]], i["releaseDate"], i["localSetCode"])
         for i in items) for f in rule["rejectedFinishes"]}
 
 
@@ -282,6 +283,11 @@ def with_work(row: dict, entry: dict | None) -> dict:
             "log": entry["ref"]}
 
 
+def localization_field(document: dict, field: str) -> dict:
+    """One field of each localization, by its id."""
+    return {row["localizationId"]: row[field] for row in document["localizations"]}
+
+
 def wanted_points(document: dict, claims: dict, images: dict, sets: dict, rows: list) -> list[dict]:
     """Every open point, sorted by kind, set, number and language; ids are unique and stable."""
     items = [item for item in document["items"] if item["active"]]
@@ -289,7 +295,8 @@ def wanted_points(document: dict, claims: dict, images: dict, sets: dict, rows: 
              "claims": claims, "images": images, "sets": sets, "editions": document["setEditions"],
              "excludes": {key: set(row["excludes"]) for key, row in finish_profiles(sets).items()},
              "rarityRules": json.loads(OWNER.read_text(encoding="utf-8")).get("rarityFinishRules", []),
-             "languages": {row["localizationId"]: row["displayName"] for row in document["localizations"]},
+             "languages": localization_field(document, "displayName"),
+             "localities": localization_field(document, "locality"),
              # the site's language names, so a unit's row reads like the table's (cs, hu have no localization)
              "unitLanguages": {**{row["languageCode"]: row["displayName"] for row in sets["languages"]},
                                **{row["languageTag"]: row["displayName"] for row in document["localizations"]}}}

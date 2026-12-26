@@ -19,7 +19,7 @@ Two new seller photographs provide positive physical finish evidence: Classic CL
 
 Product classification: booster.
 
-KR-sv2a143-PokeBall-seller.jpg previously supports Poké Ball mirror.
+KR-sv2a143-PokeBall-seller.webp previously supports Poké Ball mirror.
 
 Queries attempted:
 
@@ -70,7 +70,7 @@ Next useful lead: Native broad Start Deck/Battle Collection sellers with selecto
 
 Product classification: deck-family; native N preserved.
 
-KR-mC568-seller-front.jpg and KR-mC568-seller-detail.jpg re-inspected by subagent; exact Korean MC568/742 readable, diffuse glare/gray surface and colored border reflection do not establish specific foil.
+KR-mC568-seller-front.webp and KR-mC568-seller-detail.webp re-inspected by subagent; exact Korean MC568/742 readable, diffuse glare/gray surface and colored border reflection do not establish specific foil.
 
 Queries attempted:
 

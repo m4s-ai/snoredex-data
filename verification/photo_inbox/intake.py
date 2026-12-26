@@ -111,10 +111,10 @@ def printing_facts(data, item_id):
 
 
 def set_labels(sets, edition_id):
-    """The set code a card prints (the legacy local code where none is recorded), its set name and language."""
+    """The set code a card prints (the legacy local code where none is recorded), its set name and language as specimens name it."""
     edition = next(e for e in sets["setEditions"] if e["setEditionId"] == edition_id)
     local_set = next(s for s in sets["localSets"] if s["localSetId"] == edition["localSetId"])
-    language = next(loc["displayName"] for loc in sets["localizations"]
+    language = next(loc["language"] for loc in sets["localizations"]
                     if loc["localizationId"] == edition["localizationId"])
     printed = next((c["printedSetCode"] for c in sets["setEditionCodes"]
                     if c["setEditionId"] == edition_id and c.get("printedSetCode")), None)
