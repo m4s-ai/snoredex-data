@@ -167,10 +167,10 @@ def set_rows(group: list, sets: dict) -> dict:
 def card_facts(item_id: str, data: dict, social: dict) -> dict:
     """The rows site/card.js reads for one printing, in the shape and order of the full files (#1479).
 
-    Its sibling group's printings and set rows, its gallery entry, its image asset and its owner
+    Its sibling group's printings and set rows, its gallery entry, its artwork, its image asset and its owner
     photo's assets, and its evidence entry. A card page reads this one file instead of four."""
     group = sibling_group(item_id, data["printings"]["printings"], data["sets"])
-    asset_id = next(row for row in group if row["itemId"] == item_id).get("imageAssetId")
+    item = next(row for row in group if row["itemId"] == item_id)
     owner = social.get(item_id, {}).get("specimenId")
     owned = f"verification/specimens/{owner}." if owner else None
     images = data["images"]
@@ -178,8 +178,9 @@ def card_facts(item_id: str, data: dict, social: dict) -> dict:
         "printings": {"printings": group},
         "sets": set_rows(group, data["sets"]),
         "images": {"galleryImages": [row for row in images["galleryImages"] if row["itemId"] == item_id],
-                   "assets": [row for row in images["assets"] if row["assetId"] == asset_id
-                              or (owned and row["path"].startswith(owned))]},
+                   "assets": [row for row in images["assets"] if row["assetId"] == item["imageAssetId"]
+                              or (owned and row["path"].startswith(owned))],
+                   "artworks": [row for row in images["artworks"] if row["artworkGroupId"] == item["artworkGroupId"]]},
         "evidence": {"printingEvidence": [row for row in data["evidence"]["printingEvidence"]
                                           if row["itemId"] == item_id]},
     }
@@ -203,7 +204,7 @@ def render_pages(root: Path = ROOT) -> dict[str, str]:
     printings = {row["itemId"]: row for row in model["printings"]["printings"]}
     if unknown := rows.keys() - printings.keys():
         raise ValueError(f"social rows name unknown printings: {sorted(unknown)}")
-    records, _ = card_records(doc, printings, model["images"])
+    records, _ = card_records(doc, model["images"])
     cards = {card["id"]: card for card in records}
     photos = {asset["path"]: asset for asset in model["images"]["assets"]}
     template = Template((root / "templates/card.html").read_text(encoding="utf-8"))

@@ -589,7 +589,8 @@
               "$ref": "vocabularies.schema.json#/$defs/marking"
             }
           },
-          "physicalPrintingId": {
+          "samePrintingAs": {
+            "description": "The finish printing of the same card under another legacy product's unit.",
             "type": "string"
           }
         }

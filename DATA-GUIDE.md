@@ -10,7 +10,7 @@ before building anything on the data.
 | You want | Read |
 |---|---|
 | A ready-to-use application database | [`snoredex.sqlite`](snoredex.sqlite), starting from its `app_*` views ([DATABASE.md](DATABASE.md)) |
-| A versioned collector-app contract | [`collector_catalogue.json`](collector_catalogue.json) (contract 1.2.0), [schema](collector_catalogue.schema.json), [fixture](collector_catalogue.fixture.json) |
+| A versioned collector-app contract | [`collector_catalogue.json`](collector_catalogue.json) (contract 2.0.0), [schema](collector_catalogue.schema.json), [fixture](collector_catalogue.fixture.json) |
 | A personal have/need tracker | [`snoredex-tracker-template.sqlite`](snoredex-tracker-template.sqlite) and `scripts/collection.py` |
 | The facts themselves | the files in `data/`, below |
 | Final owner decisions | [`verification/owner_adjudications.json`](verification/owner_adjudications.json) |
@@ -46,8 +46,9 @@ and a single exact verified printing.
   `es-419`) is a physically distinct edition from Journey Together (2025) onward. Cardmarket does
   not carry it, so the LATAM printings here are a positive slice, not a complete list.
 - **`cardKey` groups the same card text, not the same artwork.** A reprint with new art shares the
-  key. Never read it as art identity: that is the item's `artworkGroup`.
-- **Artist coverage is partial.** Where no reviewed credit exists, `artist` is absent or null.
+  key. Never read it as art identity: that is the item's `artworkGroupId`.
+- **The illustrator belongs to the artwork.** It is the same in every language, so it is recorded once,
+  on the artwork, not on the printing.
 - **A V-token is not a finish, and is set-specific.** Always read `variantName`.
 - **The catalogue is not all-locality complete.** It grew from a frozen Cardmarket candidate
   universe plus separately evidenced admissions; source and locality gaps stay explicit.
@@ -83,30 +84,35 @@ current record. They qualify coverage, not the positive card records already ret
 `collector_catalogue.json` was made for an external collector app that keys personal state by
 `itemId`. That app is paused, so the format may change without regard to it
 ([project scope](AGENTS.md#project-scope)). The catalogue's collections are `localizations`,
-`localSets`, `setEditions`, `works`, `artworks`, `setRelationTypes`, `setRelations`, `items` and `assets`, plus `meta` and `qualitySummary`; the JSON
-schema is
+`localSets`, `setEditions`, `works`, `artworks`, `setRelationTypes`, `setRelations`, `items` and
+`assets`, plus `meta` and `counts`; the JSON schema is
 [`collector_catalogue.schema.json`](collector_catalogue.schema.json). `meta.catalogueFingerprint`
-hashes the whole document. Contract 1.1.0 added, without changing an existing value, the set
-fields derived from `data/sets.json`: on `localSets` the `baseSetCode`, the Cardmarket bookkeeping
-(`cardmarketSetCodes` through the legacy claims its printings cite, an x code included;
-`cardmarketVariantPrefix` and `variantOfLocalSetId` stay null since the x-sets are normalized away;
-never evidence), the `availabilityGroupId` of the sets joined by availability-merging relations and their
-`knownLocalizationIds` (a missing localization is unknown, never absent); on `setEditions` the
-`printedSetCode` and `localityMarker`, `availability` (`established`, `unresolved-placeholder`, or
-`not-printed` only beside an owner adjudication) and the `releaseSource` of its release event.
-`sortKey` still orders by `localSetCode`. Contract 1.2.0 added, again without changing an existing
-value, the illustration: every item's `artworkGroup` (null only on an inactive item) and `artworks`,
-each illustration once with `cameo`, true where Snorlax appears on a card that does not name it
-(#1452). A cameo follows the illustration, never the work. An `itemId` is stored verbatim and never recomputed. No
-migration routes are published, so between two catalogue versions an item can be removed or re-keyed, and a
-consumer sees that as an id that is gone and one that is new.
+hashes the whole document, and `meta.assetAttribution` holds for every asset.
 
-Items with `active: false` stay in the catalogue for traceability, but are excluded from the table
-and gallery. In `qualitySummary.counts`, `items` counts all retained records; `activeItems` and
-`inactiveItems` split that total. The kind/progress totals (`verifiedPrintings`, `finishCandidates`,
-`researchPlaceholders`, `currentKnown`, `research`) and `graphAccounting` count active items only.
-`legacyCompatibility.counts` still accounts for all retained predecessor rows, including inactive
-ones; it is a historical compatibility count, not an open research queue.
+Beyond the fields of `data/`, the catalogue derives:
+
+- on `localSets` the Cardmarket bookkeeping `cardmarketSetCodes` (through the legacy claims its
+  printings cite, an x code included; never evidence), the `availabilityGroupId` of the sets joined by
+  availability-merging relations and their `knownLocalizationIds` (a missing localization is unknown,
+  never absent);
+- on `setEditions` the `printedSetCode` and `localityMarker`, `availability` (`established`,
+  `unresolved-placeholder`, or `not-printed` only beside an owner adjudication) and the
+  `releaseSource` of its release event;
+- on `items` the set, language and release date resolved from the edition, `finishFamily`, `imageScope`,
+  `sourceLinks` and the sort keys. The illustrator and `cameo` stand on the item's artwork.
+
+Contract 2.0.0 dropped what was empty, repeated or left over from the predecessor: `evidenceLinks`
+(the same list as `sourceLinks`), `correctionLink`, `cardReleaseId`, `physicalPrintingId`,
+`finishGroupId`, `languageId`, `identityState`, the two Cardmarket variant fields of a set, the set
+code and name repeated on an edition, the attribution repeated on each asset, `previousFingerprint`
+and `qualitySummary`, whose `counts` now stand on their own. `artworkGroup` became `artworkGroupId`,
+`artworks` gained `artist`, and set, edition and event ids got one spelling (rule ID1).
+
+An `itemId` is stored verbatim and never recomputed. No migration routes are published, so between
+two catalogue versions an item can be removed or re-keyed, and a consumer sees that as an id that is
+gone and one that is new. Items with `active: false` stay in the catalogue for traceability, but are
+excluded from the table and gallery. In `counts`, `items` counts all retained records, `activeItems`
+and `inactiveItems` split that total, and the kind and progress totals count active items only.
 
 ## The files in `data/`
 
@@ -126,15 +132,15 @@ and database are built from these files and add only derived fields.
 ### data/printings.json
 
 `printings`: one record per catalogue item.
-`itemId` (stable), `legacyChecklistIds` (old tracker keys, unique), `identityAnchor`, `active`,
-`itemKind`, `progressClass`, `workId` and `workMappingState`, `setEditionId` (the set edition the
-item belongs to), `cardReleaseId`, `physicalPrintingId`, `sourcePrintingId` and `finishUnitId` (its
-finish-store printing), `sourceClaimRefs`, `cardName` and `localCardName`, `collectorNumber` and
+`itemId` (stable), `legacyChecklistIds` (old tracker keys, unique), `active`, `itemKind`,
+`progressClass`, `workId` and `workMappingState`, `artworkGroupId` (the illustration it shows; compared by
+image, never inferred from name, attacks or work), `setEditionId` (the set edition the item belongs
+to), `sourcePrintingId` and `finishUnitId` (its finish-store printing), `sourceClaimRefs`, `cardName` and `localCardName`, `collectorNumber` and
 `collectorNumberDenominator` (as printed), `edition` and `editionAssignmentStatus`,
-`finishVerificationStatus`, `finish`, `finishGroupId`, `foilPattern`, `markings` (`kind`, `role`,
+`finishVerificationStatus`, `finish`, `foilPattern`, `markings` (`kind`, `role`,
 `text`), `distribution`, `cardSize`, `errorClass`, `rarity` (display text, normalized id, evidence
-status, claim refs), `completenessStatus` and `completenessEvidence`, `imageAssetId`, and `artist`
-where reviewed. `releaseDate`, `releaseDatePrecision` and `releaseApproximate` appear only where the
+status, claim refs), `completenessStatus` and `completenessEvidence`, and
+`imageAssetId`. `releaseDate`, `releaseDatePrecision` and `releaseApproximate` appear only where the
 item's date differs from its set edition's (rule D4); a copy of the edition's day would claim a
 precision or exactness the edition does not have. A run card is never dated before its own set edition
 (rule D2): an earlier date is another locality's start carried over; promos, distributions and
@@ -143,7 +149,7 @@ distribution rarities are exempt. A date known only to its month is stored on th
 the bare year. The table's `dateStatus` says how far to trust the day: `exact` is a source-stated
 day, `month` and `year` carry a placeholder day or none, `approximate` is a flagged estimate,
 `unknown` has no date. `meta` carries the data cutoff (`dataAsOf`), bumped by hand with a data
-change, and frozen fields of the previous pipeline. The pages state no build time: the published
+change. The pages state no build time: the published
 site reads its publication time and commit from `collector_deployment.json`, and a local preview
 says it has none.
 
@@ -207,13 +213,16 @@ exception profiles are source data used by `scripts/expect.py` and the wanted li
   language and locality. Where none is found, the international date may stand in as a placeholder
   with `releaseApproximate: true` and an `evidence` text that says so (owner rule 2026-11-16), until a
   local date replaces it; in the West each language has its own
-  event (`EVENT:WEST:<localSetCode>:<Language>:launch-<date>`), and an official source outranks a
-  wiki. A date known only to its month is stored on the 1st (D1). Promo series have no single
+  event, and an official source outranks a wiki. A date known only to its month is stored on the 1st (D1). Promo series have no single
   launch and no event; a promo item carries its own date. A box purchase promo (in the box or given
   with its purchase) ships with the release it belongs to and takes that edition's date, unlike a
   campaign with a third-party maker or an event, which is dated by its own source (owner decision
-  2026-12-07). The ids are opaque and never parsed; an id that contains a date is not the
-  release date, and an id is not renamed after a date correction.
+  2026-12-07). An event's id is its edition's id with `EVENT:` in front, or that of one of the
+  editions it dates.
+
+  Set, edition and event ids spell their record (rule ID1): `LOCALSET:<locality>:<set code>`,
+  `EDITION:<locality>:<language tag>:<set code>` and `EVENT:…`, with every other character of the code
+  than letters, digits, `.` and `-` written as `-`. Correcting a set code renames them in the same change.
 
 - `cardmarketVariantSets` — Cardmarket bookkeeping. Cardmarket files alternative versions of a card
   under an `x`-prefixed copy of the set (`xm2a` beside `m2a`). That copy is not a set: its cards
@@ -284,10 +293,9 @@ namespace; a specimen original, kept in the photo repository `m4s-ai/snoredex-ph
 image of an item: recipe, scope, source and the responsive sizes, content-addressed WebP at 240,
 480 and a full size of 600 to 1200 px; a representative image may carry a `stamp`, the text the
 page writes onto it for what it does not show, such as `"Reverse Holo"` on the regular card's
-render), `artworkGroups` (the illustration a card release shows, rule A1: every active release has
-one; compared by image, never inferred from name, attacks or work), `artworks` (each illustration
-once, with `cameo`: Snorlax appears on a card that does not name it, such as a plush, a picture or a
-cookie; rule A2: every artwork is shown by a release) and `placeholders` (open gallery research hypotheses beside the
+render), `artworks` (each illustration once, with its `artist` and `cameo`: Snorlax appears on a card that does not name it, such as a plush, a picture or a
+cookie; rule A1: every active printing names one, the same for all printings of one edition, number and
+work; rule A2: every artwork is shown by a printing) and `placeholders` (open gallery research hypotheses beside the
 printing they vary).
 
 ### data/evidence.json
@@ -308,7 +316,8 @@ evidence text, granularity, inference, check date, editions), `releaseRows` (leg
 and their sources), `finishUnits` (one card number in one language: applicability, availability,
 completeness, mapping and pattern statuses, available finishes, per-finish status, and the products
 it names) and `finishPrintings` (every finish-store printing with its sources verbatim; the facts an
-item already carries are not repeated). `meta` keeps the metadata of the previous database.
+item already carries are not repeated; `samePrintingAs` names the record of the same card under another
+legacy product). `meta` keeps the metadata of the previous database.
 
 ### data/sources.json
 
@@ -339,8 +348,8 @@ card pages and the photo inbox read it.
 
 ### Identity and reconciliation
 
-Keep the stored `itemId`, `physicalPrintingId`, `finishGroupId` and `legacyChecklistIds` stable.
-An id is an opaque key: read a set code, locality or language from its own field, never from a part of
+Keep the stored `itemId` and `legacyChecklistIds` stable.
+Code treats every id as an opaque key: read a set code, locality or language from its own field, never from a part of
 an id. One printed rarity keeps one `rarity.normalizedId` (RA1).
 The ids `sr`, `hr`, `ur` and `n` stand for the printed mark alone and equate it with no named rarity.
 A new printing receives a fresh ID. If evidence requires removing or re-keying a record, describe

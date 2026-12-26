@@ -1,5 +1,6 @@
 """The wanted list (#1455): each kind adds exactly one row per open point and drops it once settled,
 points are never combined, and nothing the site publishes links to the page."""
+from collections import Counter
 import copy
 from pathlib import Path
 import sys
@@ -19,11 +20,10 @@ def model():
 
 
 def points(docs):
-    printings = {row["itemId"]: row for row in docs["printings.json"]["printings"]}
     document = build.catalogue(*(docs[n] for n in ("printings.json", "sets.json", "images.json", "evidence.json",
                                                     "claims.json")))
-    _, ranks = build.card_records(document, printings, docs["images.json"])
-    rows = build.table_rows(document, printings, docs["images.json"], docs["evidence.json"], ranks)
+    _, ranks = build.card_records(document, docs["images.json"])
+    rows = build.table_rows(document, docs["images.json"], docs["evidence.json"], ranks)
     return {row["id"]: row for row in wanted_points(document, docs["claims.json"], docs["images.json"],
                                                     docs["sets.json"], rows)}
 
@@ -82,8 +82,9 @@ def uncoded_edition(docs):
 
 
 def no_artist(docs):
-    item = verified(docs, lambda r: r.get("artist"))
-    item["artist"] = None
+    shown = Counter(r["artworkGroupId"] for r in docs["printings.json"]["printings"])
+    item = verified(docs, lambda r: shown[r["artworkGroupId"]] == 1)
+    next(r for r in docs["images.json"]["artworks"] if r["artworkGroupId"] == item["artworkGroupId"])["artist"] = None
     return f"artist:{item['itemId']}"
 
 

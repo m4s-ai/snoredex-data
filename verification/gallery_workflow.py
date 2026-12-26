@@ -77,8 +77,7 @@ def gallery_cards(root):
     documents = [read(root / "data" / f"{name}.json")
                  for name in ("printings", "sets", "images", "evidence", "claims")]
     document = catalogue(*documents)
-    printings = index(documents[0]["printings"], "itemId")
-    cards, _ = card_records(document, printings, documents[2])
+    cards, _ = card_records(document, documents[2])
     return cards
 
 

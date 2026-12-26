@@ -47,7 +47,7 @@ def fixture(out):
     retired = next(row for row in printings.values() if row["active"] and row["itemKind"] == "verified-printing"
                    and row["itemId"] not in (OWNED_ITEM, representative, dated["itemId"]))
     retired["active"] = False
-    next(row for row in images["artworks"] if row["group"] == CAMEO_ART)["cameo"] = True
+    next(row for row in images["artworks"] if row["artworkGroupId"] == CAMEO_ART)["cameo"] = True
     with patch.object(build, "read", side_effect=lambda name: docs[name]), patch.object(build, "SPECIMENS", register):
         build.write_outputs(out)
     return docs["printings.json"], dated["itemId"], representative, retired["itemId"]
@@ -81,11 +81,11 @@ def check_exports(out, dated, representative, retired):
 
 def check_cameo_release(out, document):
     """A cameo follows the illustration, never the shared work: site, JSON and SQLite agree."""
-    cameo = {row["artworkGroup"] for row in document["artworks"] if row["cameo"]}
+    cameo = {row["artworkGroupId"] for row in document["artworks"] if row["cameo"]}
     work = [item for item in document["items"] if item["workId"] == CAMEO_WORK and item["active"]]
-    flagged = {item["itemId"] for item in work if item["artworkGroup"] in cameo}
+    flagged = {item["itemId"] for item in work if item["artworkGroupId"] in cameo}
     assert flagged and len(flagged) < len(work), "the fixture work needs both illustrations"
-    assert {item["artworkGroup"] for item in work if item["itemId"] in flagged} == {CAMEO_ART}
+    assert {item["artworkGroupId"] for item in work if item["itemId"] in flagged} == {CAMEO_ART}
     with closing(sqlite3.connect(out / "snoredex.sqlite")) as db:
         stored = {row[0] for row in db.execute(
             "SELECT c.item_id FROM app_checklist c JOIN printings p USING (item_id) WHERE p.work_id=? AND c.cameo=1 AND c.active=1",

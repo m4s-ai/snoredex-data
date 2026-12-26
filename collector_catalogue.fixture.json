@@ -6,13 +6,17 @@
   "catalogue": {
     "meta": {
       "schema": "snoredex-collector-catalogue",
-      "schemaVersion": "1.2.0",
+      "schemaVersion": "2.0.0",
       "datasetId": "fixture",
       "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
       "dataAsOf": "2026-08-24",
-      "catalogueFingerprint": "sha256:af3aaac0f889aca6e52e5e33f00022fb6acf11274b38d4d007e8c4e8c843cc24",
-      "previousFingerprint": null,
+      "catalogueFingerprint": "sha256:3ba66fe2b5d6049a4304ac69a6c26ec78b86cba7078884b8c6a35a84fcb83b68",
       "assetBaseUrl": "https://snoredex.app/",
+      "assetAttribution": {
+        "rightsStatus": "third-party-rights-excluded-from-project-grants",
+        "licenceRef": "LICENSE.md",
+        "noticeRef": "THIRD_PARTY_NOTICES.md"
+      },
       "scope": {
         "policy": "positive-evidence/current-known",
         "allLocalitiesComplete": false,
@@ -27,7 +31,6 @@
       {
         "localizationId": "fixture-loc-west-es",
         "locality": "WEST",
-        "languageId": "LANG:Spanish",
         "language": "Spanish",
         "languageTag": "es-ES",
         "script": "Latn",
@@ -37,7 +40,6 @@
       {
         "localizationId": "fixture-loc-latam-es",
         "locality": "LATAM",
-        "languageId": "LANG:Spanish",
         "language": "Spanish",
         "languageTag": "es-419",
         "script": "Latn",
@@ -47,7 +49,6 @@
       {
         "localizationId": "fixture-loc-west-en",
         "locality": "WEST",
-        "languageId": "LANG:English",
         "language": "English",
         "languageTag": "en",
         "script": "Latn",
@@ -57,7 +58,6 @@
       {
         "localizationId": "fixture-loc-west-pt",
         "locality": "WEST",
-        "languageId": "LANG:Portuguese",
         "language": "Portuguese",
         "languageTag": "pt",
         "script": "Latn",
@@ -67,7 +67,6 @@
       {
         "localizationId": "fixture-loc-cn-zh-hans",
         "locality": "CN",
-        "languageId": "LANG:S-Chinese",
         "language": "S-Chinese",
         "languageTag": "zh-Hans",
         "script": "Hans",
@@ -77,7 +76,6 @@
       {
         "localizationId": "fixture-loc-tw-zh-hant",
         "locality": "TW",
-        "languageId": "LANG:T-Chinese",
         "language": "T-Chinese",
         "languageTag": "zh-Hant",
         "script": "Hant",
@@ -92,7 +90,6 @@
         "localSetCode": "FX",
         "localSetName": "Fixture Set",
         "productKind": "fixture",
-        "identityState": "identified",
         "sourceRefs": [
           "fixture-source"
         ],
@@ -100,8 +97,6 @@
         "cardmarketSetCodes": [
           "FX"
         ],
-        "cardmarketVariantPrefix": null,
-        "variantOfLocalSetId": null,
         "availabilityGroupId": "fixture-set-1",
         "knownLocalizationIds": [
           "fixture-loc-west-es"
@@ -114,7 +109,6 @@
         "localSetCode": "FX",
         "localSetName": "Fixture Set",
         "productKind": "fixture",
-        "identityState": "identified",
         "sourceRefs": [
           "fixture-source"
         ],
@@ -122,8 +116,6 @@
         "cardmarketSetCodes": [
           "FX"
         ],
-        "cardmarketVariantPrefix": null,
-        "variantOfLocalSetId": null,
         "availabilityGroupId": "fixture-set-2",
         "knownLocalizationIds": [
           "fixture-loc-latam-es"
@@ -136,7 +128,6 @@
         "localSetCode": "FX",
         "localSetName": "Fixture Set",
         "productKind": "fixture",
-        "identityState": "identified",
         "sourceRefs": [
           "fixture-source"
         ],
@@ -144,8 +135,6 @@
         "cardmarketSetCodes": [
           "FX"
         ],
-        "cardmarketVariantPrefix": null,
-        "variantOfLocalSetId": null,
         "availabilityGroupId": "fixture-set-3",
         "knownLocalizationIds": [
           "fixture-loc-west-en"
@@ -158,7 +147,6 @@
         "localSetCode": "FX",
         "localSetName": "Fixture Set",
         "productKind": "fixture",
-        "identityState": "identified",
         "sourceRefs": [
           "fixture-source"
         ],
@@ -166,8 +154,6 @@
         "cardmarketSetCodes": [
           "FX"
         ],
-        "cardmarketVariantPrefix": null,
-        "variantOfLocalSetId": null,
         "availabilityGroupId": "fixture-set-4",
         "knownLocalizationIds": [
           "fixture-loc-west-pt"
@@ -180,9 +166,6 @@
         "setEditionId": "fixture-edition-1",
         "localSetId": "fixture-set-1",
         "localizationId": "fixture-loc-west-es",
-        "localSetCode": "FX",
-        "localSetName": "Fixture Set",
-        "identityState": "identified",
         "releaseDate": "2026-01-01",
         "releaseDatePrecision": "day",
         "releaseApproximate": false,
@@ -202,9 +185,6 @@
         "setEditionId": "fixture-edition-2",
         "localSetId": "fixture-set-2",
         "localizationId": "fixture-loc-latam-es",
-        "localSetCode": "FX",
-        "localSetName": "Fixture Set",
-        "identityState": "identified",
         "releaseDate": "2026-01-01",
         "releaseDatePrecision": "day",
         "releaseApproximate": false,
@@ -224,9 +204,6 @@
         "setEditionId": "fixture-edition-3",
         "localSetId": "fixture-set-3",
         "localizationId": "fixture-loc-west-en",
-        "localSetCode": "FX",
-        "localSetName": "Fixture Set",
-        "identityState": "identified",
         "releaseDate": "2026-01-01",
         "releaseDatePrecision": "day",
         "releaseApproximate": false,
@@ -246,9 +223,6 @@
         "setEditionId": "fixture-edition-4",
         "localSetId": "fixture-set-4",
         "localizationId": "fixture-loc-west-pt",
-        "localSetCode": "FX",
-        "localSetName": "Fixture Set",
-        "identityState": "identified",
         "releaseDate": "2026-01-01",
         "releaseDatePrecision": "day",
         "releaseApproximate": false,
@@ -274,11 +248,13 @@
     ],
     "artworks": [
       {
-        "artworkGroup": "fixture-artwork",
+        "artworkGroupId": "fixture-artwork",
+        "artist": "Fixture Artist",
         "cameo": false
       },
       {
-        "artworkGroup": "fixture-cameo-artwork",
+        "artworkGroupId": "fixture-cameo-artwork",
+        "artist": "Fixture Artist",
         "cameo": true
       }
     ],
@@ -297,9 +273,7 @@
         "workMappingState": "mapped",
         "setEditionId": "fixture-edition-1",
         "localSetId": "fixture-set-1",
-        "cardReleaseId": "fixture-release-1",
-        "artworkGroup": "fixture-artwork",
-        "physicalPrintingId": "fixture-physical-1",
+        "artworkGroupId": "fixture-artwork",
         "sourcePrintingId": null,
         "finishUnitId": null,
         "sourceClaimRefs": [
@@ -318,7 +292,6 @@
         "finishVerificationStatus": "confirmed",
         "finish": "holo",
         "finishFamily": "holo",
-        "finishGroupId": "fixture-group-verified-printing",
         "foilPattern": null,
         "markings": [],
         "distribution": null,
@@ -337,9 +310,7 @@
         "releaseSortKey": "2026-01-01|fixture",
         "imageAssetId": null,
         "imageScope": "unknown",
-        "sourceLinks": [],
-        "evidenceLinks": [],
-        "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+FX+%E2%80%94+Fixture+Set+1+%28verified-printing%29&row-id=item-00000000-0000-5000-8000-000000000001&card-name=Snorlax&set-code=FX+%E2%80%94+Fixture+Set&card-number=1&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+        "sourceLinks": []
       },
       {
         "itemId": "item-00000000-0000-5000-8000-000000000002",
@@ -353,9 +324,7 @@
         "workMappingState": "mapped",
         "setEditionId": "fixture-edition-2",
         "localSetId": "fixture-set-2",
-        "cardReleaseId": "fixture-release-2",
-        "artworkGroup": "fixture-artwork",
-        "physicalPrintingId": null,
+        "artworkGroupId": "fixture-artwork",
         "sourcePrintingId": null,
         "finishUnitId": null,
         "sourceClaimRefs": [
@@ -374,7 +343,6 @@
         "finishVerificationStatus": "marketplace-claimed",
         "finish": "reverse-holo",
         "finishFamily": "reverse-holo",
-        "finishGroupId": "fixture-group-finish-candidate",
         "foilPattern": null,
         "markings": [],
         "distribution": null,
@@ -393,9 +361,7 @@
         "releaseSortKey": "2026-01-01|fixture",
         "imageAssetId": null,
         "imageScope": "unknown",
-        "sourceLinks": [],
-        "evidenceLinks": [],
-        "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+FX+%E2%80%94+Fixture+Set+1+%28finish-candidate%29&row-id=item-00000000-0000-5000-8000-000000000002&card-name=Snorlax&set-code=FX+%E2%80%94+Fixture+Set&card-number=1&current-state=Item+kind%3A+finish-candidate+Progress%3A+research+Evidence+state%3A+marketplace-claimed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+        "sourceLinks": []
       },
       {
         "itemId": "item-00000000-0000-5000-8000-000000000003",
@@ -409,9 +375,7 @@
         "workMappingState": "mapped",
         "setEditionId": "fixture-edition-3",
         "localSetId": "fixture-set-3",
-        "cardReleaseId": "fixture-release-3",
-        "artworkGroup": "fixture-cameo-artwork",
-        "physicalPrintingId": null,
+        "artworkGroupId": "fixture-cameo-artwork",
         "sourcePrintingId": null,
         "finishUnitId": null,
         "sourceClaimRefs": [
@@ -430,7 +394,6 @@
         "finishVerificationStatus": "owner-attested",
         "finish": "holo",
         "finishFamily": "holo",
-        "finishGroupId": "fixture-group-finish-candidate",
         "foilPattern": null,
         "markings": [],
         "distribution": null,
@@ -449,9 +412,7 @@
         "releaseSortKey": "2026-01-01|fixture",
         "imageAssetId": null,
         "imageScope": "unknown",
-        "sourceLinks": [],
-        "evidenceLinks": [],
-        "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+FX+%E2%80%94+Fixture+Set+1+%28finish-candidate%29&row-id=item-00000000-0000-5000-8000-000000000003&card-name=Snorlax&set-code=FX+%E2%80%94+Fixture+Set&card-number=1&current-state=Item+kind%3A+finish-candidate+Progress%3A+research+Evidence+state%3A+owner-attested+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+holo+Finish+family%3A+holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+        "sourceLinks": []
       },
       {
         "itemId": "item-00000000-0000-5000-8000-000000000004",
@@ -465,9 +426,7 @@
         "workMappingState": "mapped",
         "setEditionId": "fixture-edition-4",
         "localSetId": "fixture-set-4",
-        "cardReleaseId": "fixture-release-4",
-        "artworkGroup": "fixture-cameo-artwork",
-        "physicalPrintingId": null,
+        "artworkGroupId": "fixture-cameo-artwork",
         "sourcePrintingId": null,
         "finishUnitId": null,
         "sourceClaimRefs": [
@@ -486,7 +445,6 @@
         "finishVerificationStatus": "pending",
         "finish": null,
         "finishFamily": null,
-        "finishGroupId": "fixture-group-research-placeholder",
         "foilPattern": null,
         "markings": [],
         "distribution": null,
@@ -505,14 +463,25 @@
         "releaseSortKey": "2026-01-01|fixture",
         "imageAssetId": null,
         "imageScope": "unknown",
-        "sourceLinks": [],
-        "evidenceLinks": [],
-        "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Snorlax+%E2%80%94+FX+%E2%80%94+Fixture+Set+1+%28research-placeholder%29&row-id=item-00000000-0000-5000-8000-000000000004&card-name=Snorlax&set-code=FX+%E2%80%94+Fixture+Set&card-number=1&current-state=Item+kind%3A+research-placeholder+Progress%3A+research+Evidence+state%3A+pending+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+unknown+Finish+family%3A+unknown+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+        "sourceLinks": []
       }
     ],
     "assets": [],
-    "qualitySummary": {
-      "fixture": true
+    "counts": {
+      "localizations": 6,
+      "localSets": 4,
+      "setEditions": 4,
+      "works": 1,
+      "artworks": 2,
+      "assets": 0,
+      "items": 4,
+      "activeItems": 4,
+      "inactiveItems": 0,
+      "verifiedPrintings": 1,
+      "finishCandidates": 2,
+      "researchPlaceholders": 1,
+      "currentKnown": 1,
+      "research": 3
     }
   },
   "compatibilityCases": [

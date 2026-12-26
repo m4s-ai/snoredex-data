@@ -110,8 +110,8 @@ class GalleryWorkflowTests(unittest.TestCase):
             merge_asset(assets, dict(prior, sha256="Different bytes"))
 
     def test_unnumbered_printing_needs_an_unnumbered_source(self):
-        editions = {"EDITION:JP:Japanese:PRG": {"language": "Japanese", "setCode": "PRG"}}
-        item = {"setEditionId": "EDITION:JP:Japanese:PRG", "collectorNumber": None,
+        editions = {"EDITION:JP:ja:PRG": {"language": "Japanese", "setCode": "PRG"}}
+        item = {"setEditionId": "EDITION:JP:ja:PRG", "collectorNumber": None,
                 "collectorNumberDenominator": None}
         row = {"scope": "representative", "setEditionId": item["setEditionId"], "setCode": "PRG",
                "number": "unnumbered", "language": "Japanese"}
@@ -120,8 +120,8 @@ class GalleryWorkflowTests(unittest.TestCase):
             validate_targets(dict(row, number="74"), ["a"], {"a": {}}, {"a": item}, editions)
 
     def test_swsh_printed_number_matches_canonical_specimen(self):
-        editions = {"EDITION:WEST:English:SWSH": {"language": "English", "setCode": "SWSH"}}
-        item = {"setEditionId": "EDITION:WEST:English:SWSH", "collectorNumber": "068",
+        editions = {"EDITION:WEST:en:SWSH": {"language": "English", "setCode": "SWSH"}}
+        item = {"setEditionId": "EDITION:WEST:en:SWSH", "collectorNumber": "068",
                 "collectorNumberDenominator": None}
         row = {"scope": "exact-printing", "setEditionId": item["setEditionId"], "setCode": "SWSH",
                "number": "SWSH068", "language": "English"}
@@ -172,8 +172,8 @@ class GalleryWorkflowTests(unittest.TestCase):
         self.assertEqual(rows, {"card": expected})
 
     def test_intake_rejects_set_code_in_language_field(self):
-        editions = {"EDITION:WEST:English:VIV": {"language": "English", "setCode": "VIV"}}
-        item = {"setEditionId": "EDITION:WEST:English:VIV", "collectorNumber": "131",
+        editions = {"EDITION:WEST:en:VIV": {"language": "English", "setCode": "VIV"}}
+        item = {"setEditionId": "EDITION:WEST:en:VIV", "collectorNumber": "131",
                 "collectorNumberDenominator": "185", "markings": []}
         targets = {"a": {}, "b": {}}
         items = {"a": item, "b": dict(item, markings=["store stamp"])}
