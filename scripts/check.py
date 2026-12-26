@@ -791,7 +791,9 @@ def item_kind_error(item: dict) -> bool:
 
 
 def item_kinds(model: dict) -> tuple[int, list]:
-    return failing(rows(model, P), item_kind_error, lambda i: i["itemId"])
+    count, errors = failing(rows(model, P), item_kind_error, lambda i: i["itemId"])
+    carried = Counter(i["sourcePrintingId"] for i in rows(model, P) if i["sourcePrintingId"])
+    return count, errors + [f"finish printing carried by two items: {p}" for p, n in carried.items() if n > 1]
 
 
 def work_mapping(model: dict) -> tuple[int, list]:
