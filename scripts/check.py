@@ -65,8 +65,7 @@ COLLECTIONS = {
     "sets.setRelations": "relationId",
     "images.assets": "assetId",
     "images.galleryImages": "itemId",
-    "images.artworkGroups": "cardReleaseId",
-    "images.artworks": "group",
+    "images.artworks": "artworkGroupId",
     "images.placeholders": "id",
     "evidence.providers": "providerId",
     "evidence.printingEvidence": "itemId",
@@ -279,9 +278,14 @@ def add_claim(**values):
     return mutate
 
 
+def card_release(item: dict) -> tuple:
+    """One card as one set edition numbers it: its printings differ in finish, edition or stamp only."""
+    return item["setEditionId"], item["collectorNumber"], item["workId"]
+
+
 def lone_release(m: dict):
-    counts = Counter(r["cardReleaseId"] for r in rows(m, P))
-    return lambda r: counts[r["cardReleaseId"]] == 1
+    counts = Counter(card_release(r) for r in rows(m, P))
+    return lambda r: counts[card_release(r)] == 1
 
 
 def uncoded(m: dict):
@@ -412,12 +416,10 @@ SIMPLE_REFS = (
     (FU, "languageCode", "sets.languages", None, lambda: break_ref(FU, "languageCode", undecided)),
     (FP, "productId", "claims.legacyProducts", None, None),
     (FP, "finishUnitId", FU, None, None),
-    (FP, "physicalPrintingId", P, "physicalPrintingId", None),
+    (FP, "samePrintingAs", FP, None, None),
+    (P, "artworkGroupId", "images.artworks", None, lambda: break_ref(P, "artworkGroupId", lone_release)),
     ("claims.releaseRows", "productId", "claims.legacyProducts", None, None),
     ("images.galleryImages", "itemId", P, None, None),
-    ("images.artworkGroups", "cardReleaseId", P, "cardReleaseId", lambda: add_row(  # breaking a row would also
-        "images.artworkGroups", lambda m: [{"cardReleaseId": "RELEASE:~none", "group": "snorlax-doll"}])),  # fire A1
-    ("images.artworkGroups", "group", "images.artworks", None, None),
     ("images.placeholders", "baseItemId", P, None, None),
     (REL, "fromLocalSetId", LS, None, lambda: add_row(REL, lambda m: [relation(m, fromLocalSetId="LOCALSET:~none")])),
     (REL, "toLocalSetId", LS, None, lambda: add_row(REL, lambda m: [relation(m, toLocalSetId="LOCALSET:~none")])),
@@ -782,19 +784,14 @@ def absence_authority(provider: dict) -> bool:
 
 def item_kind_error(item: dict) -> bool:
     """What an item carries matches its kind (verified printing, finish candidate, research placeholder)."""
-    kind, physical, progress = item["itemKind"], item["physicalPrintingId"], item["progressClass"]
+    kind, progress = item["itemKind"], item["progressClass"]
     if kind == "verified-printing":
-        return not physical or progress != "current-known"
-    if kind == "finish-candidate":
-        return physical is not None or progress != "research"
-    return physical is not None or progress != "research" or item["finish"] is not None
+        return progress != "current-known"
+    return progress != "research" or (kind == "research-placeholder" and item["finish"] is not None)
 
 
 def item_kinds(model: dict) -> tuple[int, list]:
-    items = rows(model, P)
-    physical = Counter(i["physicalPrintingId"] for i in items if i["itemKind"] == "verified-printing")
-    count, errors = failing(items, item_kind_error, lambda i: i["itemId"])
-    return count, errors + [f"physical printing projected twice: {p}" for p, n in physical.items() if n > 1]
+    return failing(rows(model, P), item_kind_error, lambda i: i["itemId"])
 
 
 def work_mapping(model: dict) -> tuple[int, list]:
@@ -805,8 +802,8 @@ def work_mapping(model: dict) -> tuple[int, list]:
         mapped_wrong = state[0] in MAPPED and not isinstance(state[1], str)
         if mapped_wrong or (state[0] in UNMAPPED and state[1] is not None):
             errors.append(item["itemId"])
-        if by_release.setdefault(item["cardReleaseId"], state) != state:
-            errors.append(f"mapping differs within {item['cardReleaseId']}")
+        if by_release.setdefault(card_release(item), state) != state:
+            errors.append(f"mapping differs within the card release of {item['itemId']}")
     return len(items), errors
 
 
@@ -1489,16 +1486,31 @@ def unit_completeness(model: dict) -> tuple[int, list]:
     return failing(found, lambda r: r["completenessStatus"] != status[r["finishUnitId"]], lambda r: r["itemId"])
 
 
-def artwork_artists(model: dict) -> tuple[int, list]:
-    """AR1: one artwork has one illustrator in every language, spelled one way (owner decision, 2026-12-26).
-    The artwork group decides, not the work: one card text can appear under different artworks."""
-    group = {r["cardReleaseId"]: r["group"] for r in rows(model, "images.artworkGroups")}
-    found = {}
-    for item in rows(model, P):
-        if item["active"] and item.get("artist") and item["cardReleaseId"] in group:
-            found.setdefault(group[item["cardReleaseId"]], set()).add(item["artist"])
-    return len(found), [f"{name}: {', '.join(sorted(artists))}" for name, artists in sorted(found.items())
-                        if len(artists) > 1]
+def release_artworks(model: dict) -> tuple[int, list]:
+    """A1: every active printing names its illustration, and one card release shows one illustration."""
+    active, shown = [r for r in rows(model, P) if r["active"]], {}
+    for item in active:
+        shown.setdefault(card_release(item), set()).add(item["artworkGroupId"])
+    return failing(active, lambda r: not r["artworkGroupId"] or len(shown[card_release(r)]) > 1, lambda r: r["itemId"])
+
+
+def set_spelling(model: dict) -> dict:
+    """Locality and set code of each local set, as its id spells them."""
+    return {r["localSetId"]: (r["locality"], re.sub(r"[^A-Za-z0-9.-]+", "-", r["localSetCode"] or "")) for r in rows(model, LS)}
+
+
+def set_ids(model: dict) -> tuple[int, list]:
+    """ID1: a set, edition and event id spells the locality, language tag and set code of its record, so it can
+    never contradict them. Code reads the fields, never the id."""
+    tag = {r["localizationId"]: r["languageTag"] for r in rows(model, "sets.localizations")}
+    sets, editions = set_spelling(model), rows(model, ED)
+    wrong = [key for key, parts in sets.items() if key != ":".join(("LOCALSET", *parts))]
+    for row in (e for e in editions if e["localSetId"] in sets and e["localizationId"] in tag):  # else: reference rule
+        locality, code = sets[row["localSetId"]]
+        if row["setEditionId"] != f"EDITION:{locality}:{tag[row['localizationId']]}:{code}":
+            wrong.append(row["setEditionId"])
+    named = {e["setEditionId"].replace("EDITION:", "EVENT:", 1) for e in editions}
+    return len(sets) + len(editions) + len(named), wrong + sorted(ids(model, EV) - named)
 
 
 def reopen_printing(m: dict) -> None:
@@ -1516,6 +1528,7 @@ def orphan_set(m: dict) -> list:
                  localSetId="LOCALSET:~", localSetCode="~")]
 
 
+SET_IDS = "ID1: set, edition and event ids spell their record"
 DOMAIN = {
     "rule 4: not-printed if and only if an owner adjudication is cited": (
         records(C, lambda c: (c["applicationStatus"] == "not-printed") != (c["adjudicationId"] is not None)),
@@ -1537,7 +1550,7 @@ DOMAIN = {
         C, lambda c: c["providerId"] in SPECIMEN_PROVIDERS and not str(c["sourceRef"] or "").startswith("specimen:"),
         resolved), change(C, SPECIMEN, sourceRef=None)),
     "item kind matches what the item carries": (item_kinds, change(
-        P, lambda r: r["itemKind"] == "finish-candidate", physicalPrintingId="PHYSICAL:invented")),
+        P, lambda r: r["itemKind"] == "finish-candidate", progressClass="current-known")),
     "work mapping state matches workId": (work_mapping, change(P, workMappingState="unmapped")),
     "owner-adjudicated completeness carries completenessEvidence": (
         records(P, lambda r: r["completenessStatus"] == "owner-adjudicated" and "completenessEvidence" not in r),
@@ -1563,15 +1576,12 @@ DOMAIN = {
     "E13: an owner finish decision closes only the list the evidence established": (finish_decisions, change(
         FU, lambda u: u["completenessStatus"] == "owner-adjudicated",
         availableFinishes=["holo", "mirror-holo", "non-holo", "reverse-holo"])),
-    "A1: every active card release shows one artwork group": (
-        lambda m: missing(((r["itemId"], r["cardReleaseId"]) for r in rows(m, P) if r["active"]),
-                          ids(m, "images.artworkGroups")),
-        lambda m: (lambda row: rows(m, "images.artworkGroups").remove(row))(  # edit() first copies the list
-            edit(m, "images.artworkGroups", lambda r: r["group"] == "snorlax-ramen"))),
-    "A2: every artwork is shown by a card release": (
-        lambda m: missing(((a["group"], a["group"]) for a in rows(m, "images.artworks")),
-                          {r["group"] for r in rows(m, "images.artworkGroups")}),
-        add_row("images.artworks", lambda m: [{"group": "~unused", "cameo": False}])),
+    "A1: every active printing names an artwork, one per card release": (
+        release_artworks, change(P, lambda r: r["active"], artworkGroupId=None)),
+    "A2: every artwork is shown by a printing": (
+        lambda m: missing(((a["artworkGroupId"],) * 2 for a in rows(m, "images.artworks")), ids(m, P, "artworkGroupId")),
+        add_row("images.artworks", lambda m: [{"artworkGroupId": "~unused", "artist": "x", "cameo": False}])),
+    SET_IDS: (set_ids, add_row(ED, dated_edition)),
     "R1: a set relation joins two different local sets once, under a SETREL id": (
         relation_identity, add_row(REL, lambda m: [relation(m, toLocalSetId=plain_sets(m)[0])])),
     "R2: a set relation rests on a stated source with a URL or on the owner, never on tier 5": (
@@ -1624,8 +1634,6 @@ DOMAIN = {
         decision_units, misspelled_decision),
     "RA1: one printed rarity has one normalizedId": (rarity_ids, split_rarity),
     "CS1: an active printing carries the completeness status of its finish unit": (unit_completeness, reopen_printing),
-    "AR1: one artwork has one illustrator, spelled one way": (
-        artwork_artists, change(P, lambda r: r["active"] and r.get("artist") == "Shizurow", artist="SHizURow")),
     "LS2: every local set has a set edition": (sets_without_edition, add_row(LS, orphan_set)),
     "FR1: each finish-rule assignment names a known rule": (known_finish_rules, unregistered_finish_rule),
     "FR2: a set has at most one finish-rule assignment per locality": (
@@ -1704,15 +1712,15 @@ def selftest(base: dict) -> int:
         if model["raw"] is base["raw"]:  # the documents changed: re-serialize them
             model["raw"] = {f: base["raw"][f] if model[f] is base[f] else dump(model[f]).encode("utf-8")
                             for f in FILES}
-        seen = fired(model)  # the schema may see the same broken field; no other domain rule may
-        assert name in seen and seen <= {name, "schema"}, (name, seen)
+        seen = fired(model)  # the schema may see the same broken field and ID1 a made-up set id; no other rule may
+        assert name in seen and seen <= {name, "schema", SET_IDS}, (name, seen)
     bom = dict(base, raw=dict(base["raw"], sets=b"\xef\xbb\xbf" + base["raw"]["sets"]))  # load() tolerates it
     assert fired(bom) == {"format: canonical serialization"}, fired(bom)
     decision_scope_selftest()
     standalone_assignment_selftest(base)
     unused_finish_rules_selftest(base)
     link_scheme_selftest(base)
-    print(f"selftest ok: each of {len(RULES)} rules fires on its own mutation, and only the schema beside it")
+    print(f"selftest ok: each of {len(RULES)} rules fires on its own mutation, with nothing but the schema or ID1 beside it")
     return 0
 
 

@@ -137,9 +137,8 @@ def finish_profiles(sets: dict) -> dict:
 def load(root: Path = ROOT) -> dict:
     read = lambda name: json.loads((root / "data" / name).read_text(encoding="utf-8"))  # noqa: E731
     sets, printings = read("sets.json"), read("printings.json")["printings"]
-    groups = {row["cardReleaseId"]: row["group"] for row in read("images.json")["artworkGroups"]}
     owner = json.loads((root / "verification" / "owner_adjudications.json").read_text(encoding="utf-8"))
-    return {"sets": sets, "printings": [row for row in printings if row["active"]], "groups": groups,
+    return {"sets": sets, "printings": [row for row in printings if row["active"]],
             "profiles": finish_profiles(sets),
             "editionSets": {row["setEditionId"]: row["localSetId"] for row in sets["setEditions"]},
             "languages": {row["localizationId"]: row["displayName"] for row in sets["localizations"]},
@@ -249,7 +248,7 @@ def targets(model: dict, query: str, number: str, rarity: str, locality: str | N
 
 def card_groups(model: dict, set_ids: set, number: str) -> set:
     """The artwork groups of the catalogued cards at this number in these sets."""
-    return {model["groups"].get(row["cardReleaseId"]) for row in model["printings"]
+    return {row["artworkGroupId"] for row in model["printings"]
             if model["editionSets"][row["setEditionId"]] in set_ids
             and number_key(row["collectorNumber"]) == number_key(number)} - {None}
 
@@ -267,7 +266,7 @@ def same_artwork(model: dict, query: str, number: str, locality: str | None = No
     sets = {row["localSetId"]: row["localSetCode"] for row in model["sets"]["localSets"]}
     language = {row["setEditionId"]: model["languages"][row["localizationId"]] for row in model["sets"]["setEditions"]}
     found = {}
-    for row in (r for r in model["printings"] if model["groups"].get(r["cardReleaseId"]) in groups):
+    for row in (r for r in model["printings"] if r["artworkGroupId"] in groups):
         set_id = model["editionSets"][row["setEditionId"]]
         if set_id not in reached:
             key = (sets[set_id], language[row["setEditionId"]], *printed(row))
@@ -395,7 +394,7 @@ def without_decision(model: dict, key: tuple) -> dict:
 def check_baseline(model: dict) -> None:
     """The catalogue run matches the known deviations; an owner finish decision settles one."""
     holo = "30C EN 119 English (Common): holo"  # without its profile, the holo common deviates
-    bare = dict(model, profiles={k: v for k, v in model["profiles"].items() if k[0] != "LOCALSET:WEST:30C%20EN"})
+    bare = dict(model, profiles={k: v for k, v in model["profiles"].items() if k[0] != "LOCALSET:WEST:30C-EN"})
     assert holo in deviations(bare)
     decided = dict(bare, decisions={**model["decisions"], ("30c en", "119", "English"): {
         "availableFinishes": ["holo"], "adjudicationId": "OAF-test"}})

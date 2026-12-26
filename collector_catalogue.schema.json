@@ -15,7 +15,7 @@
     "setRelations",
     "items",
     "assets",
-    "qualitySummary"
+    "counts"
   ],
   "properties": {
     "meta": {
@@ -28,8 +28,8 @@
         "sourceRepository",
         "dataAsOf",
         "catalogueFingerprint",
-        "previousFingerprint",
         "assetBaseUrl",
+        "assetAttribution",
         "scope",
         "licenceRefs"
       ],
@@ -38,7 +38,7 @@
           "const": "snoredex-collector-catalogue"
         },
         "schemaVersion": {
-          "const": "1.2.0"
+          "const": "2.0.0"
         },
         "datasetId": {
           "type": "string"
@@ -54,12 +54,6 @@
         "catalogueFingerprint": {
           "type": "string",
           "pattern": "^sha256:[0-9a-f]{64}$"
-        },
-        "previousFingerprint": {
-          "type": [
-            "string",
-            "null"
-          ]
         },
         "assetBaseUrl": {
           "type": "string",
@@ -91,6 +85,27 @@
             "type": "string"
           },
           "uniqueItems": true
+        },
+        "assetAttribution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rightsStatus",
+            "licenceRef",
+            "noticeRef"
+          ],
+          "properties": {
+            "rightsStatus": {
+              "const": "third-party-rights-excluded-from-project-grants"
+            },
+            "licenceRef": {
+              "const": "LICENSE.md"
+            },
+            "noticeRef": {
+              "const": "THIRD_PARTY_NOTICES.md"
+            }
+          },
+          "description": "Holds for every asset."
         }
       }
     },
@@ -151,9 +166,7 @@
           "workMappingState",
           "setEditionId",
           "localSetId",
-          "cardReleaseId",
-          "artworkGroup",
-          "physicalPrintingId",
+          "artworkGroupId",
           "sourcePrintingId",
           "finishUnitId",
           "sourceClaimRefs",
@@ -170,7 +183,6 @@
           "finishVerificationStatus",
           "finish",
           "finishFamily",
-          "finishGroupId",
           "foilPattern",
           "markings",
           "distribution",
@@ -184,9 +196,7 @@
           "releaseSortKey",
           "imageAssetId",
           "imageScope",
-          "sourceLinks",
-          "evidenceLinks",
-          "correctionLink"
+          "sourceLinks"
         ],
         "properties": {
           "itemId": {
@@ -236,21 +246,12 @@
           "localSetId": {
             "type": "string"
           },
-          "cardReleaseId": {
-            "type": "string"
-          },
-          "artworkGroup": {
+          "artworkGroupId": {
             "type": [
               "string",
               "null"
             ],
-            "description": "The illustration this card release shows (an artworks entry); null only on an inactive item."
-          },
-          "physicalPrintingId": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "description": "The illustration this printing shows (an artworks entry); null only on an inactive item."
           },
           "sourcePrintingId": {
             "type": [
@@ -351,9 +352,6 @@
               "string",
               "null"
             ]
-          },
-          "finishGroupId": {
-            "type": "string"
           },
           "foilPattern": {
             "type": [
@@ -547,20 +545,6 @@
               "format": "uri"
             },
             "uniqueItems": true
-          },
-          "evidenceLinks": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uri"
-            },
-            "uniqueItems": true
-          },
-          "correctionLink": {
-            "type": "string",
-            "format": "uri",
-            "maxLength": 6000,
-            "description": "Producer-generated deep link to printing-correction.yml. It pre-fills only template, title, row-id, card-name, set-code, card-number and current-state."
           }
         },
         "allOf": [
@@ -625,8 +609,70 @@
         "$ref": "#/$defs/asset"
       }
     },
-    "qualitySummary": {
-      "type": "object"
+    "counts": {
+      "description": "Kind and progress totals cover active items; items counts the inactive ones too.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "localizations",
+        "localSets",
+        "setEditions",
+        "works",
+        "artworks",
+        "assets",
+        "items",
+        "activeItems",
+        "inactiveItems",
+        "verifiedPrintings",
+        "finishCandidates",
+        "researchPlaceholders",
+        "currentKnown",
+        "research"
+      ],
+      "properties": {
+        "localizations": {
+          "type": "integer"
+        },
+        "localSets": {
+          "type": "integer"
+        },
+        "setEditions": {
+          "type": "integer"
+        },
+        "works": {
+          "type": "integer"
+        },
+        "artworks": {
+          "type": "integer"
+        },
+        "assets": {
+          "type": "integer"
+        },
+        "items": {
+          "type": "integer"
+        },
+        "activeItems": {
+          "type": "integer"
+        },
+        "inactiveItems": {
+          "type": "integer"
+        },
+        "verifiedPrintings": {
+          "type": "integer"
+        },
+        "finishCandidates": {
+          "type": "integer"
+        },
+        "researchPlaceholders": {
+          "type": "integer"
+        },
+        "currentKnown": {
+          "type": "integer"
+        },
+        "research": {
+          "type": "integer"
+        }
+      }
     }
   },
   "$defs": {
@@ -636,7 +682,6 @@
       "required": [
         "localizationId",
         "locality",
-        "languageId",
         "language",
         "languageTag",
         "script",
@@ -648,9 +693,6 @@
           "type": "string"
         },
         "locality": {
-          "type": "string"
-        },
-        "languageId": {
           "type": "string"
         },
         "language": {
@@ -679,12 +721,9 @@
         "localSetCode",
         "localSetName",
         "productKind",
-        "identityState",
         "sourceRefs",
         "baseSetCode",
         "cardmarketSetCodes",
-        "cardmarketVariantPrefix",
-        "variantOfLocalSetId",
         "availabilityGroupId",
         "knownLocalizationIds",
         "sortKey"
@@ -711,9 +750,6 @@
         "productKind": {
           "type": "string"
         },
-        "identityState": {
-          "type": "string"
-        },
         "sourceRefs": {
           "type": "array",
           "items": {
@@ -735,20 +771,6 @@
           },
           "uniqueItems": true,
           "description": "Cardmarket set codes of the legacy products behind the set's claims: marketplace bookkeeping, never evidence."
-        },
-        "cardmarketVariantPrefix": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "Always null: the Cardmarket x-sets are normalized into their base sets, whose x code appears in cardmarketSetCodes."
-        },
-        "variantOfLocalSetId": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "Always null: no local set is a Cardmarket variant set."
         },
         "availabilityGroupId": {
           "type": "string",
@@ -774,9 +796,6 @@
         "setEditionId",
         "localSetId",
         "localizationId",
-        "localSetCode",
-        "localSetName",
-        "identityState",
         "releaseDate",
         "releaseDatePrecision",
         "releaseApproximate",
@@ -795,21 +814,6 @@
           "type": "string"
         },
         "localizationId": {
-          "type": "string"
-        },
-        "localSetCode": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "localSetName": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "identityState": {
           "type": "string"
         },
         "releaseDate": {
@@ -930,8 +934,7 @@
         "sha256",
         "mimeType",
         "imageScope",
-        "altTextBasis",
-        "attribution"
+        "altTextBasis"
       ],
       "properties": {
         "assetId": {
@@ -965,26 +968,6 @@
         },
         "altTextBasis": {
           "type": "string"
-        },
-        "attribution": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "rightsStatus",
-            "licenceRef",
-            "noticeRef"
-          ],
-          "properties": {
-            "rightsStatus": {
-              "const": "third-party-rights-excluded-from-project-grants"
-            },
-            "licenceRef": {
-              "const": "LICENSE.md"
-            },
-            "noticeRef": {
-              "const": "THIRD_PARTY_NOTICES.md"
-            }
-          }
         }
       }
     },
@@ -1134,13 +1117,21 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "artworkGroup",
+        "artworkGroupId",
+        "artist",
         "cameo"
       ],
       "properties": {
-        "artworkGroup": {
+        "artworkGroupId": {
           "type": "string",
           "minLength": 1
+        },
+        "artist": {
+          "description": "The illustrator; null where no card shows a credit.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "cameo": {
           "type": "boolean",

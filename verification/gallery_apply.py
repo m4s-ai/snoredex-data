@@ -13,7 +13,7 @@ from gallery_workflow import (
 from check import dump  # importable once gallery_workflow has put scripts/ on the path
 
 STAGING = "verification/cache/"
-RELEASE_FIELDS = ("setEditionId", "collectorNumber", "cardReleaseId", "edition", "markings", "distribution", "cardSize")
+RELEASE_FIELDS = ("setEditionId", "collectorNumber", "workId", "artworkGroupId", "edition", "markings", "distribution", "cardSize")
 ASSET_NAMESPACE = "https://github.com/m4s-ai/snoredex-data/asset/v1/"
 
 

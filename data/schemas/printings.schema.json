@@ -17,26 +17,11 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "dataAsOf",
-        "previousFingerprint",
-        "legacyQuality"
+        "dataAsOf"
       ],
       "properties": {
         "dataAsOf": {
           "$ref": "vocabularies.schema.json#/$defs/day"
-        },
-        "previousFingerprint": {
-          "anyOf": [
-            {
-              "$ref": "vocabularies.schema.json#/$defs/sha256"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "legacyQuality": {
-          "type": "object"
         }
       }
     },
@@ -47,16 +32,14 @@
         "additionalProperties": false,
         "required": [
           "itemId",
-          "identityAnchor",
           "legacyChecklistIds",
           "active",
           "itemKind",
           "progressClass",
           "workId",
           "workMappingState",
+          "artworkGroupId",
           "setEditionId",
-          "cardReleaseId",
-          "physicalPrintingId",
           "sourcePrintingId",
           "finishUnitId",
           "sourceClaimRefs",
@@ -68,7 +51,6 @@
           "editionAssignmentStatus",
           "finishVerificationStatus",
           "finish",
-          "finishGroupId",
           "foilPattern",
           "markings",
           "distribution",
@@ -81,9 +63,6 @@
         "properties": {
           "itemId": {
             "$ref": "vocabularies.schema.json#/$defs/item-id"
-          },
-          "identityAnchor": {
-            "type": "string"
           },
           "legacyChecklistIds": {
             "type": "array",
@@ -122,17 +101,15 @@
               "unmapped"
             ]
           },
-          "setEditionId": {
-            "type": "string"
-          },
-          "cardReleaseId": {
-            "type": "string"
-          },
-          "physicalPrintingId": {
+          "artworkGroupId": {
+            "description": "The illustration this printing shows; compared by image, never inferred from name, attacks or work.",
             "type": [
               "string",
               "null"
             ]
+          },
+          "setEditionId": {
+            "type": "string"
           },
           "sourcePrintingId": {
             "type": [
@@ -202,9 +179,6 @@
                 "type": "null"
               }
             ]
-          },
-          "finishGroupId": {
-            "type": "string"
           },
           "foilPattern": {
             "anyOf": [
@@ -326,9 +300,6 @@
           },
           "releaseApproximate": {
             "type": "boolean"
-          },
-          "artist": {
-            "type": "string"
           }
         }
       }

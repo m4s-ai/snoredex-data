@@ -45,20 +45,11 @@ UNDATED = "9999-99-99"
 MIME = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp"}
 ATTRIBUTION = {"rightsStatus": "third-party-rights-excluded-from-project-grants",
                "licenceRef": "LICENSE.md", "noticeRef": "THIRD_PARTY_NOTICES.md"}
-# Catalogue contract 1.2.0 constants.
-CATALOGUE_META = {"schema": "snoredex-collector-catalogue", "schemaVersion": "1.2.0",
+# Catalogue contract 2.0.0 constants.
+CATALOGUE_META = {"schema": "snoredex-collector-catalogue", "schemaVersion": "2.0.0",
                   "datasetId": "snoredex-data/snorlax-current-known", "sourceRepository": REPOSITORY}
 CATALOGUE_SCOPE = {"policy": "positive-evidence/current-known", "allLocalitiesComplete": False,
                    "absenceIsNotEvidence": True}
-CANDIDATE_PROGRESS_POLICY = {
-    "progressClass": "research", "status": "owner-decision-accepted",
-    "basis": "positive-printing-evidence-or-later-dated-explicit-owner-decision-required-for-promotion",
-    "decisionRef": "https://github.com/m4s-ai/snoredex-checklist/issues/5#issuecomment-5407399741"}
-LEGACY_COMPATIBILITY = {
-    "schema": "snoredex-legacy-collector-compatibility", "schemaVersion": "1.0.0",
-    "legacyStableId": "checklistId", "collectorStableId": "itemId",
-    "stateFields": ["itemKind", "progressClass", "finishVerificationStatus"],
-    "collectionProjection": {"current-known": "need", "research": "research"}}
 # The frozen legacy Cardmarket baseline (legacy-cardmarket-baseline.json is immutable).
 COVERAGE = {"candidateUniverseId": "cardmarket-search-2026-07-21",
             "candidateUniverseType": "historical-marketplace-search",
@@ -69,13 +60,12 @@ CORRECTION_URL_MAX_LENGTH = 6000
 
 ITEM_FIELDS = (
     "itemId", "legacyChecklistIds", "active", "itemKind", "progressClass", "workId", "workMappingState",
-    "setEditionId", "localSetId", "cardReleaseId", "artworkGroup", "physicalPrintingId", "sourcePrintingId", "finishUnitId",
+    "setEditionId", "localSetId", "artworkGroupId", "sourcePrintingId", "finishUnitId",
     "sourceClaimRefs", "localizationId", "cardName", "localCardName", "localSetCode", "localSetName",
     "collectorNumber", "collectorNumberDenominator", "collectorNumberSortKey", "edition",
-    "editionAssignmentStatus", "finishVerificationStatus", "finish", "finishFamily", "finishGroupId",
+    "editionAssignmentStatus", "finishVerificationStatus", "finish", "finishFamily",
     "foilPattern", "markings", "distribution", "cardSize", "errorClass", "rarity", "completenessStatus",
     "completenessEvidence", *DATE_FIELDS, "releaseSortKey", "imageAssetId", "imageScope", "sourceLinks",
-    "evidenceLinks", "correctionLink",
 )
 CATALOGUE_FAMILY = {"non-holo": "non-holo", "holo": "holo", "reverse-holo": "reverse-holo",
                     "mirror-holo": "reverse-holo", "unknown": "unknown"}
@@ -243,14 +233,10 @@ def availability_groups(sets: dict) -> dict:
 
 def local_set_record(row: dict, derived: dict) -> dict:
     group = derived["groups"][row["localSetId"]]
-    # The Cardmarket x-sets are normalized into their base sets (owner ruling 2026-11-16): no local set is a
-    # variant any more, so the two contract-1.1.0 variant fields stay null.
     # Finish-rule assignments are source evidence used by the build, outside the public set record.
-    return dict(without_keys(row, "baseSetCode", "finishRule"),
+    return dict(without_keys(row, "baseSetCode", "finishRule", "identityState"),
                 baseSetCode=row.get("baseSetCode"),
                 cardmarketSetCodes=derived["codes"][row["localSetId"]],
-                cardmarketVariantPrefix=None,
-                variantOfLocalSetId=None,
                 availabilityGroupId=min(group),
                 knownLocalizationIds=sorted({loc for member in group for loc in derived["spoken"].get(member, ())}),
                 sortKey="|".join((row["locality"], natural_key(row["localSetCode"]),
@@ -264,9 +250,8 @@ def release_source(event: dict | None) -> dict | None:
 def edition_record(row: dict, local_set: dict, code: dict, events: dict) -> dict:
     return {
         "setEditionId": row["setEditionId"], "localSetId": row["localSetId"],
-        "localizationId": row["localizationId"], "localSetCode": local_set["localSetCode"],
-        "localSetName": local_set["localSetName"], **{k: v for k, v in row.items() if k not in (
-            "setEditionId", "localSetId", "localizationId")},
+        "localizationId": row["localizationId"],
+        **without_keys(row, "setEditionId", "localSetId", "localizationId", "identityState"),
         "printedSetCode": code.get("printedSetCode"), "localityMarker": code.get("localityMarker"),
         # not-printed belongs to an owner adjudication of a claim, which never names an edition
         "availability": "unresolved-placeholder" if row["identityState"] == "needs-local-identifier"
@@ -295,61 +280,38 @@ def catalogue_asset(row: dict) -> dict:
     base = SPECIMEN_ASSET_BASE_URL if row["path"].startswith(SPECIMEN_DIR) else ASSET_BASE_URL
     return {"assetId": row["assetId"], "path": row["path"], "url": base + quote(row["path"], safe="/"),
             "sha256": row["sha256"], "mimeType": MIME[row["path"].rsplit(".", 1)[-1].lower()],
-            "imageScope": row["imageScope"], "altTextBasis": row["altTextBasis"], "attribution": dict(ATTRIBUTION)}
+            "imageScope": row["imageScope"], "altTextBasis": row["altTextBasis"]}
 
 
-def catalogue_item(printing: dict, edition: dict, assets: dict, links: list, groups: dict) -> dict:
+def catalogue_item(printing: dict, edition: dict, local_set: dict, assets: dict, links: list) -> dict:
     finish, asset = printing["finish"], assets.get(printing["imageAssetId"]) or {}
     derived = {
         "localSetId": edition["localSetId"], "localizationId": edition["localizationId"],
-        "localSetCode": edition["localSetCode"], "localSetName": edition["localSetName"],
-        "artworkGroup": groups.get(printing["cardReleaseId"]),
+        "localSetCode": local_set["localSetCode"], "localSetName": local_set["localSetName"],
         "collectorNumberSortKey": natural_key(printing["collectorNumber"]),
         "finishFamily": None if finish is None else CATALOGUE_FAMILY.get(finish),
         **{key: printing.get(key, edition[key]) for key in DATE_FIELDS},
         "imageScope": asset.get("imageScope", "unknown"),
-        "sourceLinks": links, "evidenceLinks": links, "correctionLink": "",
+        "sourceLinks": links,
     }
     derived["releaseSortKey"] = "|".join((
-        derived["releaseDate"] or "9999", edition["localizationId"], natural_key(edition["localSetCode"]),
-        derived["collectorNumberSortKey"], printing["identityAnchor"]))
-    item = {key: derived.get(key, printing.get(key)) for key in ITEM_FIELDS if key in derived or key in printing}
-    item["correctionLink"] = correction_link(item)
-    return item
+        derived["releaseDate"] or "9999", edition["localizationId"], natural_key(local_set["localSetCode"]),
+        derived["collectorNumberSortKey"], printing["itemId"]))
+    return {key: derived.get(key, printing.get(key)) for key in ITEM_FIELDS if key in derived or key in printing}
 
 
-def kind_counts(items: list, per_legacy_row: bool) -> Counter:
-    """Items (or predecessor rows, one per legacy checklist id) per item kind and progress class."""
-    counts = Counter()
-    for item in items:
-        weight = len(item["legacyChecklistIds"]) if per_legacy_row else 1
-        counts[item["itemKind"]] += weight
-        counts[item["progressClass"]] += weight
-    return counts
-
-
-def quality_summary(quality: dict, document: dict) -> dict:
+def item_counts(document: dict) -> dict:
+    """What the catalogue holds. Kind and progress totals cover active items; `items` counts the inactive ones too."""
     items = document["items"]
     active = [item for item in items if item["active"]]
-    kinds, legacy = kind_counts(active, False), kind_counts(items, True)
+    kinds = Counter(value for item in active for value in (item["itemKind"], item["progressClass"]))
     return {
-        **{key: quality[key] for key in quality if key != "predecessor"},
-        "counts": {
-            **{name: len(document[name]) for name in ("localizations", "localSets", "setEditions", "works", "items")},
-            "activeItems": len(active), "inactiveItems": len(items) - len(active),
-            "verifiedPrintings": kinds["verified-printing"], "finishCandidates": kinds["finish-candidate"],
-            "researchPlaceholders": kinds["research-placeholder"], "currentKnown": kinds["current-known"],
-            "research": kinds["research"], "assets": len(document["assets"])},
-        "predecessor": quality["predecessor"],
-        "graphAccounting": {"cardReleases": len({item["cardReleaseId"] for item in active}),
-                            "physicalPrintings": sum(1 for item in active if item["physicalPrintingId"])},
-        "candidateProgressPolicy": CANDIDATE_PROGRESS_POLICY,
-        "legacyCompatibility": {**LEGACY_COMPATIBILITY, "counts": {
-            "legacyRows": sum(len(item["legacyChecklistIds"]) for item in items),
-            "verifiedPrintings": legacy["verified-printing"], "finishCandidates": legacy["finish-candidate"],
-            "researchPlaceholders": legacy["research-placeholder"], "currentKnown": legacy["current-known"],
-            "research": legacy["research"]}},
-    }
+        **{name: len(document[name]) for name in ("localizations", "localSets", "setEditions", "works", "artworks",
+                                                  "assets", "items")},
+        "activeItems": len(active), "inactiveItems": len(items) - len(active),
+        "verifiedPrintings": kinds["verified-printing"], "finishCandidates": kinds["finish-candidate"],
+        "researchPlaceholders": kinds["research-placeholder"], "currentKnown": kinds["current-known"],
+        "research": kinds["research"]}
 
 
 def fingerprint(document: dict) -> str:
@@ -363,29 +325,29 @@ def catalogue(printings_doc: dict, sets: dict, images: dict, evidence: dict, cla
     local_sets, editions = set_tables(sets, printings_doc["printings"], claims)
     assets = {row["assetId"]: catalogue_asset(row) for row in images["assets"]}
     links = {row["itemId"]: row["sourceLinks"] for row in evidence["printingEvidence"]}
-    groups = {row["cardReleaseId"]: row["group"] for row in images["artworkGroups"]}
-    items = sorted((catalogue_item(row, editions[row["setEditionId"]], assets, links[row["itemId"]], groups)
-                    for row in printings_doc["printings"]), key=lambda row: (row["releaseSortKey"], row["itemId"]))
+    items = sorted((catalogue_item(row, editions[row["setEditionId"]], local_sets[editions[row["setEditionId"]]["localSetId"]],
+                                   assets, links[row["itemId"]])
+                    for row in printings_doc["printings"]), key=lambda row: row["releaseSortKey"])
     names = {}
     for item in filter(lambda row: row["workId"], items):
         names.setdefault(item["workId"], item["cardName"])
     meta = printings_doc["meta"]
     document = {
         "meta": {**CATALOGUE_META, "dataAsOf": meta["dataAsOf"], "catalogueFingerprint": "",
-                 "previousFingerprint": meta["previousFingerprint"], "assetBaseUrl": ASSET_BASE_URL,
+                 "assetBaseUrl": ASSET_BASE_URL, "assetAttribution": ATTRIBUTION,
                  "scope": CATALOGUE_SCOPE, "licenceRefs": ["LICENSE.md", "THIRD_PARTY_NOTICES.md"]},
         "localizations": sorted(sets["localizations"], key=lambda row: (row["displayOrder"], row["localizationId"])),
         "localSets": sorted(local_sets.values(), key=lambda row: row["sortKey"]),
         "setEditions": sorted(editions.values(), key=lambda row: row["sortKey"]),
         "works": sorted((dict(row, displayName=names.get(row["workId"])) for row in sets["works"]),
                         key=lambda row: row["workId"]),
-        "artworks": [{"artworkGroup": row["group"], "cameo": row["cameo"]} for row in images["artworks"]],
+        "artworks": images["artworks"],
         "setRelationTypes": sorted(sets["setRelationTypes"], key=lambda row: row["relationTypeId"]),
         "setRelations": sorted(sets["setRelations"], key=lambda row: row["relationId"]),
         "items": items,
         "assets": sorted(assets.values(), key=lambda row: row["assetId"]),
     }
-    document["qualitySummary"] = quality_summary(meta["legacyQuality"], document)
+    document["counts"] = item_counts(document)
     document["meta"]["catalogueFingerprint"] = fingerprint(document)
     return document
 
@@ -464,8 +426,8 @@ def image_kind(item: dict, asset: dict) -> str:
     return "reference" if row_image(asset) else "none"
 
 
-def table_row(item: dict, localization: dict, printing: dict, asset: dict, grades: dict, providers: dict,
-              order: int, sets: dict, cameo: bool) -> dict:
+def table_row(item: dict, localization: dict, artwork: dict, asset: dict, grades: dict, providers: dict,
+              order: int, sets: dict) -> dict:
     language = {"LATAM": "Spanish (Latin America)"}.get(localization["locality"], localization["language"])
     date_sort, display, date_status = date_view(item)
     shown, finishes, technical = finish_view(item)
@@ -475,14 +437,13 @@ def table_row(item: dict, localization: dict, printing: dict, asset: dict, grade
     grade = grades["languageEvidence"]
     row = {
         "rowId": item["itemId"], "sourceRowId": item["itemId"], "order": order,
-        "printingIds": list(filter(None, [item["physicalPrintingId"]])),
-        "splitPhysicalPrinting": False, "itemKind": item["itemKind"], "localizationId": item["localizationId"],
+        "itemKind": item["itemKind"], "localizationId": item["localizationId"],
         "languageLabel": localization["displayName"],
         "languageOrder": localization["displayOrder"], "sourceLinks": item["sourceLinks"],
         "name": item["cardName"], "setCode": item["localSetCode"] or "Unknown",
         "setName": item["localSetName"] or "Unknown", "number": printed_number(item),
         "variant": item["finish"] or "unresolved", "variantName": f'{localization["locality"]} · {language}',
-        "rarity": item["rarity"]["display"], "artist": printing.get("artist"),
+        "rarity": item["rarity"]["display"], "artist": artwork["artist"],
         "edition": edition_label(item),
         "dateSort": date_sort, "dateDisplay": display, "dateStatus": date_status,
         "dateSource": date_source(grades, providers), "image": row_image(asset),
@@ -490,7 +451,7 @@ def table_row(item: dict, localization: dict, printing: dict, asset: dict, grade
         # An error or test print is its own collecting category beside 1st Edition and Unlimited (owner, 2026-12-02).
         "errorClass": item.get("errorClass"),
         # Snorlax appears on a card that does not name it; it belongs to the illustration (#1452).
-        "cameo": cameo,
+        "cameo": artwork["cameo"],
         "finishes": finishes, "technicalFinishes": technical,
         "finishDisplay": [{"label": FINISH_LABEL[f], "status": shown.get(f, "pending")}
                           for f in ("non-holo", "holo", "reverse-holo") if f in finishes],
@@ -501,7 +462,7 @@ def table_row(item: dict, localization: dict, printing: dict, asset: dict, grade
                                          item["completenessStatus"], item["itemKind"]})),
         "confirmedLanguages": [language], "langCodes": lang_codes,
         "langEvidence": {code: language_evidence(grade, providers[grade["providerId"]]) for code in lang_codes},
-        "correctionUrl": item["correctionLink"], **sets,
+        "correctionUrl": correction_link(item), **sets,
     }
     row["search"] = row_search(row, item.get("localCardName"))
     return row
@@ -524,11 +485,11 @@ def date_source(grade: dict, providers: dict) -> dict | None:
     return source and {"provider": providers[source["providerId"]]["displayName"], **without_keys(source, "providerId")}
 
 
-def cameo_artworks(document: dict) -> set:
-    return {row["artworkGroup"] for row in document["artworks"] if row["cameo"]}
+def artwork_index(document: dict) -> dict:
+    return {row["artworkGroupId"]: row for row in document["artworks"]}
 
 
-def table_rows(document: dict, printings: dict, images: dict, evidence: dict, ranks: dict) -> list[dict]:
+def table_rows(document: dict, images: dict, evidence: dict, ranks: dict) -> list[dict]:
     localizations = {row["localizationId"]: row for row in document["localizations"]}
     assets = {row["assetId"]: row for row in images["assets"]}
     grades = {row["itemId"]: row for row in evidence["printingEvidence"]}
@@ -536,12 +497,11 @@ def table_rows(document: dict, printings: dict, images: dict, evidence: dict, ra
     editions = {row["setEditionId"]: row for row in document["setEditions"]}
     local_sets = {row["localSetId"]: row for row in document["localSets"]}
     related = related_sets(document)
-    cameo = cameo_artworks(document)
-    return with_stamps(images, [table_row(item, localizations[item["localizationId"]], printings[item["itemId"]],
+    artworks = artwork_index(document)
+    return with_stamps(images, [table_row(item, localizations[item["localizationId"]], artworks[item["artworkGroupId"]],
                       assets.get(item["imageAssetId"]) or {}, grades[item["itemId"]], providers,
                       ranks[item["itemId"]], set_fields(item, editions[item["setEditionId"]],
-                                                        local_sets[item["localSetId"]], related),
-                      item["artworkGroup"] in cameo)
+                                                        local_sets[item["localSetId"]], related))
             for item in document["items"] if item["active"] and item["itemKind"] == "verified-printing"])
 
 
@@ -585,12 +545,12 @@ def add_proxy_images(rows: list, printings: dict, images: dict) -> None:
 
 # --- Shared card records: collection order, share pages and image review ---
 
-def card_record(item: dict, language: str, group: str, artist, image: dict | None, printed: str | None) -> dict:
+def card_record(item: dict, language: str, artwork: dict, image: dict | None, printed: str | None) -> dict:
     card = {
-        "id": item["itemId"], "group": group, "name": item["localCardName"] or item["cardName"],
+        "id": item["itemId"], "group": artwork["artworkGroupId"], "name": item["localCardName"] or item["cardName"],
         "set": item["localSetName"], "setCode": item["localSetCode"], "printedSetCode": printed,
         "number": printed_number(item),
-        "artist": artist, "language": language, "edition": item["edition"], "finish": item["finish"],
+        "artist": artwork["artist"], "language": language, "edition": item["edition"], "finish": item["finish"],
         "foilPattern": item["foilPattern"], "markings": mark_values(item, "text"),
         "rarity": (item.get("rarity") or {}).get("display"),
         "distribution": (item["distribution"] or {}).get("name"), "cardSize": item["cardSize"],
@@ -617,16 +577,6 @@ def placeholder_item(base: dict, row: dict) -> dict:
                 sourceLinks=row["sources"], releaseDate=None, releaseDatePrecision=None, releaseApproximate=False)
 
 
-def card_artists(items: list, printings: dict) -> tuple[dict, dict]:
-    """Verified-printing artists, and the one artist of a release where its printings agree."""
-    artists = {row["itemId"]: printings[row["itemId"]]["artist"] for row in items
-               if row["itemKind"] == "verified-printing" and printings[row["itemId"]].get("artist")}
-    credits = {}
-    for item in filter(lambda row: row["itemId"] in artists, items):
-        credits.setdefault(item["cardReleaseId"], set()).add(artists[item["itemId"]])
-    return artists, {release: next(iter(names)) for release, names in credits.items() if len(names) == 1}
-
-
 def chronological(cards: list) -> tuple[list, dict]:
     """A group sorts by its earliest verified printing, then set code and number; inside it the
     cards follow their `_order`. Also returns the table rank: date, artwork, then the rest of `_order`."""
@@ -648,21 +598,18 @@ def chronological(cards: list) -> tuple[list, dict]:
     return cards, ranks
 
 
-def card_records(document: dict, printings: dict, images: dict) -> tuple[list[dict], dict]:
+def card_records(document: dict, images: dict) -> tuple[list[dict], dict]:
     languages = {row["localizationId"]: row["displayName"] for row in document["localizations"]}
     language_order = {row["localizationId"]: row["displayOrder"] for row in document["localizations"]}
-    groups = {row["cardReleaseId"]: row["group"] for row in images["artworkGroups"]}
+    artworks = artwork_index(images)
     prepared = {row["itemId"]: row for row in images["galleryImages"]}
     items = [row for row in document["items"] if row["active"]]
     by_id = {row["itemId"]: row for row in items}
-    artists, fallback = card_artists(items, printings)
     printed = {row["setEditionId"]: row["printedSetCode"] for row in document["setEditions"]}
 
     def card(item, image=None):
-        release = item["cardReleaseId"]
-        made = card_record(item, languages[item["localizationId"]], groups.get(release, release),
-                            artists.get(item["itemId"], fallback.get(release)), image,
-                            printed[item["setEditionId"]])
+        made = card_record(item, languages[item["localizationId"]], artworks[item["artworkGroupId"]], image,
+                           printed[item["setEditionId"]])
         made["_order"] = print_order(item, language_order)
         return made
 
@@ -747,7 +694,7 @@ def page_counts(document: dict, claims: dict, evidence: dict) -> dict:
         "adjudicatedNotPrinted": status["not-printed"], "disputedClaims": status["disputed"],
         "finishUnits": sum(u["availabilityStatus"] != "not-applicable" for u in units),
         "confirmedFinishUnits": sum(u["availabilityStatus"] == "confirmed" for u in units),
-        "activeItems": document["qualitySummary"]["counts"]["activeItems"],
+        "activeItems": document["counts"]["activeItems"],
         "openLegacyClaims": sum(row["repositoryVerdict"] in ("pending", "needs-manual-review") for row in rows),
         **source_counts(claims, evidence),
     }
@@ -863,7 +810,7 @@ def gallery_page() -> str:
 # --- snoredex.sqlite ---
 
 SCHEMA_SQL = ROOT / "templates" / "schema.sql"
-DATABASE_SCHEMA = ("snoredex-database", "3.0.0")
+DATABASE_SCHEMA = ("snoredex-database", "4.0.0")
 APPLICATION_ID = 0x534E4F52  # "SNOR", so `file` and readers can tell the file from other SQLite files
 OWNER_ADJUDICATIONS = ROOT / "verification" / "owner_adjudications.json"  # owner file, read in place
 SPECIMENS = ROOT / "verification" / "specimens.json"  # curated specimen store, read in place
@@ -910,32 +857,26 @@ def finish_printing_rows(items: list, assets: dict, finish_printings: list) -> l
             "cardSize": item["cardSize"], "verificationStatus": item["finishVerificationStatus"],
             "distribution": item["distribution"], "markings": item["markings"]}
         rows.append({"printingId": rec["printingId"], "itemId": (item or {}).get("itemId"),
-                     **without_keys(base, "printingId", "productId", "releaseDate", "image", "sources",
-                                    "physicalPrintingId"),
+                     **without_keys(base, "printingId", "productId", "releaseDate", "image", "sources"),
                      "finishFamily": CATALOGUE_FAMILY.get(base["finish"]), "productId": rec.get("productId"),
                      "releaseDate": rec.get("releaseDate"),
                      "imagePath": rec.get("image", assets.get((item or {}).get("imageAssetId"))),
-                     "physicalPrintingId": rec.get("physicalPrintingId")})
+                     "samePrintingAs": rec.get("samePrintingAs")})
     return rows
 
 
-def printing_records(document: dict, printings: dict, evidence: dict) -> list[dict]:
+def printing_records(document: dict, evidence: dict) -> list[dict]:
     providers = {row["providerId"]: row for row in evidence["providers"]}
     grades = {row["itemId"]: row for row in evidence["printingEvidence"]}
     records = []
     for item in sorted(document["items"], key=lambda row: row["itemId"]):
-        stored, grade = printings[item["itemId"]], grades[item["itemId"]]
+        grade = grades[item["itemId"]]
         language = grade.get("languageEvidence") or {}
-        records.append({**without_keys(item, "legacyChecklistIds", "markings", "sourceLinks", "evidenceLinks", "artworkGroup"),
-                        "artworkGroupId": item["artworkGroup"],
-                        "identityAnchor": stored["identityAnchor"], "artist": stored.get("artist"),
+        records.append({**without_keys(item, "legacyChecklistIds", "markings", "sourceLinks"),
                         "languageProviderId": language.get("providerId"),
                         "languageCorroborated": language.get("corroborated"),
                         "languageCheckable": language.get("checkable"), "dateSource": date_source(grade, providers)})
     return records
-
-
-ARTWORK_COLUMN = {"group": "artworkGroupId"}  # GROUP is an SQL keyword
 
 
 def printing_children(items: list) -> list[tuple]:
@@ -1025,10 +966,8 @@ def model_tables(model: dict) -> list[tuple]:
         ("languages", sets["languages"]),
         ("localizations", document["localizations"]),
         ("release_events", sets["releaseEvents"]),
-        ("local_sets", (without_keys(row, "cardmarketVariantPrefix", "variantOfLocalSetId")  # always null
-                        for row in document["localSets"])),
-        ("set_editions", (without_keys(row, "localSetCode", "localSetName", "releaseSource")
-                          for row in document["setEditions"])),
+        ("local_sets", document["localSets"]),
+        ("set_editions", (without_keys(row, "releaseSource") for row in document["setEditions"])),
         ("set_edition_codes", sets["setEditionCodes"]),
         ("cardmarket_variant_sets", sets["cardmarketVariantSets"]),
         ("locality_markers", sets["localityMarkers"]),
@@ -1037,11 +976,10 @@ def model_tables(model: dict) -> list[tuple]:
         ("works", document["works"]),
         ("assets", (dict(row, preview=previews[row["assetId"]]) for row in document["assets"])),
         ("providers", model["evidence"]["providers"]),
-        ("printings", printing_records(document, model["printings"], model["evidence"])),
+        ("printings", printing_records(document, model["evidence"])),
         *printing_children(document["items"]),
         ("gallery_images", images["galleryImages"]),
-        ("artworks", (renamed(row, ARTWORK_COLUMN) for row in images["artworks"])),
-        ("artwork_groups", (renamed(row, ARTWORK_COLUMN) for row in images["artworkGroups"])),
+        ("artworks", images["artworks"]),
         ("gallery_placeholders", images["placeholders"]),
     ]
 
@@ -1052,7 +990,7 @@ def database_metadata(document: dict) -> dict:
             "catalogue_fingerprint": document["meta"]["catalogueFingerprint"],
             "catalogue_schema_version": document["meta"]["schemaVersion"],
             "candidate_universe_id": COVERAGE["candidateUniverseId"],
-            "legacy_source_commit": COVERAGE["sourceCommit"]}
+            "legacy_source_commit": COVERAGE["sourceCommit"], "asset_attribution_json": sql_value(ATTRIBUTION)}
 
 
 def schema_sql() -> str:
@@ -1101,8 +1039,8 @@ def write_outputs(out: Path) -> str:
         "printings.json", "sets.json", "images.json", "evidence.json", "claims.json"))
     printings = {row["itemId"]: row for row in printings_doc["printings"]}
     document = catalogue(printings_doc, sets, images, evidence, claims)
-    cards, ranks = card_records(document, printings, images)
-    rows = table_rows(document, printings, images, evidence, ranks)
+    cards, ranks = card_records(document, images)
+    rows = table_rows(document, images, evidence, ranks)
     add_proxy_images(rows, printings, images)
     specimens = {row["specimenId"]: row for row in json.loads(SPECIMENS.read_text(encoding="utf-8"))["specimens"]}
     owner_items = owner_photo_items(rows, printings_doc, images, specimens)
@@ -1120,7 +1058,7 @@ def write_outputs(out: Path) -> str:
     for name, text in texts.items():
         (out / name).write_text(text, encoding="utf-8", newline="\n")
     counts = write_database(out / "snoredex.sqlite", {
-        "document": document, "images": images, "sets": sets, "evidence": evidence, "printings": printings,
+        "document": document, "images": images, "sets": sets, "evidence": evidence,
         "claims": claims, "metadata": database_metadata(document),
         "finishRows": finish_printing_rows(document["items"], {a["assetId"]: a["path"] for a in images["assets"]},
                                            claims["finishPrintings"])})

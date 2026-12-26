@@ -2,7 +2,7 @@
 # Application database and collection tracker
 
 [`snoredex.sqlite`](snoredex.sqlite) is the catalogue as a relational database, schema
-`snoredex-database` 3.0.0. It is built from the canonical model in `data/`
+`snoredex-database` 4.0.0. It is built from the canonical model in `data/`
 ([`data/printings.json`](data/printings.json) and its neighbours) and holds the same facts: the
 catalogue items, their sets and localizations, images, providers, the legacy language claims with
 their Cardmarket products, release rows and finish evidence, plus the owner adjudications and
@@ -61,9 +61,9 @@ from the physical observation. `specimen_citations` lists what each specimen bac
 `unit_id` is set only where the citation names that item or claim. A citation by set and number alone
 stays unresolved, because it does not say which finish was meant.
 
-`artworks` lists each illustration once with its `cameo` flag; `artwork_groups` maps every card
-release to one, and `printings.artwork_group_id` carries it per item. A cameo belongs to the
-illustration, never to the work: two releases of one work can show different art (2.4.0, #1452).
+`artworks` lists each illustration once with its `artist` and `cameo` flag, and
+`printings.artwork_group_id` names the one an item shows. Both belong to the illustration, never to the
+work: two releases of one work can show different art (#1452).
 
 ## Example queries
 
@@ -120,6 +120,17 @@ FROM tracker
 WHERE language = 'Japanese' AND active = 1 AND status = 'need'
 ORDER BY release_date;
 ```
+
+## Changes in 4.0.0
+
+- `artist` moved from `printings` to `artworks`; `app_checklist` still shows it.
+- `artwork_groups` is gone, because `printings.artwork_group_id` names the illustration directly.
+- `printings` lost `identity_anchor`, `card_release_id`, `physical_printing_id`, `finish_group_id` and
+  `correction_link`; `item_id` identifies a printing.
+- `finish_printings.same_printing_as` replaces `physical_printing_id`.
+- `localizations.language_id`, the two `identity_state` columns and `assets.attribution_json` are gone; the
+  attribution stands once in `metadata`.
+- Set, edition and release event ids got one spelling.
 
 ## Changes in 3.0.0
 

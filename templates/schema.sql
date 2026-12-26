@@ -1,4 +1,4 @@
--- snoredex.sqlite 3.0.0: the canonical model in data/ as a relational database, built by
+-- snoredex.sqlite 4.0.0: the canonical model in data/ as a relational database, built by
 -- scripts/build.py. This file is the database contract. JSON text columns end in _json.
 -- {name} stands for the closed list of that name in data/schemas/vocabularies.schema.json; the build
 -- fills it in. Tables with wide rows keep their rowid, narrow ones do without. Reading needs SQLite 3.37.
@@ -24,7 +24,6 @@ CREATE TABLE languages (
 CREATE TABLE localizations (
     localization_id TEXT PRIMARY KEY,
     locality TEXT NOT NULL,
-    language_id TEXT NOT NULL,
     language TEXT NOT NULL,
     language_tag TEXT NOT NULL,
     script TEXT,
@@ -43,7 +42,6 @@ CREATE TABLE local_sets (
     local_set_code TEXT,
     local_set_name TEXT,
     product_kind TEXT NOT NULL CHECK (product_kind IN ('physical-card-set-or-product', 'promo-series')),
-    identity_state TEXT NOT NULL CHECK (identity_state IN ({identity-state})),
     source_refs_json TEXT NOT NULL,
     base_set_code TEXT,
     cardmarket_set_codes_json TEXT NOT NULL,
@@ -72,7 +70,6 @@ CREATE TABLE set_editions (
     set_edition_id TEXT PRIMARY KEY,
     local_set_id TEXT NOT NULL REFERENCES local_sets(local_set_id),
     localization_id TEXT NOT NULL REFERENCES localizations(localization_id),
-    identity_state TEXT NOT NULL CHECK (identity_state IN ({identity-state})),
     release_date TEXT,
     release_date_precision TEXT CHECK (release_date_precision IN ({date-precision})),
     release_approximate INTEGER NOT NULL CHECK (release_approximate IN (0, 1)),
@@ -153,9 +150,10 @@ CREATE TABLE works (
     display_name TEXT
 ) STRICT, WITHOUT ROWID;
 
--- One illustration; cameo = Snorlax appears on a card that does not name it (#1452).
+-- One illustration and who drew it; cameo = Snorlax appears on a card that does not name it (#1452).
 CREATE TABLE artworks (
     artwork_group_id TEXT PRIMARY KEY,
+    artist TEXT,
     cameo INTEGER NOT NULL CHECK (cameo IN (0, 1))
 ) STRICT, WITHOUT ROWID;
 
@@ -168,7 +166,6 @@ CREATE TABLE assets (
     mime_type TEXT NOT NULL,
     image_scope TEXT NOT NULL CHECK (image_scope IN ('exact-printing', 'card-release', 'legacy-product')),
     alt_text_basis TEXT NOT NULL,
-    attribution_json TEXT NOT NULL,
     preview TEXT
 ) STRICT;
 
@@ -191,7 +188,6 @@ CREATE TABLE providers (
 -- stable key collections are tracked by.
 CREATE TABLE printings (
     item_id TEXT PRIMARY KEY,
-    identity_anchor TEXT NOT NULL,
     active INTEGER NOT NULL CHECK (active IN (0, 1)),
     item_kind TEXT NOT NULL CHECK (item_kind IN ('verified-printing', 'finish-candidate')),
     progress_class TEXT NOT NULL CHECK (progress_class IN ('current-known', 'research')),
@@ -200,9 +196,7 @@ CREATE TABLE printings (
     set_edition_id TEXT NOT NULL REFERENCES set_editions(set_edition_id),
     local_set_id TEXT NOT NULL REFERENCES local_sets(local_set_id),
     localization_id TEXT NOT NULL REFERENCES localizations(localization_id),
-    card_release_id TEXT NOT NULL,
     artwork_group_id TEXT REFERENCES artworks(artwork_group_id),
-    physical_printing_id TEXT,
     source_printing_id TEXT,
     finish_unit_id TEXT REFERENCES finish_units(finish_unit_id),
     source_claim_refs_json TEXT NOT NULL,
@@ -218,7 +212,6 @@ CREATE TABLE printings (
     finish_verification_status TEXT NOT NULL CHECK (finish_verification_status IN ({finish-verification})),
     finish TEXT CHECK (finish IN ({finish})),
     finish_family TEXT CHECK (finish_family IN ({finish})),
-    finish_group_id TEXT NOT NULL,
     foil_pattern TEXT CHECK (foil_pattern IN ({foil-pattern})),
     distribution_json TEXT,
     card_size TEXT NOT NULL CHECK (card_size IN ({card-size})),
@@ -232,8 +225,6 @@ CREATE TABLE printings (
     release_sort_key TEXT NOT NULL,
     image_asset_id TEXT REFERENCES assets(asset_id),
     image_scope TEXT NOT NULL CHECK (image_scope IN ('exact-printing', 'card-release', 'legacy-product', 'unknown')),
-    correction_link TEXT NOT NULL,
-    artist TEXT,
     language_provider_id TEXT REFERENCES providers(provider_id),
     language_corroborated INTEGER CHECK (language_corroborated IN (0, 1)),
     language_checkable INTEGER CHECK (language_checkable IN (0, 1)),
@@ -276,12 +267,6 @@ CREATE TABLE gallery_images (
     images_json TEXT NOT NULL,
     stamp TEXT  -- what a representative image does not show, written onto it ("Reverse Holo")
 ) STRICT;
-
--- One card release's artwork group in the gallery.
-CREATE TABLE artwork_groups (
-    card_release_id TEXT PRIMARY KEY,
-    artwork_group_id TEXT NOT NULL REFERENCES artworks(artwork_group_id)
-) STRICT, WITHOUT ROWID;
 
 -- One open gallery research hypothesis, shown beside the printing it varies.
 CREATE TABLE gallery_placeholders (
@@ -392,7 +377,8 @@ CREATE TABLE finish_unit_products (
     PRIMARY KEY (finish_unit_id, product_id)
 ) STRICT, WITHOUT ROWID;
 
--- One finish-store printing; item_id is the item that carries it, if any.
+-- One finish-store printing; item_id is the item that carries it, if any. same_printing_as names the row of
+-- the same card under another legacy product's unit.
 CREATE TABLE finish_printings (
     printing_id TEXT PRIMARY KEY,
     item_id TEXT UNIQUE REFERENCES printings(item_id),
@@ -407,7 +393,7 @@ CREATE TABLE finish_printings (
     product_id INTEGER REFERENCES legacy_products(product_id),
     release_date TEXT,
     image_path TEXT,
-    physical_printing_id TEXT
+    same_printing_as TEXT REFERENCES finish_printings(printing_id)
 ) STRICT, WITHOUT ROWID;
 
 -- One source a finish printing cites, in recorded order; source_json is the record verbatim.
@@ -516,7 +502,6 @@ CREATE INDEX printings_artwork_group_id ON printings(artwork_group_id);
 CREATE INDEX printings_finish_unit_id ON printings(finish_unit_id);
 CREATE INDEX printings_image_asset_id ON printings(image_asset_id);
 CREATE INDEX printings_language_provider_id ON printings(language_provider_id);
-CREATE INDEX artwork_groups_artwork_group_id ON artwork_groups(artwork_group_id);
 CREATE INDEX gallery_placeholders_base_item_id ON gallery_placeholders(base_item_id);
 CREATE INDEX language_claims_language_code ON language_claims(language_code);
 CREATE INDEX language_claims_adjudication_id ON language_claims(adjudication_id);
@@ -526,6 +511,7 @@ CREATE INDEX release_rows_source_provider_id ON release_rows(source_provider_id)
 CREATE INDEX finish_units_language_code ON finish_units(language_code);
 CREATE INDEX finish_unit_products_product_id ON finish_unit_products(product_id);
 CREATE INDEX finish_printings_finish_unit_id ON finish_printings(finish_unit_id);
+CREATE INDEX finish_printings_same_printing_as ON finish_printings(same_printing_as);
 CREATE INDEX finish_printings_product_id ON finish_printings(product_id);
 CREATE INDEX finish_printing_sources_provider_id ON finish_printing_sources(provider_id);
 CREATE INDEX finish_adjudications_finish_unit_id ON finish_adjudications(finish_unit_id);
@@ -545,7 +531,7 @@ SELECT
     json_extract(p.rarity_json, '$.display') AS rarity,
     p.finish_verification_status, p.completeness_status,
     p.release_date, p.release_date_precision, p.release_approximate,
-    p.artist, a.path AS image_path, p.artwork_group_id, w.cameo
+    w.artist, a.path AS image_path, p.artwork_group_id, w.cameo
 FROM printings p
 JOIN localizations l USING (localization_id)
 LEFT JOIN assets a ON a.asset_id = p.image_asset_id

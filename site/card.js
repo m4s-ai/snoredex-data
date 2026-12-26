@@ -95,7 +95,7 @@ function showLinks(section, links) {
   select(section).hidden = links.length === 0;
 }
 
-function showCard(item, sets, evidence) {
+function showCard(item, sets, artwork, evidence) {
   const edition = sets.setEditions.find((entry) => entry.setEditionId === item.setEditionId);
   const set = sets.localSets.find((entry) => entry.localSetId === edition?.localSetId);
   const code = sets.setEditionCodes.find((entry) => entry.setEditionId === item.setEditionId);
@@ -111,7 +111,7 @@ function showCard(item, sets, evidence) {
     language: language?.displayName,
     release: displayDate(datedBy?.releaseDate, datedBy?.releaseDatePrecision, datedBy?.releaseApproximate),
     edition: item.edition, finish: item.finish, foilPattern: item.foilPattern, rarity: item.rarity?.display,
-    artist: item.artist, markings: item.markings.map((mark) => mark.text).join(", "),
+    artist: artwork?.artist, markings: item.markings.map((mark) => mark.text).join(", "),
     distribution: item.distribution?.name, cardSize: item.cardSize,
     status: item.itemKind === "verified-printing" ? displayValue(item.finishVerificationStatus) : "Open research"}));
   showLinks("#card-evidence", siteLinks((evidence?.sourceLinks || []).filter((url) => /^https?:\/\//i.test(url))));
@@ -169,7 +169,8 @@ async function loadCard() {
     status.textContent = item ? "This printing is no longer in the active collection." : "Printing not found.";
     return;
   }
-  showCard(item, sets, evidence.printingEvidence.find((entry) => entry.itemId === itemId));
+  showCard(item, sets, images.artworks.find((entry) => entry.artworkGroupId === item.artworkGroupId),
+    evidence.printingEvidence.find((entry) => entry.itemId === itemId));
   showSiblings(item, printings.printings, sets);
   const name = cardName(item);
   const image = imageFor(item, images);

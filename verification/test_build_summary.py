@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from build import page_counts, proxy_image, quality_summary, schema_sql, unindexed_foreign_keys, write_outputs
+from build import item_counts, page_counts, proxy_image, schema_sql, unindexed_foreign_keys, write_outputs
 from collection import VIEW
 
 
@@ -57,7 +57,7 @@ class SummaryTests(unittest.TestCase):
             self.assertEqual(unindexed_foreign_keys(db), [("printings", "local_set_id")])
 
     def test_research_panel_uses_separate_populations(self):
-        document = {"qualitySummary": {"counts": {"activeItems": 2}}}
+        document = {"counts": {"activeItems": 2}}
         claims = {"languageClaims": [], "finishPrintings": [], "releaseRows": [],
                   "finishUnits": [{"availabilityStatus": status} for status in
                                   ("confirmed", "marketplace-claimed", "owner-attested", "not-applicable")]}
@@ -105,30 +105,23 @@ class SummaryTests(unittest.TestCase):
                          {"path": "full.webp", "source": "render", "stamp": "Reverse Holo"})
         self.assertIsNone(proxy_image(render, {"imageScope": "legacy-product", "path": "other.jpg"}))
 
-    def test_active_totals_keep_retained_items_and_legacy_accounting(self):
+    def test_active_totals_keep_retained_items(self):
         items = [
-            {"active": active, "itemKind": kind, "progressClass": progress,
-             "legacyChecklistIds": [str(index)], "cardReleaseId": str(index),
-             "physicalPrintingId": str(index) if kind == "verified-printing" else None}
-            for index, (active, kind, progress) in enumerate([
+            {"active": active, "itemKind": kind, "progressClass": progress} for active, kind, progress in (
                 (True, "verified-printing", "current-known"),
                 (True, "finish-candidate", "research"),
                 (False, "verified-printing", "current-known"),
-                (False, "finish-candidate", "research")])]
-        document = {name: [] for name in ("localizations", "localSets", "setEditions", "works", "assets")}
+                (False, "finish-candidate", "research"))]
+        document = {name: [] for name in ("localizations", "localSets", "setEditions", "works", "artworks", "assets")}
         document["items"] = items
         for active in (True, False):
             for item in items[:2]:
                 item["active"] = active
-            summary = quality_summary({"predecessor": {}}, document)
-            self.assertEqual(summary["counts"], {
-                "localizations": 0, "localSets": 0, "setEditions": 0, "works": 0, "items": 4,
+            self.assertEqual(item_counts(document), {
+                "localizations": 0, "localSets": 0, "setEditions": 0, "works": 0, "artworks": 0, "items": 4,
                 "activeItems": 2 * active, "inactiveItems": 4 - 2 * active,
                 "verifiedPrintings": int(active), "finishCandidates": int(active),
                 "researchPlaceholders": 0, "currentKnown": int(active), "research": int(active), "assets": 0})
-            self.assertEqual(summary["graphAccounting"], {"cardReleases": 2 * active,
-                                                        "physicalPrintings": int(active)})
-            self.assertEqual(summary["legacyCompatibility"]["counts"]["legacyRows"], 4)
 
     def test_italian_kss_wave_hypothesis_respects_closed_finish_list(self):
         images = json.loads((ROOT / "data/images.json").read_text(encoding="utf-8"))

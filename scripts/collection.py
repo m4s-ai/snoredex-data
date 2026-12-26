@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keep a personal collection tracker beside the Snoredex catalogue, keyed by item_id.
 
-The tracker copies `app_checklist` from a built snoredex.sqlite (schema 3.x) and adds the user's
+The tracker copies `app_checklist` from a built snoredex.sqlite (schema 4.x) and adds the user's
 state: have, wanted, quantity, notes. `sync` refreshes catalogue fields, adds new items and marks
 vanished ones inactive; it never changes the user's state. `migrate` carries state from an old
 tracker keyed by checklist_id onto item_id and never writes to the old file.
@@ -55,7 +55,7 @@ def read_only(path: Path) -> sqlite3.Connection:
 
 
 def catalogue_rows(catalogue: Path) -> tuple[list, list, list, str]:
-    """Everything the tracker copies from a 3.x catalogue; any other file ends in one error line."""
+    """Everything the tracker copies from a 4.x catalogue; any other file ends in one error line."""
     try:
         with closing(read_only(catalogue)) as db:
             return read_catalogue(db)
@@ -65,8 +65,8 @@ def catalogue_rows(catalogue: Path) -> tuple[list, list, list, str]:
 
 def read_catalogue(db) -> tuple[list, list, list, str]:
     version = db.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone()
-    if not version or not version[0].startswith("3."):
-        raise sqlite3.DatabaseError("not a 3.x catalogue; build it with scripts/build.py")
+    if not version or not version[0].startswith("4."):
+        raise sqlite3.DatabaseError("not a 4.x catalogue; build it with scripts/build.py")
     cursor = db.execute("SELECT * FROM app_checklist ORDER BY item_id")
     columns, rows = [row[0] for row in cursor.description], cursor.fetchall()
     seed = db.execute("SELECT item_id, wanted FROM collection_tracker_seed ORDER BY item_id").fetchall()
@@ -198,12 +198,12 @@ def migrate(old: Path, tracker: Path, catalogue: Path) -> int:
 
 
 def selftest_catalogue(path: Path, items: list) -> Path:
-    """A minimal 3.x catalogue: the three objects the tracker reads."""
+    """A minimal 4.x catalogue: the three objects the tracker reads."""
     path.unlink(missing_ok=True)
     db = sqlite3.connect(path)
     db.executescript("""
         CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT);
-        INSERT INTO metadata VALUES ('schema_version', '3.0.0'), ('catalogue_fingerprint', 'sha256:test');
+        INSERT INTO metadata VALUES ('schema_version', '4.0.0'), ('catalogue_fingerprint', 'sha256:test');
         CREATE TABLE app_checklist (item_id TEXT, active INTEGER, progress_class TEXT, card_name TEXT);
         CREATE TABLE printing_legacy_ids (item_id TEXT, legacy_checklist_id TEXT);
         CREATE VIEW collection_tracker_seed AS SELECT item_id, progress_class = 'current-known' AS wanted

@@ -288,11 +288,18 @@ def localization_field(document: dict, field: str) -> dict:
     return {row["localizationId"]: row[field] for row in document["localizations"]}
 
 
+def coded_editions(document: dict) -> list[dict]:
+    """The set editions, each with the code of its local set."""
+    code = {row["localSetId"]: row["localSetCode"] for row in document["localSets"]}
+    return [dict(row, localSetCode=code[row["localSetId"]]) for row in document["setEditions"]]
+
+
 def wanted_points(document: dict, claims: dict, images: dict, sets: dict, rows: list) -> list[dict]:
     """Every open point, sorted by kind, set, number and language; ids are unique and stable."""
     items = [item for item in document["items"] if item["active"]]
     model = {"items": items, "byId": {item["itemId"]: item for item in document["items"]}, "rows": rows,
-             "claims": claims, "images": images, "sets": sets, "editions": document["setEditions"],
+             "claims": claims, "images": images, "sets": sets,
+             "editions": coded_editions(document),
              "excludes": {key: set(row["excludes"]) for key, row in finish_profiles(sets).items()},
              "rarityRules": json.loads(OWNER.read_text(encoding="utf-8")).get("rarityFinishRules", []),
              "languages": localization_field(document, "displayName"),
