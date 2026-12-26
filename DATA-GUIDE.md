@@ -355,7 +355,7 @@ and every other finish is `pending`. Read the [status fields](#the-status-vocabu
   See [source techniques](METHODOLOGY.md#source-techniques).
 - A language verdict, finish, artwork identity and artist credit each need their own supporting
   observation. The `cardKey` groups card text. Compare the images before carrying an artist credit
-  between printings.
+  between printings. The same artwork has the same illustrator in every language, spelled one way (AR1).
 
 ### Specimen records
 

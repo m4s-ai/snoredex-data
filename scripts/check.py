@@ -1526,6 +1526,31 @@ def split_rarity(m: dict) -> None:
     row["rarity"]["normalizedId"] = None
 
 
+def unit_completeness(model: dict) -> tuple[int, list]:
+    """CS1: a finish list closes for its whole unit, so each active printing of the unit carries its status."""
+    status = {u["finishUnitId"]: u["completenessStatus"] for u in rows(model, FU)}
+    found = [r for r in rows(model, P) if r["active"] and r["finishUnitId"] in status]
+    return failing(found, lambda r: r["completenessStatus"] != status[r["finishUnitId"]], lambda r: r["itemId"])
+
+
+def artwork_artists(model: dict) -> tuple[int, list]:
+    """AR1: one artwork has one illustrator in every language, spelled one way (owner decision, 2026-12-26).
+    The artwork group decides, not the work: one card text can appear under different artworks."""
+    group = {r["cardReleaseId"]: r["group"] for r in rows(model, "images.artworkGroups")}
+    found = {}
+    for item in rows(model, P):
+        if item["active"] and item.get("artist") and item["cardReleaseId"] in group:
+            found.setdefault(group[item["cardReleaseId"]], set()).add(item["artist"])
+    return len(found), [f"{name}: {', '.join(sorted(artists))}" for name, artists in sorted(found.items())
+                        if len(artists) > 1]
+
+
+def reopen_printing(m: dict) -> None:
+    row = edit(m, P, lambda r: r["active"] and r["completenessStatus"] == "owner-adjudicated")
+    row["completenessStatus"] = "positive-evidence-only"
+    row.pop("completenessEvidence", None)
+
+
 def sets_without_edition(model: dict) -> tuple[int, list]:
     return missing(((s["localSetId"], s["localSetId"]) for s in rows(model, LS)), ids(model, ED, "localSetId"))
 
@@ -1638,6 +1663,9 @@ DOMAIN = {
     "OA1: an owner finish decision names a known language and, for one card, an existing finish unit": (
         decision_units, misspelled_decision),
     "RA1: one printed rarity has one normalizedId": (rarity_ids, split_rarity),
+    "CS1: an active printing carries the completeness status of its finish unit": (unit_completeness, reopen_printing),
+    "AR1: one artwork has one illustrator, spelled one way": (
+        artwork_artists, change(P, lambda r: r["active"] and r.get("artist") == "Shizurow", artist="SHizURow")),
     "LS2: every local set has a set edition": (sets_without_edition, add_row(LS, orphan_set)),
     "FR1: each finish-rule assignment names a known rule": (known_finish_rules, unregistered_finish_rule),
     "FR2: a set has at most one finish-rule assignment per locality": (
