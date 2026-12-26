@@ -143,6 +143,11 @@ history audit needs a full clone, lives in CONTRIBUTING.md.
   force push the authority table gates.
 - **Attribute honestly.** End commit messages with the `Co-Authored-By` trailer of the agent and
   model that actually made the commit; never name another model.
+- **Keep personal details off GitHub** (owner decision, 2026-12-26). This repository is public. Files,
+  branch names, commits, PRs, issues, comments and reviews never carry the owner's real name or a link
+  to a claude.ai project or session. Leave out the "Requested by" line in PRs and the `Claude-Session`
+  trailer in commits, even when the runtime's defaults ask for them. Allowed: the general "Generated
+  by/with Claude Code" line with its product-page link, and the GitHub usernames of accounts with push access.
 - Open a PR as a draft. Mark it ready through the authorized workflow after the local gate is green
   so the required CI and review can run. When the diff touches page
   code (any path `.github/workflows/ui-pr.yml` watches, the card templates and `scripts/card_pages.py`
