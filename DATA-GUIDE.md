@@ -318,6 +318,8 @@ card pages and the photo inbox read it.
 ### Identity and reconciliation
 
 Keep the stored `itemId`, `physicalPrintingId`, `finishGroupId` and `legacyChecklistIds` stable.
+An id is an opaque key: read a set code, locality or language from its own field, never from a part of
+an id. One printed rarity keeps one `rarity.normalizedId` (RA1).
 A new printing receives a fresh ID. If evidence requires removing or re-keying a record, describe
 the change in the commit. Compare all compatible candidates before refining an unknown field.
 Refine it only when one value remains. Reordering candidates must preserve identity, provenance
@@ -353,7 +355,7 @@ and every other finish is `pending`. Read the [status fields](#the-status-vocabu
   See [source techniques](METHODOLOGY.md#source-techniques).
 - A language verdict, finish, artwork identity and artist credit each need their own supporting
   observation. The `cardKey` groups card text. Compare the images before carrying an artist credit
-  between printings.
+  between printings. The same artwork has the same illustrator in every language, spelled one way (AR1).
 
 ### Specimen records
 
@@ -361,5 +363,7 @@ Cite `specimen:SPEC-nnnn` in the relevant field. Register the source, photograph
 in [the specimen register](verification/specimens.json). Keep the original with GPS removed
 losslessly in the [photo archive](https://github.com/m4s-ai/snoredex-photos) before landing the
 record. Retain WebP originals. The original issue or listing URL records provenance. Preserve
-each registered photograph’s name and bytes. Check the archive with `python scripts/check.py --photos DIR`. The [intake procedure](.agents/skills/snoredex-specimen-intake/SKILL.md) covers
+each registered photograph’s name and bytes. Write `language` as the `language` name in
+`sets.localizations` (`T-Chinese`), never its `displayName` (SP1). `citedBy` names printings, claims or
+set editions that exist (SP2). Check the archive with `python scripts/check.py --photos DIR`. The [intake procedure](.agents/skills/snoredex-specimen-intake/SKILL.md) covers
 derivatives and distinguishes photographic authorship from custody.

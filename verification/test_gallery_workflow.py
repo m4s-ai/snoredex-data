@@ -110,21 +110,23 @@ class GalleryWorkflowTests(unittest.TestCase):
             merge_asset(assets, dict(prior, sha256="Different bytes"))
 
     def test_unnumbered_printing_needs_an_unnumbered_source(self):
+        editions = {"EDITION:JP:Japanese:PRG": {"language": "Japanese", "setCode": "PRG"}}
         item = {"setEditionId": "EDITION:JP:Japanese:PRG", "collectorNumber": None,
                 "collectorNumberDenominator": None}
         row = {"scope": "representative", "setEditionId": item["setEditionId"], "setCode": "PRG",
                "number": "unnumbered", "language": "Japanese"}
-        validate_targets(row, ["a"], {"a": {}}, {"a": item})
+        validate_targets(row, ["a"], {"a": {}}, {"a": item}, editions)
         with self.assertRaisesRegex(ValueError, "Printed number mismatch"):
-            validate_targets(dict(row, number="74"), ["a"], {"a": {}}, {"a": item})
+            validate_targets(dict(row, number="74"), ["a"], {"a": {}}, {"a": item}, editions)
 
     def test_swsh_printed_number_matches_canonical_specimen(self):
+        editions = {"EDITION:WEST:English:SWSH": {"language": "English", "setCode": "SWSH"}}
         item = {"setEditionId": "EDITION:WEST:English:SWSH", "collectorNumber": "068",
                 "collectorNumberDenominator": None}
         row = {"scope": "exact-printing", "setEditionId": item["setEditionId"], "setCode": "SWSH",
                "number": "SWSH068", "language": "English"}
         specimen = {"number": "068", "language": "English"}
-        validate_targets(row, ["a"], {"a": {}}, {"a": item})
+        validate_targets(row, ["a"], {"a": {}}, {"a": item}, editions)
         self.assertTrue(specimen_matches(specimen, row))
         self.assertFalse(specimen_matches(specimen, dict(row, setCode="XY")))
         self.assertFalse(specimen_matches(dict(specimen, language="German"), row))
@@ -170,6 +172,7 @@ class GalleryWorkflowTests(unittest.TestCase):
         self.assertEqual(rows, {"card": expected})
 
     def test_intake_rejects_set_code_in_language_field(self):
+        editions = {"EDITION:WEST:English:VIV": {"language": "English", "setCode": "VIV"}}
         item = {"setEditionId": "EDITION:WEST:English:VIV", "collectorNumber": "131",
                 "collectorNumberDenominator": "185", "markings": []}
         targets = {"a": {}, "b": {}}
@@ -177,11 +180,11 @@ class GalleryWorkflowTests(unittest.TestCase):
         row = {"scope": "representative", "setEditionId": item["setEditionId"], "setCode": "VIV",
                "number": "131/185", "language": "VIV"}
         with self.assertRaisesRegex(ValueError, "language mismatch"):
-            validate_targets(row, ["a"], targets, items)
+            validate_targets(row, ["a"], targets, items, editions)
         row["language"] = "English"
-        validate_targets(row, ["a"], targets, items)
+        validate_targets(row, ["a"], targets, items, editions)
         with self.assertRaisesRegex(ValueError, "marks|markings"):
-            validate_targets(row, ["a", "b"], targets, items)
+            validate_targets(row, ["a", "b"], targets, items, editions)
 
     def test_native_crop_width_and_corner_mapping(self):
         points = [(10, 8), (629, 25), (620, 890), (19, 890)]

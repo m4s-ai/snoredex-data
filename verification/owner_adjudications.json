@@ -2,13 +2,12 @@
   "meta": {
     "schema": "owner-adjudications",
     "schemaVersion": "1.5.0",
-    "generated": "2026-10-01",
     "policy": [
       "The collection owner records the final application decision after reviewing all cited claims and evidence.",
       "An owner adjudication does not attribute the absence decision to any single provider or source.",
-      "The raw repository verdict and source evidence remain unchanged in verification/units.json.",
+      "The raw repository verdict and source evidence remain unchanged in data/claims.json (languageClaims).",
       "A finish decision closes the finish list for one set-number-language unit. It never asserts a finish. Every finish it names must already rest on positive evidence, and external sources cannot close the list. It projects to completenessStatus=owner-adjudicated.",
-      "1.2.0: a finish decision may name rejectedFinishes. The owner rules that a finish a source claims was never printed for this unit; finishes.py removes it, a photographed copy of it stops the build, and E13 checks that no rejected finish remains or overlaps availableFinishes.",
+      "1.2.0: a finish decision may name rejectedFinishes. The owner rules that a finish a source claims was never printed for this unit; the finish is removed from the unit, a photographed copy of it stops the build, and E13 checks that no rejected finish remains or overlaps availableFinishes.",
       "1.3.0: rarityFinishRules hold an owner rule for a whole rarity class (expect.py rarity_class) in every set: its set cards, distribution variants aside, are printed only in availableFinishes, so the wanted list opens no rejected finish for them and O1 stops the build on a printing that shows one.",
       "1.4.0: a rarity rule may narrow its reach with regions (expect.py region: west, asia, cn), before (a release date it covers only cards released earlier than; an undated card stays outside) and exceptSets (local set codes it leaves out); expect.py rule_holds applies all of them for the wanted list and O1.",
       "1.5.0: a rarity rule may also name from, a release date it covers only cards released on or after; an undated card stays outside."
@@ -1417,7 +1416,7 @@
       "finishUnitId": "F0809",
       "setCode": "AC1b",
       "number": "118",
-      "language": "Chinese (Traditional)",
+      "language": "T-Chinese",
       "decision": "finish-complete",
       "availableFinishes": [
         "holo"

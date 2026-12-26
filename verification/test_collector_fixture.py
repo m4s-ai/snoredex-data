@@ -1,4 +1,4 @@
-"""Gate the published sample against the versioned schema and production fingerprint."""
+"""Gate the published sample and the generated catalogue against the versioned schema and production fingerprint."""
 import copy
 import json
 from pathlib import Path
@@ -94,6 +94,9 @@ class CollectorFixtureTests(unittest.TestCase):
 
     def test_valid_document(self):
         verify_catalogue(self.document, self.schema)
+
+    def test_generated_catalogue(self):
+        verify_catalogue(read("collector_catalogue.json"), self.schema)
 
     def test_rejects_schema_valid_mutation(self):
         changed = copy.deepcopy(self.document)

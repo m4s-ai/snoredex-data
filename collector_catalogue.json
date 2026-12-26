@@ -5,7 +5,7 @@
     "datasetId": "snoredex-data/snorlax-current-known",
     "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
     "dataAsOf": "2026-12-26",
-    "catalogueFingerprint": "sha256:5c061f98d327a7b622df3bffff9d2833f9980ed99dab312554bc180be36bf62a",
+    "catalogueFingerprint": "sha256:201dc17676f9f2d5773b1fc0bc6cbdd498b11ce4baa252a56ad66ede1d66bf7d",
     "previousFingerprint": "sha256:3298f2574d6b35c9a5f93e6de6189127ee741c1d78aace39d12b67c286b8854f",
     "assetBaseUrl": "https://www.snoredex.app/",
     "scope": {
@@ -4207,42 +4207,6 @@
       "sortKey": "LATAM|svp la|escarlata y púrpura-cartas promo|LOCALSET:LATAM:SVP%20LA"
     },
     {
-      "localSetId": "LOCALSET:SEA:SV-P%2FID",
-      "locality": "SEA",
-      "localSetCode": "SV-P/ID",
-      "localSetName": "Scarlet & Violet Indonesian Promos",
-      "productKind": "physical-card-set-or-product",
-      "identityState": "identified",
-      "sourceRefs": [
-        "SET-SRC-CM-09A382735D63"
-      ],
-      "baseSetCode": null,
-      "cardmarketSetCodes": [],
-      "cardmarketVariantPrefix": null,
-      "variantOfLocalSetId": null,
-      "availabilityGroupId": "LOCALSET:SEA:SV-P%2FID",
-      "knownLocalizationIds": [],
-      "sortKey": "SEA|sv-p/id|scarlet & violet indonesian promos|LOCALSET:SEA:SV-P%2FID"
-    },
-    {
-      "localSetId": "LOCALSET:SEA:SV-P%2FTH",
-      "locality": "SEA",
-      "localSetCode": "SV-P/TH",
-      "localSetName": "Scarlet & Violet Thai Promos",
-      "productKind": "physical-card-set-or-product",
-      "identityState": "identified",
-      "sourceRefs": [
-        "SET-SRC-CM-48A40A4DC0EE"
-      ],
-      "baseSetCode": null,
-      "cardmarketSetCodes": [],
-      "cardmarketVariantPrefix": null,
-      "variantOfLocalSetId": null,
-      "availabilityGroupId": "LOCALSET:SEA:SV-P%2FTH",
-      "knownLocalizationIds": [],
-      "sortKey": "SEA|sv-p/th|scarlet & violet thai promos|LOCALSET:SEA:SV-P%2FTH"
-    },
-    {
       "localSetId": "LOCALSET:TH:AS1b",
       "locality": "TH",
       "localSetCode": "AS1b",
@@ -5148,26 +5112,6 @@
         "LOCALIZATION:TW:zh-Hant"
       ],
       "sortKey": "TW|mc f|初階牌組 000000000100對戰收藏|LOCALSET:TW:MC%20F"
-    },
-    {
-      "localSetId": "LOCALSET:TW:PKMTCH%20S-P",
-      "locality": "TW",
-      "localSetCode": "PKMTCH S-P",
-      "localSetName": "Traditional Chinese Products",
-      "productKind": "promo-series",
-      "identityState": "identified",
-      "sourceRefs": [
-        "SET-SRC-CM-132D89E14F5B"
-      ],
-      "baseSetCode": "S-P",
-      "cardmarketSetCodes": [],
-      "cardmarketVariantPrefix": null,
-      "variantOfLocalSetId": null,
-      "availabilityGroupId": "LOCALSET:TW:PKMTCH%20S-P",
-      "knownLocalizationIds": [
-        "LOCALIZATION:TW:zh-Hant"
-      ],
-      "sortKey": "TW|pkmtch s-p|traditional chinese products|LOCALSET:TW:PKMTCH%20S-P"
     },
     {
       "localSetId": "LOCALSET:TW:S-P",
@@ -18560,23 +18504,6 @@
       "sortKey": "9999|TW|m-p|EDITION:TW:T-Chinese:M-P"
     },
     {
-      "setEditionId": "EDITION:TW:T-Chinese:PKMTCH S-P",
-      "localSetId": "LOCALSET:TW:PKMTCH%20S-P",
-      "localizationId": "LOCALIZATION:TW:zh-Hant",
-      "localSetCode": "PKMTCH S-P",
-      "localSetName": "Traditional Chinese Products",
-      "identityState": "identified",
-      "releaseDate": null,
-      "releaseDatePrecision": null,
-      "releaseApproximate": false,
-      "releaseEventId": null,
-      "printedSetCode": "S-P",
-      "localityMarker": null,
-      "availability": "established",
-      "releaseSource": null,
-      "sortKey": "9999|TW|pkmtch s-p|EDITION:TW:T-Chinese:PKMTCH S-P"
-    },
-    {
       "setEditionId": "EDITION:TW:T-Chinese:S-P",
       "localSetId": "LOCALSET:TW:S-P",
       "localizationId": "LOCALIZATION:TW:zh-Hant",
@@ -23083,8 +23010,17 @@
       "finishFamily": "non-holo",
       "finishGroupId": "finish-group-18e0247e-6258-4574-889a-4090a4090584",
       "foilPattern": null,
-      "markings": [],
-      "distribution": null,
+      "markings": [
+        {
+          "kind": "observed-marking",
+          "role": "print-identity",
+          "text": "Team Rocket R with a red drop shadow"
+        }
+      ],
+      "distribution": {
+        "kind": "magazine-insert",
+        "name": "CoroCoro Comic January 1998 issue insert; reprinted in the Pokémon Song Best Collection CD"
+      },
       "cardSize": "standard",
       "errorClass": null,
       "rarity": {
@@ -23110,18 +23046,20 @@
       "imageAssetId": "asset-7ad8ee2b-9325-5cee-82bc-09ae37a70dd6",
       "imageScope": "exact-printing",
       "sourceLinks": [
+        "https://bulbapedia.bulbagarden.net/wiki/Computer_Error_(Wizards_Promo_16)",
         "https://img.cardcorpus.com/s1/960/483cc6d77e4db2ab4ff1ef7946712aae.avif",
         "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/corocoro-comics.json",
         "https://web.archive.org/web/20260827102948/https://bulbapedia.bulbagarden.net/wiki/Unnumbered_Promotional_cards_(TCG)/1996-2005",
         "https://www.cardrush-pokemon.jp/product/57268"
       ],
       "evidenceLinks": [
+        "https://bulbapedia.bulbagarden.net/wiki/Computer_Error_(Wizards_Promo_16)",
         "https://img.cardcorpus.com/s1/960/483cc6d77e4db2ab4ff1ef7946712aae.avif",
         "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/corocoro-comics.json",
         "https://web.archive.org/web/20260827102948/https://bulbapedia.bulbagarden.net/wiki/Unnumbered_Promotional_cards_(TCG)/1996-2005",
         "https://www.cardrush-pokemon.jp/product/57268"
       ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Computer+Error+%E2%80%94+UNP+%E2%80%94+Unnumbered+Promos+unknown+%28verified-printing%29&row-id=item-808dff15-87d9-4c2e-ae99-2916f5a3a265&card-name=Computer+Error&set-code=UNP+%E2%80%94+Unnumbered+Promos&card-number=unknown&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Computer+Error+%E2%80%94+UNP+%E2%80%94+Unnumbered+Promos+unknown+%28verified-printing%29&row-id=item-808dff15-87d9-4c2e-ae99-2916f5a3a265&card-name=Computer+Error&set-code=UNP+%E2%80%94+Unnumbered+Promos&card-number=unknown&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fprint-identity%2FTeam+Rocket+R+with+a+red+drop+shadow+Distribution%3A+kind%3Dmagazine-insert%2C+name%3DCoroCoro+Comic+January+1998+issue+insert%3B+reprinted+in+the+Pok%C3%A9mon+Song+Best+Co%E2%80%A6+Card+size%3A+standard"
     },
     {
       "itemId": "item-33223086-e1ea-5fbe-9a83-d5d1afb689d1",
@@ -23246,8 +23184,17 @@
       "finishFamily": "non-holo",
       "finishGroupId": "finish-group-c5bb9f95-8ebb-48c1-850e-e3bda93c157e",
       "foilPattern": null,
-      "markings": [],
-      "distribution": null,
+      "markings": [
+        {
+          "kind": "observed-marking",
+          "role": "print-identity",
+          "text": "Team Rocket R without a red drop shadow"
+        }
+      ],
+      "distribution": {
+        "kind": "event-promo",
+        "name": "Kamex Mega Battle participation promo"
+      },
       "cardSize": "standard",
       "errorClass": null,
       "rarity": {
@@ -23273,16 +23220,18 @@
       "imageAssetId": "asset-4a8ca035-07e5-56b6-abdf-d18558adb8a3",
       "imageScope": "exact-printing",
       "sourceLinks": [
+        "https://bulbapedia.bulbagarden.net/wiki/Computer_Error_(Wizards_Promo_16)",
         "https://img.cardcorpus.com/s1/960/689c5003463c7fc9f1ca2388afdf584e.avif",
         "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/corocoro-comics.json",
         "https://www.cardrush-pokemon.jp/product/7676"
       ],
       "evidenceLinks": [
+        "https://bulbapedia.bulbagarden.net/wiki/Computer_Error_(Wizards_Promo_16)",
         "https://img.cardcorpus.com/s1/960/689c5003463c7fc9f1ca2388afdf584e.avif",
         "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/japanese/corocoro-comics.json",
         "https://www.cardrush-pokemon.jp/product/7676"
       ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Computer+Error+%E2%80%94+UNP+%E2%80%94+Unnumbered+Promos+unknown+%28verified-printing%29&row-id=item-baee4e2b-b436-4531-a41a-af3184de3e6e&card-name=Computer+Error&set-code=UNP+%E2%80%94+Unnumbered+Promos&card-number=unknown&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Computer+Error+%E2%80%94+UNP+%E2%80%94+Unnumbered+Promos+unknown+%28verified-printing%29&row-id=item-baee4e2b-b436-4531-a41a-af3184de3e6e&card-name=Computer+Error&set-code=UNP+%E2%80%94+Unnumbered+Promos&card-number=unknown&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+non-holo+Finish+family%3A+non-holo+Foil+pattern%3A+unknown+Markings%3A+observed-marking%2Fprint-identity%2FTeam+Rocket+R+without+a+red+drop+shadow+Distribution%3A+kind%3Devent-promo%2C+name%3DKamex+Mega+Battle+participation+promo+Card+size%3A+standard"
     },
     {
       "itemId": "item-1b45d041-12cc-51ff-9895-78e0ded44515",
@@ -24043,7 +23992,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:cameo-tropical-present-1999:JP:UNP:unnumbered-tropical-present-1999:base"
@@ -26739,7 +26688,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:cameo-new-century-present:JP:UNP:unnumbered-new-century-present:base"
@@ -28216,7 +28165,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:cameo-tropical-present-2001:JP:UNP:unnumbered-tropical-present-2001:base"
@@ -34308,7 +34257,7 @@
       "errorClass": null,
       "rarity": {
         "display": "Promo",
-        "normalizedId": null,
+        "normalizedId": "promo",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue437:CL:33-prerelease:Snorlax-Layabout-Clomp-Clomp-Clobber"
@@ -35345,7 +35294,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:cameo-ghetsis:JP:PBG:013/016:base"
@@ -36537,7 +36486,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:cameo-ghetsis:KR:PSS:012/016:base"
@@ -41749,7 +41698,7 @@
       "errorClass": null,
       "rarity": {
         "display": "Fixed",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:8d76022300041b04"
@@ -51946,7 +51895,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:AC1b:118/158:Snorlax-GX-Collapse-Thunderous-Snore-Pulverizing-Pancake-GX"
@@ -52169,7 +52118,7 @@
       "errorClass": null,
       "rarity": {
         "display": "Fixed",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:9728f4f3a5fc0d8d"
@@ -58750,7 +58699,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:sc1D F:132/164:Snorlax-Rolling-Tackle-Heavy-Impact"
@@ -58821,7 +58770,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:sc1D F:133/164:Snorlax-V-Swallow-Falling-Down"
@@ -63474,7 +63423,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:SCA F:084/135:Snorlax-Gormandize-Body-Slam"
@@ -65741,7 +65690,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:sH F:038/053:Snorlax-Heavy-Impact"
@@ -65887,7 +65836,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:scD F:111/159:Snorlax-Slap-Push-Single-Strike-Tackle"
@@ -67021,7 +66970,7 @@
       "errorClass": null,
       "rarity": {
         "display": "Fixed",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:1056b65fe19f1d31"
@@ -67181,7 +67130,7 @@
       "errorClass": null,
       "rarity": {
         "display": "Fixed",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:9e6612e18aaaeda1"
@@ -67321,7 +67270,7 @@
       "errorClass": null,
       "rarity": {
         "display": "Fixed",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:3c6fe8d04bc36407"
@@ -67388,7 +67337,7 @@
       "errorClass": null,
       "rarity": {
         "display": "Fixed",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:3c6fe8d04bc36407"
@@ -68129,7 +68078,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue260:s8b:126/184:Snorlax-Gormandize-Body-Slam"
@@ -68201,7 +68150,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue260:s8b:126/184:Snorlax-Gormandize-Body-Slam"
@@ -68345,7 +68294,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:SI F:341/414:Snorlax-Heavy-Impact"
@@ -68422,7 +68371,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:SI F:341/414:Snorlax-Heavy-Impact"
@@ -68502,7 +68451,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:SI F:342/414:Snorlax-Heavy-Impact"
@@ -68568,7 +68517,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:SI F:342/414:Snorlax-Heavy-Impact"
@@ -74506,7 +74455,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:SN F:008/024:Snorlax-Heavy-Impact"
@@ -82553,7 +82502,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:CLF:016/032:Snorlax-Collect-Collapse"
@@ -83590,7 +83539,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:sv4a F:145/190:Snorlax-Voraciousness-Thudding-Press"
@@ -83671,7 +83620,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:sv4a F:145/190:Snorlax-Voraciousness-Thudding-Press"
@@ -83895,7 +83844,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue258:SV4a I:145/190:Snorlax-Voraciousness-Thudding-Press"
@@ -83976,7 +83925,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue258:SV4a I:145/190:Snorlax-Voraciousness-Thudding-Press"
@@ -84513,7 +84462,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue262:sv4a:145/190:Snorlax-Voraciousness-Thudding-Press"
@@ -84593,7 +84542,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue262:sv4a:145/190:Snorlax-Voraciousness-Thudding-Press"
@@ -89916,7 +89865,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:SVI F:046/066:Snorlax-Lazy-Press"
@@ -96405,7 +96354,7 @@
       "errorClass": null,
       "rarity": {
         "display": "Fixed",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:29d7ed6d6f97bb0a"
@@ -96475,7 +96424,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:svQP F:012/023:Snorlax-Spike-Draw-Mega-Punch"
@@ -98266,7 +98215,7 @@
       "errorClass": null,
       "rarity": {
         "display": "Fixed",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:fa33771a67ebacac"
@@ -98752,7 +98701,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:cameo-slurpuff:JP:mC:334/742:base"
@@ -100620,7 +100569,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue262:MA3:136/193:Hops-Snorlax-Extra-Helpings-Dynamic-Press"
@@ -100714,7 +100663,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue262:MA3:136/193:Hops-Snorlax-Extra-Helpings-Dynamic-Press"
@@ -100808,7 +100757,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue262:MA3:136/193:Hops-Snorlax-Extra-Helpings-Dynamic-Press"
@@ -100888,7 +100837,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:cameo-slurpuff:TW:MC F:334/742:base"
@@ -100965,7 +100914,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:MC F:567/742:Snorlax-But-First-Food-Heavy-Impact"
@@ -101044,7 +100993,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:MC F:568/742:Snorlax-Lazy-Press"
@@ -101125,7 +101074,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue263:MC F:568/742:Snorlax-Lazy-Press"
@@ -101357,7 +101306,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue437:xm2a:136/193-V1:Hops-Snorlax-Extra-Helpings-Dynamic-Press"
@@ -101440,7 +101389,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue437:xm2a:136/193-V2:Hops-Snorlax-Extra-Helpings-Dynamic-Press"
@@ -101520,7 +101469,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue437:m2a:136/193:Hops-Snorlax-Extra-Helpings-Dynamic-Press"
@@ -101598,7 +101547,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue258:MA3 I:136/193:Hops-Snorlax-Extra-Helpings-Dynamic-Press"
@@ -101692,7 +101641,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue258:MA3 I:136/193:Hops-Snorlax-Extra-Helpings-Dynamic-Press"
@@ -101786,7 +101735,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:issue258:MA3 I:136/193:Hops-Snorlax-Extra-Helpings-Dynamic-Press"
@@ -103008,7 +102957,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:cameo-slurpuff:KR:mC:334/742:base"
@@ -105946,7 +105895,15 @@
           "RARITYCLAIM:02812718f59fe06c"
         ]
       },
-      "completenessStatus": "positive-evidence-only",
+      "completenessStatus": "owner-adjudicated",
+      "completenessEvidence": {
+        "adjudicationId": "OAF-20261216-CSV10C-175-zh-hans",
+        "evidenceRefs": [
+          "specimen:SPEC-0688",
+          "https://www.pokemon.cn/tcg/product/16377.html",
+          "https://www.cardmarket.com/en/Pokemon/Products/Singles/Chasing-Glory-Together/Hops-Snorlax-CSV10C175"
+        ]
+      },
       "releaseDate": "2026-07-16",
       "releaseDatePrecision": "day",
       "releaseApproximate": false,
@@ -105955,13 +105912,15 @@
       "imageScope": "exact-printing",
       "sourceLinks": [
         "https://img.cardcorpus.com/s1/960/4ee955c2d742d41e2a768a6fec0cf293.avif",
+        "https://marketplace-article-scans.s3.cardmarket.com/2222999987/2222999987.jpg",
         "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/chasing-glory.json"
       ],
       "evidenceLinks": [
         "https://img.cardcorpus.com/s1/960/4ee955c2d742d41e2a768a6fec0cf293.avif",
+        "https://marketplace-article-scans.s3.cardmarket.com/2222999987/2222999987.jpg",
         "https://raw.githubusercontent.com/cardcorpus/pokemon-card-dataset/28ee9506f4c291c3f219600c0231a0724744f6b3/v1/sets/zh-hans/chasing-glory.json"
       ],
-      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Hop%27s+Snorlax+%E2%80%94+CSV10C+%E2%80%94+Chasing+Glory+Together+175+%28verified-printing%29&row-id=item-756b571c-53c6-44b3-8621-ba75efc916ca&card-name=Hop%27s+Snorlax&set-code=CSV10C+%E2%80%94+Chasing+Glory+Together&card-number=175&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+positive-evidence-only+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+master-ball+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
+      "correctionLink": "https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml&title=%5BCorrection%5D+Hop%27s+Snorlax+%E2%80%94+CSV10C+%E2%80%94+Chasing+Glory+Together+175+%28verified-printing%29&row-id=item-756b571c-53c6-44b3-8621-ba75efc916ca&card-name=Hop%27s+Snorlax&set-code=CSV10C+%E2%80%94+Chasing+Glory+Together&card-number=175&current-state=Item+kind%3A+verified-printing+Progress%3A+current-known+Evidence+state%3A+confirmed+Completeness%3A+owner-adjudicated+Edition+status%3A+not-applicable+Edition%3A+unknown+Finish%3A+reverse-holo+Finish+family%3A+reverse-holo+Foil+pattern%3A+master-ball+Markings%3A+unknown+Distribution%3A+unknown+Card+size%3A+standard"
     },
     {
       "itemId": "item-87ddd567-e852-5547-b8b6-e7a731a5e60b",
@@ -106516,7 +106475,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:specimen:JP:M6a:095/103:SPEC-1210"
@@ -106731,7 +106690,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:specimen:KR:M6a:095/103:SPEC-1270"
@@ -107521,7 +107480,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:specimen:TW:M6a F:095/103:SPEC-1209"
@@ -108975,7 +108934,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:specimen:CN:CSVH6aC:002/023:SPEC-1276"
@@ -109128,7 +109087,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:specimen:WEST:M26 EN:014/015:SPEC-0781"
@@ -109204,7 +109163,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:specimen:WEST:M26 ES:014/015:SPEC-1335"
@@ -109286,7 +109245,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:specimen:WEST:M26 FR:014/015:SPEC-1286"
@@ -109441,7 +109400,7 @@
       "errorClass": null,
       "rarity": {
         "display": "no printed rarity symbol",
-        "normalizedId": null,
+        "normalizedId": "fixed",
         "evidenceStatus": "source-backed",
         "claimRefs": [
           "RARITYCLAIM:specimen:WEST:M26 DE:014/015:SPEC-1288"
@@ -135552,8 +135511,8 @@
     "cardDiscoveryRun": "20261102T084220Z",
     "counts": {
       "localizations": 16,
-      "localSets": 311,
-      "setEditions": 544,
+      "localSets": 308,
+      "setEditions": 543,
       "works": 59,
       "items": 1176,
       "activeItems": 1099,

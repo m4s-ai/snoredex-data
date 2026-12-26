@@ -7,7 +7,7 @@ import uuid
 from pathlib import Path
 
 from gallery_workflow import (
-    IMAGES, PHOTO, REGISTER, digest, index, local_path, photo_states,
+    IMAGES, PHOTO, REGISTER, digest, edition_facts, index, local_path, photo_states,
     read, require, round_inputs, save, verify_bytes, write,
 )
 from check import dump  # importable once gallery_workflow has put scripts/ on the path
@@ -37,17 +37,18 @@ def same_number(row, item):
             item["collectorNumberDenominator"] == (denominator or None))
 
 
-def validate_targets(row, ids, targets, items):
+def validate_targets(row, ids, targets, items, editions):
     require(ids and len(ids) == len(set(ids)) and set(ids) <= targets.keys(), "Source targets outside the round.")
     require(row["scope"] != "exact-printing" or len(ids) == 1, "An exact source must name one printing.")
     first = items[ids[0]]
-    require(row["setEditionId"].split(":")[-1] == row["setCode"], "Source set code mismatch.")
+    edition = editions[row["setEditionId"]]
+    require(edition["setCode"] == row["setCode"], "Source set code mismatch.")
     for key in ids:
         item = items[key]
         require(all(item.get(field) == first.get(field) for field in RELEASE_FIELDS),
                 f"One source would cross release, markings or distribution: {key}")
         require(item["setEditionId"] == row["setEditionId"], f"Set edition changed: {key}")
-        require(item["setEditionId"].split(":")[-2] == row["language"], f"Source language mismatch: {key}")
+        require(edition["language"] == row["language"], f"Source language mismatch: {key}")
         require(same_number(row, item), f"Printed number mismatch: {key}")
 
 
@@ -120,9 +121,9 @@ def item_citations(item):
             | set(refs) | {ref.removeprefix("CLAIM:legacy:") for ref in refs})
 
 
-def apply_source(root, row, stage, specimen, items, targets):
+def apply_source(root, row, stage, specimen, items, targets, editions):
     ids = row["itemIds"]
-    validate_targets(row, ids, targets, items)
+    validate_targets(row, ids, targets, items, editions)
     require(set(stage["targetIds"]) == set(ids), "Preparation and intake refer to different targets.")
     require(specimen_matches(specimen, row),
             f"Specimen language or number mismatch: {row['specimenId']}")
@@ -181,11 +182,11 @@ def allow_reuse(items, gallery, row, photo_path):
     raise ValueError(f"No same-release gallery image with matching edition, marks and size: {row['itemId']}")
 
 
-def existing_association(gallery, accepted, registry, row, items, targets):
+def existing_association(gallery, accepted, registry, row, items, targets, editions):
     key = row["itemId"]
     require(key in targets and row["scope"] == "representative", "Reuse requires a round target and representative scope.")
     spec = registry[row["specimenId"]]
-    require(spec["language"] == items[key]["setEditionId"].split(":")[-2], f"Reused source language mismatch: {key}")
+    require(spec["language"] == editions[items[key]["setEditionId"]]["language"], f"Reused source language mismatch: {key}")
     photo_path = PHOTO + spec["photograph"]
     candidate = allow_reuse(items, gallery, row, photo_path)
     info = dict(row, itemIds=[key], photoRepositoryPath=photo_path, mediaKind=candidate["mediaKind"])
@@ -230,6 +231,7 @@ def write_round_outputs(root, folder, number, files, register, registry, images,
 
 def apply_round(root, folder, photos):
     number, targets, review, items = round_inputs(root, folder)
+    editions = edition_facts(root)
     intake = read(folder / "intake.json")
     sources = index(intake["intake"], "specimenId")
     stages = index(read(folder / "preparation.json")["specimens"], "candidateId")
@@ -246,7 +248,7 @@ def apply_round(root, folder, photos):
     for sid, row in sources.items():
         stage = stages[row["candidateId"]]
         verify_original_geometry(photos, row, stage)
-        outputs, renders = apply_source(root, row, stage, additions[sid], items, targets)
+        outputs, renders = apply_source(root, row, stage, additions[sid], items, targets, editions)
         files.extend(outputs)
         ensure_unique_original(registry, sid, additions[sid])
         merge(registry, sid, additions[sid])
@@ -254,7 +256,7 @@ def apply_round(root, folder, photos):
         merge_asset(assets, asset)
         record_associations(gallery, accepted, row, renders)
     for row in intake.get("reusedSpecimens", []):
-        existing_association(gallery, accepted, registry, row, items, targets)
+        existing_association(gallery, accepted, registry, row, items, targets, editions)
     candidates = {key: row["candidateId"] for row in sources.values() for key in row["itemIds"]}
     review_coverage(targets, review, accepted, candidates)
     require(not (targets.keys() & gallery.keys() - accepted.keys()), "A gap already has a gallery image.")
