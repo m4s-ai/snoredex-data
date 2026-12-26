@@ -73,6 +73,15 @@ FILES = [
     "data/evidence.json",
     "data/claims.json",
     "data/sources.json",
+    "data/schemas/vocabularies.schema.json",
+    "data/schemas/printings.schema.json",
+    "data/schemas/sets.schema.json",
+    "data/schemas/images.schema.json",
+    "data/schemas/evidence.schema.json",
+    "data/schemas/claims.schema.json",
+    "data/schemas/sources.schema.json",
+    "data/schemas/social.schema.json",
+    "data/schemas/owner-adjudications.schema.json",
     "verification/owner_adjudications.json",
 ]
 

@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://m4s-ai.github.io/snoredex-data/data/schemas/owner-adjudications.schema.json",
+  "title": "Snoredex decisions of the collection owner",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "meta",
+    "decisions",
+    "finishDecisions",
+    "rarityFinishRules"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "policy"
+      ],
+      "properties": {
+        "schema": {
+          "const": "owner-adjudications"
+        },
+        "schemaVersion": {
+          "type": "string"
+        },
+        "policy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "adjudicationId",
+          "unitId",
+          "decision",
+          "basis",
+          "authority",
+          "decidedAt",
+          "rationale",
+          "evidenceRefs"
+        ],
+        "properties": {
+          "adjudicationId": {
+            "type": "string"
+          },
+          "unitId": {
+            "$ref": "vocabularies.schema.json#/$defs/language-unit-id"
+          },
+          "decision": {
+            "enum": [
+              "not-printed"
+            ]
+          },
+          "basis": {
+            "type": "string"
+          },
+          "authority": {
+            "enum": [
+              "collection-owner"
+            ]
+          },
+          "decidedAt": {
+            "$ref": "vocabularies.schema.json#/$defs/day"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "finishDecisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "adjudicationId",
+          "setCode",
+          "number",
+          "language",
+          "decision",
+          "availableFinishes",
+          "basis",
+          "authority",
+          "decidedAt",
+          "rationale",
+          "evidenceRefs"
+        ],
+        "properties": {
+          "adjudicationId": {
+            "type": "string"
+          },
+          "setCode": {
+            "type": "string"
+          },
+          "number": {
+            "description": "An empty string names the unnumbered card, null the whole set.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "finish-complete",
+              "set-finish-rule"
+            ]
+          },
+          "availableFinishes": {
+            "type": "array",
+            "items": {
+              "$ref": "vocabularies.schema.json#/$defs/known-finish"
+            },
+            "uniqueItems": true
+          },
+          "basis": {
+            "enum": [
+              "owner-adjudication"
+            ]
+          },
+          "authority": {
+            "enum": [
+              "collection-owner"
+            ]
+          },
+          "decidedAt": {
+            "$ref": "vocabularies.schema.json#/$defs/day"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rejectedFinishes": {
+            "type": "array",
+            "items": {
+              "$ref": "vocabularies.schema.json#/$defs/known-finish"
+            },
+            "uniqueItems": true
+          },
+          "finishUnitId": {
+            "$ref": "vocabularies.schema.json#/$defs/finish-unit-id"
+          }
+        }
+      }
+    },
+    "rarityFinishRules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "adjudicationId",
+          "rarityClass",
+          "availableFinishes",
+          "rejectedFinishes",
+          "basis",
+          "authority",
+          "decidedAt",
+          "rationale",
+          "evidenceRefs"
+        ],
+        "properties": {
+          "adjudicationId": {
+            "type": "string"
+          },
+          "rarityClass": {
+            "$ref": "vocabularies.schema.json#/$defs/rarity-class"
+          },
+          "availableFinishes": {
+            "type": "array",
+            "items": {
+              "$ref": "vocabularies.schema.json#/$defs/known-finish"
+            },
+            "uniqueItems": true
+          },
+          "rejectedFinishes": {
+            "type": "array",
+            "items": {
+              "$ref": "vocabularies.schema.json#/$defs/known-finish"
+            },
+            "uniqueItems": true
+          },
+          "basis": {
+            "enum": [
+              "owner-adjudication"
+            ]
+          },
+          "authority": {
+            "enum": [
+              "collection-owner"
+            ]
+          },
+          "decidedAt": {
+            "$ref": "vocabularies.schema.json#/$defs/day"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "asia",
+                "cn",
+                "west"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "exceptSets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "before": {
+            "$ref": "vocabularies.schema.json#/$defs/day"
+          },
+          "from": {
+            "$ref": "vocabularies.schema.json#/$defs/day"
+          }
+        }
+      }
+    }
+  }
+}

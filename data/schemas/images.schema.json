@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://m4s-ai.github.io/snoredex-data/data/schemas/images.schema.json",
+  "title": "Snoredex images and artworks",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "assets",
+    "galleryImages",
+    "artworkGroups",
+    "artworks",
+    "placeholders"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "schemas/images.schema.json"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "path",
+          "sha256",
+          "imageScope",
+          "altTextBasis"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "$ref": "vocabularies.schema.json#/$defs/sha256"
+          },
+          "imageScope": {
+            "enum": [
+              "card-release",
+              "exact-printing",
+              "legacy-product"
+            ]
+          },
+          "altTextBasis": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "galleryImages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "itemId",
+          "recipe",
+          "mediaKind",
+          "scope",
+          "source",
+          "images"
+        ],
+        "properties": {
+          "itemId": {
+            "$ref": "vocabularies.schema.json#/$defs/item-id"
+          },
+          "recipe": {
+            "type": "string"
+          },
+          "mediaKind": {
+            "enum": [
+              "photo",
+              "render"
+            ]
+          },
+          "scope": {
+            "enum": [
+              "exact-printing",
+              "representative"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "width",
+                "height",
+                "sha256"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "integer"
+                },
+                "height": {
+                  "type": "integer"
+                },
+                "sha256": {
+                  "$ref": "vocabularies.schema.json#/$defs/bare-sha256"
+                }
+              }
+            }
+          },
+          "stamp": {
+            "description": "What a representative image does not show, written onto it.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "artworkGroups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cardReleaseId",
+          "group"
+        ],
+        "properties": {
+          "cardReleaseId": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "artworks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "group",
+          "cameo"
+        ],
+        "properties": {
+          "group": {
+            "type": "string"
+          },
+          "cameo": {
+            "description": "Snorlax appears on a card that does not name it.",
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "placeholders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "baseItemId",
+          "finish",
+          "foilPattern",
+          "distribution",
+          "status",
+          "note",
+          "sources"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "baseItemId": {
+            "$ref": "vocabularies.schema.json#/$defs/item-id"
+          },
+          "finish": {
+            "$ref": "vocabularies.schema.json#/$defs/finish"
+          },
+          "foilPattern": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/foil-pattern"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "distribution": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "vocabularies.schema.json#/$defs/web-address"
+            }
+          }
+        }
+      }
+    }
+  }
+}

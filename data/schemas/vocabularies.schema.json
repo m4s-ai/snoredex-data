@@ -1,0 +1,414 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://m4s-ai.github.io/snoredex-data/data/schemas/vocabularies.schema.json",
+  "title": "Snoredex closed value lists and shared shapes",
+  "description": "Every closed list the data files use. scripts/check.py reads its own lists from here.",
+  "$defs": {
+    "finish": {
+      "description": "Technical finish. The site shows mirror-holo and reverse-holo as one family.",
+      "enum": [
+        "non-holo",
+        "holo",
+        "reverse-holo",
+        "mirror-holo",
+        "unknown"
+      ]
+    },
+    "known-finish": {
+      "description": "A finish a list or rule may name: every technical finish but unknown.",
+      "enum": [
+        "non-holo",
+        "holo",
+        "reverse-holo",
+        "mirror-holo"
+      ]
+    },
+    "foil-pattern": {
+      "description": "A distinctive foil treatment. A textured or full-art face is a layout, not a pattern. Add a value here before a record uses it.",
+      "enum": [
+        "colorless-energy-star",
+        "cosmos",
+        "crosshatch",
+        "energy-symbol",
+        "energy-symbol-artwork-poke-ball",
+        "fireworks",
+        "flat-foil-card-body",
+        "geometric-sparkle",
+        "gold",
+        "intricate-tiled-type-symbol",
+        "large-type-symbol-left",
+        "love-ball",
+        "master-ball",
+        "multicolour-sparkle",
+        "plain-foil-background",
+        "plain-foil-on-pokemon",
+        "poke-ball",
+        "rainbow",
+        "ripple",
+        "sparkle",
+        "speckled",
+        "star",
+        "tiled-type-symbol",
+        "type-symbol-background",
+        "vertical-line"
+      ]
+    },
+    "finish-verification": {
+      "description": "How well an item's finish is established.",
+      "enum": [
+        "pending",
+        "other-product",
+        "unmapped",
+        "marketplace-claimed",
+        "owner-attested",
+        "observed",
+        "confirmed"
+      ]
+    },
+    "unit-availability": {
+      "description": "How well a finish is established for a finish unit.",
+      "enum": [
+        "confirmed",
+        "owner-attested",
+        "marketplace-claimed",
+        "pending",
+        "not-applicable"
+      ]
+    },
+    "unit-mapping": {
+      "description": "How far a finish unit's products or patterns are resolved.",
+      "enum": [
+        "confirmed",
+        "partial",
+        "pending",
+        "not-applicable"
+      ]
+    },
+    "completeness": {
+      "description": "Whether a finish list is closed, and by whom.",
+      "enum": [
+        "owner-adjudicated",
+        "positive-evidence-only",
+        "pending",
+        "not-applicable"
+      ]
+    },
+    "granularity": {
+      "description": "How far a claim's evidence reaches.",
+      "enum": [
+        "specimen-or-card",
+        "product-or-set",
+        "market-or-era",
+        "sibling-derived",
+        "unclassified"
+      ]
+    },
+    "rarity-class": {
+      "description": "The rarity classes finish rules are written for.",
+      "enum": [
+        "holo-rare",
+        "low",
+        "promo",
+        "rare",
+        "special",
+        "unknown"
+      ]
+    },
+    "rarity-id": {
+      "description": "One id per printed rarity. sr, hr, ur and n stand for the printed mark and claim no equivalence to a named rarity.",
+      "enum": [
+        "character-rare",
+        "common",
+        "double-rare",
+        "fixed",
+        "holofoil-rare",
+        "hr",
+        "illustration-rare",
+        "n",
+        "oversized",
+        "prize-pack-series",
+        "promo",
+        "rainbow-rare",
+        "rare",
+        "secret-rare",
+        "shiny-rare",
+        "special-illustration-rare",
+        "sr",
+        "triple-rare",
+        "ultra-rare",
+        "uncommon",
+        "ur",
+        "world-championship-deck"
+      ]
+    },
+    "edition": {
+      "enum": [
+        "1st Edition",
+        "Unlimited"
+      ]
+    },
+    "date-precision": {
+      "description": "How exactly the source states the date.",
+      "enum": [
+        "day",
+        "month",
+        "year"
+      ]
+    },
+    "card-size": {
+      "enum": [
+        "standard",
+        "jumbo"
+      ]
+    },
+    "marking-role": {
+      "description": "What a marking says: the print itself, the reverse-holo design, or how the card was handed out.",
+      "enum": [
+        "print-identity",
+        "reverse-holo-treatment",
+        "distribution-promo"
+      ]
+    },
+    "marking-kind": {
+      "enum": [
+        "border-colour",
+        "championship-signature",
+        "deck-logo",
+        "edition-stamp",
+        "illustrator-credit",
+        "missing-expansion-symbol",
+        "observed-marking",
+        "pokemon-center",
+        "print-error",
+        "program-logo",
+        "rarity-symbol",
+        "retailer",
+        "set-logo",
+        "staff",
+        "stamp"
+      ]
+    },
+    "distribution-kind": {
+      "enum": [
+        "blister-promo",
+        "booster-set",
+        "collection-promo",
+        "deck-building-box",
+        "elite-trainer-box",
+        "event-prize",
+        "event-promo",
+        "event-promo-pack",
+        "fan-club-mailing",
+        "fixed-deck",
+        "gift-with-purchase",
+        "magazine-insert",
+        "pokemon-center-elite-trainer-box",
+        "pokemon-league",
+        "prerelease",
+        "prerelease-staff",
+        "prize-pack",
+        "purchase-promo",
+        "retailer-promo",
+        "special-collection",
+        "special-pack",
+        "test-print",
+        "tin-exclusive",
+        "vending-sheet",
+        "world-championship-deck"
+      ]
+    },
+    "error-class": {
+      "enum": [
+        "highlighter-error",
+        "missing-expansion-symbol",
+        "white-border-test-print"
+      ]
+    },
+    "identity-state": {
+      "description": "Whether a set or edition is identified, or a placeholder awaiting its local code.",
+      "enum": [
+        "identified",
+        "needs-local-identifier"
+      ]
+    },
+    "rule-basis": {
+      "enum": [
+        "owner-adjudication",
+        "source-stated"
+      ]
+    },
+    "held-by": {
+      "description": "Who holds the photographed card. catalogue and publisher mean an image without a known holder.",
+      "enum": [
+        "collection owner",
+        "third-party seller",
+        "third-party collector",
+        "catalogue",
+        "publisher",
+        "not established"
+      ]
+    },
+    "specimen-variant": {
+      "description": "Which version of the card the record files: the Cardmarket variant token, or what tells it apart.",
+      "enum": [
+        "1st-edition",
+        "V1",
+        "V2",
+        "V3",
+        "base",
+        "colorless-energy-star",
+        "cosmos-holo",
+        "energy-symbol",
+        "highlighter-error",
+        "holo",
+        "jumbo-no-set-logo",
+        "jumbo-sword-shield-stamp",
+        "love-ball",
+        "master-ball",
+        "mirror-holo",
+        "non-holo",
+        "poke-ball",
+        "prerelease",
+        "reverse-holo",
+        "unlimited",
+        "white-border-test-print"
+      ]
+    },
+    "provider-category": {
+      "enum": [
+        "card-database",
+        "collector-checklist",
+        "collector-community",
+        "collector-database",
+        "fan-news",
+        "fan-wiki",
+        "grading-registry",
+        "internal",
+        "licensee-distributor",
+        "licensee-partner",
+        "marketplace",
+        "marketplace-catalogue",
+        "marketplace-photo",
+        "news",
+        "non-url-evidence",
+        "official-publisher",
+        "open-database",
+        "retail-listing"
+      ]
+    },
+    "claim-status": {
+      "enum": [
+        "exists",
+        "needs-evidence",
+        "not-printed",
+        "disputed",
+        "unresolved",
+        "out-of-scope"
+      ]
+    },
+    "claim-verdict": {
+      "enum": [
+        "confirmed",
+        "contradicted",
+        "needs-manual-review",
+        "pending",
+        "out-of-scope"
+      ]
+    },
+    "day": {
+      "description": "A calendar day.",
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+    },
+    "stored-date": {
+      "description": "A release date: a day, or the year alone when only the year is known. A date known to its month stands on the first, with precision month.",
+      "type": "string",
+      "pattern": "^\\d{4}(-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01]))?$"
+    },
+    "partial-date": {
+      "description": "A day, month or year as its source states it.",
+      "type": "string",
+      "pattern": "^\\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01]))?)?$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "bare-sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "item-id": {
+      "type": "string",
+      "pattern": "^item-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+    },
+    "specimen-id": {
+      "type": "string",
+      "pattern": "^SPEC-\\d{4,}$"
+    },
+    "language-unit-id": {
+      "type": "string",
+      "pattern": "^U\\d{4}$"
+    },
+    "finish-unit-id": {
+      "type": "string",
+      "pattern": "^F\\d{4}$"
+    },
+    "provider-id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "web-address": {
+      "type": "string",
+      "pattern": "^https?://"
+    },
+    "marking": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "role",
+        "text"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/marking-kind"
+        },
+        "role": {
+          "$ref": "#/$defs/marking-role"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "distribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/distribution-kind"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "region": {
+          "type": "string"
+        },
+        "date": {
+          "$ref": "#/$defs/partial-date"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "description": "How the card was handed out."
+    }
+  }
+}

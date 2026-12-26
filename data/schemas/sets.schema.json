@@ -1,0 +1,976 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://m4s-ai.github.io/snoredex-data/data/schemas/sets.schema.json",
+  "title": "Snoredex sets, editions, works and set rules",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "localizations",
+    "languages",
+    "localSets",
+    "setEditions",
+    "releaseEvents",
+    "setEditionCodes",
+    "works",
+    "cardmarketVariantSets",
+    "localityMarkers",
+    "setRelationTypes",
+    "setRelations",
+    "finishProfiles",
+    "finishRules"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "schemas/sets.schema.json"
+    },
+    "localizations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "localizationId",
+          "locality",
+          "languageId",
+          "language",
+          "languageTag",
+          "script",
+          "displayName",
+          "displayOrder"
+        ],
+        "properties": {
+          "localizationId": {
+            "type": "string"
+          },
+          "locality": {
+            "type": "string"
+          },
+          "languageId": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "languageTag": {
+            "type": "string"
+          },
+          "script": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "displayOrder": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "languageCode",
+          "sourceName",
+          "displayName",
+          "region",
+          "displayOrder"
+        ],
+        "properties": {
+          "languageCode": {
+            "type": "string"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "displayOrder": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "localSets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "localSetId",
+          "locality",
+          "localSetCode",
+          "localSetName",
+          "productKind",
+          "identityState",
+          "sourceRefs"
+        ],
+        "properties": {
+          "localSetId": {
+            "type": "string"
+          },
+          "locality": {
+            "type": "string"
+          },
+          "localSetCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "baseSetCode": {
+            "type": "string"
+          },
+          "localSetName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "productKind": {
+            "type": "string"
+          },
+          "identityState": {
+            "$ref": "vocabularies.schema.json#/$defs/identity-state"
+          },
+          "sourceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "finishRule": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ruleId",
+              "basis",
+              "adjudicationId",
+              "providerId",
+              "sourceUrl",
+              "sourceRef",
+              "evidence",
+              "itemIdsByRarity"
+            ],
+            "properties": {
+              "ruleId": {
+                "type": "string"
+              },
+              "basis": {
+                "anyOf": [
+                  {
+                    "$ref": "vocabularies.schema.json#/$defs/rule-basis"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "adjudicationId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "providerId": {
+                "anyOf": [
+                  {
+                    "$ref": "vocabularies.schema.json#/$defs/provider-id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sourceUrl": {
+                "anyOf": [
+                  {
+                    "$ref": "vocabularies.schema.json#/$defs/web-address"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sourceRef": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "evidence": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "itemIdsByRarity": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "holo-rare": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/item-id"
+                    },
+                    "uniqueItems": true
+                  },
+                  "low": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/item-id"
+                    },
+                    "uniqueItems": true
+                  },
+                  "promo": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/item-id"
+                    },
+                    "uniqueItems": true
+                  },
+                  "rare": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/item-id"
+                    },
+                    "uniqueItems": true
+                  },
+                  "special": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/item-id"
+                    },
+                    "uniqueItems": true
+                  },
+                  "unknown": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/item-id"
+                    },
+                    "uniqueItems": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "setEditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "setEditionId",
+          "localSetId",
+          "localizationId",
+          "identityState",
+          "releaseDate",
+          "releaseDatePrecision",
+          "releaseApproximate",
+          "releaseEventId"
+        ],
+        "properties": {
+          "setEditionId": {
+            "type": "string"
+          },
+          "localSetId": {
+            "type": "string"
+          },
+          "localizationId": {
+            "type": "string"
+          },
+          "identityState": {
+            "$ref": "vocabularies.schema.json#/$defs/identity-state"
+          },
+          "releaseDate": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/stored-date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "releaseDatePrecision": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/date-precision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "releaseApproximate": {
+            "type": "boolean"
+          },
+          "releaseEventId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "releaseEvents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "releaseEventId",
+          "releaseDate",
+          "releaseDatePrecision",
+          "releaseApproximate",
+          "providerId",
+          "sourceUrl",
+          "sourceRef",
+          "evidence",
+          "checkedAt"
+        ],
+        "properties": {
+          "releaseEventId": {
+            "type": "string"
+          },
+          "releaseDate": {
+            "$ref": "vocabularies.schema.json#/$defs/stored-date"
+          },
+          "releaseDatePrecision": {
+            "$ref": "vocabularies.schema.json#/$defs/date-precision"
+          },
+          "releaseApproximate": {
+            "type": "boolean"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/web-address"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/day"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "setEditionCodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "setEditionId",
+          "printedSetCode",
+          "printedBaseCode",
+          "localityMarker",
+          "providerId",
+          "sourceRef",
+          "sourceUrl",
+          "evidence",
+          "corroborated",
+          "checkedAt"
+        ],
+        "properties": {
+          "setEditionId": {
+            "type": "string"
+          },
+          "printedSetCode": {
+            "description": "The set code the edition prints; the other fields prove it.",
+            "type": "string"
+          },
+          "printedBaseCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "localityMarker": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "sourceRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceUrl": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/web-address"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "corroborated": {
+            "type": "boolean"
+          },
+          "checkedAt": {
+            "$ref": "vocabularies.schema.json#/$defs/day"
+          }
+        }
+      }
+    },
+    "works": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "workId",
+          "cardKey"
+        ],
+        "properties": {
+          "workId": {
+            "type": "string"
+          },
+          "cardKey": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "cardmarketVariantSets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variantOfLocalSetId",
+          "cardmarketSetCode",
+          "variantPrefix",
+          "checkedAt"
+        ],
+        "properties": {
+          "variantOfLocalSetId": {
+            "type": "string"
+          },
+          "cardmarketSetCode": {
+            "description": "The x-prefixed Cardmarket code of a base set, never a local set of its own.",
+            "type": "string"
+          },
+          "variantPrefix": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "$ref": "vocabularies.schema.json#/$defs/day"
+          }
+        }
+      }
+    },
+    "localityMarkers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "localizationId",
+          "marker",
+          "status",
+          "sourceRef"
+        ],
+        "properties": {
+          "localizationId": {
+            "type": "string"
+          },
+          "marker": {
+            "description": "The one locality marker a localization prints.",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "retired"
+            ]
+          },
+          "sourceRef": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "setRelationTypes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "relationTypeId",
+          "label",
+          "description",
+          "symmetric",
+          "mergesAvailability",
+          "requiresCoverage",
+          "status",
+          "addedAt"
+        ],
+        "properties": {
+          "relationTypeId": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "symmetric": {
+            "type": "boolean"
+          },
+          "mergesAvailability": {
+            "type": "boolean"
+          },
+          "requiresCoverage": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "retired"
+            ]
+          },
+          "addedAt": {
+            "$ref": "vocabularies.schema.json#/$defs/day"
+          }
+        }
+      }
+    },
+    "setRelations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "relationId",
+          "fromLocalSetId",
+          "toLocalSetId",
+          "relationType",
+          "coverage",
+          "cardRange",
+          "note",
+          "differences",
+          "basis",
+          "providerId",
+          "sourceUrl",
+          "sourceRef",
+          "evidence",
+          "checkedAt",
+          "decidedBy"
+        ],
+        "properties": {
+          "relationId": {
+            "type": "string"
+          },
+          "fromLocalSetId": {
+            "type": "string"
+          },
+          "toLocalSetId": {
+            "type": "string"
+          },
+          "relationType": {
+            "type": "string"
+          },
+          "coverage": {
+            "enum": [
+              "full",
+              "partial",
+              null
+            ]
+          },
+          "cardRange": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "differences": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "card-list",
+                "features",
+                "finish"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "basis": {
+            "enum": [
+              "owner-attested",
+              "source-stated"
+            ]
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/web-address"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "$ref": "vocabularies.schema.json#/$defs/day"
+          },
+          "decidedBy": {
+            "$ref": "vocabularies.schema.json#/$defs/web-address"
+          }
+        }
+      }
+    },
+    "finishProfiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "profileId",
+          "localSetId",
+          "rarityClass",
+          "expects",
+          "excludes",
+          "itemIds",
+          "basis",
+          "adjudicationId",
+          "providerId",
+          "sourceUrl",
+          "sourceRef",
+          "evidence",
+          "note"
+        ],
+        "properties": {
+          "profileId": {
+            "type": "string"
+          },
+          "localSetId": {
+            "type": "string"
+          },
+          "rarityClass": {
+            "$ref": "vocabularies.schema.json#/$defs/rarity-class"
+          },
+          "expects": {
+            "description": "The finishes a set has for one rarity class.",
+            "type": "array",
+            "items": {
+              "$ref": "vocabularies.schema.json#/$defs/known-finish"
+            },
+            "uniqueItems": true
+          },
+          "excludes": {
+            "type": "array",
+            "items": {
+              "$ref": "vocabularies.schema.json#/$defs/known-finish"
+            },
+            "uniqueItems": true
+          },
+          "itemIds": {
+            "type": "array",
+            "items": {
+              "$ref": "vocabularies.schema.json#/$defs/item-id"
+            },
+            "uniqueItems": true
+          },
+          "basis": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/rule-basis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "adjudicationId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "providerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceUrl": {
+            "anyOf": [
+              {
+                "$ref": "vocabularies.schema.json#/$defs/web-address"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "finishRules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ruleId",
+          "name",
+          "byRarity",
+          "basis",
+          "sourceRef"
+        ],
+        "properties": {
+          "ruleId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "byRarity": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "holo-rare": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "expects",
+                  "excludes"
+                ],
+                "properties": {
+                  "expects": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/known-finish"
+                    },
+                    "uniqueItems": true
+                  },
+                  "excludes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/known-finish"
+                    },
+                    "uniqueItems": true
+                  }
+                }
+              },
+              "low": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "expects",
+                  "excludes"
+                ],
+                "properties": {
+                  "expects": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/known-finish"
+                    },
+                    "uniqueItems": true
+                  },
+                  "excludes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/known-finish"
+                    },
+                    "uniqueItems": true
+                  }
+                }
+              },
+              "promo": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "expects",
+                  "excludes"
+                ],
+                "properties": {
+                  "expects": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/known-finish"
+                    },
+                    "uniqueItems": true
+                  },
+                  "excludes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/known-finish"
+                    },
+                    "uniqueItems": true
+                  }
+                }
+              },
+              "rare": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "expects",
+                  "excludes"
+                ],
+                "properties": {
+                  "expects": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/known-finish"
+                    },
+                    "uniqueItems": true
+                  },
+                  "excludes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/known-finish"
+                    },
+                    "uniqueItems": true
+                  }
+                }
+              },
+              "special": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "expects",
+                  "excludes"
+                ],
+                "properties": {
+                  "expects": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/known-finish"
+                    },
+                    "uniqueItems": true
+                  },
+                  "excludes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/known-finish"
+                    },
+                    "uniqueItems": true
+                  }
+                }
+              },
+              "unknown": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "expects",
+                  "excludes"
+                ],
+                "properties": {
+                  "expects": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/known-finish"
+                    },
+                    "uniqueItems": true
+                  },
+                  "excludes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "vocabularies.schema.json#/$defs/known-finish"
+                    },
+                    "uniqueItems": true
+                  }
+                }
+              }
+            }
+          },
+          "basis": {
+            "enum": [
+              "owner-approved-inventory"
+            ]
+          },
+          "sourceRef": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -312,9 +312,10 @@
             "type": "string"
           },
           "edition": {
-            "type": [
-              "string",
-              "null"
+            "enum": [
+              "1st Edition",
+              "Unlimited",
+              null
             ]
           },
           "editionAssignmentStatus": {
@@ -325,12 +326,24 @@
             ]
           },
           "finishVerificationStatus": {
-            "type": "string"
+            "enum": [
+              "pending",
+              "other-product",
+              "unmapped",
+              "marketplace-claimed",
+              "owner-attested",
+              "observed",
+              "confirmed"
+            ]
           },
           "finish": {
-            "type": [
-              "string",
-              "null"
+            "enum": [
+              "non-holo",
+              "holo",
+              "reverse-holo",
+              "mirror-holo",
+              "unknown",
+              null
             ]
           },
           "finishFamily": {
@@ -346,7 +359,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "pattern": "^[a-z0-9-]+$"
           },
           "markings": {
             "type": "array",
@@ -414,7 +428,10 @@
             }
           },
           "cardSize": {
-            "type": "string"
+            "enum": [
+              "standard",
+              "jumbo"
+            ]
           },
           "errorClass": {
             "type": [
@@ -462,7 +479,12 @@
             }
           },
           "completenessStatus": {
-            "type": "string"
+            "enum": [
+              "owner-adjudicated",
+              "positive-evidence-only",
+              "pending",
+              "not-applicable"
+            ]
           },
           "completenessEvidence": {
             "type": "object",

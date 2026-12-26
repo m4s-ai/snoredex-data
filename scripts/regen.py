@@ -65,7 +65,7 @@ def changed_paths(base: str) -> list[str]:
 
 
 def selected_steps(paths: list[str] | None) -> tuple:
-    code = (".py", ".sql", ".js", ".css", ".yaml", ".yml", ".toml", ".lock")
+    code = (".py", ".sql", ".js", ".css", ".yaml", ".yml", ".toml", ".lock", ".schema.json")
     data_only = paths is not None and not any(path.endswith(code) for path in paths) and all(
         any(fnmatch.fnmatchcase(path, pattern) for pattern in DATA_ONLY_PATHS) for path in paths)
     return tuple(step for step in STEPS if not data_only or step in CORE_STEPS)

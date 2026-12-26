@@ -49,7 +49,7 @@ class SummaryTests(unittest.TestCase):
         claims = {"languageClaims": [], "finishPrintings": [], "releaseRows": [],
                   "finishUnits": [{"availabilityStatus": status} for status in
                                   ("confirmed", "marketplace-claimed", "owner-attested", "not-applicable")]}
-        counts = page_counts(document, claims, {"providers": [], "printings": []})
+        counts = page_counts(document, claims, {"providers": [], "printingEvidence": []})
         self.assertEqual({key: counts[key] for key in
                           ("finishUnits", "confirmedFinishUnits", "activeItems")},
                          {"finishUnits": 3, "confirmedFinishUnits": 1, "activeItems": 2})
