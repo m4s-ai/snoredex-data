@@ -95,8 +95,10 @@ def open_claim(docs):
 
 
 def hypothesis(docs):
-    placeholders = docs["images.json"]["placeholders"]
-    placeholders.append(dict(placeholders[0], id="research-test"))
+    item = verified(docs, lambda r: r["finish"] == "non-holo")
+    docs["images.json"]["placeholders"].append({
+        "id": "research-test", "baseItemId": item["itemId"], "finish": "holo", "foilPattern": None,
+        "distribution": "Test prerelease", "status": "needs-evidence", "note": None, "sources": []})
     return "hypothesis:research-test"
 
 
