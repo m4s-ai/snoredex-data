@@ -2,7 +2,7 @@
 # Application database and collection tracker
 
 [`snoredex.sqlite`](snoredex.sqlite) is the catalogue as a relational database, schema
-`snoredex-database` 2.4.0. It is built from the canonical model in `data/`
+`snoredex-database` 3.0.0. It is built from the canonical model in `data/`
 ([`data/printings.json`](data/printings.json) and its neighbours) and holds the same facts: the
 catalogue items, their sets and localizations, images, providers, the legacy language claims with
 their Cardmarket products, release rows and finish evidence, plus the owner adjudications and
@@ -12,8 +12,11 @@ all-locality catalogue, and a Cardmarket language filter is marketplace availabi
 manifest.
 
 [`templates/schema.sql`](templates/schema.sql) is the contract: every table and view, with a comment
-saying what one row is. In exported specimen records, local filing paths are omitted from
-photograph provenance; the SPEC ID, archive reference, custody and hash are retained.
+saying what one row is. A name in braces there stands for a closed list in
+[`vocabularies.schema.json`](data/schemas/vocabularies.schema.json), which the build fills in, so
+the finished file carries the full lists. In exported specimen records, local filing paths are
+omitted from photograph provenance; the SPEC ID, archive reference, custody and hash are retained.
+Reading the file needs SQLite 3.37 or newer, because its tables are `STRICT`.
 `metadata` names the schema version, the data date and the catalogue fingerprint.
 The file is built, never edited:
 
@@ -26,7 +29,7 @@ python scripts/build.py --check   # fails if a committed output is stale
 
 | View | One row per |
 |---|---|
-| `app_checklist` | catalogue item to collect, keyed by the stable `item_id`, with names, number, edition, finish, pattern, markings, distribution, size, status and release fields resolved, its `artwork_group` and `cameo` (1 where Snorlax appears on a card that does not name it) |
+| `app_checklist` | catalogue item to collect, keyed by the stable `item_id`, with names, number, edition, finish, pattern, markings, distribution, size, status and release fields resolved, its `artwork_group_id` and `cameo` (1 where Snorlax appears on a card that does not name it) |
 | `app_sets` | set edition: its local set, localization, legacy `local_set_code`, `base_set_code`, `printed_set_code` and `locality_marker`, availability, release with its source, Cardmarket bookkeeping codes and availability group |
 | `app_language_claims` | legacy language claim: product identity, repository verdict, application status, provider and tier, evidence, and the owner adjudication where one exists |
 | `collection_tracker_seed` | item, with `have` and `quantity` at 0 and `wanted` 1 only for a `current-known` item |
@@ -42,15 +45,34 @@ python scripts/build.py --check   # fails if a committed output is stale
 - `set_editions.availability = 'not-printed'` is reserved for an owner adjudication and is never
   derived; a localization missing from `known_localization_ids_json` is unknown, not absent. The
   Cardmarket columns of `local_sets` are marketplace bookkeeping, never evidence.
-- Foreign keys are declared and checked on every build (`PRAGMA foreign_key_check` must be empty).
+- Foreign keys are declared and checked on every build (`PRAGMA foreign_key_check` must be empty), and
+  each one leads an index, so following it back never reads a whole table.
+- Every table is `STRICT`, and a column with a closed value list refuses any other value.
+
+## Owner decisions and specimens
+
+`owner_adjudications` holds the decisions on language claims, `finish_adjudications` those on the
+finishes of a card in one language, and `rarity_finish_rules` the rules for a whole rarity class.
+A null `number` in `finish_adjudications` is a decision for the whole set, an empty one an unnumbered
+card.
+
+`specimens` has one column per recorded field; `observed_finish` and `observed_foil_pattern` are read
+from the physical observation. `specimen_citations` lists what each specimen backs. Its `item_id` or
+`unit_id` is set only where the citation names that item or claim. A citation by set and number alone
+stays unresolved, because it does not say which finish was meant.
 
 `artworks` lists each illustration once with its `cameo` flag; `artwork_groups` maps every card
-release to one, and `printings.artwork_group` carries it per item. A cameo belongs to the
+release to one, and `printings.artwork_group_id` carries it per item. A cameo belongs to the
 illustration, never to the work: two releases of one work can show different art (2.4.0, #1452).
 
 ## Example queries
 
 ```sql
+-- Specimens that show one catalogue item
+SELECT s.specimen_id, s.held_by, s.observed_finish, s.recorded_at
+FROM specimen_citations c JOIN specimens s USING (specimen_id)
+WHERE c.item_id = 'item-38a86735-745f-506f-894c-25ab590308c0';
+
 -- Active Japanese catalogue printings, oldest first
 SELECT item_id, card_name, set_code, collector_number, finish, release_date
 FROM app_checklist
@@ -98,6 +120,17 @@ FROM tracker
 WHERE language = 'Japanese' AND active = 1 AND status = 'need'
 ORDER BY release_date;
 ```
+
+## Changes in 3.0.0
+
+- `artworks."group"`, `artwork_groups."group"` and `printings.artwork_group` are now `artwork_group_id`.
+- `specimens.specimen_json` became columns, and `specimen_citations`, `finish_adjudications` and
+  `rarity_finish_rules` are new.
+- `local_sets` lost `cardmarket_variant_prefix` and `variant_of_local_set_id`, which were always null.
+- `release_rows.edition` is null where no edition run applies, instead of a dash.
+- `PRAGMA user_version` and `application_id` name the schema version and the file.
+
+`sync` drops a catalogue column that is gone from your tracker's copy; it touches no personal state.
 
 ## Migrating an old tracker
 

@@ -26,6 +26,7 @@ from urllib.parse import quote, urlencode
 
 sys.dont_write_bytecode = True  # build writes only into --out: no __pycache__ in the checkout
 import collection  # noqa: E402
+from json_schema import vocabulary  # noqa: E402
 from owner_photo import owner_specimen  # noqa: E402
 from wanted import wanted_points  # noqa: E402
 
@@ -862,7 +863,8 @@ def gallery_page() -> str:
 # --- snoredex.sqlite ---
 
 SCHEMA_SQL = ROOT / "templates" / "schema.sql"
-DATABASE_SCHEMA = ("snoredex-database", "2.4.0")
+DATABASE_SCHEMA = ("snoredex-database", "3.0.0")
+APPLICATION_ID = 0x534E4F52  # "SNOR", so `file` and readers can tell the file from other SQLite files
 OWNER_ADJUDICATIONS = ROOT / "verification" / "owner_adjudications.json"  # owner file, read in place
 SPECIMENS = ROOT / "verification" / "specimens.json"  # curated specimen store, read in place
 
@@ -924,12 +926,16 @@ def printing_records(document: dict, printings: dict, evidence: dict) -> list[di
     for item in sorted(document["items"], key=lambda row: row["itemId"]):
         stored, grade = printings[item["itemId"]], grades[item["itemId"]]
         language = grade.get("languageEvidence") or {}
-        records.append({**without_keys(item, "legacyChecklistIds", "markings", "sourceLinks", "evidenceLinks"),
+        records.append({**without_keys(item, "legacyChecklistIds", "markings", "sourceLinks", "evidenceLinks", "artworkGroup"),
+                        "artworkGroupId": item["artworkGroup"],
                         "identityAnchor": stored["identityAnchor"], "artist": stored.get("artist"),
                         "languageProviderId": language.get("providerId"),
                         "languageCorroborated": language.get("corroborated"),
                         "languageCheckable": language.get("checkable"), "dateSource": date_source(grade, providers)})
     return records
+
+
+ARTWORK_COLUMN = {"group": "artworkGroupId"}  # GROUP is an SQL keyword
 
 
 def printing_children(items: list) -> list[tuple]:
@@ -963,23 +969,51 @@ def public_specimen(specimen: dict) -> dict:
     return specimen
 
 
+def specimen_row(specimen: dict) -> dict:
+    """A specimen as a row; the two photograph and projection switches only steer the checks here."""
+    same = specimen.get("sameCardAs") or {}
+    return {**without_keys(public_specimen(specimen), "citedBy", "sameCardAs", "photographAllowSmall", "allowUnprojected"),
+            "sameCardAsSpecimenId": same.get("specimenId"), "sameCardAsBasis": same.get("basis")}
+
+
+def specimen_citations(specimens: list, items: list, claims: list):
+    """What each specimen backs. Only a reference that names one item is resolved to it, never a set and number."""
+    named = {ref: item["itemId"] for item in items
+             for ref in (item["itemId"], item["sourcePrintingId"], *item["sourceClaimRefs"]) if ref}
+    units = {claim["unitId"] for claim in claims}
+    for specimen in specimens:
+        for ref in sorted(set(specimen["citedBy"])):
+            yield {"specimenId": specimen["specimenId"], "citedRef": ref, "itemId": named.get(ref),
+                   "unitId": ref if ref in units else None}
+
+
+def renamed(record: dict, names: dict) -> dict:
+    return {names.get(key, key): value for key, value in record.items()}
+
+
+def by_adjudication(records: list) -> list:
+    return sorted(records, key=lambda row: row["adjudicationId"])
+
+
 def claim_tables(model: dict) -> list[tuple]:
     claims = model["claims"]
     units = claims["finishUnits"]
-    owner = json.loads(OWNER_ADJUDICATIONS.read_text(encoding="utf-8"))["decisions"]
-    specimens = json.loads(SPECIMENS.read_text(encoding="utf-8"))["specimens"]
+    owner = json.loads(OWNER_ADJUDICATIONS.read_text(encoding="utf-8"))
+    specimens = sorted(json.loads(SPECIMENS.read_text(encoding="utf-8"))["specimens"], key=lambda row: row["specimenId"])
     return [
         ("legacy_products", claims["legacyProducts"]),
-        ("owner_adjudications", sorted(owner, key=lambda row: row["adjudicationId"])),
+        ("owner_adjudications", by_adjudication(owner["decisions"])),
         ("language_claims", claims["languageClaims"]),
-        ("release_rows", (dict(row, edition=row["edition"] or "—", dateSort=release_sort(row["releaseDate"]))
-                          for row in claims["releaseRows"])),  # the database column is never null
+        ("release_rows", (dict(row, dateSort=release_sort(row["releaseDate"])) for row in claims["releaseRows"])),
         ("finish_units", (without_keys(unit, "products") for unit in units)),
         ("finish_unit_products", ({"finishUnitId": u["finishUnitId"], **p} for u in units for p in u["products"])),
         ("finish_printings", model["finishRows"]),
         ("finish_printing_sources", source_records(claims["finishPrintings"])),
-        ("specimens", ({"specimen_id": s["specimenId"], "specimen_json": public_specimen(s)}
-                       for s in sorted(specimens, key=lambda row: row["specimenId"]))),
+        ("finish_adjudications", by_adjudication(owner["finishDecisions"])),
+        ("rarity_finish_rules", (renamed(row, {"from": "releasedFrom", "before": "releasedBefore"})
+                                 for row in by_adjudication(owner["rarityFinishRules"]))),
+        ("specimens", map(specimen_row, specimens)),
+        ("specimen_citations", specimen_citations(specimens, model["document"]["items"], claims["languageClaims"])),
     ]
 
 
@@ -991,7 +1025,8 @@ def model_tables(model: dict) -> list[tuple]:
         ("languages", sets["languages"]),
         ("localizations", document["localizations"]),
         ("release_events", sets["releaseEvents"]),
-        ("local_sets", document["localSets"]),
+        ("local_sets", (without_keys(row, "cardmarketVariantPrefix", "variantOfLocalSetId")  # always null
+                        for row in document["localSets"])),
         ("set_editions", (without_keys(row, "localSetCode", "localSetName", "releaseSource")
                           for row in document["setEditions"])),
         ("set_edition_codes", sets["setEditionCodes"]),
@@ -1005,8 +1040,8 @@ def model_tables(model: dict) -> list[tuple]:
         ("printings", printing_records(document, model["printings"], model["evidence"])),
         *printing_children(document["items"]),
         ("gallery_images", images["galleryImages"]),
-        ("artworks", images["artworks"]),
-        ("artwork_groups", images["artworkGroups"]),
+        ("artworks", (renamed(row, ARTWORK_COLUMN) for row in images["artworks"])),
+        ("artwork_groups", (renamed(row, ARTWORK_COLUMN) for row in images["artworkGroups"])),
         ("gallery_placeholders", images["placeholders"]),
     ]
 
@@ -1020,20 +1055,39 @@ def database_metadata(document: dict) -> dict:
             "legacy_source_commit": COVERAGE["sourceCommit"]}
 
 
+def schema_sql() -> str:
+    """The schema with every `{list}` filled in from the closed lists, so each list stands in one place."""
+    return re.sub(r"\{([a-z-]+)\}", lambda m: ", ".join(f"'{term}'" for term in sorted(vocabulary(m[1]))),
+                  re.sub(r"^--.*\n", "", SCHEMA_SQL.read_text(encoding="utf-8"), flags=re.MULTILINE))
+
+
+def unindexed_foreign_keys(db) -> list:
+    """Foreign key columns that no index leads with; SQLite would read the whole table to follow one back."""
+    return db.execute("""SELECT t.name, f."from" FROM sqlite_master t, pragma_foreign_key_list(t.name) f
+        WHERE t.type = 'table' AND NOT EXISTS (
+            SELECT 1 FROM pragma_index_list(t.name) i, pragma_index_info(i.name) c
+            WHERE c.seqno = 0 AND c.name = f."from")""").fetchall()
+
+
 def write_database(path: Path, model: dict) -> dict:
     """Build the database from the model; the schema file is the contract. Returns rows per table."""
     path.unlink(missing_ok=True)
     db = sqlite3.connect(path)
-    db.executescript(SCHEMA_SQL.read_text(encoding="utf-8"))
+    major, minor, patch = map(int, DATABASE_SCHEMA[1].split("."))
+    db.execute(f"PRAGMA application_id = {APPLICATION_ID}")
+    db.execute(f"PRAGMA user_version = {major * 10000 + minor * 100 + patch}")
+    db.executescript(schema_sql())
     for table, records in model_tables(model) + claim_tables(model):
         insert(db, table, records)
     db.commit()
+    db.execute("VACUUM")
     integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
     broken = db.execute("PRAGMA foreign_key_check").fetchall()
     tables = [row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY rowid")]
     counts = {name: db.execute(f'SELECT COUNT(*) FROM "{name}"').fetchone()[0] for name in tables}
+    unindexed = unindexed_foreign_keys(db)
     db.close()
-    assert integrity == "ok" and not broken, (integrity, broken[:5])
+    assert integrity == "ok" and not broken and not unindexed, (integrity, broken[:5], unindexed)
     return counts
 
 
@@ -1080,7 +1134,8 @@ def sqlite_dump(path: Path) -> str:
     """A logical dump: page layouts differ across SQLite builds even when every row is the same."""
     db = collection.read_only(path)
     try:
-        return "\n".join(db.iterdump())
+        header = [db.execute(f"PRAGMA {name}").fetchone()[0] for name in ("application_id", "user_version")]
+        return "\n".join([str(header), *db.iterdump()])
     finally:
         db.close()
 
