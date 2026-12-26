@@ -11,6 +11,10 @@ Snoredex records physical Snorlax printings supported by positive evidence. The 
 Cardmarket baseline is frozen. Source-first records extend coverage. The owner directs scope and
 supplies specimens. Read the [catalogue overview](README.md) before changing any part of it.
 
+The external collector app is paused and returns later (owner decision, 2026-12-26). Until the owner
+says it is back, no change to the catalogue, the database or their formats has to stay compatible
+with it. The website, the photo inbox, card links and personal trackers still have to keep working.
+
 ## Read before you act
 
 | Document | Read it before |
