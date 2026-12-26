@@ -43,6 +43,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=packages /usr/local /usr/local
 RUN ldconfig
 COPY scripts scripts
+# scripts/check.py reads its closed value lists from the schemas when it is imported
+COPY data/schemas data/schemas
 COPY verification verification
 USER inbox
 CMD ["inbox"]
