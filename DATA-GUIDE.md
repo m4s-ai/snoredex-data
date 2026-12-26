@@ -82,8 +82,8 @@ current record. They qualify coverage, not the positive card records already ret
 
 `collector_catalogue.json` was made for an external collector app that keys personal state by
 `itemId`. That app is paused, so the format may change without regard to it
-([project scope](AGENTS.md#project-scope)). The catalogue's collections are `localizations`, `localSets`, `setEditions`, `works`, `artworks`,
-`setRelationTypes`, `setRelations`, `items` and `assets`, plus `meta` and `qualitySummary`; the JSON
+([project scope](AGENTS.md#project-scope)). The catalogue's collections are `localizations`,
+`localSets`, `setEditions`, `works`, `artworks`, `setRelationTypes`, `setRelations`, `items` and `assets`, plus `meta` and `qualitySummary`; the JSON
 schema is
 [`collector_catalogue.schema.json`](collector_catalogue.schema.json). `meta.catalogueFingerprint`
 hashes the whole document. Contract 1.1.0 added, without changing an existing value, the set
