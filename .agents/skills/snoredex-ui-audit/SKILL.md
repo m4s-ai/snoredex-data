@@ -13,7 +13,8 @@ that owns it. Read [AGENTS.md](../../../AGENTS.md) first.
 ## Sources
 
 - **Static site.** `scripts/build.py` writes `index.html` and the legacy `gallery.html` redirect from
-  `templates/index.html`, `site/gallery.html` and `data/`. The collection has list, grid, binder and
+  `templates/index.html`, `site/gallery.html` and `data/`, and
+  the table's rows into `collection-rows-*.js`, which stay below a crawler's 2 MB cut (#1749). The collection has list, grid, binder and
   matrix views; there is no separate public gallery. Each printing's page
   `cards/<itemId>/` is static (#1748): `scripts/publish.py` renders it from `templates/card.html` via
   `scripts/card_pages.py`, so a local preview serves the built `_site`. `card.html` only forwards old links.

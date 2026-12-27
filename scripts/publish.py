@@ -23,7 +23,7 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-from build import ASSET_BASE_URL, write_outputs
+from build import ASSET_BASE_URL, ROW_FILES, write_outputs
 from card_pages import SOCIAL_FILE, render_pages
 from collection import read_only
 from discovery import SHARE_IMAGE, robots, sitemap
@@ -51,6 +51,7 @@ ASSET_DIGEST = 10
 # Exact files. Each is here because the site links to it or a reader needs it.
 FILES = [
     "index.html",
+    *ROW_FILES,
     "gallery.html",
     "wanted.html",  # the wanted list: published, linked from nowhere (owner, #1455)
     "card.html",
@@ -109,6 +110,9 @@ TREES = [
 # GitHub Pages rejects a site over 1 GB, and deploy-pages only says so by timing out after ten
 # minutes. Fail the verified artifact first, with headroom.
 MAX_ARTIFACT_BYTES = 900 * 1024 * 1024
+
+# Googlebot reads the first 2 MB of each uncompressed file (#1749): what the homepage needs stays well below.
+MAX_PAGE_FILE_BYTES = 1500 * 1000
 
 # The CardCorpus comparison is a local maintainer tool, not public site content (owner decision,
 # 2026-12-01): its page, scripts and snapshot are skipped by the tree walk and forbidden below.
@@ -177,7 +181,7 @@ def filter_previews(paths: list[str], pages: dict[str, str]) -> list[str]:
     them grew the Pages artifact past 500 MB, where deploys began to stall."""
     texts = list(pages.values()) + [
         (ROOT / path).read_text(encoding="utf-8") for path in paths
-        if path.endswith((".html", ".json", ".md")) and path != PREVIEW_REGISTER]
+        if path.endswith((".html", ".json", ".md")) and path != PREVIEW_REGISTER or path in ROW_FILES]
     named = set(re.findall(re.escape(PREVIEW_DIR) + r"[\w.-]+", "\n".join(texts)))
     return [path for path in paths if not path.startswith(PREVIEW_DIR) or path in named]
 
@@ -273,6 +277,21 @@ def size_problems(size: int) -> list[str]:
             "ceiling below the 1 GB GitHub Pages site limit"]
 
 
+def page_file_problems(out: Path) -> list[str]:
+    """The homepage, every card page and each file they load that a crawler would cut off."""
+    loaded = {"index.html", *(path.relative_to(out).as_posix() for path in out.glob("cards/*/index.html")),
+              *re.findall(r'<(?:script|link)[^>]+(?:src|href)="([^"?:]+\.(?:js|css))', (out / "index.html").read_text(encoding="utf-8"))}
+    return [f"{name} is over {MAX_PAGE_FILE_BYTES} bytes: crawlers read only the first 2 MB (raise build.ROW_PARTS for rows)"
+            for name in sorted(loaded) if (out / name).is_file() and (out / name).stat().st_size > MAX_PAGE_FILE_BYTES]
+
+
+def row_image_problems(out: Path) -> list[str]:
+    """Every image the table's rows name must be in the artifact; no page links these paths (#1749)."""
+    named = {path for name in ROW_FILES if (out / name).is_file()
+             for path in re.findall(r'"(images/[^"]+)"', (out / name).read_text(encoding="utf-8"))}
+    return [f"the table names a missing image: {path}" for path in sorted(named) if not (out / path).is_file()]
+
+
 def sqlite_dump(path: Path) -> list[str]:
     """A logical dump: page layouts differ across SQLite builds even when every row is the same."""
     with closing(read_only(path)) as db:
@@ -348,7 +367,7 @@ def verify(out: Path) -> int:
     present, problems = allowlist_problems(out, allowed)
     problems += link_problems(out) + changed_files(out, pages, published)
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
-    problems += size_problems(size)
+    problems += size_problems(size) + page_file_problems(out) + row_image_problems(out)
 
     if problems:
         print(f"artifact verification failed ({len(problems)} problems):", file=sys.stderr)

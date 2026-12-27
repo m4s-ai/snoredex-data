@@ -42,6 +42,7 @@ rules override the general guidelines below wherever they are more specific.
 Flag these when the diff introduces them; they are bugs here even when the code runs:
 
 - A committed build output (`collector_catalogue.json`, `index.html`, `gallery.html`, `wanted.html`,
+  `collection-rows-*.js`,
   the two `.sqlite` files). Git ignores them; `scripts/build.py` makes them from their sources.
 - Evidence graded by its neighbour: a `providerId`, `corroborated` or specimen authority that
   the claim itself does not rest on (check.py rules "S13" and "S14"), or a Cardmarket

@@ -68,6 +68,39 @@ class PreviewFilterTests(unittest.TestCase):
         pages = {"cards/x.html": '<img src="../images/previews/SPEC-0001.webp">'}
         self.assertEqual(filter_previews(paths, pages), ["images/previews/SPEC-0001.webp", "images/gallery/a.webp"])
 
+    def test_previews_only_the_table_rows_name_are_published(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, preview = Path(tmp), "images/previews/SPEC-0001.webp"
+            write(root / publish.ROW_FILES[0], f'x = [{{"image":"{preview}"}}];')
+            with patch.object(publish, "ROOT", root):
+                self.assertEqual(filter_previews([publish.ROW_FILES[0], preview], {}), [publish.ROW_FILES[0], preview])
+
+
+class HomepageFileTests(unittest.TestCase):
+    """#1749: what a crawler reads for the homepage stays below its 2 MB cut and names only published images."""
+
+    def artifact(self, tmp, rows):
+        out, name = Path(tmp), publish.ROW_FILES[0]
+        write(out / "index.html", f'<script src="{name}?v=0"></script>')
+        write(out / name, rows)
+        return out
+
+    def test_a_row_file_over_the_limit_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.artifact(tmp, "x" * publish.MAX_PAGE_FILE_BYTES)
+            self.assertEqual(publish.page_file_problems(out), [])
+            write(out / publish.ROW_FILES[0], "x" * (publish.MAX_PAGE_FILE_BYTES + 1))
+            self.assertEqual(len(publish.page_file_problems(out)), 1)
+            self.assertLess(publish.MAX_PAGE_FILE_BYTES, 2_000_000)
+
+    def test_an_image_only_the_rows_name_must_exist(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.artifact(tmp, '[{"image":"images/a.webp"}]')
+            self.assertEqual(publish.row_image_problems(out), ["the table names a missing image: images/a.webp"])
+            (out / "images").mkdir()
+            write(out / "images/a.webp", "x")
+            self.assertEqual(publish.row_image_problems(out), [])
+
 
 if __name__ == "__main__":
     unittest.main()

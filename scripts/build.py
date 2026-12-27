@@ -419,7 +419,7 @@ def set_fields(item: dict, edition: dict, local_set: dict, related: dict) -> dic
 
 def image_kind(item: dict, asset: dict) -> str:
     """What a row's image shows, for the grid's badges: the exact printing or only a reference picture.
-    index_page() upgrades an owner's own photograph to "owner"."""
+    owner_marked() upgrades an owner's own photograph to "owner"."""
     if item["imageScope"] == "exact-printing":
         return "exact"
     return "reference" if row_image(asset) else "none"
@@ -618,6 +618,9 @@ def card_records(document: dict, images: dict) -> tuple[list[dict], dict]:
 
 # --- pages ---
 
+# Googlebot reads the first 2 MB of each file, so the table's rows are separate files beside the page (#1749).
+ROW_PARTS = 3
+ROW_FILES = tuple(f"collection-rows-{number + 1}.js" for number in range(ROW_PARTS))
 INDEX_TEMPLATE = ROOT / "templates" / "index.html"
 GALLERY_TEMPLATE = ROOT / "site" / "gallery.html"  # legacy gallery redirect, used in place
 WANTED_TEMPLATE = ROOT / "templates" / "wanted.html"  # the unlinked wanted list (#1455)
@@ -644,6 +647,39 @@ STAT_LABELS = (
 def json_block(element_id: str, payload) -> str:
     text = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return f'<script type="application/json" id="{element_id}">{text}</script>'
+
+
+def row_part(name: str, rows: list) -> str:
+    """One file of table rows, registered under a name that carries its content (#1749)."""
+    return (f"(self.SNOREDEX_ROWS ??= {{}})[{json.dumps(name)}] = "
+            + json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + ";\n")
+
+
+def row_parts(rows: list) -> dict[str, list]:
+    """The rows cut into ROW_PARTS even files, in order. A name changes with its rows: a page paired with
+    another deploy's file finds no rows under the name it expects and says so instead of mixing two versions."""
+    size = -(-len(rows) // ROW_PARTS)
+    parts = {}
+    for number in range(ROW_PARTS):
+        part = rows[number * size:(number + 1) * size]
+        digest = hashlib.sha256(json.dumps(part, sort_keys=True).encode()).hexdigest()[:10]
+        parts[f"{number + 1}-{digest}"] = part
+    return parts
+
+
+def row_scripts(names) -> str:
+    return "\n".join(f'<script src="{file}?v={name.split("-")[1]}"></script>'
+                     for file, name in zip(ROW_FILES, names))
+
+
+def static_cards(rows: list) -> str:
+    """Every printing's page as a plain link, for readers and crawlers without JavaScript (#1749)."""
+    def words(row):
+        parts = [" ".join(filter(None, (row["name"], row["number"]))), row["setName"], row["languageLabel"],
+                 "" if row["edition"] == "none" else row["edition"],
+                 " / ".join(finish["label"] for finish in row["finishDisplay"]), *row["patterns"], *row["markings"]]
+        return html.escape(" · ".join(filter(None, parts)))
+    return "<ul>\n" + "\n".join(f'<li><a href="cards/{row["rowId"]}/">{words(row)}</a></li>' for row in rows) + "\n</ul>"
 
 
 def render(template: str, slots: dict) -> str:
@@ -786,11 +822,14 @@ def discovery_slots(as_of: str) -> dict:
                                licensor_contact(licensor))}
 
 
-def index_page(rows: list, meta: dict, counts: dict, owner_items: dict, specimens: dict, fingerprint: str) -> str:
+def owner_marked(rows: list, owner_items: dict) -> list:
+    """The rows with the owner's own photos marked as such."""
+    return [row | {"imageKind": "owner"} if row["rowId"] in owner_items else row for row in rows]
+
+
+def index_page(rows: list, parts: dict, meta: dict, counts: dict, owner_items: dict, specimens: dict,
+               fingerprint: str) -> str:
     research = [(len(rows), "confirmed printings")] + [(counts[key], label) for key, label in STAT_LABELS]
-    for row in rows:
-        if row["rowId"] in owner_items:
-            row["imageKind"] = "owner"
     return render(INDEX_TEMPLATE.read_text(encoding="utf-8"), {
         "header": INDEX_HEADER, "headline": stats_html(headline_stats(rows, owner_items, specimens)),
         "latest": latest_photo_html(rows, owner_items),
@@ -802,8 +841,8 @@ def index_page(rows: list, meta: dict, counts: dict, owner_items: dict, specimen
         "claims_attributed": counts["claimsAttributed"], "evidence_records": counts["evidenceRecords"],
         "unique_urls": counts["uniqueUrls"], "non_url_classes": counts["nonUrlEvidenceClasses"],
         **licence_slots(), **discovery_slots(meta["dataAsOf"]),
-        "block:data-rows": json_block("data-rows", rows), "block:data-coverage": json_block("data-coverage", COVERAGE),
-        "block:data-meta": json_block("data-meta", {"catalogueFingerprint": fingerprint}),
+        "static_cards": static_cards(rows), "row_scripts": row_scripts(parts), "block:data-coverage": json_block("data-coverage", COVERAGE),
+        "block:data-meta": json_block("data-meta", {"catalogueFingerprint": fingerprint, "rowParts": list(parts)}),
         "block:data-labels": json_block("data-labels", PAGE_LABELS),
     })
 
@@ -1071,16 +1110,19 @@ def build_into(out: Path) -> str:
     add_proxy_images(rows, printings, images)
     specimens = {row["specimenId"]: row for row in json.loads(SPECIMENS.read_text(encoding="utf-8"))["specimens"]}
     owner_items = owner_photo_items(rows, printings_doc, images, specimens)
+    rows = owner_marked(rows, owner_items)
+    parts = row_parts(rows)
     # dataAsOf, the data cutoff, is stored in data/printings.json meta and bumped by hand with a data change.
     # The pages state no build time; the published site reads its publication time from the deployment record.
     texts = {
         "collector_catalogue.json": catalogue_text(document),
-        "index.html": index_page(rows, printings_doc["meta"],
+        "index.html": index_page(rows, parts, printings_doc["meta"],
                                  page_counts(document, claims, evidence), owner_items, specimens,
                                  document["meta"]["catalogueFingerprint"]),
         "gallery.html": gallery_page(),
         "wanted.html": wanted_page(wanted_points(document, claims, images, sets, rows), printings_doc["meta"]),
     }
+    texts |= {file: row_part(name, part) for file, (name, part) in zip(ROW_FILES, parts.items())}
     for name, text in texts.items():
         (out / name).write_text(text, encoding="utf-8", newline="\n")
     counts = write_database(out / "snoredex.sqlite", {

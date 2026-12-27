@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "verification")]
 import build  # noqa: E402
 from derived import dated_editions  # noqa: E402
+from page_rows import page_with_rows, read_rows  # noqa: E402
 
 build.write_outputs(ROOT)  # the pages under test, as this checkout builds them
 INDEX = ROOT / "index.html"
@@ -143,7 +144,7 @@ OWNER_LANGUAGES = ["Japanese", "English", "German", "Italian", "French", "Spanis
                    "Spanish (Latin America)", "Portuguese", "Korean", "Chinese (Traditional)",
                    "Chinese (Simplified)", "Thai", "Indonesian", "Russian", "Polish", "Dutch"]
 SHOWN_ROWS = """(key) => {
-  const rows = new Map(JSON.parse(document.querySelector('#data-rows').textContent).map(r => [r.rowId, r]));
+  const rows = new Map(Object.values(self.SNOREDEX_ROWS).flat().map(r => [r.rowId, r]));
   return [...document.querySelectorAll('#rows .rowmore')].map(b => rows.get(b.dataset.rowId))
     .map(r => [r[key], r.order]);
 }"""
@@ -684,8 +685,7 @@ def check_release_dates(browser, origin):
                 dated_editions(json.loads((ROOT / "data/sets.json").read_text(encoding="utf-8")))}
     items = {row["itemId"]: row for row in CANONICAL_ITEMS}
     index = INDEX.read_text(encoding="utf-8")
-    pattern = r'(<script[^>]+id="data-rows"[^>]*>)(.*?)(</script>)'
-    rows = {row["rowId"]: row for row in json.loads(re.search(pattern, index, re.S)[2])}
+    rows = {row["rowId"]: row for row in read_rows(ROOT)}
     cases = {}
     for item in raw:
         if item["itemId"] not in items:
@@ -719,7 +719,7 @@ def check_release_dates(browser, origin):
                        if entry["itemId"] == item_id else entry for entry in raw]
             body = render_pages(ROOT, dict(load(), printings={"printings": altered}))[f"cards/{item_id}/index.html"]
             page.route(f"**/cards/{item_id}/", lambda route: route.fulfill(content_type="text/html", body=body))
-        single = re.sub(pattern, lambda m: m[1] + json.dumps([row]) + m[3], index, flags=re.S)
+        single = page_with_rows(index, [row])
         page.route("**/index.html?view=*", lambda route: route.fulfill(content_type="text/html", body=single))
         for view, selector in (("list", "#rows .col-release"), ("grid", ".view-group-head span"),
                                ("matrix", ".matrix tbody th small")):
@@ -776,7 +776,7 @@ def check_localized_search(browser, origin):
             page.goto(f"{origin}/index.html?{url}")
             assert page.locator(selector).count(), (query, view)
             rows = page.evaluate("""(selector) => {
-              const data = new Map(JSON.parse(document.querySelector('#data-rows').textContent)
+              const data = new Map(Object.values(self.SNOREDEX_ROWS).flat()
                 .map(row => [row.rowId, row]));
               return [...document.querySelectorAll(selector)].map(result => {
                 const id = result.dataset.rowId || result.dataset.row || new URL(result.href).pathname.split('/').at(-2);
@@ -803,7 +803,7 @@ def check_set_number_search(browser, origin):
     page = browser.new_page(viewport={"width": 1440, "height": 900}, accept_downloads=True)
     base = f"{origin}/index.html"
     page.goto(base)
-    rows = page.evaluate("() => JSON.parse(document.querySelector('#data-rows').textContent)")
+    rows = page.evaluate("() => Object.values(self.SNOREDEX_ROWS).flat()")
     fixture = [row for row in rows if row["setGroup"] == "PGO" and row["number"] == "055/078"]
     expected = {row["rowId"] for row in fixture}
     assert fixture
@@ -900,7 +900,7 @@ def check_cameo_filter(browser, origin):
     """Show cameo: No hides and Only keeps exactly the cameo rows, in every view and its count (#1452)."""
     page = browser.new_page()
     page.goto(origin + "/index.html")
-    rows = page.evaluate("() => JSON.parse(document.querySelector('#data-rows').textContent)")
+    rows = page.evaluate("() => Object.values(self.SNOREDEX_ROWS).flat()")
     cameo = {row["rowId"] for row in rows if row["cameo"]}
     assert cameo, "no cameo row in the catalogue"
     for value, keep in (("only", True), ("no", False)):
@@ -967,6 +967,74 @@ def check_deployment_footer(browser, origin):
     phone.close()
 
 
+def table_complete(page):
+    """The first render adds the table's rows in steps (#1757); aria-busy marks the time until all are there."""
+    page.wait_for_function("() => !document.querySelector('#collection-table[aria-busy]')")
+
+
+def goto_complete(goto):
+    def wrapped(page, url, **options):
+        response = goto(page, url, **options)
+        if "wait_until" not in options:
+            table_complete(page)
+        return response
+    return wrapped
+
+
+def check_stepped_start(browser, origin):
+    """#1757: the table starts with its first rows and fills up; whatever needs all rows gets them at once."""
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    # hold every step back, so each way to the full table is seen on its own
+    page.add_init_script("const later = setTimeout; self.setTimeout = (f, ms, ...rest) => ms ? later(f, ms, ...rest) : 0;")
+    count = "() => document.querySelectorAll('#rows .rowmore').length"
+
+    def start(path="/index.html"):
+        page.goto(origin + "/404.html")
+        page.goto(origin + path, wait_until="load")
+        return page.evaluate(count)
+
+    first = start()
+    check("the first render shows only the start of the table and says it is busy",
+          0 < first < 100 and page.locator("#collection-table").get_attribute("aria-busy") == "true"
+          and page.locator("#count").inner_text() == f"Showing {EXPECTED_ROWS} of {EXPECTED_ROWS} rows", str(first))
+    for name, act in {
+            "printing": "() => window.dispatchEvent(new Event('beforeprint'))",
+            "the browser's find": "() => document.body.dispatchEvent(new KeyboardEvent('keydown', {key: 'f', ctrlKey: true, bubbles: true}))",
+            "a jump within the page": "() => document.querySelector('#section-nav a[href=\"#license\"]').click()",
+            "the same view again": "() => document.querySelector('.view-switch [data-view=list]').click()"}.items():
+        start()
+        page.evaluate(act)
+        check(f"{name} gets the whole table", page.evaluate(count) == EXPECTED_ROWS
+              and page.locator("#collection-table[aria-busy]").count() == 0, str(page.evaluate(count)))
+    check("a link further down the page gets the whole table", start("/index.html#license") == EXPECTED_ROWS)
+    start()
+    page.fill("#f-q", "jungle")
+    settle(page)
+    matching = page.evaluate(count)
+    check("a filter during the start replaces the pending rows",
+          0 < matching < EXPECTED_ROWS and page.locator("#collection-table[aria-busy]").count() == 0)
+    page.close()
+
+
+def check_foreign_rows(browser, origin):
+    """#1749: rows that are missing or come from another deploy never fill the table."""
+    page = browser.new_page()
+    foreign = build.row_part("2-other", [{"rowId": "foreign"}])
+    for name, answer in {"missing": {"status": 404, "body": ""},
+                         "from another deploy": {"content_type": "text/javascript", "body": foreign}}.items():
+        page.route("**/collection-rows-2.js*", lambda route, _request, answer=answer: route.fulfill(**answer))
+        page.goto(origin + "/index.html")
+        links = page.locator('#loading a[href^="cards/"]').count()
+        check(f"a row file that is {name} leaves a notice and the plain list",
+              "could not load" in page.locator("#loading").inner_text() and links == EXPECTED_ROWS
+              and page.locator("#rows tr").count() == 0 and not page.locator(".controls").is_visible(), str(links))
+        page.unroute("**/collection-rows-2.js*")
+    page.locator("#loading button").click()
+    page.wait_for_selector("#rows .rowmore")
+    check("reloading brings the table back", page.locator("#loading").count() == 0)
+    page.close()
+
+
 def check_loading_hint(browser, origin):
     """#1739: until the script has filled the table the page says so; without JavaScript it says why."""
     page = browser.new_page(viewport={"width": 390, "height": 844})
@@ -985,9 +1053,11 @@ def check_loading_hint(browser, origin):
           "Every confirmed physical" in page.locator(".phone-tools .phone-panel > p").first.text_content())
     page.close()
     # Playwright's switched-off JavaScript does not render <noscript>, so the markup is checked
-    fallback = "".join(re.findall(r"<noscript>(.*?)</noscript>", INDEX.read_text(encoding="utf-8"), re.S))
+    fallback = "".join(re.findall(r"<noscript[^>]*>(.*?)</noscript>", INDEX.read_text(encoding="utf-8"), re.S))
     check("without JavaScript the page says the table needs it",
-          "#loading{display:none}" in fallback and "Enable JavaScript to load the collection table" in fallback)
+          "#loading{display:none}" in fallback and "needs JavaScript" in fallback)
+    check("without JavaScript the page links every printing",
+          sorted(re.findall(r'<a href="cards/([^"/]+)/">', fallback)) == sorted(row["rowId"] for row in read_rows(ROOT)))
 
 
 def check_enlarged_text(browser, origin):
@@ -1176,11 +1246,12 @@ def check_phone_matrix(page, url):
 
 def main() -> int:
     try:
-        from playwright.sync_api import sync_playwright
+        from playwright.sync_api import Page, sync_playwright
     except ImportError:
         print("playwright is not installed; run: pip install -r requirements.txt", file=sys.stderr)
         return 1
 
+    Page.goto = goto_complete(Page.goto)
     with serve_site() as origin, sync_playwright() as p:
         url = origin + "/index.html"
         try:
@@ -1241,7 +1312,7 @@ def main() -> int:
         page.wait_for_function("""() => document.querySelector(
           '#f-language input[value="German"]').closest('label').querySelector('.facet-count').textContent""")
         facets = page.evaluate("""() => {
-          const rows = JSON.parse(document.getElementById('data-rows').textContent);
+          const rows = Object.values(self.SNOREDEX_ROWS).flat();
           const german = document.querySelector('#f-language input[value="German"]').closest('.facet-option');
           const ju = document.querySelector('#f-setCode input[value="JU"]').closest('.facet-option');
           return {count: Number(german.querySelector('.facet-count').textContent),
@@ -1267,7 +1338,7 @@ def main() -> int:
         views.goto(base + "?q=jungle&view=grid")
         views.wait_for_selector(".view-group")
         grid = views.evaluate("""() => {
-          const rows = new Map(JSON.parse(document.getElementById('data-rows').textContent).map((r) => [r.rowId, r]));
+          const rows = new Map(Object.values(self.SNOREDEX_ROWS).flat().map((r) => [r.rowId, r]));
           return [...document.querySelectorAll('.view-group')].map((group) => ({
             title: group.querySelector('h3').textContent,
             languages: [...group.querySelectorAll('.view-tile')].map((tile) =>
@@ -1661,7 +1732,7 @@ def main() -> int:
               str(count_status))
 
         sourced_dates = page.evaluate("""() => {
-          const rows = JSON.parse(document.getElementById('data-rows').textContent);
+          const rows = Object.values(self.SNOREDEX_ROWS).flat();
           return Object.fromEntries(['G2', 'PCG9', 'DF', 'CS2aC'].map(code => {
             const row = rows.find(candidate => candidate.setCode === code);
             return [code, {date: row.dateDisplay, source: row.dateSource}];
@@ -1702,7 +1773,7 @@ def main() -> int:
 
         specimen_backed = {item["itemId"] for item in CANONICAL_ITEMS
                            if any(ref.startswith("CLAIM:specimen:") for ref in item["sourceClaimRefs"])}
-        localized = page.evaluate("""() => JSON.parse(document.getElementById('data-rows').textContent)
+        localized = page.evaluate("""() => Object.values(self.SNOREDEX_ROWS).flat()
           .filter(row => ['30C EN','30C LA','30thC','M6a'].includes(row.setCode))""")
         check("source-first anniversary releases reach the main table with distinct localities",
               {row['setCode'] for row in localized} == {'30C EN','30C LA','30thC','M6a'}
@@ -1715,7 +1786,7 @@ def main() -> int:
 
         # --- Set column: the printed code; the Set filter groups one set across languages (#577) ---
         set_view = page.evaluate("""() => {
-          const rows = JSON.parse(document.getElementById('data-rows').textContent);
+          const rows = Object.values(self.SNOREDEX_ROWS).flat();
           const cn = rows.find(row => row.setCode === 'CS3DC');
           const ma3 = rows.filter(row => row.setGroup === 'ma3');
           const options = Array.from(document.querySelectorAll('#f-setCode input')).map(o => o.value);
@@ -1778,9 +1849,7 @@ def main() -> int:
               and not any(value == "mirror-holo" or label == "Mirror Holo"
                           for value, label in finish_options),
               f"finish options: {finish_options}")
-        technical_mirror_rows = page.evaluate("""() => JSON.parse(
-          document.getElementById('data-rows').textContent
-        ).filter(r => r.technicalFinishes.includes('mirror-holo'))""")
+        technical_mirror_rows = page.evaluate("""() => Object.values(self.SNOREDEX_ROWS).flat().filter(r => r.technicalFinishes.includes('mirror-holo'))""")
         # The property, not the tally. This asserted `== 4` and broke the moment TCGdex began
         # reporting a mirror finish for SV-P/ID 117 Indonesian — genuine new evidence, arriving at a
         # check that treated the then-current count as the specification. Nothing about the
@@ -1913,7 +1982,7 @@ def main() -> int:
         page.click('th[data-key="name"] button.sort')
         settle(page)
         identity_mismatches = page.evaluate("""() => {
-          const rows = new Map(JSON.parse(document.querySelector('#data-rows').textContent)
+          const rows = new Map(Object.values(self.SNOREDEX_ROWS).flat()
             .map(row => [row.rowId, row]));
           return [...document.querySelectorAll('#rows tr:not(.yearsep)')].filter(element => {
             const row = rows.get(element.querySelector('.rowmore').dataset.rowId);
@@ -1946,13 +2015,13 @@ def main() -> int:
               f"{reset_rows} rows after reset")
 
         # --- correction links are stable, one per row ---
-        links = page.evaluate("""() => JSON.parse(document.getElementById('data-rows').textContent)
+        links = page.evaluate("""() => Object.values(self.SNOREDEX_ROWS).flat()
           .map((row) => row.correctionUrl).filter(Boolean)""")
         check("exactly one correction link per row", len(links) == EXPECTED_ROWS, f"{len(links)} links")
         page.locator("#rows tr:not(.yearsep) button.rowmore").first.click()
         detail_link = page.evaluate("""() => {
           const button = document.querySelector('#rows .rowmore');
-          const row = JSON.parse(document.getElementById('data-rows').textContent)
+          const row = Object.values(self.SNOREDEX_ROWS).flat()
             .find((entry) => entry.rowId === button.dataset.rowId);
           const link = document.querySelector('#rows .rowdetail .correction-link');
           return link && link.getAttribute('href') === row.correctionUrl;
@@ -2038,20 +2107,11 @@ def main() -> int:
         hostile_root.mkdir()
         shutil.copytree(ROOT / "site", hostile_root / "site")
         hostile_html = INDEX.read_text(encoding="utf-8")
-        pattern = re.compile(
-            r'(<script type="application/json" id="data-rows">)(.*?)(</script>)', re.S
-        )
-        match = pattern.search(hostile_html)
-        hostile_rows = json.loads(match.group(2)) if match else []
+        hostile_rows = read_rows(ROOT)
         payload = '<img id="xss-probe" src=x onerror="window.__snoredexXss=1">'
         hostile_rows[0]["name"] = payload
         hostile_rows[0]["image"] = 'x" onerror="window.__snoredexXss=1'
-        encoded = json.dumps(
-            hostile_rows, ensure_ascii=False, separators=(",", ":")
-        ).replace("</", "<\\/")
-        hostile_html = pattern.sub(
-            lambda found: found.group(1) + encoded + found.group(3), hostile_html, count=1
-        )
+        hostile_html = page_with_rows(hostile_html, hostile_rows)
         (hostile_root / "index.html").write_text(hostile_html, encoding="utf-8", newline="\n")
         hostile_page = browser.new_page()
         hostile_page.goto((hostile_root / "index.html").as_uri())
@@ -2392,6 +2452,8 @@ def main() -> int:
         check_wanted_list(browser, origin)
         check_deployment_footer(browser, origin)
         check_loading_hint(browser, origin)
+        check_stepped_start(browser, origin)
+        check_foreign_rows(browser, origin)
         check_enlarged_text(browser, origin)
         print("[ok ] Western and Japanese names, canonical name, set/language/number in list, grid and matrix")
         browser.close()

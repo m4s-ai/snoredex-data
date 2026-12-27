@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build
 from derived import dated_editions
+from page_rows import read_rows
 
 OWNED_ITEM = "item-bbea2621-c8f4-5647-b576-e309aa29d24a"
 SPECIMEN = "SPEC-0774"
@@ -92,8 +93,7 @@ def check_cameo_release(out, document):
             "SELECT c.item_id FROM app_checklist c JOIN printings p USING (item_id) WHERE p.work_id=? AND c.cameo=1 AND c.active=1",
             (CAMEO_WORK,))}
     assert stored == flagged, (stored ^ flagged)
-    page = (out / "index.html").read_text(encoding="utf-8")
-    rows = json.loads(page.split('<script type="application/json" id="data-rows">', 1)[1].split("</script>", 1)[0])
+    rows = read_rows(out)
     shown = {row["rowId"] for row in rows if row["cameo"] and row["rowId"] in {item["itemId"] for item in work}}
     verified = {item["itemId"] for item in work if item["itemKind"] == "verified-printing"}
     assert shown == flagged & verified and shown, (shown ^ (flagged & verified))
@@ -102,6 +102,8 @@ def check_cameo_release(out, document):
 def check_views(browser, origin, out, raw, dated, representative, retired):
     page = browser.new_page()
     page.route("**/index.html?view=grid", lambda route: route.fulfill(path=out / "index.html"))
+    page.route("**/collection-rows-*.js*", lambda route: route.fulfill(
+        path=out / Path(urlsplit(route.request.url).path).name))
     # the static card pages (#1748), rendered from the same fixture
     from card_pages import render_pages
     from check import load
