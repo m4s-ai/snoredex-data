@@ -8,7 +8,8 @@
     "meta",
     "decisions",
     "finishDecisions",
-    "rarityFinishRules"
+    "rarityFinishRules",
+    "languageFinishRules"
   ],
   "properties": {
     "meta": {
@@ -251,6 +252,70 @@
           },
           "from": {
             "$ref": "vocabularies.schema.json#/$defs/day"
+          }
+        }
+      }
+    },
+    "languageFinishRules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "adjudicationId",
+          "regions",
+          "from",
+          "basis",
+          "authority",
+          "decidedAt",
+          "rationale",
+          "evidenceRefs"
+        ],
+        "properties": {
+          "adjudicationId": {
+            "type": "string"
+          },
+          "basis": {
+            "enum": [
+              "owner-adjudication"
+            ]
+          },
+          "authority": {
+            "enum": [
+              "collection-owner"
+            ]
+          },
+          "decidedAt": {
+            "$ref": "vocabularies.schema.json#/$defs/day"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "exceptSets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "from": {
+            "$ref": "vocabularies.schema.json#/$defs/day"
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "west"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
           }
         }
       }

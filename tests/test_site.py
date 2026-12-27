@@ -1133,9 +1133,36 @@ def check_wanted_list(browser, origin):
           and page.locator("#w-count").inner_text().startswith("Showing 0 of"))
     page.fill("#w-q", "")
     page.locator("#w-kinds input").first.check()
-    check_unassigned_rule_filter(page, points)
+    check_wanted_cards(browser, origin, points)
     check_wanted_status(page, points)
     check_wanted_phone(page, len(points))
+    page.close()
+
+
+def check_wanted_cards(browser, origin, points):
+    """A set-level point names its affected cards in its row, each linked to its card page and picture. The rows are
+    added to the page here, so the check does not depend on such a point being open in the data."""
+    cards = [{"card": f"Test {n}", "number": f"{n}/9", "language": "German", "finish": "holo",
+              "link": f"card.html?item=item-{n}", "image": image} for n, image in ((1, "https://example.org/1.webp"), (2, ""))]
+    added = [dict(points[0], id=f"set-rule-unassigned:TEST-{n}", kind="Set rule unassigned", card="Test 1, Test 2", link="",
+                  missing=missing, cards=cards)
+             for n, missing in enumerate(("Compatible with observed classes · FR-TEST", "No rule fits"))]
+    page = browser.new_page()
+
+    def with_rows(route):
+        reply = route.fetch()
+        head, rest = reply.text().split('id="wanted">', 1)
+        old, tail = rest.split("</script>", 1)
+        route.fulfill(response=reply, body=head + 'id="wanted">' + json.dumps(json.loads(old) + added) + "</script>" + tail)
+
+    page.route("**/wanted.html", with_rows)
+    page.goto(origin + "/wanted.html")
+    page.wait_for_selector("#w-rows tr")
+    row = page.locator(f'#w-rows tr[data-point="{added[0]["id"]}"] td.card')
+    links = row.locator("a").evaluate_all("(links) => links.map((a) => a.getAttribute('href'))")
+    check("wanted list links the cards and pictures of a set-level point",
+          links == [cards[0]["link"], cards[0]["image"], cards[1]["link"]] and "no image" in row.inner_text(), str(links))
+    check_unassigned_rule_filter(page, [p for p in points if p["kind"] == added[0]["kind"]] + added)
     page.close()
 
 
@@ -1192,7 +1219,11 @@ def check_wanted_phone(page, total):
           page.locator("#w-rows tr").first.locator("td.more details").get_attribute("open") is not None
           and page.locator("#w-rows tr").first.locator("td.more").inner_text().count("Point ") == 1)
     page.click('button.sort[data-key="card"]')
-    cards = page.locator("#w-rows tr td.card").all_inner_texts()
+    # by the card's name; a set-level row shows more than the name in that cell
+    cards = page.evaluate("""() => {
+      const name = Object.fromEntries(JSON.parse(document.querySelector('#wanted').textContent).map((p) => [p.id, p.card]));
+      return [...document.querySelectorAll('#w-rows tr')].map((row) => name[row.dataset.point]);
+    }""")
     order = page.evaluate("(c) => c.slice().sort(new Intl.Collator(undefined, {numeric: true, sensitivity: 'base'}).compare)", cards)
     check("wanted list sorts on a phone", cards == order, cards[:3])
     page.fill("#w-q", "zzzz-no-such-point")

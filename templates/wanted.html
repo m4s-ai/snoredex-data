@@ -19,6 +19,7 @@ td.language { min-width: 7rem; }
 td.more { display: none; }
 td.status { min-width: 14rem; }
 td.status .note { display: block; color: var(--muted); font-size: 12px; }
+td.card .cards { list-style: none; margin: 0; padding: 0; min-width: 14rem; white-space: normal; }
 .playbook { margin: 10px 0 14px; max-width: 72rem; }
 .playbook summary { cursor: pointer; font-weight: 650; }
 .playbook ol { padding-left: 1.4rem; }
@@ -53,7 +54,8 @@ td.status .note { display: block; color: var(--muted); font-size: 12px; }
   <h2>Wanted list</h2>
   <p>One row per open point: a card with five open points has five rows. Built from the data on
   {{data_as_of}}; a settled point leaves with the next build. Status and date name the last research round
-  on a point; the date links to its record.</p>
+  on a point; the date links to its record. A point about a whole set lists its affected cards, each with its card
+  page and picture.</p>
 
   <details class="playbook" id="playbook">
     <summary>Agent playbook: how to close points</summary>

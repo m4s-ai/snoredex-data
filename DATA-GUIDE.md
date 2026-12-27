@@ -284,6 +284,11 @@ exception profiles are source data used by `scripts/expect.py` and the wanted li
   `special` class is holo only; Western Commons and Uncommons, and Western Rares before Scarlet & Violet,
   are never standard holo (owner decisions, 2026-12-17), nor are Asian Commons and Uncommons outside the
   excepted special and Set A products (owner decision, 2026-12-18).
+- `languageFinishRules` in the same file carry a confirmed finish between the languages of one local set
+  (owner decision, 2026-12-27): `regions` (only `west`), `from` (the set's first release) and optional
+  `exceptSets`. The wanted list then drops the "Finish rests on owner attestation" point of a set card whose
+  number and make are confirmed in another language. The printing keeps `owner-attested`. Its
+  [limits](METHODOLOGY.md#finishes-foil-patterns-and-stamps) stand in the methodology.
 
 ### data/images.json
 

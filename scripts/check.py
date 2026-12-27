@@ -296,13 +296,6 @@ def lone_release(m: dict):
     return lambda r: counts[card_release(r)] == 1
 
 
-def uncoded(m: dict):
-    """An edition without a printed set code: breaking a coded one would also strip its set's carrier (PC6)
-    and its marker's localization (PC2), so the mutation would not fire its own rule alone."""
-    coded = {r["setEditionId"] for r in rows(m, "sets.setEditionCodes")}
-    return lambda r: r["setEditionId"] not in coded
-
-
 def foreign_language(m: dict) -> None:
     unit = edit(m, FU, lambda u: u["products"] and u["completenessStatus"] != "owner-adjudicated")
     spoken = {c["languageCode"] for c in rows(m, C) if c["productId"] == unit["products"][0]["productId"]}
@@ -353,6 +346,12 @@ def edition_of(m: dict, local_set: str) -> list:
     """An undated copy of a set edition, for a synthetic local set."""
     row = next(e for e in rows(m, ED) if e["releaseEventId"] is None)
     return [dict(row, setEditionId="EDITION:~", localSetId=local_set)]
+
+
+def unlocalized_edition(m: dict) -> list:
+    """A synthetic edition without a printed set code: breaking a coded one would also strip its set's carrier (PC6)
+    and its marker's localization (PC2), so the mutation would not fire its own rule alone."""
+    return [dict(row, localizationId="LOCALIZATION:~none") for row in edition_of(m, plain_sets(m)[0])]
 
 
 def undecided(_: dict):
@@ -418,7 +417,7 @@ SIMPLE_REFS = (
     ("sets.setEditions", "localSetId", "sets.localSets", None, lambda: add_row(  # a copy: break_ref would leave a set
         ED, lambda m: edition_of(m, "LOCALSET:~none"))),  # without its edition (LS2)
     ("sets.setEditions", "localizationId", "sets.localizations", None,
-     lambda: break_ref(ED, "localizationId", uncoded)),
+     lambda: add_row(ED, unlocalized_edition)),
     (C, "productId", "claims.legacyProducts", None, lambda: add_claim(productId=-1)),
     (C, "languageCode", "sets.languages", None, lambda: add_claim(languageCode="xx")),
     (FU, "languageCode", "sets.languages", None, lambda: break_ref(FU, "languageCode", undecided)),
@@ -1566,8 +1565,13 @@ def sets_without_edition(model: dict) -> tuple[int, list]:
 
 
 def orphan_set(m: dict) -> list:
-    return [dict(next(s for s in rows(m, LS) if "finishRule" not in s and "baseSetCode" not in s),
-                 localSetId="LOCALSET:~", localSetCode="~")]
+    """A synthetic local set with neither an edition nor a base code."""
+    row = {k: v for k, v in rows(m, LS)[0].items() if k not in ("baseSetCode", "finishRule")}
+    return [dict(row, localSetId="LOCALSET:~", localSetCode="~")]
+
+
+def uncarried_base(m: dict) -> list:
+    return [dict(row, baseSetCode="ZZ") for row in orphan_set(m)]
 
 
 SET_IDS = "ID1: set, edition and event ids spell their record"
@@ -1651,8 +1655,8 @@ DOMAIN = {
         lambda m: failing(code_context(m), lambda c: composed_code_error(c[0], c[2]), lambda c: c[0]["setEditionId"]),
         change(CODE, lambda r: r["printedBaseCode"], printedBaseCode="ZZZ")),
     "PC5: a base code carries no marker and no regulation mark": (base_codes, marked_base),
-    "PC6: a base code is carried by a printed set code of the set": (carried_bases, lambda m: edit(
-        m, LS, lambda s: s["localSetId"] in plain_sets(m) and "baseSetCode" not in s).update(baseSetCode="ZZ")),
+    "PC6: a base code is carried by a printed set code of the set": (carried_bases, add_rows(
+        add_row(LS, uncarried_base), add_row(ED, lambda m: edition_of(m, "LOCALSET:~")))),
     "FP1: expected finishes are shown by the cited cards of the local set and rarity class": (
         profile_support, change(PROF, lambda p: p["profileId"] == "FINPROF-0026", expects=["holo"])),
     "FP2: exclude a finish only with a set-wide owner decision or a stated, retained set rule": (
