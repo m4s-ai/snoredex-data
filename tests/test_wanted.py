@@ -124,18 +124,22 @@ OPENERS = {
 
 def check_unassigned_rules() -> None:
     west, japan, korea = "LOCALSET:WEST:X", "LOCALSET:JP:X", "LOCALSET:KR:X"
-    local_sets = [{"localSetId": key, "localSetCode": "X", "localSetName": key} for key in (west, japan, korea)]
+    local_sets = [{"localSetId": key, "localSetCode": "X", "localSetName": key, "productKind": "physical-card-set-or-product"}
+                  for key in (west, japan, korea)]
     local_sets[1]["finishRule"] = {"ruleId": "FR-fit"}
     rule = {"ruleId": "FR-fit", "name": "Low non-holo",
             "byRarity": {"low": {"expects": ["non-holo"], "excludes": ["holo"]}}}
     bad = {"ruleId": "FR-contradiction", "name": "Low holo",
            "byRarity": {"low": {"expects": ["holo"], "excludes": ["non-holo"]}}}
     item = {"itemId": "item-zero", "itemKind": "verified-printing", "localSetId": west,
+            "localizationId": "en", "localSetCode": "X", "cardName": "Snorlax", "localCardName": None,
+            "collectorNumber": "1", "collectorNumberDenominator": "9",
             "finishUnitId": "F1", "rarity": {"display": "Common"}, "finish": "non-holo", "distribution": None}
     items = [item, dict(item, itemId="item-stamp", finish="holo", distribution={"name": "test distribution"}),
              dict(item, itemId="item-jp", finishUnitId="F2", localSetId=japan)]
     model = {"sets": {"localSets": local_sets, "finishRules": [rule, bad]}, "items": items,
-             "byId": {row["itemId"]: row for row in items}, "languages": {"ko": "Korean"},
+             "byId": {row["itemId"]: row for row in items}, "languages": {"en": "English", "ko": "Korean"},
+             "rowById": {"item-zero": {"image": None, "sourceLinks": ["https://example.org/card", "https://example.org/1.webp"]}},
              "editions": [{"localSetId": korea, "localSetCode": "X", "localizationId": "ko"}]}
     open_points = [{"id": point, "set": "X", "language": language} for point, language in (
         ("finish-open:F1:mirror-holo", "English"), ("finish-open:F1:reverse-holo", "English"),
@@ -144,6 +148,56 @@ def check_unassigned_rules() -> None:
     assert set(result) == {f"set-rule-unassigned:{west}", f"set-rule-unassigned:{korea}"}
     assert result[f"set-rule-unassigned:{west}"]["missing"].endswith("FR-fit Low non-holo")
     assert result[f"set-rule-unassigned:{korea}"]["missing"] == "No rule fits the available finish evidence"
+    promo = copy.deepcopy(model)
+    promo["sets"]["localSets"][0]["productKind"] = "promo-series"
+    assert [row["id"] for row in unassigned_rule_points(promo, open_points)] == [
+        f"set-rule-unassigned:{korea}"], "a promo series gets no set rule"
+    # the affected cards come with their card page and picture (a source's image file where the table has none)
+    named = result[f"set-rule-unassigned:{west}"]
+    assert (named["card"], named["number"]) == ("Snorlax", "1/9")
+    assert ("card.html?item=item-zero", "https://example.org/1.webp") in {(c["link"], c["image"]) for c in named["cards"]}
+    assert (result[f"set-rule-unassigned:{korea}"]["card"], result[f"set-rule-unassigned:{korea}"]["cards"]) == (korea, [])
+
+
+def check_edition_cards(docs: dict) -> None:
+    """An edition's point lists every verified printing of that edition, and no other card."""
+    docs = copy.deepcopy(docs)
+    printings = [r for r in docs["printings.json"]["printings"] if r["active"] and r["itemKind"] == "verified-printing"]
+    edition = printings[0]["setEditionId"]
+    codes = docs["sets.json"]["setEditionCodes"]
+    codes[:] = [row for row in codes if row["setEditionId"] != edition]
+    row = points(docs)[f"edition-code:{edition}"]
+    assert row["card"] and row["number"]
+    assert sorted(c["link"] for c in row["cards"]) == sorted(
+        f"card.html?item={r['itemId']}" for r in printings if r["setEditionId"] == edition)
+
+
+def check_language_rule(docs: dict, base: dict) -> None:
+    """A finish confirmed in one Western language settles the owner-attested one in another, for plain set cards of
+    sets first released from Sun & Moon on; Asia, older sets, promos and stamped cards keep their point."""
+    def opened(match, **values) -> bool:
+        changed = copy.deepcopy(docs)
+        item = verified(changed, match)
+        item.update(values, finishVerificationStatus="owner-attested")
+        return f"owner-attested:{item['itemId']}" in points(changed)
+
+    def card(edition: str, number: str, finish: str):
+        return lambda r: (r["setEditionId"], r["collectorNumber"], r["finish"], r["distribution"]) == (
+            f"EDITION:{edition}", number, finish, None)
+    assert not any(key.startswith("owner-attested:") and row["set"] == "TEU" for key, row in base.items())
+    german = card("WEST:de:TEU", "120", "holo")
+    assert not opened(german)
+    assert opened(german, markings=[{"kind": "staff", "role": "distribution-promo", "text": "Staff"}])
+    assert opened(german, distribution={"kind": "prerelease", "name": "Test Prerelease"})
+    assert opened(card("WEST:de:BKT", "9", "non-holo")), "an older set stays open"
+    assert opened(lambda r: r["setEditionId"] == "EDITION:WEST:de:SWSH" and r["collectorNumber"] == "119"), "a promo"
+    assert opened(lambda r: r["setEditionId"].startswith("EDITION:TW:") and not r["distribution"]), "Asia stays open"
+    alone = copy.deepcopy(docs)
+    team_up = [r for r in alone["printings.json"]["printings"] if r["active"] and r["collectorNumber"] == "120"
+               and r["setEditionId"].endswith(":TEU")]
+    for row in team_up:
+        row["finishVerificationStatus"] = "owner-attested"
+    assert {f"owner-attested:{r['itemId']}" for r in team_up} <= set(points(alone)), "no language confirms it"
 
 
 def existing_points(rows: dict) -> dict:
@@ -196,6 +250,8 @@ def main() -> int:
     assert existing_points(points({**base_docs, "sets.json": legacy})) == existing_points(base)
     check_unassigned_rules()
     check_work_log(base)
+    check_edition_cards(base_docs)
+    check_language_rule(base_docs, base)
     check_promo_series_dates(base_docs, base)
     for kind, opener in OPENERS.items():
         docs = copy.deepcopy(base_docs)

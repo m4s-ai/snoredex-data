@@ -8,13 +8,15 @@ from __future__ import annotations
 
 import datetime
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 
-from expect import FAMILY, KNOWN_DEVIATIONS, finish_profiles, rarity_class, rule_holds
+from expect import FAMILY, KNOWN_DEVIATIONS, finish_profiles, rarity_class, rule_holds, scope_holds
 
 OWNER = Path(__file__).resolve().parents[1] / "data" / "owner_adjudications.json"
 WORK_LOG = OWNER.with_name("wanted_log.json")
+IMAGE_URL = re.compile(r"\.(?:avif|gif|jpe?g|png|webp)(?:\?|$)", re.IGNORECASE)
 
 # kind -> (label, what would settle it); the evidence types follow METHODOLOGY's ladder.
 KINDS = {
@@ -62,6 +64,25 @@ def item_card(item: dict, languages: dict) -> dict:
     return {"card": item["localCardName"] or item["cardName"], "set": item["localSetCode"] or "",
             "number": number, "language": languages[item["localizationId"]], "finish": item["finish"] or "",
             "link": f"card.html?item={item['itemId']}" if linked else ""}
+
+
+def card_image(row: dict | None) -> str:
+    """The picture to work from: the one the table shows, else a source's own image file."""
+    if not row:
+        return ""
+    return row["image"] or next(filter(IMAGE_URL.search, row["sourceLinks"]), "")
+
+
+def set_card(local: dict, items: list, model: dict) -> dict:
+    """Who a set-level point is about: the set's affected cards, each with its card page and picture, so the
+    point can be worked from its row. Without a catalogued card the set's name stands in."""
+    code, name = local["localSetCode"] or "", local["localSetName"] or ""
+    cards = [dict(item_card(item, model["languages"]), image=card_image(model["rowById"].get(item["itemId"])))
+             for item in items]
+    cards.sort(key=lambda card: (card["number"], card["language"], card["finish"], card["link"]))
+    return {"card": ", ".join(dict.fromkeys(card["card"] for card in cards)) or name, "set": code or name,
+            "number": ", ".join(dict.fromkeys(card["number"] for card in cards if card["number"])),
+            "finish": "", "link": "", "cards": cards}
 
 
 def unit_card(unit: dict, model: dict) -> dict:
@@ -117,6 +138,40 @@ def unit_points(model: dict) -> list[dict]:
     return found
 
 
+def first_releases(editions: list) -> dict:
+    """Local set -> the earliest release of any of its editions."""
+    first = {}
+    for edition in editions:
+        if edition["releaseDate"]:
+            first[edition["localSetId"]] = min(edition["releaseDate"], first.get(edition["localSetId"], "9999"))
+    return first
+
+
+def make_of(item: dict) -> tuple:
+    """What two languages of one set card share when they are built the same."""
+    return tuple(item[key] for key in ("localSetId", "collectorNumber", "finish", "foilPattern", "edition", "cardSize"))
+
+
+def plain_card(item: dict) -> bool:
+    """A set card as the booster holds it: no promo, no stamp, no other distribution."""
+    return (item["itemKind"] == "verified-printing" and not item["distribution"] and not item["markings"]
+            and rarity_class(item["rarity"]["display"] or "") != "promo")
+
+
+def carried_finishes(model: dict) -> set:
+    """The owner-attested printings whose finish an owner language rule carries over: the same plain card is
+    confirmed in another language of its set. The rule's release bound reads the set's first release, so a late
+    translation of an older set stays outside."""
+    first = first_releases(model["editions"])
+    by_status = defaultdict(list)
+    for item in filter(plain_card, model["items"]):
+        by_status[item["finishVerificationStatus"]].append(item)
+    confirmed = set(map(make_of, by_status["confirmed"]))
+    return {i["itemId"] for i in by_status["owner-attested"] if make_of(i) in confirmed
+            and any(scope_holds(rule, model["localities"][i["localizationId"]], first.get(i["localSetId"]),
+                                i["localSetCode"]) for rule in model["languageRules"])}
+
+
 ITEM_TESTS = (  # (kind, test, what is missing)
     ("finish-unknown", lambda i: i["finish"] == "unknown", lambda i: "the finish of this printing"),
     ("finish-candidate", lambda i: i["itemKind"] == "finish-candidate",
@@ -128,11 +183,13 @@ ITEM_TESTS = (  # (kind, test, what is missing)
 
 
 def item_points(model: dict) -> list[dict]:
-    found = []
+    """Open points of single printings; a finish an owner language rule carries over needs no source of its own."""
+    found, carried = [], carried_finishes(model)
     for item in model["items"]:
         card = item_card(item, model["languages"])
         found += [point(kind, item["itemId"], card, missing(item))
-                  for kind, test, missing in ITEM_TESTS if test(item)]
+                  for kind, test, missing in ITEM_TESTS
+                  if test(item) and not (kind == "owner-attested" and item["itemId"] in carried)]
     return found
 
 
@@ -172,10 +229,14 @@ def claim_points(model: dict) -> list[dict]:
 def edition_points(model: dict) -> list[dict]:
     coded = {row["setEditionId"] for row in model["sets"]["setEditionCodes"]}
     promo_series = {row["localSetId"] for row in model["sets"]["localSets"] if row["productKind"] == "promo-series"}
+    printings = defaultdict(list)
+    for item in model["items"]:
+        if item["itemKind"] == "verified-printing":
+            printings[item["setEditionId"]].append(item)
     found = []
     for edition in model["editions"]:
-        card = {"card": "", "set": edition["localSetCode"], "number": "", "finish": "", "link": "",
-                "language": model["languages"][edition["localizationId"]]}
+        card = dict(set_card(edition, printings[edition["setEditionId"]], model),
+                    language=model["languages"][edition["localizationId"]])
         if not edition["releaseDate"] and edition["localSetId"] not in promo_series:
             found.append(point("edition-date", edition["setEditionId"], card, "the release date of this edition"))
         if edition["setEditionId"] not in coded:
@@ -212,6 +273,22 @@ def finish_sets(model: dict, points: list[dict]) -> set:
     return found
 
 
+def finish_items(model: dict, points: list[dict]) -> dict:
+    """Local set -> the printings its open finish points are about."""
+    units, targets = set(), set()
+    for row in points:
+        kind, _, target = row["id"].partition(":")
+        if kind in UNIT_FINISH_POINTS:
+            units.add(target.partition(":")[0])
+        elif kind in ITEM_FINISH_POINTS:
+            targets.add(target)
+    found = defaultdict(list)
+    for item in model["items"]:
+        if item["itemId"] in targets or item["finishUnitId"] in units:
+            found[item["localSetId"]].append(item)
+    return found
+
+
 def observed_finishes(items: list) -> dict:
     observed = defaultdict(lambda: defaultdict(set))
     for item in items:
@@ -229,18 +306,18 @@ def rule_fits(rule: dict, observed: dict) -> bool:
         for rarity in classes)
 
 
-def set_rule_point(local: dict, languages: set, observed: dict, rules: list) -> dict:
+def set_rule_point(local: dict, card: dict, languages: set, observed: dict, rules: list) -> dict:
     candidates = [f"{rule['ruleId']} {rule['name']}" for rule in rules if rule_fits(rule, observed)]
     missing = ("Compatible with observed classes · " + ", ".join(candidates)
                if candidates else "No rule fits the available finish evidence")
-    card = {"card": local["localSetName"] or "", "set": local["localSetCode"] or "", "number": "",
-            "language": ", ".join(sorted(languages)), "finish": "", "link": ""}
-    return point("set-rule-unassigned", local["localSetId"], card, missing)
+    return point("set-rule-unassigned", local["localSetId"], dict(card, language=", ".join(sorted(languages))), missing)
 
 
 def unassigned_rule_points(model: dict, points: list[dict]) -> list[dict]:
+    """Sets with an open finish point and no set rule. A promo series is no set and never gets one (owner)."""
     sets = model["sets"]
     open_sets = finish_sets(model, points)
+    affected = finish_items(model, points)
     observed = observed_finishes(model["items"])
     names = defaultdict(set)
     for edition in model["editions"]:
@@ -248,9 +325,10 @@ def unassigned_rule_points(model: dict, points: list[dict]) -> list[dict]:
     found = []
     for local in sets["localSets"]:
         key = local["localSetId"]
-        if key not in open_sets or local.get("finishRule"):
+        if key not in open_sets or local.get("finishRule") or local["productKind"] == "promo-series":
             continue
-        found.append(set_rule_point(local, names[key], observed[key], sets.get("finishRules", [])))
+        found.append(set_rule_point(local, set_card(local, affected[key], model), names[key], observed[key],
+                                    sets.get("finishRules", [])))
     return found
 
 
@@ -289,19 +367,22 @@ def localization_field(document: dict, field: str) -> dict:
 
 
 def coded_editions(document: dict) -> list[dict]:
-    """The set editions, each with the code of its local set."""
-    code = {row["localSetId"]: row["localSetCode"] for row in document["localSets"]}
-    return [dict(row, localSetCode=code[row["localSetId"]]) for row in document["setEditions"]]
+    """The set editions, each with the code and name of its local set."""
+    local = {row["localSetId"]: row for row in document["localSets"]}
+    return [{**row, **{key: local[row["localSetId"]][key] for key in ("localSetCode", "localSetName")}}
+            for row in document["setEditions"]]
 
 
 def wanted_points(document: dict, claims: dict, images: dict, sets: dict, rows: list) -> list[dict]:
     """Every open point, sorted by kind, set, number and language; ids are unique and stable."""
     items = [item for item in document["items"] if item["active"]]
+    owner = json.loads(OWNER.read_text(encoding="utf-8"))
     model = {"items": items, "byId": {item["itemId"]: item for item in document["items"]}, "rows": rows,
+             "rowById": {row["rowId"]: row for row in rows},
              "claims": claims, "images": images, "sets": sets,
              "editions": coded_editions(document),
              "excludes": {key: set(row["excludes"]) for key, row in finish_profiles(sets).items()},
-             "rarityRules": json.loads(OWNER.read_text(encoding="utf-8")).get("rarityFinishRules", []),
+             "rarityRules": owner.get("rarityFinishRules", []), "languageRules": owner.get("languageFinishRules", []),
              "languages": localization_field(document, "displayName"),
              "localities": localization_field(document, "locality"),
              # the site's language names, so a unit's row reads like the table's (cs, hu have no localization)

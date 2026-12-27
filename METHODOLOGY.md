@@ -94,6 +94,8 @@ that states the rule outright and has a retained capture (FP2). The rule definit
 the owner's approval. Its assignment carries the proof for this set. Propose a new definition to
 the owner before adding it. A set-specific exception overrides the assigned clause for its own
 rarity class under the same evidence checks. [Data fields](DATA-GUIDE.md#language-finish-and-markings)
+A promo series is no set and gets no set rule: each promo exists in the finish its evidence shows (owner
+decisions, 2026-12-16 and 2026-12-27).
 
 An owner rule may also cover a whole rarity class (`rarityFinishRules`), in every set or narrowed to a
 region, a release bound and excepted sets: set cards from Double Rare and RR up are holo only, with no
@@ -104,6 +106,16 @@ except the Asian special and Set A products that print holo commons (AC3a, AS5a,
 owner decisions, 2026-12-18 and 2026-12-22); Asian R stays outside, as it is holo. A Rare set card is never non-holo in Western sets from Scarlet & Violet on and in Asian sets from the Japanese
 Black and White Collection on, AS5a excepted (owner decision, 2026-12-18). A new card the rule covers needs no decision of its own; a printing that
 breaks the rule stops the build (O1).
+
+Western sets are normally built the same in every Western language, above all from Sun & Moon on, so a finish
+confirmed for a set card in one of them holds in the others (`languageFinishRules`, owner decision, 2026-12-27).
+An owner-attested finish of such a card then needs no source of its own and leaves the wanted list; its evidence
+grade stays as recorded. The rule
+- covers Western languages only: Asian languages are evidenced one by one;
+- starts with sets first released with Sun & Moon (2017-02-03): in older sets each language needs its own evidence;
+- leaves out promos, stamped cards and other distributions;
+- says nothing about whether a card was printed in a language, nor about its date, set code or image;
+- yields to an owner decision on the single card or set.
 
 | Evidence | What it can establish |
 |---|---|
