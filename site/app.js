@@ -1,7 +1,7 @@
 /* Snoredex review view: table filtering and sorting, evidence and correction links.
  *
- * Vanilla JS, no dependencies, and no third-party network calls. Row data are embedded in the page
- * as JSON script blocks. Corrections use the linked GitHub issue form.
+ * Vanilla JS, no dependencies, and no third-party network calls. The table's rows come from the
+ * collection-rows-*.js files the page names (#1749); a page and rows of two deploys never mix. Corrections use the linked GitHub issue form.
  *
  * Two invariants hold throughout:
  *   - a row is identified by its stable `rowId`, never by its position, so sorting and filtering
@@ -13,11 +13,28 @@
   "use strict";
 
   const readJSON = (id) => JSON.parse(document.getElementById(id).textContent);
-  const ROWS = readJSON("data-rows");
   const DETAIL_SPAN = document.querySelectorAll("#collection-table thead th").length;
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+  // Each part is registered under the name of its content. A part that is missing or from another deploy
+  // leaves the plain list of card pages in place of a table with wrong or missing rows.
+  const PARTS = readJSON("data-meta").rowParts.map((name) => self.SNOREDEX_ROWS?.[name]);
+  if (!PARTS.every(Boolean)) {
+    showPlainList();
+    return;
+  }
+  const ROWS = PARTS.flat();
+
+  function showPlainList() {
+    const box = $("#loading");
+    box.setAttribute("role", "alert");
+    box.innerHTML = "<p>The collection table could not load, or the site was updated just now. " +
+      '<button type="button" class="ghost">Reload the page</button></p>' + $("#static-cards").textContent;
+    $("button", box).addEventListener("click", () => location.reload());
+    document.body.classList.add("no-table");
+  }
 
 
   function escapeHTML(value) {
@@ -579,8 +596,53 @@
   }
 
   let renderedList = null;
+  // Rows the first render still owes the table. Building them all in one task kept a phone from answering
+  // for over a second (#1757), so the start adds them in steps. Everything that needs the whole table
+  // (a new render, printing, a jump past the table, the browser's find) calls finishList() first.
+  let pendingRows = [];
+  const FIRST_ROWS = 30;
+  const STEP_ROWS = 30;
+
+  function appendRows(count) {
+    $("#rows").insertAdjacentHTML("beforeend", pendingRows.splice(0, count).join(""));
+    if (!pendingRows.length) $("#collection-table").removeAttribute("aria-busy");
+  }
+
+  function finishList() {
+    if (!pendingRows.length) return;
+    appendRows(pendingRows.length);
+    refreshClippedCells();
+  }
+
+  function stepList() {
+    if (!pendingRows.length) return;
+    const shown = $("#rows").childElementCount;
+    appendRows(STEP_ROWS);
+    refreshClippedCells(shown);
+    setTimeout(stepList);
+  }
+
+  function startList(parts) {
+    pendingRows = parts;
+    $("#collection-table").setAttribute("aria-busy", "true");
+    appendRows(FIRST_ROWS);
+    setTimeout(stepList);
+    window.addEventListener("beforeprint", finishList);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "End" || ((event.ctrlKey || event.metaKey) && ["f", "g", "p"].includes(event.key.toLowerCase()))) finishList();
+    }, { capture: true });
+    document.addEventListener("click", (event) => {
+      if (event.target.closest?.('a[href^="#"]')) finishList();
+    }, { capture: true });
+  }
+
+  function dropPending() {
+    pendingRows = [];
+    $("#collection-table").removeAttribute("aria-busy");
+  }
 
   function clearList() {
+    dropPending();
     $("#rows").replaceChildren();
     renderedList = null;
   }
@@ -589,7 +651,11 @@
     const body = $("#rows");
     const chronological = sortKey === "release";
     if (renderedList?.chronological === chronological && renderedList.rows.length === visibleRows.length
-        && visibleRows.every((row, i) => row === renderedList.rows[i])) return;  // keeps focus and disclosures
+        && visibleRows.every((row, i) => row === renderedList.rows[i])) {  // keeps focus and disclosures
+      finishList();
+      return;
+    }
+    dropPending();
     renderedList = {rows: visibleRows, chronological};
     if (!visibleRows.length) {
       body.innerHTML = '<tr><td class="empty" colspan="' + DETAIL_SPAN +
@@ -611,9 +677,15 @@
         }
         parts.push(rowHTML(row, parts.length));
       });
-      body.innerHTML = parts.join("");
+      if (starting) startList(parts);
+      else body.innerHTML = parts.join("");
     }
   }
+
+  // The first render may build the list in steps. A start that lands further down (a link into the page, a
+  // reload or a step back in the history) needs the full height at once.
+  let starting = ["", "#collection"].includes(location.hash) &&
+    performance.getEntriesByType("navigation")[0]?.type === "navigate";
 
   function render() {
     writeURL();
@@ -638,6 +710,7 @@
     refreshMenuSummaries();
     applyColumns();
     renderView();
+    starting = false;
     window.requestAnimationFrame(() => {
       refreshClippedCells();
       refreshLanguageEvidence();
@@ -1127,8 +1200,9 @@
     // measurements are taken first, then applied, and a cell already in the right state is left
     // alone: 10.9ms to 4.1ms per pass at 3072px, which is the difference between fitting in a
     // frame and dropping one.
-    const update = () => {
-      const cells = $$(".cell-clip");
+    // `from` limits the pass to the table rows added since the last one.
+    const update = (from = 0) => {
+      const cells = from ? $$(`#rows > tr:nth-child(n+${from + 1}) .cell-clip`) : $$(".cell-clip");
       const clipping = cells.map((cell) =>
         cell.classList.contains("is-expanded") ? null : cell.scrollWidth > cell.clientWidth + 1);
       cells.forEach((cell, index) => {
@@ -1162,7 +1236,7 @@
       cell.setAttribute("role", "button");
       cell.setAttribute("aria-expanded", String(expanded));
       cell.setAttribute("aria-label", text + (expanded ? ". Hide full value" : ". Show full value"));
-      if (!expanded) window.requestAnimationFrame(update);
+      if (!expanded) window.requestAnimationFrame(() => update());
     };
 
     document.addEventListener("click", (event) => {
@@ -1380,74 +1454,6 @@
   }
 
 
-  // Keep the actual controls (including listeners and form values) across the card breakpoint.
-  function initPhoneLayout() {
-    const phone = window.matchMedia("(max-width: 480px)");
-    const controls = $("#collection .controls");
-    const toolbar = document.createElement("div");
-    toolbar.className = "phone-tools";
-    const restore = [];
-
-    function move(node, parent, before = null) {
-      const place = document.createComment("desktop position");
-      node.before(place);
-      parent.insertBefore(node, before);
-      restore.push(() => place.replaceWith(node));
-    }
-
-    function group(parent, title, selectors) {
-      const panel = document.createElement("details");
-      const summary = document.createElement("summary");
-      summary.textContent = title;
-      panel.append(summary);
-      panel.className = "phone-panel";
-      if (parent === toolbar) panel.setAttribute("name", "collection-tools");
-      parent.append(panel);
-      $$(selectors).forEach((node) => move(node, panel));
-      // Escape closes the innermost open disclosure (a facet menu before its Filters panel).
-      panel.addEventListener("keydown", (event) => {
-        if (event.key !== "Escape") return;
-        const inner = event.target.closest("details[open]") || panel;
-        inner.open = false;
-        inner.querySelector(":scope > summary").focus();
-        event.stopPropagation();
-      });
-      restore.push(() => panel.remove());
-    }
-
-    function sync() {
-      if (!phone.matches) {
-        const focused = document.activeElement;
-        while (restore.length) restore.pop()();
-        toolbar.remove();
-        if (focused && focused !== document.activeElement && focused.isConnected) focused.focus();
-        return;
-      }
-      group($(".headline"), "Collection details", ".headline .stat:nth-child(n+3), .latest");
-      move($("#count"), $("#collection"), controls);
-      $(".view-switch").after(toolbar);
-      group(toolbar, "Filters", ".controls .row > .field:not(.field-search), .facet-bar");
-      group(toolbar, "Sort", "#collection-mobile-sort");
-      group(toolbar, "Actions", "#reset, #export-tsv, #print-filtered");
-      // The intro and the language key stay in the collection section, next to the cards they explain.
-      group(toolbar, "About", "#collection > p:first-of-type, #collection-table-legend");
-    }
-
-    sync();
-    phone.addEventListener("change", sync);
-  }
-
-  function initSectionNav() {
-    const details = $("#section-nav-disclosure");
-    const narrow = window.matchMedia("(max-width: 720px)");
-    const sync = () => { details.open = !narrow.matches; };
-    sync();
-    narrow.addEventListener("change", sync);
-    details.addEventListener("click", (event) => {
-      if (event.target.closest("a") && narrow.matches) details.open = false;
-    });
-  }
-
   /* Per-row disclosure for the narrow breakpoint (#121).
    *
    * Delegate from the tbody to cover both retained rows and rows replaced after a filter or sort.
@@ -1563,8 +1569,6 @@
     if (event.target.closest?.('a[href^="cards/"]')) rememberCollection(location.href);
   }, { capture: true });
 
-  initSectionNav();
-  initPhoneLayout();
   initRowDetails();
   initViews();
   initExport();

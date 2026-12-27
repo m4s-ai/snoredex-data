@@ -23,6 +23,7 @@
 <style id="proxy-page" media="print"></style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
+<script src="site/layout.js"></script>
 <noscript><style>#loading{display:none}</style></noscript>
 </head>
 <body>
@@ -63,7 +64,6 @@
 <section id="collection">
   <h2>Collection</h2>
   <div id="loading">Loading the collection&hellip;</div>
-  <noscript><p>Enable JavaScript to load the collection table.</p></noscript>
   <p>Every confirmed physical Snorlax printing, oldest first. Sort by any column and combine filters;
   the page address keeps your view, so it can be bookmarked or shared.
   <a href="#about">How to read this catalogue</a></p>
@@ -137,6 +137,9 @@
     </div>
   </div>
   <div class="collection-view" id="collection-view" hidden></div>
+  <script>arrangePage();</script>
+  <noscript id="static-cards"><p>The table with search and filters needs JavaScript. Every printing has its own page:</p>
+  {{static_cards}}</noscript>
 </section>
 
 <section id="about">
@@ -241,7 +244,7 @@
 </main>
 <div id="proxy-print-output"></div>
 
-{{block:data-rows}}
+{{row_scripts}}
 {{block:data-coverage}}
 {{block:data-meta}}
 {{block:data-labels}}

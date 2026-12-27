@@ -121,7 +121,7 @@ def check_page(page, origin, cards, keys, artifact, all_groups):
             if response.url.startswith(origin + "/") and response.status >= 400 else None)
     page.goto(origin + "/index.html?view=grid")
     page.wait_for_selector(".view-tile")
-    rows = {row["rowId"]: row for row in page.locator("#data-rows").evaluate("node => JSON.parse(node.textContent)")}
+    rows = {row["rowId"]: row for row in page.evaluate("Object.values(self.SNOREDEX_ROWS).flat()")}
     expected = {key for key, card in cards.items() if card["kind"] == "verified-printing"}
     require(set(rows) == expected, "Collection inventory differs from the verified printings.")
     if all_groups:

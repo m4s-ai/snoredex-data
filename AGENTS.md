@@ -96,7 +96,8 @@ review of the current head by either route and zero unresolved threads. Bind the
   and a hash. Illustrator credits read from a retained image alone need no specimen record.
 - Edit `data/`, `templates/` or `site/`. The builder writes `collector_catalogue.json`, `index.html`,
   `gallery.html` (legacy redirect), `wanted.html` (the wanted list: one row per open point, published but
-  linked from nowhere, #1455; never link it from a published page or document), `snoredex.sqlite` and
+  linked from nowhere, #1455; never link it from a published page or document), `collection-rows-*.js`
+  (the table's rows, #1749), `snoredex.sqlite` and
   `snoredex-tracker-template.sqlite`; Git ignores them all. Change the retained
   schema only for a contract change. Owner-only records are listed above.
 - Use the [gallery workflow](verification/GALLERY-WORKFLOW.md) for reviewed image batches. Validate
