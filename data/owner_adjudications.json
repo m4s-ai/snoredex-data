@@ -1,7 +1,7 @@
 {
   "meta": {
     "schema": "owner-adjudications",
-    "schemaVersion": "1.5.0",
+    "schemaVersion": "1.6.0",
     "policy": [
       "The collection owner records the final application decision after reviewing all cited claims and evidence.",
       "An owner adjudication does not attribute the absence decision to any single provider or source.",
@@ -10,7 +10,8 @@
       "1.2.0: a finish decision may name rejectedFinishes. The owner rules that a finish a source claims was never printed for this unit; the finish is removed from the unit, a photographed copy of it stops the build, and E13 checks that no rejected finish remains or overlaps availableFinishes.",
       "1.3.0: rarityFinishRules hold an owner rule for a whole rarity class (expect.py rarity_class) in every set: its set cards, distribution variants aside, are printed only in availableFinishes, so the wanted list opens no rejected finish for them and O1 stops the build on a printing that shows one.",
       "1.4.0: a rarity rule may narrow its reach with regions (expect.py region: west, asia, cn), before (a release date it covers only cards released earlier than; an undated card stays outside) and exceptSets (local set codes it leaves out); expect.py rule_holds applies all of them for the wanted list and O1.",
-      "1.5.0: a rarity rule may also name from, a release date it covers only cards released on or after; an undated card stays outside."
+      "1.5.0: a rarity rule may also name from, a release date it covers only cards released on or after; an undated card stays outside.",
+      "1.6.0: languageFinishRules hold an owner rule that carries a confirmed finish of a set card to the other languages of the same local set, within regions, from (the set's first release) and exceptSets. The wanted list then asks no separate source for an owner-attested finish; the recorded evidence grade does not change."
     ]
   },
   "decisions": [
@@ -19564,6 +19565,22 @@
         "https://bulbapedia.bulbagarden.net/wiki/Holofoil"
       ],
       "rationale": "The collection owner ruled on 2026-12-18 that an R set card in Asian sets released from the Japanese Black and White Collection (2010-12-17) on is never printed non-holo: it is holo, with a mirror or reverse version where the set has one. Bulbapedia's Holofoil article states: \"In Japan, the Black Collection and White Collection expansions restructured card rarity, and Rare cards [...] are now always holofoil when pulled from a booster pack. This change of Rare cards always being holofoil was implemented internationally in the Scarlet & Violet expansion\"; non-holo Rares remain in theme decks and Build & Battle Boxes, which are distributions the rule leaves out. The Set A product AS5a prints a non-holo R (AS5a 142, Thai) and is excepted. An undated card stays outside. A check of every catalogued set card found no other non-holo print the rule rejects; O1 holds it."
+    }
+  ],
+  "languageFinishRules": [
+    {
+      "adjudicationId": "OAF-20261227-west-languages-same-build",
+      "regions": [
+        "west"
+      ],
+      "from": "2017-02-03",
+      "authority": "collection-owner",
+      "basis": "owner-adjudication",
+      "decidedAt": "2026-12-27",
+      "rationale": "The collection owner ruled on 2026-12-27, asked whether evidence from one language should be enough for the others in Western sets: \"im NORMALFALL sind westliche sets, vor allem bei modern ab sun & moon immer gleich aufgebaut. Abschweifungen von diesem Standard vor allem bei älteren sachen kann dann natürlich immernoch festgelegt werden\". A finish confirmed for a set card in one Western language therefore holds for the same card in the set's other Western languages, for sets first released from Sun & Moon (2017-02-03) on. Asian languages are outside and stay evidenced one by one. Older Western sets, promos, stamped cards and other distributions are outside too, and an owner decision on a single card or set takes precedence. The rule says nothing about whether a card was printed in a language, nor about dates, set codes or images. A check of every catalogued Western set card from Sun & Moon on found no language with a different finish list.",
+      "evidenceRefs": [
+        "https://github.com/m4s-ai/snoredex-data/issues/1654"
+      ]
     }
   ]
 }

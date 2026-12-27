@@ -105,6 +105,16 @@ owner decisions, 2026-12-18 and 2026-12-22); Asian R stays outside, as it is hol
 Black and White Collection on, AS5a excepted (owner decision, 2026-12-18). A new card the rule covers needs no decision of its own; a printing that
 breaks the rule stops the build (O1).
 
+Western sets are normally built the same in every Western language, above all from Sun & Moon on, so a finish
+confirmed for a set card in one of them holds in the others (`languageFinishRules`, owner decision, 2026-12-27).
+An owner-attested finish of such a card then needs no source of its own and leaves the wanted list; its evidence
+grade stays as recorded. The rule
+- covers Western languages only: Asian languages are evidenced one by one;
+- starts with sets first released with Sun & Moon (2017-02-03): in older sets each language needs its own evidence;
+- leaves out promos, stamped cards and other distributions;
+- says nothing about whether a card was printed in a language, nor about its date, set code or image;
+- yields to an owner decision on the single card or set.
+
 | Evidence | What it can establish |
 |---|---|
 | Official checklist with a legend and finish columns | the listed versions for that set, card, language and region |

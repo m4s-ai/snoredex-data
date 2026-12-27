@@ -12,7 +12,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from expect import FAMILY, KNOWN_DEVIATIONS, finish_profiles, rarity_class, rule_holds
+from expect import FAMILY, KNOWN_DEVIATIONS, finish_profiles, rarity_class, rule_holds, scope_holds
 
 OWNER = Path(__file__).resolve().parents[1] / "data" / "owner_adjudications.json"
 WORK_LOG = OWNER.with_name("wanted_log.json")
@@ -138,6 +138,25 @@ def unit_points(model: dict) -> list[dict]:
     return found
 
 
+def carried_finishes(model: dict) -> set:
+    """The owner-attested printings whose finish an owner language rule carries over: a plain card of the same
+    local set, number and make is confirmed in another of the set's languages. The rule's release bound reads the
+    set's first release, so a late translation of an older set stays outside. Promos, stamped cards and
+    distributions are never carried."""
+    first = {}
+    for edition in model["editions"]:
+        if edition["releaseDate"]:
+            first[edition["localSetId"]] = min(edition["releaseDate"], first.get(edition["localSetId"], "9999"))
+    plain = [i for i in model["items"] if i["itemKind"] == "verified-printing" and not i["distribution"]
+             and not i["markings"] and rarity_class(i["rarity"]["display"] or "") != "promo"]
+    make = lambda i: tuple(i[key] for key in ("localSetId", "collectorNumber", "finish", "foilPattern", "edition",  # noqa: E731
+                                              "cardSize"))
+    confirmed = {make(i) for i in plain if i["finishVerificationStatus"] == "confirmed"}
+    return {i["itemId"] for i in plain if i["finishVerificationStatus"] == "owner-attested" and make(i) in confirmed
+            and any(scope_holds(rule, model["localities"][i["localizationId"]], first.get(i["localSetId"]),
+                                i["localSetCode"]) for rule in model["languageRules"])}
+
+
 ITEM_TESTS = (  # (kind, test, what is missing)
     ("finish-unknown", lambda i: i["finish"] == "unknown", lambda i: "the finish of this printing"),
     ("finish-candidate", lambda i: i["itemKind"] == "finish-candidate",
@@ -149,11 +168,13 @@ ITEM_TESTS = (  # (kind, test, what is missing)
 
 
 def item_points(model: dict) -> list[dict]:
-    found = []
+    """Open points of single printings; a finish an owner language rule carries over needs no source of its own."""
+    found, carried = [], carried_finishes(model)
     for item in model["items"]:
         card = item_card(item, model["languages"])
         found += [point(kind, item["itemId"], card, missing(item))
-                  for kind, test, missing in ITEM_TESTS if test(item)]
+                  for kind, test, missing in ITEM_TESTS
+                  if test(item) and not (kind == "owner-attested" and item["itemId"] in carried)]
     return found
 
 
@@ -338,12 +359,13 @@ def coded_editions(document: dict) -> list[dict]:
 def wanted_points(document: dict, claims: dict, images: dict, sets: dict, rows: list) -> list[dict]:
     """Every open point, sorted by kind, set, number and language; ids are unique and stable."""
     items = [item for item in document["items"] if item["active"]]
+    owner = json.loads(OWNER.read_text(encoding="utf-8"))
     model = {"items": items, "byId": {item["itemId"]: item for item in document["items"]}, "rows": rows,
              "rowById": {row["rowId"]: row for row in rows},
              "claims": claims, "images": images, "sets": sets,
              "editions": coded_editions(document),
              "excludes": {key: set(row["excludes"]) for key, row in finish_profiles(sets).items()},
-             "rarityRules": json.loads(OWNER.read_text(encoding="utf-8")).get("rarityFinishRules", []),
+             "rarityRules": owner.get("rarityFinishRules", []), "languageRules": owner.get("languageFinishRules", []),
              "languages": localization_field(document, "displayName"),
              "localities": localization_field(document, "locality"),
              # the site's language names, so a unit's row reads like the table's (cs, hu have no localization)

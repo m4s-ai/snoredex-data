@@ -167,6 +167,34 @@ def check_edition_cards(docs: dict) -> None:
         f"card.html?item={r['itemId']}" for r in printings if r["setEditionId"] == edition)
 
 
+def check_language_rule(docs: dict, base: dict) -> None:
+    """A finish confirmed in one Western language settles the owner-attested one in another, for plain set cards of
+    sets first released from Sun & Moon on; Asia, older sets, promos and stamped cards keep their point."""
+    def opened(match, **values) -> bool:
+        changed = copy.deepcopy(docs)
+        item = verified(changed, match)
+        item.update(values, finishVerificationStatus="owner-attested")
+        return f"owner-attested:{item['itemId']}" in points(changed)
+
+    def card(edition: str, number: str, finish: str):
+        return lambda r: (r["setEditionId"], r["collectorNumber"], r["finish"], r["distribution"]) == (
+            f"EDITION:{edition}", number, finish, None)
+    assert not any(key.startswith("owner-attested:") and row["set"] == "TEU" for key, row in base.items())
+    german = card("WEST:de:TEU", "120", "holo")
+    assert not opened(german)
+    assert opened(german, markings=[{"kind": "staff", "role": "distribution-promo", "text": "Staff"}])
+    assert opened(german, distribution={"kind": "prerelease", "name": "Test Prerelease"})
+    assert opened(card("WEST:de:BKT", "9", "non-holo")), "an older set stays open"
+    assert opened(lambda r: r["setEditionId"] == "EDITION:WEST:de:SWSH" and r["collectorNumber"] == "119"), "a promo"
+    assert opened(lambda r: r["setEditionId"].startswith("EDITION:TW:") and not r["distribution"]), "Asia stays open"
+    alone = copy.deepcopy(docs)
+    team_up = [r for r in alone["printings.json"]["printings"] if r["active"] and r["collectorNumber"] == "120"
+               and r["setEditionId"].endswith(":TEU")]
+    for row in team_up:
+        row["finishVerificationStatus"] = "owner-attested"
+    assert {f"owner-attested:{r['itemId']}" for r in team_up} <= set(points(alone)), "no language confirms it"
+
+
 def existing_points(rows: dict) -> dict:
     return {key: row for key, row in rows.items() if not key.startswith("set-rule-unassigned:")}
 
@@ -218,6 +246,7 @@ def main() -> int:
     check_unassigned_rules()
     check_work_log(base)
     check_edition_cards(base_docs)
+    check_language_rule(base_docs, base)
     check_promo_series_dates(base_docs, base)
     for kind, opener in OPENERS.items():
         docs = copy.deepcopy(base_docs)

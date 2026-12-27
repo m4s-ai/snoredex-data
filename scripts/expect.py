@@ -61,8 +61,12 @@ def rule_holds(rule: dict, rarity: str, locality: str, date: str | None, code: s
     """Whether an owner rarity rule covers a set card: its rarity class, and where the rule names them its
     regions, a release within its bounds (from on or after, before earlier; an undated card stays outside) and
     no set it excepts."""
-    return (rarity_class(rarity or "") == rule["rarityClass"]
-            and region(locality) in rule.get("regions", (region(locality),))
+    return rarity_class(rarity or "") == rule["rarityClass"] and scope_holds(rule, locality, date, code)
+
+
+def scope_holds(rule: dict, locality: str, date: str | None, code: str) -> bool:
+    """The scope every owner finish rule shares: regions, release bounds and excepted sets."""
+    return (region(locality) in rule.get("regions", (region(locality),))
             and (not rule.get("before") or bool(date) and date < rule["before"])
             and (not rule.get("from") or bool(date) and date >= rule["from"])
             and code not in rule.get("exceptSets", ()))
