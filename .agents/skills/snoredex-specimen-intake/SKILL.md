@@ -202,7 +202,7 @@ standard site build does not need it. SPEC-0742 is the worked example.
   holder instead of the card. Then read the four corners off enlarged, labelled pixel grids of each
   corner region and crop with those.
 - **Data:** one `images.assets` row (`assetId` = `asset-` + the UUIDv5 in the URL namespace of
-  `https://github.com/m4s-ai/snoredex-data/asset/v1/` + its `path`; `sha256` = `sha256:` + the register's
+  `https://github.com/m4s-ai/snoredex-data/asset/v1/` + its `path`; `sha256` = the register's
   `photographSha256`; `imageScope`; `altTextBasis` as existing rows write it; `preview`), one
   `images.galleryImages` row (`itemId`, `recipe` `intake-spec-nnnn`, `mediaKind`, `scope`, `source`,
   `images` with each size's `width`, `height`, `path` and prefixed `sha256`), and the item's `imageAssetId`

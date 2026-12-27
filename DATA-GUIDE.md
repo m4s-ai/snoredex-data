@@ -125,8 +125,7 @@ and `data/wanted_log.json`. The closed lists stand in
 the change that first uses it. A missing value is `null` or its field is absent, never an empty
 string or a dash. A date of checking or recording is a day and is called `checkedAt` or `recordedAt`.
 A language is named by its BCP 47 `languageCode` or through a set edition; its name stands once, as the
-`displayName` in `languages`. A SHA-256 carries the prefix `sha256:`, except `photographSha256`, whose
-name says what it is.
+`displayName` in `languages`. A SHA-256 carries the prefix `sha256:`.
 
 `scripts/check.py` validates format, schema, references and the domain rules; the catalogue, pages
 and database are built from these files and add only derived fields.
