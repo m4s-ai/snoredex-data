@@ -159,6 +159,11 @@ def photo_states(photos, intake):
     return states
 
 
+def spoken_in(row, editions):
+    """The language of the set edition a specimen or printing names."""
+    return (editions.get(row["setEditionId"]) or {}).get("language")
+
+
 def verify_bytes(root, path, expected, prefix):
     data = local_path(root, path, prefix).read_bytes()
     require(digest(data) == expected.removeprefix("sha256:"), f"SHA-256 mismatch: {path}")
@@ -235,7 +240,7 @@ def verify_round(root, folder, photos):
         row = gallery[key]
         spec = register.get(Path(row["source"]).stem)
         if row["source"].startswith(PHOTO):
-            require(spec and spec["language"] == editions[items[key]["setEditionId"]]["language"],
+            require(spec and spoken_in(spec, editions) == spoken_in(items[key], editions),
                     f"Source language: {key}")
             require(photos, "Supply --photos to verify specimen originals.")
             verify_bytes(photos, row["source"], spec["photographSha256"], PHOTO)

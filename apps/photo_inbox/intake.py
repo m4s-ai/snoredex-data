@@ -101,20 +101,20 @@ def model(root):
 
 
 def printing_facts(data, item_id):
-    """What identifies the assigned printing: the labels a specimen record carries."""
+    """What identifies the assigned printing, with its labels for people."""
     item = next((p for p in data["printings"]["printings"] if p["itemId"] == item_id and p["active"]), None)
     if item is None or item["itemKind"] != "verified-printing":
         raise Refused("Der zugeordnete Druck ist kein aktiver, geprüfter Druck des Katalogs.")
     number = "/".join(filter(None, (item["collectorNumber"], item.get("collectorNumberDenominator"))))
     return {"item": item, **set_labels(data["sets"], item["setEditionId"]), "number": number,
-            "variant": variant(data, item), "cites": cited_as(data, item)}
+            "cites": cited_as(data, item)}
 
 
 def set_labels(sets, edition_id):
-    """The set code a card prints (the legacy local code where none is recorded), its set name and language as specimens name it."""
+    """The set code a card prints (the legacy local code where none is recorded), its set name and its language's name."""
     edition = next(e for e in sets["setEditions"] if e["setEditionId"] == edition_id)
     local_set = next(s for s in sets["localSets"] if s["localSetId"] == edition["localSetId"])
-    language = next(loc["language"] for loc in sets["localizations"]
+    language = next(loc["displayName"] for loc in sets["localizations"]
                     if loc["localizationId"] == edition["localizationId"])
     printed = next((c["printedSetCode"] for c in sets["setEditionCodes"]
                     if c["setEditionId"] == edition_id and c.get("printedSetCode")), None)
@@ -126,7 +126,7 @@ def cited_as(data, item):
     """How a specimen names this printing: a legacy printing by its finish-store row, a source-first
     printing by its source-first key. Resolved before anything is written or pushed."""
     if item.get("sourcePrintingId"):
-        if not any(r["printingId"] == item["sourcePrintingId"] for r in data["claims"]["finishPrintings"]):
+        if not any(r["sourcePrintingId"] == item["sourcePrintingId"] for r in data["claims"]["sourcePrintings"]):
             raise Refused(f"Zum Druck fehlt die Zeile {item['sourcePrintingId']} im Katalog.")
         return item["sourcePrintingId"]
     keys = [ref.removeprefix("CLAIM:source-first:") for ref in item["sourceClaimRefs"]
@@ -134,13 +134,6 @@ def cited_as(data, item):
     if len(keys) != 1:
         raise Refused("Der Druck lässt sich keiner Katalogquelle eindeutig zuordnen.")
     return keys[0]
-
-
-def variant(data, item):
-    """The legacy product's variant token (V1, V2 ...), else base: an identity label, not a finish."""
-    row = next((r for r in data["claims"]["finishPrintings"] if r["printingId"] == item["sourcePrintingId"]), {})
-    product = next((p for p in data["claims"]["legacyProducts"] if p["productId"] == row.get("productId")), {})
-    return product.get("variantToken") or "base"
 
 
 def registered(data):
@@ -223,8 +216,8 @@ def specimen_record(specimen, job, facts, summary):
         "specimenId": specimen, "photographedBy": "collection owner",
         "photographedByBasis": f"{OWNER_BASIS} Uploaded through the private photo inbox on "
                                f"{job['receivedAt'][:10]}, job {job['id']}.",
-        "setCode": facts["setCode"], "number": facts["number"] or None, "variant": facts["variant"],
-        "language": facts["language"], "heldBy": "collection owner",
+        "setEditionId": item["setEditionId"], "collectorNumber": item["collectorNumber"],
+        "collectorNumberDenominator": item["collectorNumberDenominator"], "heldBy": "collection owner",
         "inspectedFrom": f"Owner photograph uploaded through the private photo inbox as a {kind}; metadata reduced "
                          "to the orientation tag and the ICC colour profile (Exif including GPS, XMP and maker data "
                          "removed); the filed image decodes pixel-identical to its source. Filed by the inbox intake "
@@ -249,7 +242,7 @@ def citation(specimen, facts, attested):
         "evidence": f"The owner assigned the photograph {specimen} to this printing ({facts['language']} "
                     f"{facts['setCode']} {facts['number']}) in the private photo inbox. Identity only; no finish, "
                     "edition or marking is asserted from the photograph.",
-        "retrievedAt": attested, "sourceRef": f"specimen:{specimen}",
+        "checkedAt": attested, "sourceRef": f"specimen:{specimen}",
         "sourceType": "Owner assignment in the private photo inbox"}}
 
 
@@ -261,7 +254,7 @@ def gallery_row(item_id, specimen, path, renditions):
         with Image.open(io.BytesIO(data)) as image:
             digest = sha256(data).hexdigest()
             images.append({"width": image.width, "height": image.height,
-                           "path": f"images/gallery/{digest}.webp", "sha256": digest})
+                           "path": f"images/gallery/{digest}.webp", "sha256": f"sha256:{digest}"})
     return {"itemId": item_id, "recipe": f"intake-{specimen.lower()}", "mediaKind": "photo",
             "scope": "exact-printing", "source": path, "images": images}
 
@@ -301,7 +294,7 @@ def changes(data, specimen, job, corners, facts, summary, archive):
     data["specimens"]["count"] = len(data["specimens"]["specimens"])
     out = {}
     if item.get("sourcePrintingId"):  # a legacy printing: its finish-store row cites the specimen
-        row = next(r for r in data["claims"]["finishPrintings"] if r["printingId"] == item["sourcePrintingId"])
+        row = next(r for r in data["claims"]["sourcePrintings"] if r["sourcePrintingId"] == item["sourcePrintingId"])
         row["sources"].insert(0, citation(specimen, facts, attested))
         out["data/claims.json"] = dump(data["claims"])
     else:  # a source-first printing names its specimens among its own claim references

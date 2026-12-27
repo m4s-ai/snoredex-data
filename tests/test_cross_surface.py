@@ -11,6 +11,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build
+from derived import dated_editions
 
 OWNED_ITEM = "item-bbea2621-c8f4-5647-b576-e309aa29d24a"
 SPECIMEN = "SPEC-0774"
@@ -34,7 +35,7 @@ def fixture(out):
     register.write_text(json.dumps(specimens), encoding="utf-8", newline="\n")
 
     printings = {row["itemId"]: row for row in docs["printings.json"]["printings"]}
-    editions = {row["setEditionId"]: row for row in docs["sets.json"]["setEditions"]}
+    editions = {row["setEditionId"]: row for row in dated_editions(docs["sets.json"])}
     dated = next(row for row in printings.values() if row["active"] and row["itemKind"] == "verified-printing"
                  and "releaseDate" not in row and editions[row["setEditionId"]]["releaseDate"])
     dated.update(releaseDate=None, releaseDatePrecision=None, releaseApproximate=False)

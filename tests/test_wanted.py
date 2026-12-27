@@ -71,8 +71,8 @@ def item_change(kind, **values):
 
 
 def undated_edition(docs):
-    edition = next(e for e in docs["sets.json"]["setEditions"] if e.get("releaseDate"))
-    edition.update(releaseDate=None, releaseDatePrecision=None, releaseEventId=None)
+    edition = next(e for e in docs["sets.json"]["setEditions"] if e["releaseEventId"])
+    edition["releaseEventId"] = None
     return f"edition-date:{edition['setEditionId']}"
 
 
@@ -209,7 +209,7 @@ def check_promo_series_dates(docs: dict, base: dict) -> None:
     sets = docs["sets.json"]
     promo = next(local for local in sets["localSets"] if local["productKind"] == "promo-series")
     editions = {edition["setEditionId"] for edition in sets["setEditions"]
-                if edition["localSetId"] == promo["localSetId"] and edition["releaseDate"] is None}
+                if edition["localSetId"] == promo["localSetId"] and edition["releaseEventId"] is None}
     assert editions
     promo["productKind"] = "physical-card-set-or-product"
     restored = points(docs)

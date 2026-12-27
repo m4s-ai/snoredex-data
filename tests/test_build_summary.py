@@ -21,8 +21,8 @@ class SummaryTests(unittest.TestCase):
                  r"\\synthetic-private\share\scan.png", "file:///synthetic-private/scan.png",
                  "~/synthetic-private/scan.png"]
         public = ["https://example.org/scan.png", "Owner scan"]
-        specimens = [{"specimenId": f"SPEC-{n:04d}", "heldBy": "collection owner", "setCode": "T", "number": "1",
-                      "variant": "base", "language": "English", "inspectedFrom": "scan", "observed": "card",
+        specimens = [{"specimenId": f"SPEC-{n:04d}", "heldBy": "collection owner", "setEditionId": None, "collectorNumber": "1",
+                      "collectorNumberDenominator": None, "inspectedFrom": "scan", "observed": "card",
                       "recordedAt": "2026-12-26", "citedBy": [],
                       "photograph": f"verification/specimens/SPEC-{n:04d}.png",
                       "photographSha256": "a" * 64, "photographSource": source}
@@ -58,7 +58,7 @@ class SummaryTests(unittest.TestCase):
 
     def test_research_panel_uses_separate_populations(self):
         document = {"counts": {"activeItems": 2}}
-        claims = {"languageClaims": [], "finishPrintings": [], "releaseRows": [],
+        claims = {"languageClaims": [], "sourcePrintings": [], "releaseRows": [],
                   "finishUnits": [{"availabilityStatus": status} for status in
                                   ("confirmed", "marketplace-claimed", "owner-attested", "not-applicable")]}
         counts = page_counts(document, claims, {"providers": [], "printingEvidence": []})

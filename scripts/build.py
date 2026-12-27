@@ -27,6 +27,7 @@ from urllib.parse import quote, urlencode
 
 sys.dont_write_bytecode = True  # the build leaves no __pycache__ in the checkout
 import collection  # noqa: E402
+from derived import DATE_FIELDS, available_finishes, completeness, dated_editions  # noqa: E402
 from json_schema import vocabulary  # noqa: E402
 from owner_photo import owner_specimen  # noqa: E402
 from wanted import wanted_points  # noqa: E402
@@ -41,7 +42,6 @@ SPECIMEN_ASSET_BASE_URL = "https://raw.githubusercontent.com/m4s-ai/snoredex-pho
 SPECIMEN_BLOB = "https://github.com/m4s-ai/snoredex-photos/blob/main/"
 SPECIMEN_DIR = "verification/specimens/"
 RESOLVED = ("confirmed", "contradicted")
-DATE_FIELDS = ("releaseDate", "releaseDatePrecision", "releaseApproximate")
 UNDATED = "9999-99-99"
 MIME = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp"}
 ATTRIBUTION = {"rightsStatus": "third-party-rights-excluded-from-project-grants",
@@ -273,7 +273,7 @@ def set_tables(sets: dict, printings: list, claims: dict) -> tuple[dict, dict]:
     events = {row["releaseEventId"]: row for row in sets["releaseEvents"]}
     editions = {row["setEditionId"]: edition_record(row, local_sets[row["localSetId"]],
                                                     codes.get(row["setEditionId"], {}), events)
-                for row in sets["setEditions"]}
+                for row in dated_editions(sets)}
     return local_sets, editions
 
 
@@ -292,6 +292,7 @@ def catalogue_item(printing: dict, edition: dict, local_set: dict, assets: dict,
         "collectorNumberSortKey": natural_key(printing["collectorNumber"]),
         "finishFamily": None if finish is None else CATALOGUE_FAMILY.get(finish),
         **{key: printing.get(key, edition[key]) for key in DATE_FIELDS},
+        "completenessStatus": completeness(printing),
         "imageScope": asset.get("imageScope", "unknown"),
         "sourceLinks": links,
     }
@@ -659,8 +660,8 @@ def render(template: str, slots: dict) -> str:
 def cited_sources(claims: dict, evidence: dict) -> tuple[list, list, list, set]:
     """Attributing records (resolved provider-naming claims, finish sources, sourced release rows), all URLs."""
     resolved = [c for c in claims["languageClaims"] if c["repositoryVerdict"] in RESOLVED and c["providerId"]]
-    sources = [s for p in claims["finishPrintings"] for s in p["sources"]]
-    releases = [r for r in claims["releaseRows"] if r["sourceProviderId"]]
+    sources = [s for p in claims["sourcePrintings"] for s in p["sources"]]
+    releases = [r for r in claims["releaseRows"] if r["providerId"]]
     return resolved, sources, releases, cited_urls(claims, evidence, sources)
 
 
@@ -673,12 +674,12 @@ def cited_urls(claims: dict, evidence: dict, sources: list) -> set:
 
 def source_counts(claims: dict, evidence: dict) -> dict:
     """The "N claims are attributed across M distinct sources" sentence, over the model:
-    attributions = resolved language claims that name a provider + finish-printing source records + release rows
+    attributions = resolved language claims that name a provider + source-printing source records + release rows
     that name a source provider; unique URLs = distinct URLs across language-claim sourceUrl, finish-source url and
     identityUrl, release-row sourceUrl and item sourceLinks; non-URL evidence classes = the providers of category
     non-url-evidence that are actually cited; distinct sources = unique URLs + non-URL classes."""
     resolved, sources, releases, urls = cited_sources(claims, evidence)
-    cited = {row["providerId"] for row in resolved + sources} | {row["sourceProviderId"] for row in releases}
+    cited = {row["providerId"] for row in resolved + sources + releases}
     cited |= {row["languageEvidence"]["providerId"] for row in evidence["printingEvidence"] if "languageEvidence" in row}
     non_url = {p["providerId"] for p in evidence["providers"] if p["category"] == "non-url-evidence"} & cited
     return {"claimsAttributed": len(resolved) + len(sources) + len(releases), "uniqueUrls": len(urls),
@@ -811,7 +812,7 @@ def gallery_page() -> str:
 # --- snoredex.sqlite ---
 
 SCHEMA_SQL = ROOT / "templates" / "schema.sql"
-DATABASE_SCHEMA = ("snoredex-database", "4.0.0")
+DATABASE_SCHEMA = ("snoredex-database", "5.0.0")
 APPLICATION_ID = 0x534E4F52  # "SNOR", so `file` and readers can tell the file from other SQLite files
 OWNER_ADJUDICATIONS = ROOT / "data" / "owner_adjudications.json"  # owner file, read in place
 SPECIMENS = ROOT / "data" / "specimens.json"  # curated specimen store, read in place
@@ -847,18 +848,18 @@ def without_keys(record: dict, *keys: str) -> dict:
     return {key: value for key, value in record.items() if key not in keys}
 
 
-def finish_printing_rows(items: list, assets: dict, finish_printings: list) -> list[dict]:
-    """Finish printings resolved: the item that carries one supplies the facts they share."""
+def source_printing_rows(items: list, assets: dict, source_printings: list) -> list[dict]:
+    """Source printings resolved: the item that carries one supplies the facts they share."""
     carried = {row["sourcePrintingId"]: row for row in items if row["sourcePrintingId"]}
     rows = []
-    for rec in finish_printings:
-        item = carried.get(rec["printingId"])
+    for rec in source_printings:
+        item = carried.get(rec["sourcePrintingId"])
         base = rec if item is None else {
             "finishUnitId": item["finishUnitId"], "finish": item["finish"], "foilPattern": item["foilPattern"],
-            "cardSize": item["cardSize"], "verificationStatus": item["finishVerificationStatus"],
+            "cardSize": item["cardSize"], "finishVerificationStatus": item["finishVerificationStatus"],
             "distribution": item["distribution"], "markings": item["markings"]}
-        rows.append({"printingId": rec["printingId"], "itemId": (item or {}).get("itemId"),
-                     **without_keys(base, "printingId", "productId", "releaseDate", "image", "sources"),
+        rows.append({"sourcePrintingId": rec["sourcePrintingId"], "itemId": (item or {}).get("itemId"),
+                     **without_keys(base, "sourcePrintingId", "productId", "releaseDate", "image", "sources"),
                      "finishFamily": CATALOGUE_FAMILY.get(base["finish"]), "productId": rec.get("productId"),
                      "releaseDate": rec.get("releaseDate"),
                      "imagePath": rec.get("image", assets.get((item or {}).get("imageAssetId"))),
@@ -892,15 +893,15 @@ def printing_children(items: list) -> list[tuple]:
     ]
 
 
-def source_records(finish_printings: list):
-    for rec in finish_printings:
+def source_records(source_printings: list):
+    for rec in source_printings:
         for order, entry in enumerate(rec["sources"]):
             source = entry["source"]
-            yield {"printing_id": rec["printingId"], "source_order": order, "provider_id": entry["providerId"],
+            yield {"source_printing_id": rec["sourcePrintingId"], "source_order": order, "provider_id": entry["providerId"],
                    "url": source.get("url"), "identity_url": source.get("identityUrl"),
                    "source_type": source["sourceType"], "evidence": source["evidence"],
-                   "authority_class": source.get("authorityTier"), "coverage": source.get("coverage"),
-                   "retrieved_at": source.get("retrievedAt"), "source_json": source}
+                   "source_authority": source.get("sourceAuthority"), "coverage": source.get("coverage"),
+                   "checked_at": source.get("checkedAt"), "source_json": source}
 
 
 def public_specimen(specimen: dict) -> dict:
@@ -947,10 +948,10 @@ def claim_tables(model: dict) -> list[tuple]:
         ("owner_adjudications", by_adjudication(owner["decisions"])),
         ("language_claims", claims["languageClaims"]),
         ("release_rows", (dict(row, dateSort=release_sort(row["releaseDate"])) for row in claims["releaseRows"])),
-        ("finish_units", (without_keys(unit, "products") for unit in units)),
+        ("finish_units", ({**without_keys(unit, "products"), "availableFinishes": available_finishes(unit)} for unit in units)),
         ("finish_unit_products", ({"finishUnitId": u["finishUnitId"], **p} for u in units for p in u["products"])),
-        ("finish_printings", model["finishRows"]),
-        ("finish_printing_sources", source_records(claims["finishPrintings"])),
+        ("source_printings", model["sourcePrintings"]),
+        ("source_printing_sources", source_records(claims["sourcePrintings"])),
         ("finish_adjudications", by_adjudication(owner["finishDecisions"])),
         ("rarity_finish_rules", (renamed(row, {"from": "releasedFrom", "before": "releasedBefore"})
                                  for row in by_adjudication(owner["rarityFinishRules"]))),
@@ -1074,8 +1075,8 @@ def build_into(out: Path) -> str:
     counts = write_database(out / "snoredex.sqlite", {
         "document": document, "images": images, "sets": sets, "evidence": evidence,
         "claims": claims, "metadata": database_metadata(document),
-        "finishRows": finish_printing_rows(document["items"], {a["assetId"]: a["path"] for a in images["assets"]},
-                                           claims["finishPrintings"])})
+        "sourcePrintings": source_printing_rows(document["items"], {a["assetId"]: a["path"] for a in images["assets"]},
+                                           claims["sourcePrintings"])})
     seeded = collection.init(out / "snoredex-tracker-template.sqlite", out / "snoredex.sqlite", force=True)
     return (f"{len(document['items'])} items, {len(rows)} rows, {len(cards)} image-review cards; "
             f"{document['meta']['catalogueFingerprint']}; snoredex.sqlite {sum(counts.values())} rows in "

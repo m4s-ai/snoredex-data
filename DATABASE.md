@@ -2,7 +2,7 @@
 # Application database and collection tracker
 
 [`snoredex.sqlite`](https://www.snoredex.app/snoredex.sqlite) is the catalogue as a relational database, schema
-`snoredex-database` 4.0.0. It is built from the canonical model in `data/`
+`snoredex-database` 5.0.0. It is built from the canonical model in `data/`
 ([`data/printings.json`](data/printings.json) and its neighbours) and holds the same facts: the
 catalogue items, their sets and localizations, images, providers, the legacy language claims with
 their Cardmarket products, release rows and finish evidence, plus the owner adjudications and
@@ -52,8 +52,8 @@ python scripts/build.py           # writes snoredex.sqlite and the other outputs
 
 `owner_adjudications` holds the decisions on language claims, `finish_adjudications` those on the
 finishes of a card in one language, and `rarity_finish_rules` the rules for a whole rarity class.
-A null `number` in `finish_adjudications` is a decision for the whole set, an empty one an unnumbered
-card.
+`finish_adjudications.decision` is `set-finish-rule` for a whole set; a null `collector_number` in any
+other decision is an unnumbered card.
 
 `specimens` has one column per recorded field; `observed_finish` and `observed_foil_pattern` are read
 from the physical observation. `specimen_citations` lists what each specimen backs. Its `item_id` or
@@ -119,6 +119,16 @@ FROM tracker
 WHERE language = 'Japanese' AND active = 1 AND status = 'need'
 ORDER BY release_date;
 ```
+
+## Changes in 5.0.0
+
+- `finish_printings` is now `source_printings`, keyed by `source_printing_id`; its sources stand in
+  `source_printing_sources` with `source_authority` and `checked_at`.
+- `release_rows` uses `release_date_precision`, `release_approximate` and `provider_id`, as everywhere else.
+- `specimens` names its card by `set_edition_id`, `collector_number` and `collector_number_denominator`
+  instead of set code, language name, number and variant token.
+- `finish_adjudications` has `collector_number` and `language_code`.
+- `languages.source_name` is gone; `app_language_claims.language` shows the display name.
 
 ## Changes in 4.0.0
 

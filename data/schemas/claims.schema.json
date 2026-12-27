@@ -11,7 +11,7 @@
     "languageClaims",
     "releaseRows",
     "finishUnits",
-    "finishPrintings"
+    "sourcePrintings"
   ],
   "properties": {
     "$schema": {
@@ -299,9 +299,9 @@
           "productId",
           "edition",
           "releaseDate",
-          "datePrecision",
-          "dateApproximate",
-          "sourceProviderId",
+          "releaseDatePrecision",
+          "releaseApproximate",
+          "providerId",
           "sourceUrl",
           "sourcePage",
           "sourceField"
@@ -327,13 +327,13 @@
           "releaseDate": {
             "$ref": "vocabularies.schema.json#/$defs/stored-date"
           },
-          "datePrecision": {
+          "releaseDatePrecision": {
             "$ref": "vocabularies.schema.json#/$defs/date-precision"
           },
-          "dateApproximate": {
+          "releaseApproximate": {
             "type": "boolean"
           },
-          "sourceProviderId": {
+          "providerId": {
             "type": [
               "string",
               "null"
@@ -380,7 +380,6 @@
           "completenessStatus",
           "productMappingStatus",
           "patternStatus",
-          "availableFinishes",
           "finishStatus",
           "unresolved",
           "products"
@@ -423,13 +422,6 @@
           },
           "patternStatus": {
             "$ref": "vocabularies.schema.json#/$defs/unit-mapping"
-          },
-          "availableFinishes": {
-            "type": "array",
-            "items": {
-              "$ref": "vocabularies.schema.json#/$defs/known-finish"
-            },
-            "uniqueItems": true
           },
           "finishStatus": {
             "type": "object",
@@ -486,17 +478,17 @@
         }
       }
     },
-    "finishPrintings": {
+    "sourcePrintings": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "printingId",
+          "sourcePrintingId",
           "sources"
         ],
         "properties": {
-          "printingId": {
+          "sourcePrintingId": {
             "type": "string"
           },
           "productId": {
@@ -532,12 +524,72 @@
                   ]
                 },
                 "source": {
-                  "description": "The finish store's source record, verbatim.",
+                  "description": "The source's record. `sourceAuthority` is what the source calls itself, not the provider's `authorityTier`.",
                   "type": "object",
                   "required": [
                     "sourceType",
                     "evidence"
-                  ]
+                  ],
+                  "properties": {
+                    "checkedAt": {
+                      "$ref": "vocabularies.schema.json#/$defs/day"
+                    },
+                    "claimFields": {
+                      "type": "array"
+                    },
+                    "coverage": {
+                      "type": "string"
+                    },
+                    "evidence": {
+                      "type": "string"
+                    },
+                    "evidenceScope": {
+                      "type": "string"
+                    },
+                    "expectedSubtypes": {
+                      "type": "object"
+                    },
+                    "identityUrl": {
+                      "type": "string"
+                    },
+                    "image": {
+                      "type": "string"
+                    },
+                    "languages": {
+                      "type": "array"
+                    },
+                    "observedFields": {
+                      "type": "array"
+                    },
+                    "photographUrl": {
+                      "type": "string"
+                    },
+                    "productId": {
+                      "type": "integer"
+                    },
+                    "productIds": {
+                      "type": "array"
+                    },
+                    "sourceAuthority": {
+                      "type": "string"
+                    },
+                    "sourceRef": {
+                      "type": "string"
+                    },
+                    "sourceType": {
+                      "type": "string"
+                    },
+                    "specimenId": {
+                      "type": "string"
+                    },
+                    "supportsAbsence": {
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
                 },
                 "sourceRef": {
                   "type": "string",
@@ -565,7 +617,7 @@
           "cardSize": {
             "$ref": "vocabularies.schema.json#/$defs/card-size"
           },
-          "verificationStatus": {
+          "finishVerificationStatus": {
             "enum": [
               "confirmed",
               "owner-attested",
@@ -590,7 +642,7 @@
             }
           },
           "samePrintingAs": {
-            "description": "The finish printing of the same card under another legacy product's unit.",
+            "description": "The source printing of the same card under another legacy product's unit.",
             "type": "string"
           }
         }

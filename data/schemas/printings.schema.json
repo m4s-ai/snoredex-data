@@ -57,7 +57,6 @@
           "cardSize",
           "errorClass",
           "rarity",
-          "completenessStatus",
           "imageAssetId"
         ],
         "properties": {
@@ -249,9 +248,6 @@
                 "minItems": 1
               }
             }
-          },
-          "completenessStatus": {
-            "$ref": "vocabularies.schema.json#/$defs/completeness"
           },
           "completenessEvidence": {
             "type": "object",

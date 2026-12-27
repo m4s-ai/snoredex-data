@@ -33,6 +33,7 @@ from threading import Thread
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "verification")]
 import build  # noqa: E402
+from derived import dated_editions  # noqa: E402
 
 build.write_outputs(ROOT)  # the pages under test, as this checkout builds them
 INDEX = ROOT / "index.html"
@@ -781,7 +782,7 @@ def check_proxy_recovery(browser, origin):
 def check_release_dates(browser, origin):
     raw = json.loads((ROOT / "data/printings.json").read_text(encoding="utf-8"))["printings"]
     editions = {row["setEditionId"]: row for row in
-                json.loads((ROOT / "data/sets.json").read_text(encoding="utf-8"))["setEditions"]}
+                dated_editions(json.loads((ROOT / "data/sets.json").read_text(encoding="utf-8")))}
     items = {row["itemId"]: row for row in CANONICAL_ITEMS}
     index = INDEX.read_text(encoding="utf-8")
     pattern = r'(<script[^>]+id="data-rows"[^>]*>)(.*?)(</script>)'

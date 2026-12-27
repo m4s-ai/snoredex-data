@@ -17,6 +17,7 @@ from gallery_workflow import digest
 from card_pages import read_social
 from build import ASSET_BASE_URL, printed_number
 from check import load
+from derived import dated_editions
 from owner_photo import owner_specimen, verified_owner_photo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,7 +50,7 @@ def release_label(item: dict, edition: dict) -> str:
 def set_rows(model: dict, item: dict) -> tuple[dict, dict, dict]:
     """The printing's set edition, local set and localization."""
     sets = model["sets"]
-    edition = next(row for row in sets["setEditions"] if row["setEditionId"] == item["setEditionId"])
+    edition = next(row for row in dated_editions(sets) if row["setEditionId"] == item["setEditionId"])
     local_set = next(row for row in sets["localSets"] if row["localSetId"] == edition["localSetId"])
     locale = next(row for row in sets["localizations"] if row["localizationId"] == edition["localizationId"])
     return edition, local_set, locale

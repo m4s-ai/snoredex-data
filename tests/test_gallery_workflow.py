@@ -133,21 +133,24 @@ class GalleryWorkflowTests(unittest.TestCase):
             validate_targets(dict(row, number="74"), ["a"], {"a": {}}, {"a": item}, editions)
 
     def test_swsh_printed_number_matches_canonical_specimen(self):
-        editions = {"EDITION:WEST:en:SWSH": {"language": "English", "setCode": "SWSH"}}
+        editions = {"EDITION:WEST:en:SWSH": {"language": "English", "setCode": "SWSH"},
+                    "EDITION:WEST:de:SWSH": {"language": "German", "setCode": "SWSH"}}
         item = {"setEditionId": "EDITION:WEST:en:SWSH", "collectorNumber": "068",
                 "collectorNumberDenominator": None}
         row = {"scope": "exact-printing", "setEditionId": item["setEditionId"], "setCode": "SWSH",
                "number": "SWSH068", "language": "English"}
-        specimen = {"number": "068", "language": "English"}
+        specimen = {"collectorNumber": "068", "collectorNumberDenominator": None, "setEditionId": "EDITION:WEST:en:SWSH"}
         validate_targets(row, ["a"], {"a": {}}, {"a": item}, editions)
-        self.assertTrue(specimen_matches(specimen, row))
-        self.assertFalse(specimen_matches(specimen, dict(row, setCode="XY")))
-        self.assertFalse(specimen_matches(dict(specimen, language="German"), row))
-        self.assertFalse(specimen_matches(dict(specimen, number="069"), row))
+        self.assertTrue(specimen_matches(specimen, row, editions))
+        self.assertFalse(specimen_matches(specimen, dict(row, setCode="XY"), editions))
+        self.assertFalse(specimen_matches(dict(specimen, setEditionId="EDITION:WEST:de:SWSH"), row, editions))
+        self.assertFalse(specimen_matches(dict(specimen, collectorNumber="069"), row, editions))
         row.update(setCode="VIV", number="131/185")
-        self.assertTrue(specimen_matches(dict(specimen, number="131"), row))
-        self.assertTrue(specimen_matches(dict(specimen, number="131/185"), row))
-        self.assertFalse(specimen_matches(dict(specimen, number="131/198"), row))
+        self.assertTrue(specimen_matches(dict(specimen, collectorNumber="131"), row, editions))
+        self.assertTrue(specimen_matches(dict(specimen, collectorNumber="131", collectorNumberDenominator="185"), row,
+                                         editions))
+        self.assertFalse(specimen_matches(dict(specimen, collectorNumber="131", collectorNumberDenominator="198"), row,
+                                          editions))
 
     def test_signoff_rejects_replaced_preview(self):
         with TemporaryDirectory() as directory, patch("gallery_workflow.git", return_value=b"head"):
