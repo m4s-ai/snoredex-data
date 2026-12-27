@@ -1,7 +1,8 @@
 /* Snoredex review view: table filtering and sorting, evidence and correction links.
  *
  * Vanilla JS, no dependencies, and no third-party network calls. The table's rows come from the
- * collection-rows-*.js files the page names (#1749); a page and rows of two deploys never mix. Corrections use the linked GitHub issue form.
+ * collection-rows-*.js files the page names (#1749); a page and rows of two deploys never mix.
+ * Corrections use the linked GitHub issue form.
  *
  * Two invariants hold throughout:
  *   - a row is identified by its stable `rowId`, never by its position, so sorting and filtering

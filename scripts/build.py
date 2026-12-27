@@ -28,7 +28,7 @@ from urllib.parse import quote, urlencode
 sys.dont_write_bytecode = True  # the build leaves no __pycache__ in the checkout
 import collection  # noqa: E402
 from derived import DATE_FIELDS, available_finishes, completeness, dated_editions  # noqa: E402
-from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, dataset  # noqa: E402
+from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, dataset, language_path  # noqa: E402
 from json_schema import vocabulary  # noqa: E402
 from labels import PAGE_LABELS  # noqa: E402
 from owner_photo import owner_specimen  # noqa: E402
@@ -682,6 +682,12 @@ def static_cards(rows: list) -> str:
     return "<ul>\n" + "\n".join(f'<li><a href="cards/{row["rowId"]}/">{words(row)}</a></li>' for row in rows) + "\n</ul>"
 
 
+def language_links(rows: list) -> str:
+    """The overview page of every language with a printing (#1760), in the owner's order."""
+    names = dict.fromkeys(row["languageLabel"] for row in sorted(rows, key=lambda row: row["languageOrder"]))
+    return " · ".join(f'<a href="{language_path(name)}">{html.escape(name)}</a>' for name in names)
+
+
 def render(template: str, slots: dict) -> str:
     """Fill every {{name}} slot exactly; an unfilled or unknown slot is an error."""
     pattern = r"\{\{([a-z_:-]+)\}\}"
@@ -841,7 +847,7 @@ def index_page(rows: list, parts: dict, meta: dict, counts: dict, owner_items: d
         "claims_attributed": counts["claimsAttributed"], "evidence_records": counts["evidenceRecords"],
         "unique_urls": counts["uniqueUrls"], "non_url_classes": counts["nonUrlEvidenceClasses"],
         **licence_slots(), **discovery_slots(meta["dataAsOf"]),
-        "static_cards": static_cards(rows), "row_scripts": row_scripts(parts), "block:data-coverage": json_block("data-coverage", COVERAGE),
+        "language_links": language_links(rows), "static_cards": static_cards(rows), "row_scripts": row_scripts(parts), "block:data-coverage": json_block("data-coverage", COVERAGE),
         "block:data-meta": json_block("data-meta", {"catalogueFingerprint": fingerprint, "rowParts": list(parts)}),
         "block:data-labels": json_block("data-labels", PAGE_LABELS),
     })

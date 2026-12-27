@@ -18,6 +18,7 @@ same collection filters, view and sort order; old gallery links open the collect
 Every printing has its own static page at `cards/<itemId>/`, complete without JavaScript; older links
 of the form `card.html?item=<itemId>` open it. Its social preview uses an exact owner photograph
 when one is available and the site's own graphic otherwise.
+One overview page per language at `languages/<language>/` lists all of its printings (#1760).
 
 The catalogue covers documented physical releases. A marketplace language filter is a starting
 point for research. For example, the Spanish KSS 26 was digital-only. An unlisted printing or a

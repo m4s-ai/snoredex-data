@@ -27,6 +27,7 @@ from build import ASSET_BASE_URL, ROW_FILES, write_outputs
 from card_pages import SOCIAL_FILE, render_pages
 from collection import read_only
 from discovery import SHARE_IMAGE, robots, sitemap
+from language_pages import render_language_pages
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_PREFIX = "_site"
@@ -249,7 +250,7 @@ def published_bytes(relative: str, pages: dict[str, str], published: set[str]) -
 
 def rendered_pages() -> dict[str, str]:
     """The files that exist only in the artifact: the card pages, the sitemap of all indexable pages, robots.txt."""
-    pages = render_pages(ROOT)
+    pages = render_pages(ROOT) | render_language_pages(ROOT)
     texts = [(ROOT / "index.html").read_text(encoding="utf-8"), *pages.values()]
     return pages | {"sitemap.xml": sitemap(texts), "robots.txt": robots(ASSET_BASE_URL)}
 
@@ -278,8 +279,8 @@ def size_problems(size: int) -> list[str]:
 
 
 def page_file_problems(out: Path) -> list[str]:
-    """The homepage, every card page and each file they load that a crawler would cut off."""
-    loaded = {"index.html", *(path.relative_to(out).as_posix() for path in out.glob("cards/*/index.html")),
+    """Every page and each file the homepage loads that a crawler would cut off."""
+    loaded = {*(path.relative_to(out).as_posix() for path in out.rglob("index.html")),
               *re.findall(r'<(?:script|link)[^>]+(?:src|href)="([^"?:]+\.(?:js|css))', (out / "index.html").read_text(encoding="utf-8"))}
     return [f"{name} is over {MAX_PAGE_FILE_BYTES} bytes: crawlers read only the first 2 MB (raise build.ROW_PARTS for rows)"
             for name in sorted(loaded) if (out / name).is_file() and (out / name).stat().st_size > MAX_PAGE_FILE_BYTES]

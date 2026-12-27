@@ -263,8 +263,8 @@ def contrast_ratio(foreground: str, background: str) -> float:
 @contextmanager
 def serve_site(directory: Path = ROOT):
     """The repository with the pages publish.py adds, or a built artifact as it is."""
-    from card_pages import render_pages
-    pages = {} if (directory / "cards").is_dir() else render_pages(directory)
+    from publish import rendered_pages
+    pages = {} if (directory / "cards").is_dir() else rendered_pages()
 
     class Handler(SimpleHTTPRequestHandler):
         def do_GET(self):
@@ -427,6 +427,26 @@ def check_card_pages(browser, origin):
     page.get_by_text("Printing not found.", exact=True).wait_for()
     page.close()
     check("an unknown card address is a real 404 and a malformed old link says so", True)
+
+
+def check_language_pages(browser, origin):
+    """#1760: a language's overview works without JavaScript, fits a phone and leads to its cards."""
+    page = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 844})
+    page.goto(f"{origin}/index.html#languages")
+    addresses = page.locator("#languages + p a").evaluate_all("(links) => links.map((link) => link.href)")
+    fits, first_card = [], ""
+    for address in addresses:
+        page.goto(address)
+        fits.append(page.evaluate("document.documentElement.scrollWidth === innerWidth"))
+        assert page.locator(".overview-card a[href*='/cards/']").count(), address
+    page.goto(addresses[0])
+    page.locator(".overview-card li a").first.click()
+    assert page.locator("#card-facts").count() == 1
+    first_card = page.locator("#card-facts a").first.get_attribute("href")
+    page.close()
+    check("every language has an overview page that fits a phone and links its cards both ways",
+          len(addresses) == len({item["localizationId"] for item in CANONICAL_ITEMS}) and all(fits)
+          and first_card == "../../" + urlsplit(addresses[0]).path.lstrip("/"), f"{len(addresses)} pages, {fits.count(False)} too wide")
 
 
 def check_card_image_loading(browser, origin):
@@ -2452,6 +2472,7 @@ def main() -> int:
         check_wanted_list(browser, origin)
         check_deployment_footer(browser, origin)
         check_loading_hint(browser, origin)
+        check_language_pages(browser, origin)
         check_stepped_start(browser, origin)
         check_foreign_rows(browser, origin)
         check_enlarged_text(browser, origin)

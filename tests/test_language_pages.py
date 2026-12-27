@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""The overview pages (#1760): one per language, each listing exactly that language's printings."""
+from html import unescape
+from pathlib import Path
+import re
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from build import ASSET_BASE_URL  # noqa: E402
+from check import load  # noqa: E402
+from discovery import language_path  # noqa: E402
+from language_pages import render_language_pages  # noqa: E402
+from publish import rendered_pages  # noqa: E402
+
+
+class LanguagePages(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        model = load()
+        cls.pages = render_language_pages(ROOT, model)
+        languages = {row["localizationId"]: row["displayName"] for row in model["sets"]["localizations"]}
+        editions = {row["setEditionId"]: languages[row["localizationId"]] for row in model["sets"]["setEditions"]}
+        cls.printings = {}
+        for row in model["printings"]["printings"]:
+            if row["active"] and row["itemKind"] == "verified-printing":
+                cls.printings.setdefault(editions[row["setEditionId"]], []).append(row["itemId"])
+
+    def test_every_language_has_one_page(self):
+        self.assertEqual(self.pages.keys(), {language_path(name) + "index.html" for name in self.printings})
+        self.assertEqual(len(self.pages), len(self.printings), "two languages share an address")
+
+    def test_a_page_lists_exactly_its_languages_printings(self):
+        for name, items in self.printings.items():
+            page = self.pages[language_path(name) + "index.html"]
+            listed = re.findall(r'<li><a href="../../cards/([^"/]+)/">', page)
+            self.assertEqual(sorted(listed), sorted(items), name)
+            summary = unescape(re.search(r'<p id="overview-summary">(.*?)</p>', page)[1])
+            self.assertTrue(summary.startswith(f"{len(items)} documented printing"), summary)
+            finishes = re.search(r"Finishes: (.*?)\.", summary)[1]
+            self.assertEqual(sum(map(int, re.findall(r" (\d+)(?:,|$)", finishes))), len(items), summary)
+
+    def test_pages_are_distinct_canonical_and_reachable(self):
+        self.assertEqual(len({re.search("<title>(.*?)</title>", page)[1] for page in self.pages.values()}), len(self.pages))
+        published = rendered_pages()
+        home = (ROOT / "index.html").read_text(encoding="utf-8")
+        for name in self.printings:
+            address = ASSET_BASE_URL + language_path(name)
+            self.assertIn(f'<link rel="canonical" href="{address}">', self.pages[language_path(name) + "index.html"])
+            self.assertIn(f"<loc>{address}</loc>", published["sitemap.xml"])
+            self.assertIn(f'<a href="{language_path(name)}">', home)
+            card = published[f"cards/{self.printings[name][0]}/index.html"]
+            self.assertIn(f'<a href="../../{language_path(name)}">', card)
+
+    def test_addresses(self):
+        self.assertEqual([language_path("Spanish (Latin America)"), language_path("Japanese")],
+                         ["languages/spanish-latin-america/", "languages/japanese/"])
+
+
+if __name__ == "__main__":
+    unittest.main()

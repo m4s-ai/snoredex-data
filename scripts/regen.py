@@ -34,6 +34,7 @@ STEPS = (
     ("tests/test_publish_assets.py",),
     ("tests/test_card_pages.py",),
     ("tests/test_discovery.py",),
+    ("tests/test_language_pages.py",),
     ("tests/test_yourls.py",),
     ("tests/test_complexity.py",),
     ("tests/test_gallery_workflow.py",),
