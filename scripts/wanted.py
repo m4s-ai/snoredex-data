@@ -327,7 +327,8 @@ def unassigned_rule_points(model: dict, points: list[dict]) -> list[dict]:
         key = local["localSetId"]
         if key not in open_sets or local.get("finishRule") or local["productKind"] == "promo-series":
             continue
-        found.append(set_rule_point(local, set_card(local, affected[key], model), names[key], observed[key], sets.get("finishRules", [])))
+        found.append(set_rule_point(local, set_card(local, affected[key], model), names[key], observed[key],
+                                    sets.get("finishRules", [])))
     return found
 
 
