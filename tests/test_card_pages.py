@@ -21,7 +21,8 @@ def found(pattern: str, page: str) -> str:
 
 
 def page_facts(page: str) -> dict:
-    return {unescape(label): unescape(value) for label, value in re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", page)}
+    return {unescape(label): unescape(value) 
+            for label, value in re.findall(r"<dt>(.*?)</dt><dd>(?:<a [^>]*>)?(.*?)(?:</a>)?</dd>", page)}
 
 
 class CardPages(unittest.TestCase):

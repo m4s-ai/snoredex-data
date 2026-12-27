@@ -7,7 +7,7 @@ import re
 
 from build import ASSET_BASE_URL, SPECIMEN_DIR, mark_values, printed_number
 from check import dump, load
-from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, breadcrumbs
+from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, breadcrumbs, language_path
 from image_size import image_size
 from labels import SOCIAL_ICONS, display_date, display_value, site_links
 from owner_photo import owner_specimen
@@ -211,12 +211,18 @@ def printing_words(item: dict) -> list[str]:
             *mark_values(item, "text")]
 
 
+def dated_by(item: dict, tables: dict) -> dict:
+    """The record that dates a printing: its own where it has one, else its set's release event."""
+    return item if "releaseDate" in item else tables["events"].get(
+        tables["editions"][item["setEditionId"]]["releaseEventId"], {})
+
+
 def card_facts(item: dict, tables: dict) -> list[tuple[str, str]]:
     """The documented facts as [label, value] pairs. Empty values are left out rather than shown as a dash."""
     edition = tables["editions"][item["setEditionId"]]
     local_set = tables["localSets"][edition["localSetId"]]
     code = (tables["codes"].get(item["setEditionId"]) or {}).get("printedSetCode") or local_set["localSetCode"]
-    dated = item if "releaseDate" in item else tables["events"].get(edition["releaseEventId"], {})
+    dated = dated_by(item, tables)
     verified = item["itemKind"] == "verified-printing"
     facts = [
         ("Set", local_set["localSetName"]), ("Set code / number", joined(code, printed_number(item), by=" ")),
@@ -239,17 +245,19 @@ def page_title(item: dict, facts: dict, extra: str | None = None) -> str:
 
 
 def distinct_titles(facts: dict, items: list[dict]) -> dict[str, str]:
-    """Every printing's title. Where two read alike, both add the first detail that differs between them."""
-    titles = {item["itemId"]: page_title(item, facts[item["itemId"]]) for item in items}
-    by_id = {item["itemId"]: item for item in items}
+    return told_apart({item["itemId"]: page_title(item, facts[item["itemId"]]) for item in items}, facts)
+
+
+def told_apart(titles: dict[str, str], facts: dict) -> dict[str, str]:
+    """The texts by printing. Where two read alike, both add the first detail that differs between them."""
+    titles = dict(titles)
     for label in ("Distribution", "Card size", "Set code / number", "Rarity", "Artist", "Release"):
         alike = {}
         for item_id, title in titles.items():
             alike.setdefault(title, []).append(item_id)
         for group in (ids for ids in alike.values() if len(ids) > 1):
             if len({facts[item_id].get(label) for item_id in group}) > 1:
-                titles.update({item_id: joined(titles[item_id], facts[item_id].get(label)) for item_id in group
-                               if item_id in by_id})
+                titles.update({item_id: joined(titles[item_id], facts[item_id].get(label)) for item_id in group})
     return titles
 
 
@@ -331,6 +339,10 @@ def preview_meta(preview: str, name: str) -> str:
             '<meta name="twitter:card" content="summary_large_image">')
 
 
+def fact_html(label: str, value: str) -> str:
+    return link(UP + language_path(value), value) if label == "Language" else escape(value)
+
+
 def card_page(template: Template, item: dict, share: dict | None, preview: str, title: str, facts: dict,
               tables: dict, root: Path) -> str:
     heading = joined(card_name(item), printed_number(item), facts["Language"], display_value(item["finish"]),
@@ -340,14 +352,15 @@ def card_page(template: Template, item: dict, share: dict | None, preview: str, 
     content = "".join((
         '<div id="card-content">', figure_html(card_image(item, share, tables, root), card_name(item)),
         '<div><dl id="card-facts">',
-        *(f"<dt>{escape(label)}</dt><dd>{escape(value)}</dd>" for label, value in facts.items()), "</dl>",
+        *(f"<dt>{escape(label)}</dt><dd>{fact_html(label, value)}</dd>" for label, value in facts.items()), "</dl>",
         section("card-siblings", "Other printings of this card", sibling_items(item, tables), "sibling-list"),
         section("card-posts", "Published posts", post_items(share or {})),
         section("card-evidence", "Sources", [f"<li>{link(url, label)}</li>" for label, url in site_links(sources)]),
         "</div></div>"))
     cameo = tables["artworks"][item["artworkGroupId"]]["cameo"]
     url = f"{ASSET_BASE_URL}cards/{item['itemId']}/"
-    meta = preview_meta(preview, heading) + "\n" + breadcrumbs([("Snoredex", ASSET_BASE_URL), (title, url)])
+    meta = preview_meta(preview, heading) + "\n" + breadcrumbs(
+        [("Snoredex", ASSET_BASE_URL), (facts["Language"], ASSET_BASE_URL + language_path(facts["Language"])), (title, url)])
     return template.substitute(
         title=escape(title), description=escape(page_description(item, facts, cameo)), heading=escape(heading),
         url=url, meta=meta, content=content)

@@ -12,6 +12,11 @@ CANONICAL = re.compile(r'<link rel="canonical" href="([^"]+)">')
 NOINDEX = '<meta name="robots" content="noindex">'
 
 
+def language_path(name: str) -> str:
+    """A language's overview page (#1760): "Spanish (Latin America)" is languages/spanish-latin-america/."""
+    return f"languages/{re.sub(r'[^a-z]+', '-', name.lower()).strip('-')}/"
+
+
 def json_ld(record: dict) -> str:
     text = json.dumps({"@context": "https://schema.org"} | record, ensure_ascii=False, separators=(",", ":"))
     text = text.replace("</", "<\\/")

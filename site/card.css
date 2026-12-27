@@ -21,6 +21,13 @@
 .sibling-list li { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 14px; }
 .sibling-list li[aria-current="page"] { border-color: var(--fg); font-weight: 650; }
 .sibling-list a { text-decoration: none; }
+.overview { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 1.25rem 1rem; padding: 0; list-style: none; }
+.overview-card { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: .75rem; align-items: start; content-visibility: auto; contain-intrinsic-size: auto 10rem; }
+.overview-card h2 { margin: 0; font-size: 1.05rem; }
+.overview-card p { margin: .15rem 0 .35rem; font-size: .9rem; color: var(--muted); }
+.overview-card ul { margin: 0; padding-left: 1.1rem; }
+.overview-card img { display: block; width: 100%; height: auto; }
+.overview-picture { --stamp-size: 9px; --stamp-border: 2px; }
 #card-posts ul { display: flex; flex-wrap: wrap; gap: .25rem; list-style: none; margin: 0; padding: 0; }
 .post-icon {
   display: inline-flex;
