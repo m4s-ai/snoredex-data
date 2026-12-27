@@ -2,7 +2,7 @@
   "schema": "snoredex-specimens",
   "schemaVersion": "1.0.0",
   "note": "Physical cards the collection owner holds and inspected, each with a stable id so a claim can cite the specimen rather than describe it in prose (#32). `photograph` is null until the image is supplied; when present, `photographSha256` pins the committed bytes so later drift is detected. The record is the evidence either way, and the file is what lets a third party re-check it. Photographs live in the photo repository m4s-ai/snoredex-photos under verification/specimens/ and are covered by LICENSE.md decision 4 as a category, so they can be added over time without a fresh approval.",
-  "count": 2100,
+  "count": 2101,
   "specimens": [
     {
       "specimenId": "SPEC-0001",
@@ -45600,6 +45600,25 @@
         "foilPattern": "master-ball",
         "basis": "Green to copper foil reflections in the card body outside the artwork, with one large Master Ball outline below the artwork."
       }
+    },
+    {
+      "specimenId": "SPEC-2102",
+      "setCode": "BW8",
+      "number": "048/051",
+      "variant": "base",
+      "language": "Korean",
+      "heldBy": "third-party seller",
+      "inspectedFrom": "Bunjang seller listing 460537443, photograph 1. Original 900x1200 WebP retained under verification/evidence/2026-12-27-bw8-listing-photo/ and decoded losslessly to PNG (pixel-identical); no Exif GPS. Visually inspected at native resolution on 2026-12-27.",
+      "photograph": "SPEC-2102.png",
+      "photographSource": "https://media.bunjang.co.kr/product/460537443_1_1798259744.jpg",
+      "photographSha256": "sha256:6329a076393420c0efab2c280a00b294ac92f52769c7ecb8a2a5831c27e27600",
+      "listingUrl": "https://m.bunjang.co.kr/products/460537443",
+      "observed": "Complete Korean Ghetsis face, TRAINER’S 서포트, 게치스, 플라스마단, Illus. Yusuke Ohmura, ©2013, printed 048/051 U. The set mark beside the number, a dark badge at the bottom right, reads BW8 (B and W in a dark box, a small 8). Light edge wear. No finish is asserted from the photograph.",
+      "recordedAt": "2026-12-27",
+      "citedBy": [
+        "CLAIM:source-first:KR:BW8:048/051:base",
+        "EDITION:KR:ko:BW8"
+      ]
     }
   ]
 }
