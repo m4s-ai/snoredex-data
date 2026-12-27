@@ -1,12 +1,14 @@
-"""Share pages and their facts for every printing, and validation of the post links and aliases in data/social.json."""
+"""The static page of every printing, and validation of the post links and aliases in data/social.json."""
 from html import escape
 from pathlib import Path
 from string import Template
 import json
 import re
 
-from build import ASSET_BASE_URL, SPECIMEN_DIR, card_records
+from build import ASSET_BASE_URL, SPECIMEN_DIR, mark_values, printed_number
 from check import dump, load
+from image_size import image_size
+from labels import SOCIAL_ICONS, display_date, display_value, site_links
 from owner_photo import owner_specimen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,6 +18,8 @@ ITEM_ID = re.compile(r"item-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 PLATFORM_URLS = {"instagramPosts": re.compile(r"https://www\.instagram\.com/(?:p|reel)/[\w-]+/", re.ASCII),
                  "facebookPosts": re.compile(r"https://www\.facebook\.com/[\w./?=&%-]+", re.ASCII),
                  "threadsPosts": re.compile(r"https://www\.threads\.(?:net|com)/@[\w.]+/post/[\w-]+/?", re.ASCII)}
+PLATFORM_NAMES = {"instagramPosts": "Instagram", "facebookPosts": "Facebook", "threadsPosts": "Threads"}
+UP = "../../"  # from cards/<itemId>/ to the site root
 SHORT_ALIAS = re.compile(r"[a-zA-Z0-9-]+")
 SPECIMEN_ID = re.compile(r"SPEC-[0-9]{4,8}")
 SOCIAL_FIELDS = {"itemId", "specimenId", "shortAlias", "postCorners", "carousel", "toneTarget", *PLATFORM_URLS}
@@ -103,27 +107,30 @@ def read_social(root: Path) -> dict:
     return items
 
 
-def words(token: str | None) -> str | None:
-    """A catalogue token as title words for share previews: "poke-ball" -> "Poké Ball"."""
-    if not token:
-        return token
-    return " ".join(part.capitalize() for part in token.split("-")).replace("Poke ", "Poké ")
+def joined(*parts, by: str = " · ") -> str:
+    return by.join(filter(None, parts))
 
 
-def share_page(template: Template, item_id: str, card: dict | None, preview: str = "") -> str:
-    title = "Retired printing"
-    description = "This printing is no longer in the active collection."
-    image_meta = ""
-    if card:
-        title = " · ".join(filter(None, (card["name"], card["number"], card["language"],
-                                        words(card["finish"]), words(card["foilPattern"]))))
-        description = f"{card['set']} · {title}"
-    if card and preview:
-        image_meta = (f'<meta property="og:image" content="{escape(ASSET_BASE_URL + preview)}">\n'
-                      f'<meta property="og:image:alt" content="{escape("Card front: " + title)}">')
-    return template.substitute(title=escape(title), description=escape(description), image_meta=image_meta,
-                               url=ASSET_BASE_URL + f"cards/{item_id}/",
-                               detail=f"../../card.html?item={item_id}")
+def link(href: str, label: str) -> str:
+    return f'<a href="{escape(href)}">{escape(label)}</a>'
+
+
+def section(anchor: str, title: str, items: list[str], classes: str = "") -> str:
+    """A titled list of ready HTML items, or nothing at all when there are none."""
+    listed = f' class="{classes}"' if classes else ""
+    return (f'<section id="{anchor}"><h2>{title}</h2><ul{listed}>' + "".join(items) + "</ul></section>") if items else ""
+
+
+def post_items(row: dict) -> list[str]:
+    """A post link shows the platform's glyph; its accessible name and tooltip stay "Instagram post 1"."""
+    items = []
+    for field, platform in PLATFORM_NAMES.items():
+        for number, url in enumerate(row.get(field, []), start=1):
+            name = f"{platform} post {number}"
+            items.append(f'<li><a class="post-icon" href="{escape(url)}" title="{name}" aria-label="{name}">'
+                         f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+                         f'<path d="{SOCIAL_ICONS[platform]}"/></svg></a></li>')
+    return items
 
 
 def approved_preview(root: Path, model: dict, row: dict, photos: dict) -> str:
@@ -149,84 +156,229 @@ def own_preview(root: Path, model: dict, item: dict, photos: dict) -> str:
         return ""
 
 
-def sibling_group(item_id: str, printings: list, sets: dict) -> list:
-    """The printing and the active verified printings of its base set, number and work, in file order."""
-    editions = {row["setEditionId"]: row for row in sets["setEditions"]}
-    base = {row["localSetId"]: row.get("baseSetCode") for row in sets["localSets"]}
-
-    def key(row):
-        return base.get((editions.get(row["setEditionId"]) or {}).get("localSetId")), row["collectorNumber"], row["workId"]
-
-    item = next(row for row in printings if row["itemId"] == item_id)
-    return [row for row in printings if row["itemId"] == item_id
-            or (row["active"] and row["itemKind"] == "verified-printing" and key(row) == key(item))]
+def work_key(row: dict, tables: dict) -> tuple:
+    """The same card in other languages, editions and finishes: one base set, one collector number, one card text.
+    Japanese and other separately numbered releases keep their own set and are not mixed in."""
+    local_set = tables["localSets"][tables["editions"][row["setEditionId"]]["localSetId"]]
+    return local_set.get("baseSetCode"), row["collectorNumber"], row["workId"]
 
 
-def set_rows(group: list, sets: dict) -> dict:
-    """The set editions, their release events, local sets, codes and languages the group's printings name, in file order."""
-    used = {row["setEditionId"] for row in group}
-    editions = [row for row in sets["setEditions"] if row["setEditionId"] in used]
-    local = {row["localSetId"] for row in editions}
-    languages = {row["localizationId"] for row in editions}
-    released = {row["releaseEventId"] for row in editions}
-    return {"setEditions": editions,
-            "releaseEvents": [row for row in sets["releaseEvents"] if row["releaseEventId"] in released],
-            "localSets": [row for row in sets["localSets"] if row["localSetId"] in local],
-            "setEditionCodes": [row for row in sets["setEditionCodes"] if row["setEditionId"] in used],
-            "localizations": [row for row in sets["localizations"] if row["localizationId"] in languages]}
+def language_of(row: dict, tables: dict) -> dict:
+    return tables["languages"][tables["editions"][row["setEditionId"]]["localizationId"]]
 
 
-def card_facts(item_id: str, data: dict, social: dict) -> dict:
-    """The rows site/card.js reads for one printing, in the shape and order of the full files (#1479).
-
-    Its sibling group's printings and set rows, its gallery entry, its artwork, its image asset and its owner
-    photo's assets, and its evidence entry. A card page reads this one file instead of four."""
-    group = sibling_group(item_id, data["printings"]["printings"], data["sets"])
-    item = next(row for row in group if row["itemId"] == item_id)
-    owner = social.get(item_id, {}).get("specimenId")
-    owned = f"verification/specimens/{owner}." if owner else None
-    images = data["images"]
-    return {
-        "printings": {"printings": group},
-        "sets": set_rows(group, data["sets"]),
-        "images": {"galleryImages": [row for row in images["galleryImages"] if row["itemId"] == item_id],
-                   "assets": [row for row in images["assets"] if row["assetId"] == item["imageAssetId"]
-                              or (owned and row["path"].startswith(owned))],
-                   "artworks": [row for row in images["artworks"] if row["artworkGroupId"] == item["artworkGroupId"]]},
-        "evidence": {"printingEvidence": [row for row in data["evidence"]["printingEvidence"]
-                                          if row["itemId"] == item_id]},
-    }
-
-def facts_files(root: Path, social: dict) -> dict[str, str]:
-    """cards/<itemId>/facts.json for every printing, from the published data files (#1479)."""
-    data = {name: json.loads((root / f"data/{name}.json").read_text(encoding="utf-8"))
-            for name in ("printings", "sets", "images", "evidence")}
-    return {f"cards/{row['itemId']}/facts.json":
-            json.dumps(card_facts(row["itemId"], data, social), ensure_ascii=False, separators=(",", ":")) + "\n"
-            for row in data["printings"]["printings"]}
+def indexed(rows: list[dict], key: str) -> dict:
+    return {row[key]: row for row in rows}
 
 
-def render_pages(root: Path = ROOT) -> dict[str, str]:
-    """A share page for every printing: built from the data, never added one by one (owner, 2026-11-23).
+def page_tables(model: dict) -> dict:
+    """The model indexed for the card pages."""
+    sets, images = model["sets"], model["images"]
+    tables = {"editions": indexed(sets["setEditions"], "setEditionId"),
+              "localSets": indexed(sets["localSets"], "localSetId"),
+              "languages": indexed(sets["localizations"], "localizationId"),
+              "events": indexed(sets["releaseEvents"], "releaseEventId"),
+              "codes": indexed(sets["setEditionCodes"], "setEditionId"),
+              "photos": indexed(images["assets"], "path"), "assets": indexed(images["assets"], "assetId"),
+              "gallery": indexed(images["galleryImages"], "itemId"),
+              "artworks": indexed(images["artworks"], "artworkGroupId"),
+              "evidence": indexed(model["evidence"]["printingEvidence"], "itemId")}
+    return tables | {"siblings": sibling_groups(model["printings"]["printings"], tables)}
+
+
+def sibling_groups(printings: list[dict], tables: dict) -> dict[tuple, list[dict]]:
+    """Each card's active verified printings: the owner's language order, then edition and finish."""
+    groups = {}
+    for row in printings:
+        if row["active"] and row["itemKind"] == "verified-printing":
+            groups.setdefault(work_key(row, tables), []).append(row)
+    for group in groups.values():
+        group.sort(key=lambda row: (language_of(row, tables)["displayOrder"], str(row["edition"]).casefold(),
+                                    str(row["finish"])))
+    return groups
+
+
+def card_name(item: dict) -> str:
+    """A local name that differs from the English one carries the English name with it (#1517)."""
+    local = item["localCardName"]
+    return f"{local} ({item['cardName']})" if local and local != item["cardName"] else item["cardName"]
+
+
+def printing_words(item: dict) -> list[str]:
+    """Edition, finish, foil pattern and markings: what tells the printings of one card and language apart."""
+    return [item["edition"], display_value(item["finish"]), display_value(item["foilPattern"]),
+            *mark_values(item, "text")]
+
+
+def card_facts(item: dict, tables: dict) -> list[tuple[str, str]]:
+    """The documented facts as [label, value] pairs. Empty values are left out rather than shown as a dash."""
+    edition = tables["editions"][item["setEditionId"]]
+    local_set = tables["localSets"][edition["localSetId"]]
+    code = (tables["codes"].get(item["setEditionId"]) or {}).get("printedSetCode") or local_set["localSetCode"]
+    dated = item if "releaseDate" in item else tables["events"].get(edition["releaseEventId"], {})
+    verified = item["itemKind"] == "verified-printing"
+    facts = [
+        ("Set", local_set["localSetName"]), ("Set code / number", joined(code, printed_number(item), by=" ")),
+        ("Language", language_of(item, tables)["displayName"]),
+        ("Release", display_date(dated.get("releaseDate"), dated.get("releaseDatePrecision"),
+                                 dated.get("releaseApproximate"))),
+        ("Edition", item["edition"]), ("Finish", display_value(item["finish"])),
+        ("Foil pattern", display_value(item["foilPattern"])), ("Rarity", (item.get("rarity") or {}).get("display")),
+        ("Artist", tables["artworks"][item["artworkGroupId"]]["artist"]),
+        ("Stamp / marking", ", ".join(mark_values(item, "text"))),
+        ("Distribution", (item["distribution"] or {}).get("name")), ("Card size", display_value(item["cardSize"])),
+        ("Evidence status", display_value(item["finishVerificationStatus"]) if verified else "Open research")]
+    return [(label, value) for label, value in facts if value and value != "unknown"]
+
+
+def page_title(item: dict, facts: dict, extra: str | None = None) -> str:
+    """Name and number first, then the set and what tells this printing from its siblings."""
+    return joined(joined(card_name(item), printed_number(item), by=" "), facts.get("Set"), facts["Language"],
+                  *printing_words(item), extra)
+
+
+def distinct_titles(facts: dict, items: list[dict]) -> dict[str, str]:
+    """Every printing's title. Where two read alike, both add the first detail that differs between them."""
+    titles = {item["itemId"]: page_title(item, facts[item["itemId"]]) for item in items}
+    by_id = {item["itemId"]: item for item in items}
+    for label in ("Distribution", "Card size", "Set code / number", "Rarity", "Artist", "Release"):
+        alike = {}
+        for item_id, title in titles.items():
+            alike.setdefault(title, []).append(item_id)
+        for group in (ids for ids in alike.values() if len(ids) > 1):
+            if len({facts[item_id].get(label) for item_id in group}) > 1:
+                titles.update({item_id: joined(titles[item_id], facts[item_id].get(label)) for item_id in group
+                               if item_id in by_id})
+    return titles
+
+
+def page_description(item: dict, facts: dict, cameo: bool) -> str:
+    """The printing, its release and its artist in a few sentences, from documented facts only."""
+    printed = joined(facts["Language"], *printing_words(item), by=", ")
+    named = joined(card_name(item), printed_number(item), by=" ")
+    source = f" from {facts['Set']}" if "Set" in facts else ""
+    released = "" if facts["Release"] == "Undated" else f" Released {facts['Release']}."
+    artist = f" Illustrated by {facts['Artist']}." if "Artist" in facts else ""
+    cameo = " Snorlax appears in the illustration." if cameo else ""
+    return (f"{named}{source}: {printed}.{released}{artist}{cameo} "
+            "Evidence, sources and other printings of this Pokémon card.")
+
+
+def shared_photo(share: dict | None, prepared: dict, tables: dict) -> str:
+    """The preview of the owner's exact photo a social row names, unless the prepared images already show it."""
+    if not share:
+        return ""
+    prefix = f"{SPECIMEN_DIR}{share['specimenId']}."
+    owner = next((row for path, row in tables["photos"].items()
+                  if path.startswith(prefix) and row["imageScope"] == "exact-printing"), {})
+    shown = (prepared.get("source"), prepared.get("scope")) == (owner.get("path"), "exact-printing")
+    return "" if shown else owner.get("preview") or ""
+
+
+def card_image(item: dict, share: dict | None, tables: dict, root: Path) -> dict | None:
+    """What the page shows: the owner's exact photo a social row names, else the prepared images, else the asset."""
+    prepared = tables["gallery"].get(item["itemId"], {})
+    if owner := shared_photo(share, prepared, tables):
+        return single_image(owner, True, root)
+    if prepared.get("images"):
+        return {"sizes": prepared["images"], "exact": prepared["scope"] == "exact-printing",
+                "stamp": prepared.get("stamp")}
+    asset = tables["assets"].get(item["imageAssetId"], {})
+    path = asset.get("preview") or asset.get("path", "")
+    return single_image(path, asset["imageScope"] == "exact-printing", root) if path.startswith("images/") else None
+
+
+def single_image(path: str, exact: bool, root: Path) -> dict:
+    width, height = image_size(root / path)
+    return {"sizes": [{"path": path, "width": width, "height": height}], "exact": exact, "stamp": None}
+
+
+def figure_html(image: dict | None, name: str) -> str:
+    """The card picture with its real proportions, so the facts keep their place while it loads (#1756)."""
+    if not image:
+        return '<figure><figcaption id="image-caption">Image unavailable</figcaption></figure>'
+    largest, stamp = image["sizes"][-1], image["stamp"]
+    srcset = ", ".join(f"{UP}{size['path']} {size['width']}w" for size in image["sizes"])
+    label = f'<span id="image-stamp" class="image-stamp">{escape(stamp)}</span>' if stamp else ""
+    caption = "" if image["exact"] else "Representative card image" + (f", stamped: {stamp}" if stamp else "")
+    full = f"{UP}{escape(largest['path'])}"
+    return (f'<figure><a href="{full}" title="Open the full-size image"><span class="stamped">'
+            f'<img id="card-photo" src="{full}" srcset="{escape(srcset)}" sizes="(max-width: 36rem) 15rem, 40vw" '
+            f'width="{largest["width"]}" height="{largest["height"]}" fetchpriority="high" '
+            f'alt="{escape("Card front: " + name)}">{label}</span></a>'
+            f'<figcaption id="image-caption">{escape(caption)}</figcaption></figure>')
+
+
+def sibling_items(item: dict, tables: dict) -> list[str]:
+    group = tables["siblings"].get(work_key(item, tables), [])
+    if len(group) < 2:
+        return []
+    items = []
+    for row in group:
+        label = joined(language_of(row, tables)["displayName"], *printing_words(row))
+        items.append(f'<li aria-current="page">{escape(label)}</li>' if row["itemId"] == item["itemId"]
+                     else f'<li>{link("../" + row["itemId"] + "/", label)}</li>')
+    return items
+
+
+def preview_meta(preview: str, name: str) -> str:
+    """The share preview, only ever the printing's own exact owner photo."""
+    if not preview:
+        return '<meta name="twitter:card" content="summary">'
+    return (f'<meta property="og:image" content="{escape(ASSET_BASE_URL + preview)}">\n'
+            f'<meta property="og:image:alt" content="{escape("Card front: " + name)}">\n'
+            '<meta name="twitter:card" content="summary_large_image">')
+
+
+def card_page(template: Template, item: dict, share: dict | None, preview: str, title: str, facts: dict,
+              tables: dict, root: Path) -> str:
+    heading = joined(card_name(item), printed_number(item), facts["Language"], display_value(item["finish"]),
+                     display_value(item["foilPattern"]))
+    sources = [url for url in tables["evidence"].get(item["itemId"], {}).get("sourceLinks", [])
+               if url.startswith(("https://", "http://"))]
+    content = "".join((
+        '<div id="card-content">', figure_html(card_image(item, share, tables, root), card_name(item)),
+        '<div><dl id="card-facts">',
+        *(f"<dt>{escape(label)}</dt><dd>{escape(value)}</dd>" for label, value in facts.items()), "</dl>",
+        section("card-siblings", "Other printings of this card", sibling_items(item, tables), "sibling-list"),
+        section("card-posts", "Published posts", post_items(share or {})),
+        section("card-evidence", "Sources", [f"<li>{link(url, label)}</li>" for label, url in site_links(sources)]),
+        "</div></div>"))
+    cameo = tables["artworks"][item["artworkGroupId"]]["cameo"]
+    return template.substitute(
+        title=escape(title), description=escape(page_description(item, facts, cameo)), heading=escape(heading),
+        url=ASSET_BASE_URL + f"cards/{item['itemId']}/", meta=preview_meta(preview, heading), content=content)
+
+
+def retired_page(template: Template, item_id: str) -> str:
+    """A retired printing keeps its address for old links and stays out of search results (#1753)."""
+    gone = "This printing is no longer in the active collection."
+    return template.substitute(title="Retired printing", description=gone, heading="Retired printing",
+                               url=ASSET_BASE_URL + f"cards/{item_id}/",
+                               meta='<meta name="robots" content="noindex">', content=f'<p id="card-status">{gone}</p>')
+
+
+def render_pages(root: Path = ROOT, model: dict | None = None) -> dict[str, str]:
+    """A static page for every printing: built from the data, never added one by one (owner, 2026-11-23).
 
     The preview image is the printing's own exact owner photo; a social row must have one."""
-    rows = read_social(root)
-    model = load()
-    doc = json.loads((root / "collector_catalogue.json").read_text(encoding="utf-8"))
+    rows, model = read_social(root), model or load()
     printings = {row["itemId"]: row for row in model["printings"]["printings"]}
     if unknown := rows.keys() - printings.keys():
         raise ValueError(f"social rows name unknown printings: {sorted(unknown)}")
-    records, _ = card_records(doc, model["images"])
-    cards = {card["id"]: card for card in records}
-    photos = {asset["path"]: asset for asset in model["images"]["assets"]}
+    tables = page_tables(model)
+    active = [item for item in printings.values() if item["active"]]
+    facts = {item["itemId"]: dict(card_facts(item, tables)) for item in active}
+    titles = distinct_titles(facts, active)
     template = Template((root / "templates/card.html").read_text(encoding="utf-8"))
     pages = {}
     for item_id, item in printings.items():
         if not item["active"]:
-            card, preview = None, ""
-        elif item_id in rows:
-            card, preview = cards[item_id], approved_preview(root, model, rows[item_id], photos)
+            page = retired_page(template, item_id)
         else:
-            card, preview = cards[item_id], own_preview(root, model, item, photos)
-        pages[f"cards/{item_id}/index.html"] = share_page(template, item_id, card, preview)
-    return pages | facts_files(root, rows)
+            share = rows.get(item_id)
+            preview = (approved_preview(root, model, share, tables["photos"]) if share
+                       else own_preview(root, model, item, tables["photos"]))
+            page = card_page(template, item, share, preview, titles[item_id], facts[item_id], tables, root)
+        pages[f"cards/{item_id}/index.html"] = page
+    return pages

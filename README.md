@@ -15,8 +15,8 @@ Search by collector number or set, then select a language and finish. The collec
 binder and card × language matrix share the filters. Open **Info** for the sources and correction
 form. The grid groups the printings of a card by collecting category. Card details return to the
 same collection filters, view and sort order; old gallery links open the collection grid.
-A share link of the form `cards/<itemId>/` opens the
-same printing as `card.html?item=<itemId>`. Its social preview uses an exact owner photograph
+Every printing has its own static page at `cards/<itemId>/`, complete without JavaScript; older links
+of the form `card.html?item=<itemId>` open it. Its social preview uses an exact owner photograph
 when one is available.
 
 The catalogue covers documented physical releases. A marketplace language filter is a starting
@@ -58,7 +58,8 @@ for a missing printing. A correction needs the source or photograph that shows i
 With Python 3.11, from the repository root:
 
 ```console
-python -m http.server 8000
+python scripts/publish.py --out _site
+python -m http.server 8000 --directory _site
 ```
 
 Open <http://localhost:8000/>. To change the data or the page and check a release, follow

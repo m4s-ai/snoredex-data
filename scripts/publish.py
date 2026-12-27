@@ -44,7 +44,7 @@ MARKDOWN_LINK = re.compile(r'(\]\()([^)\s]+)(\))')
 # Pages lets browsers keep a file for ten minutes. Without a per-content name a browser pairs a
 # freshly deployed page with the previous deploy's stylesheet or script (seen after #1309), so each
 # site/ asset link carries the first characters of its file's SHA-256.
-ASSET_LINK = re.compile(r'((?:href|src)=")(site/[\w.-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?(")')
+ASSET_LINK = re.compile(r'((?:href|src)="(?:\.\./)*)(site/[\w.-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?(")')
 ASSET_DIGEST = 10
 
 # Exact files. Each is here because the site links to it or a reader needs it.
@@ -173,8 +173,7 @@ def filter_previews(paths: list[str], pages: dict[str, str]) -> list[str]:
 
     Every specimen keeps a preview in the repository, but hundreds are shown nowhere; shipping
     them grew the Pages artifact past 500 MB, where deploys began to stall."""
-    # A card's facts.json copies register rows, so like the register it names no preview (#1479).
-    texts = [text for name, text in pages.items() if not name.endswith("/facts.json")] + [
+    texts = list(pages.values()) + [
         (ROOT / path).read_text(encoding="utf-8") for path in paths
         if path.endswith((".html", ".json", ".md")) and path != PREVIEW_REGISTER]
     named = set(re.findall(re.escape(PREVIEW_DIR) + r"[\w.-]+", "\n".join(texts)))
@@ -237,7 +236,7 @@ def published_bytes(relative: str, pages: dict[str, str], published: set[str]) -
     data = pages[relative].encode("utf-8") if relative in pages else (ROOT / relative).read_bytes()
     if relative.endswith(".md"):
         return relink_markdown(data.decode("utf-8"), relative, published).encode("utf-8")
-    if "/" not in relative and relative.endswith(".html"):
+    if relative.endswith(".html"):
         return versioned_asset_links(data.decode("utf-8"), ROOT).encode("utf-8")
     return data
 
@@ -284,26 +283,6 @@ def changed_files(out: Path, pages: dict[str, str], published: set[str]) -> list
     return [f"{relative}: not what this commit publishes" for relative in sorted(published)
             if (out / relative).is_file() and not same_file(relative, out, pages, published)]
 
-
-def foreign_rows(facts: dict, canonical: dict) -> list[str]:
-    """The tables of a card's facts that hold a row the full files do not hold unchanged."""
-    return [f"{name}.{table}" for name, doc in facts.items() for table, rows in doc.items()
-            if any(json.dumps(row, sort_keys=True) not in canonical.get((name, table), ()) for row in rows)]
-
-
-def facts_problems(out: Path) -> list[str]:
-    """Each cards/<itemId>/facts.json holds its own printing and only rows the full files hold, unchanged (#1479)."""
-    full = {name: json.loads((out / f"data/{name}.json").read_text(encoding="utf-8"))
-            for name in ("printings", "sets", "images", "evidence")}
-    canonical = {(name, table): {json.dumps(row, sort_keys=True) for row in rows}
-                 for name, doc in full.items() for table, rows in doc.items() if isinstance(rows, list)}
-    problems = []
-    for path in sorted(out.glob("cards/*/facts.json")):
-        facts, name = json.loads(path.read_text(encoding="utf-8")), path.relative_to(out).as_posix()
-        if not any(row["itemId"] == path.parent.name for row in facts["printings"]["printings"]):
-            problems.append(f"{name}: lacks its own printing")
-        problems += [f"{name}: {table} row not in the full file" for table in foreign_rows(facts, canonical)]
-    return problems
 
 def allowlist_problems(out: Path, allowed: set[str]) -> tuple[list[str], list[str]]:
     """The artifact's files, and a problem for each one forbidden or off the allowlist, or allowlisted but absent."""
@@ -358,7 +337,7 @@ def verify(out: Path) -> int:
     allowed = published | {".nojekyll"}
     allowed.update(name for name in RUNTIME_FILES if (out / name).is_file())
     present, problems = allowlist_problems(out, allowed)
-    problems += link_problems(out) + changed_files(out, pages, published) + facts_problems(out)
+    problems += link_problems(out) + changed_files(out, pages, published)
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     problems += size_problems(size)
 

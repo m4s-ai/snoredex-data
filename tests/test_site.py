@@ -27,7 +27,7 @@ from datetime import date
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlencode, urlsplit
+from urllib.parse import urlencode, urlsplit
 from threading import Thread
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -261,17 +261,19 @@ def contrast_ratio(foreground: str, background: str) -> float:
 
 @contextmanager
 def serve_site(directory: Path = ROOT):
-    from card_pages import facts_files, read_social
-    facts = facts_files(directory, read_social(directory))  # published, not committed (#1479)
+    """The repository with the pages publish.py adds, or a built artifact as it is."""
+    from card_pages import render_pages
+    pages = {} if (directory / "cards").is_dir() else render_pages(directory)
 
     class Handler(SimpleHTTPRequestHandler):
         def do_GET(self):
-            body = facts.get(urlsplit(self.path).path.lstrip("/"))
+            name = urlsplit(self.path).path.removeprefix("/preview").lstrip("/")
+            body = pages.get(name + "index.html" if name.endswith("/") else name)
             if body is None:
                 return super().do_GET()
             data = body.encode("utf-8")
             self.send_response(200)
-            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
@@ -303,15 +305,15 @@ def check_collection_navigation(browser, origin):
         page.locator(selector).first.wait_for()
         source = page.url
         page.locator(selector + '[href*="item-b1542cca-9f6c-5862-be65-b18d4e791919"]').click()
-        page.wait_for_selector("#card-content:not([hidden])")
+        page.wait_for_selector("#card-content")
         back = page.get_by_role("link", name="Back to collection")
         assert back.get_attribute("href") == source
         sibling = page.locator("#card-siblings a").first
         sibling.click()
-        page.wait_for_selector("#card-content:not([hidden])")
+        page.wait_for_selector("#card-content")
         assert back.get_attribute("href") == source
         page.reload()
-        page.wait_for_selector("#card-content:not([hidden])")
+        page.wait_for_selector("#card-content")
         back.click()
         page.locator(selector).first.wait_for()
         assert page.url == source
@@ -331,20 +333,40 @@ def check_collection_navigation(browser, origin):
     page.locator(".view-tile").first.wait_for()
     source = page.url
     page.locator(".view-tile").first.click()
-    page.wait_for_selector("#card-content:not([hidden])")
+    page.wait_for_selector("#card-content")
     actual = page.get_by_role("link", name="Back to collection").get_attribute("href")
     assert actual == source, (actual, source)
     page.goto(origin + "/preview/card.html?item=unknown&return=" + origin + "/index.html")
-    assert page.get_by_role("link", name="Back to collection").get_attribute("href") == origin + "/preview/index.html#collection"
+    page.get_by_text("Printing not found.", exact=True).wait_for()
+    assert page.get_by_role("link", name="Back to collection").get_attribute("href") == "index.html#collection"
     check("return links stay inside the deployed subdirectory", True)
     item = CANONICAL_ITEMS[0]["itemId"]
+    back = page.locator("#back-to-collection")
+    saved = origin + "/index.html?q=jungle&view=grid#collection"
+    page.goto(origin + "/card.html?" + urlencode({"item": item, "return": saved}))
+    page.wait_for_url(f"**/cards/{item}/")
+    page.wait_for_function("saved => document.querySelector('#back-to-collection').href === saved", arg=saved)
+    check("a link saved in the old card.html form opens the card's page and keeps its way back", True)
     for value in ("", "https://example.com/", "javascript:alert(1)", "//example.com/", "card.html?item=bad",
                   "../outside/index.html", origin + "/index.html/extra", "http://[invalid",
                   origin.replace("://", "://reader:demo@") + "/index.html"):
-        from urllib.parse import urlencode
         page.goto(origin + "/card.html?" + urlencode({"item": item, "return": value}))
-        assert page.locator("#back-to-collection").get_attribute("href") == origin + "/index.html#collection", value
+        page.wait_for_url(f"**/cards/{item}/")
+        page.wait_for_load_state()
+        assert back.get_attribute("href") == "../../#collection", value
+    page.goto(f"{origin}/cards/{item}/")
+    assert back.get_attribute("href") == "../../#collection"
     check("direct card links and invalid return targets fall back to the collection", True)
+    # A card opened in a new tab has no session memory; its referrer still names the filtered view.
+    page.goto(origin + "/index.html?q=jungle&view=grid#collection")
+    page.locator(".view-tile").first.wait_for()
+    with page.context.expect_page() as opened:
+        page.locator(".view-tile").first.click(modifiers=["ControlOrMeta"])
+    tab = opened.value
+    tab.wait_for_load_state()
+    assert tab.locator("#back-to-collection").get_attribute("href") == page.url, tab.url
+    tab.close()
+    check("a card opened in a new tab returns to the filtered view", True)
     page.goto(origin + "/gallery.html")
     page.wait_for_url("**/index.html?view=grid#collection")
     page.wait_for_selector(".view-tile")
@@ -357,194 +379,71 @@ def check_collection_navigation(browser, origin):
     check("old gallery URLs open the collection grid and retain a link without JavaScript", True)
 
 
-def check_card_without_posts(browser, origin, item, serve_share):
-    page = browser.new_page(viewport={"width": 390, "height": 844})
-    page.route("**/cards/item-*/", serve_share)
-    social = "**/data/social.json"
-    failure = "Published posts could not be loaded."
-    detail = f"{origin}/card.html?item={item}"
-    image = next(row["images"][-1]["path"] for row in
-                 json.loads((ROOT / "data/images.json").read_text(encoding="utf-8"))["galleryImages"]
-                 if row["itemId"] == item)
-
-    for intercept, url in (
-        (lambda route: route.abort(), f"{origin}/cards/{item}/"),
-        (lambda route: route.fulfill(content_type="application/json", body="["), detail),
-        (lambda route: route.fulfill(json={"posts": []}), detail),
-        (lambda route: route.fulfill(json={"shares": [{"itemId": item, "specimenId": "SPEC-0001"}]}), detail),
-    ):
-        page.route(social, intercept)
-        page.goto(url)
-        page.get_by_text(failure, exact=True).wait_for()
-        assert page.locator("#card-facts dd").count() > 0
-        assert page.locator("#card-evidence a").count() > 0
-        assert page.locator("#card-posts").is_hidden()
-        assert page.locator("#card-photo").get_attribute("src") == image
-        assert page.locator("#back-to-collection").get_attribute("href") == f"{origin}/index.html#collection"
-        page.unroute(social)
-    pending = []
-    page.route(social, lambda route: pending.append(route))
-    with page.expect_event("request", predicate=lambda request: request.url.endswith("data/social.json")):
-        page.goto(detail, wait_until="domcontentloaded")
-    page.locator("#card-content").wait_for()
-    pending[0].abort()
-    page.get_by_text(failure, exact=True).wait_for()
-    page.unroute(social)
-    # A failed facts.json read fails the page; a missing one (local preview) falls back to the full
-    # files, each of which is then required (#1479).
-    page.route("**/facts.json", lambda route: route.abort())
-    page.goto(detail)
-    page.get_by_text("Card details could not be loaded. Try reloading this page.", exact=True).wait_for()
-    assert page.locator("#card-content").is_hidden()
-    page.unroute("**/facts.json")
-    page.route("**/facts.json", lambda route: route.fulfill(status=404))
-    for name in ("printings", "sets", "images", "evidence"):
-        required = f"**/data/{name}.json"
-        page.route(required, lambda route: route.abort())
-        page.goto(detail)
-        page.get_by_text("Card details could not be loaded. Try reloading this page.", exact=True).wait_for()
-        assert page.locator("#card-content").is_hidden()
-        page.unroute(required)
-    page.unroute("**/facts.json")
-    page.close()
-
-
-def check_card_facts(browser, origin):
-    """#1479: a card read from its facts.json shows exactly what the full data files show, for sibling
-    groups, an owner photo, a retired printing and an unknown id."""
-    printings = json.loads((ROOT / "data/printings.json").read_text(encoding="utf-8"))["printings"]
-    social = json.loads((ROOT / "data/social.json").read_text(encoding="utf-8"))["shares"]
-    groups = {}
-    for row in printings:
-        if row["active"] and row["itemKind"] == "verified-printing":
-            groups.setdefault((row["setEditionId"][:8], row["collectorNumber"], row["workId"]), []).append(row["itemId"])
-    sample = [ids[0] for ids in sorted(groups.values(), key=len, reverse=True)[:12]]
-    sample += [row["itemId"] for row in social[:4]] + [row["itemId"] for row in printings if not row["active"]][:2]
-    sample += ["item-00000000-0000-0000-0000-000000000000"]
-    shown = """() => [document.querySelector('#card-status').textContent, document.title,
-      document.querySelector('#card-content').hidden ? '' : document.querySelector('#card-content').innerText,
-      document.querySelector('#card-photo').getAttribute('src'),
-      [...document.querySelectorAll('#card-siblings a')].map((a) => a.getAttribute('href')).join(' ')]"""
-    settled = ("() => !document.querySelector('#card-content').hidden || "
-               "/not found|no longer|could not/.test(document.querySelector('#card-status').textContent)")
-    page, full = browser.new_page(), browser.new_page()
-    reads = []
-    page.on("request", lambda request: reads.append(urlsplit(request.url).path))
-    full.route("**/facts.json", lambda route: route.fulfill(status=404))
-    differ = []
-    for item in dict.fromkeys(sample):
-        views = []
-        for view in (page, full):
-            view.goto(f"{origin}/card.html?item={item}")
-            view.wait_for_function(settled, timeout=10000)
-            view.wait_for_load_state("networkidle")
-            views.append(view.evaluate(shown))
-        if views[0] != views[1]:
-            differ.append((item, views))
-    check(f"cards read from facts.json match the full data files ({len(set(sample))} cards)", not differ, str(differ[:1]))
-    reads.clear()
-    page.goto(f"{origin}/card.html?item={sample[0]}")
-    page.wait_for_function(settled, timeout=10000)
-    page.wait_for_load_state("networkidle")
-    check("a card with facts reads its facts.json and no full catalogue file",
-          f"/cards/{sample[0]}/facts.json" in reads and not any(
-              path in reads for path in ("/data/printings.json", "/data/sets.json", "/data/images.json",
-                                         "/data/evidence.json")), str([p for p in reads if "json" in p]))
-    page.close()
-    full.close()
+def shown_facts(page) -> dict:
+    return page.evaluate("""() => Object.fromEntries([...document.querySelectorAll('#card-facts dt')]
+      .map((term) => [term.textContent, term.nextElementSibling.textContent]))""")
 
 
 def check_card_pages(browser, origin):
-    from card_pages import read_social, render_pages
+    """#1748: the card's page is whole as served. Everything here is read with JavaScript off."""
+    from card_pages import read_social
 
-    rows = read_social(ROOT)
+    shares = read_social(ROOT)
     poke = "item-b26a638d-ed89-538b-ab49-a5c879572f60"
     master = "item-a2f8335e-94ff-54d2-8b10-5bdf55349451"
-    rows[poke]["instagramPosts"] = [
-        "https://www.instagram.com/p/fixtureOne/", "https://www.instagram.com/p/fixtureTwo/"]
-    rows[master]["instagramPosts"] = ["https://www.instagram.com/p/fixtureThree/"]
-    rows[poke]["facebookPosts"] = ["https://www.facebook.com/snoredex/posts/101",
-                                   "https://www.facebook.com/photo.php?fbid=102&set=a.103"]
-    rows[poke]["threadsPosts"] = ["https://www.threads.net/@snoredex/post/fixtureOne",
-                                  "https://www.threads.com/@snoredex/post/fixtureTwo"]
-    rows[master]["facebookPosts"] = []
-    rows[master]["threadsPosts"] = ["https://www.threads.com/@snoredex/post/fixtureThree"]
-    # Invalid runtime URLs must never become clickable, even if the fetched file is corrupted.
-    rows[poke]["facebookPosts"].append("https://www.facebook.com.evil.example/post/1")
-    rows[poke]["threadsPosts"].append("javascript:alert(1)")
-
-    def check_posts(page, item):
-        expected = {"Instagram": rows.get(item, {}).get("instagramPosts", []),
-                    "Facebook": rows.get(item, {}).get("facebookPosts", [])[:2],
-                    "Threads": rows.get(item, {}).get("threadsPosts", [])[:2]}
-        for platform, urls in expected.items():
-            if urls:
-                page.get_by_role("link", name=f"{platform} post {len(urls)}", exact=True).wait_for()
-            links = page.get_by_role("link", name=re.compile(f"^{platform} post "))
-            assert links.count() == len(urls)
-            assert links.evaluate_all("(links) => links.map((link) => link.href)") == urls
-            assert links.evaluate_all(  # a post shows its platform glyph, not its label as text
-                "(links) => links.every((link) => link.querySelector('svg path[d]') && !link.textContent.trim())")
-        sources = page.locator("#card-evidence a, #card-sources a")
+    posted = next(item_id for item_id, row in shares.items() if row.get("facebookPosts") and row.get("threadsPosts"))
+    plain = browser.new_page(java_script_enabled=False, viewport={"width": 393, "height": 852})
+    previews = []
+    # Share previews and headings name the pattern in words (UI audit phase 4, #1304).
+    for item, name in [(poke, "Poké Ball"), (master, "Master Ball")]:
+        plain.goto(f"{origin}/cards/{item}/")
+        assert name in plain.title() and name in plain.locator("h1").inner_text()
+        facts = shown_facts(plain)
+        assert {"Set", "Set code / number", "Language", "Finish", "Release", "Evidence status"} <= facts.keys()
+        assert plain.locator("#card-siblings a").count() > 0
+        sources = plain.locator("#card-evidence a")
         assert sources.count() > 0 and not sources.evaluate_all(  # a source link names its site, not its URL
             "(links) => links.some((link) => /^https?:/.test(link.textContent))")
-
-    pages = render_pages()
-    # every printing has a share page built from the data; only an own exact owner photo previews
-    assert {f"cards/{item['itemId']}/index.html" for item in CANONICAL_ITEMS} <= pages.keys()
-    plain = next(item["itemId"] for item in CANONICAL_ITEMS
-                 if item["itemId"] not in rows and "og:image" not in pages[f"cards/{item['itemId']}/index.html"])
-    assert "Open card details" in pages[f"cards/{plain}/index.html"]
-
-    def serve_share(route):
-        name = urlsplit(route.request.url).path.lstrip("/") + "index.html"
-        route.fulfill(content_type="text/html", body=pages[name])
-
-    crawler = browser.new_page(java_script_enabled=False)
-    crawler.route("**/cards/item-*/", serve_share)
-    previews = []
-    # Share previews name the pattern in words (UI audit phase 4, #1304).
-    for item, name in [(poke, "Poké Ball"), (master, "Master Ball")]:
-        crawler.goto(f"{origin}/cards/{item}/")
-        assert name in crawler.title()
-        assert crawler.get_by_role("link", name="Open card details").get_attribute("href").endswith(item)
-        image = crawler.locator('meta[property="og:image"]').get_attribute("content")
-        image_path = urlsplit(image).path.removeprefix("/snoredex-data")
-        response = crawler.request.get(origin + image_path)
+        assert plain.locator("#card-photo").evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
+        assert plain.locator("#card-content").evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length") == 1
+        assert plain.evaluate("document.documentElement.scrollWidth === innerWidth")
+        image = plain.locator('meta[property="og:image"]').get_attribute("content")
+        response = plain.request.get(origin + urlsplit(image).path)
         assert response.ok and response.headers["content-type"].startswith("image/")
         previews.append(image)
     assert previews[0] != previews[1]
-    crawler.close()
-    check_card_without_posts(browser, origin, poke, serve_share)
-
-    page = browser.new_page(viewport={"width": 393, "height": 852})
-    page.route("**/cards/item-*/", serve_share)
-    page.route("**/data/social.json", lambda route: route.fulfill(json={"shares": list(rows.values())}))
-    # The card page names the pattern in words, as the table does (UI audit 2026-12-01).
-    for item, foil in [(poke, "Poké Ball"), (master, "Master Ball")]:
-        page.goto(f"{origin}/cards/{item}/")
-        page.wait_for_url(f"**/card.html?item={item}")
-        page.get_by_role("heading", name=re.compile(foil)).wait_for()
-        photo = page.get_by_role("img")
-        photo.wait_for()
-        page.wait_for_function("document.querySelector('#card-photo').naturalWidth > 0")
-        assert page.locator("#card-content").evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length") == 1
-        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
-        check_posts(page, item)
-        page.reload()
-        page.get_by_role("heading", name=re.compile(foil)).wait_for()
+    plain.goto(f"{origin}/cards/{posted}/")
+    for field, platform in (("instagramPosts", "Instagram"), ("facebookPosts", "Facebook"), ("threadsPosts", "Threads")):
+        links = plain.get_by_role("link", name=re.compile(f"^{platform} post "))
+        assert links.evaluate_all("(links) => links.map((link) => link.href)") == shares[posted].get(field, [])
+        assert links.evaluate_all(  # a post shows its platform glyph, not its label as text
+            "(links) => links.every((link) => link.querySelector('svg path[d]') && !link.textContent.trim())")
+    plain.close()
+    check("a card page shows its facts, image, siblings, posts and sources without JavaScript", True)
+    page = browser.new_page()
+    assert page.goto(f"{origin}/cards/item-00000000-0000-0000-0000-000000000000/").status == 404
     page.goto(f"{origin}/card.html?item=unknown")
     page.get_by_text("Printing not found.", exact=True).wait_for()
-    assert not page.locator("#card-content").is_visible()
     page.close()
+    check("an unknown card address is a real 404 and a malformed old link says so", True)
 
-    other = next(item for item in CANONICAL_ITEMS if item["itemId"] not in rows)
-    page = browser.new_page(viewport={"width": 1280, "height": 900})
-    page.route("**/data/social.json", lambda route: route.fulfill(json={"shares": list(rows.values())}))
-    page.goto(f"{origin}/card.html?item={other['itemId']}")
-    page.wait_for_selector("#card-content:not([hidden])")
-    check_posts(page, other["itemId"])
+
+def check_card_image_loading(browser, origin):
+    """#1756: a phone loads a small rendition, and the facts keep their place while the picture arrives."""
+    gallery = json.loads((ROOT / "data/images.json").read_text(encoding="utf-8"))["galleryImages"]
+    active = {item["itemId"] for item in CANONICAL_ITEMS}
+    row = next(row for row in gallery if row["itemId"] in active and len(row["images"]) == 3)
+    page = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+    page.add_init_script("""window.shift = 0; new PerformanceObserver((list) => list.getEntries()
+      .forEach((entry) => { window.shift += entry.value; })).observe({type: 'layout-shift', buffered: true});""")
+    page.route("**/images/gallery/*", lambda route: (page.wait_for_timeout(300), route.continue_()))
+    page.goto(f"{origin}/cards/{row['itemId']}/")
+    loaded = page.locator("#card-photo").evaluate("img => img.decode().then(() => new URL(img.currentSrc).pathname.slice(1))")
+    page.wait_for_timeout(100)
+    shift = page.evaluate("window.shift")
     page.close()
+    check("a phone loads a smaller card image and nothing jumps when it arrives",
+          loaded in {size["path"] for size in row["images"][:2]} and shift < 0.1, f"{loaded}, shift {shift}")
 
 
 def proxy_image_cases():
@@ -801,6 +700,8 @@ def check_release_dates(browser, origin):
     assert {"inherited", "overridden"} <= cases.keys()
     # Keep the explicit-null regression even if the live data no longer has such a row.
     from build import date_view
+    from card_pages import render_pages
+    from check import load
 
     item_id = cases["inherited"][0]
     cases["unknown"] = (item_id, None)
@@ -816,8 +717,8 @@ def check_release_dates(browser, origin):
             row = dict(row, dateSort=date_sort, dateDisplay=date_display, dateStatus=date_status)
             altered = [dict(entry, releaseDate=None, releaseDatePrecision=None, releaseApproximate=False)
                        if entry["itemId"] == item_id else entry for entry in raw]
-            page.route("**/data/printings.json", lambda route: route.fulfill(json={"printings": altered}))
-            page.route("**/facts.json", lambda route: route.fulfill(status=404))  # read the altered full file
+            body = render_pages(ROOT, dict(load(), printings={"printings": altered}))[f"cards/{item_id}/index.html"]
+            page.route(f"**/cards/{item_id}/", lambda route: route.fulfill(content_type="text/html", body=body))
         single = re.sub(pattern, lambda m: m[1] + json.dumps([row]) + m[3], index, flags=re.S)
         page.route("**/index.html?view=*", lambda route: route.fulfill(content_type="text/html", body=single))
         for view, selector in (("list", "#rows .col-release"), ("grid", ".view-group-head span"),
@@ -828,12 +729,9 @@ def check_release_dates(browser, origin):
             text = page.locator(selector).first.inner_text()
             assert expected in text and "9999" not in text, (state, view, text)
         page.unroute("**/index.html?view=*")
-        page.goto(f"{origin}/card.html?item={item_id}")
+        page.goto(f"{origin}/cards/{item_id}/")
         term = page.locator("#card-facts dt", has_text=re.compile("^Release$"))
         assert term.locator("xpath=following-sibling::dd[1]").inner_text() == shown, state
-        if state == "unknown":
-            page.unroute("**/data/printings.json")
-            page.unroute("**/facts.json")
     page.close()
 
 
@@ -881,7 +779,7 @@ def check_localized_search(browser, origin):
               const data = new Map(JSON.parse(document.querySelector('#data-rows').textContent)
                 .map(row => [row.rowId, row]));
               return [...document.querySelectorAll(selector)].map(result => {
-                const id = result.dataset.rowId || result.dataset.row || new URL(result.href).searchParams.get('item');
+                const id = result.dataset.rowId || result.dataset.row || new URL(result.href).pathname.split('/').at(-2);
                 return data.get(id);
               });
             }""", selector)
@@ -898,7 +796,7 @@ CAMEO_VIEWS = (("list", "#rows [data-row-id]"), ("grid", ".view-tile"), ("binder
 
 def shown_ids(page, selector):
     return page.evaluate("""(selector) => [...document.querySelectorAll(selector)].map((el) =>
-      el.dataset.rowId || el.dataset.row || el.value || new URL(el.href).searchParams.get('item'))""", selector)
+      el.dataset.rowId || el.dataset.row || el.value || new URL(el.href).pathname.split('/').at(-2))""", selector)
 
 
 def check_set_number_search(browser, origin):
@@ -965,9 +863,14 @@ def check_retained_search_rows(browser, origin):
     page.wait_for_function("() => new URLSearchParams(location.search).get('q') === '055 pgo'")
     assert more.evaluate("button => document.activeElement === button")
     assert panel.is_visible() and shown_ids(page, "#rows .rowmore") == ids
+    # The kept rows still lead back to the current query, from the card's name and from its details.
     for link in (page.locator(".card-link").first, panel.get_by_role("link", name="Card detail page")):
-        href = urlsplit(link.get_attribute("href"))
-        assert "q=055+pgo" in parse_qs(href.query)["return"][0]
+        assert link.get_attribute("href") == f"cards/{ids[0]}/"
+        with page.context.expect_page() as opened:
+            link.click(modifiers=["ControlOrMeta"])
+        opened.value.wait_for_load_state()
+        assert "q=055+pgo" in opened.value.locator("#back-to-collection").get_attribute("href")
+        opened.value.close()
     assert page.get_by_text('search "055 pgo"', exact=False).is_visible()
 
     page.locator(".phone-tools > details > summary", has_text="Filters").click()
@@ -1143,7 +1046,7 @@ def check_wanted_cards(browser, origin, points):
     """A set-level point names its affected cards in its row, each linked to its card page and picture. The rows are
     added to the page here, so the check does not depend on such a point being open in the data."""
     cards = [{"card": f"Test {n}", "number": f"{n}/9", "language": "German", "finish": "holo",
-              "link": f"card.html?item=item-{n}", "image": image} for n, image in ((1, "https://example.org/1.webp"), (2, ""))]
+              "link": f"cards/item-{n}/", "image": image} for n, image in ((1, "https://example.org/1.webp"), (2, ""))]
     added = [dict(points[0], id=f"set-rule-unassigned:TEST-{n}", kind="Set rule unassigned", card="Test 1, Test 2", link="",
                   missing=missing, cards=cards)
              for n, missing in enumerate(("Compatible with observed classes · FR-TEST", "No rule fits"))]
@@ -1311,7 +1214,6 @@ def main() -> int:
           headline: [...document.querySelectorAll('.masthead .stats.headline .k')].map((k) => k.textContent),
           collectionFirst: document.querySelector('#collection').compareDocumentPosition(
             document.querySelector('#about')) === Node.DOCUMENT_POSITION_FOLLOWING,
-          date: displayDate('1997-03-05', 'day', false) + ' | ' + displayDate('2000-02-01', 'month', true),
           links: siteLinks(['https://www.ebay.de/itm/1', 'https://www.ebay.com/itm/2',
                             'https://i.ebayimg.com/x.jpg']).map(([label]) => label).join(' | '),
           edition: document.querySelector('#rows td.col-edition[title="No edition mark"]')?.textContent,
@@ -1324,9 +1226,14 @@ def main() -> int:
         check("the footer names the site, contract and data versions",
               version_line.startswith("Snoredex site v") and "catalogue contract" in version_line
               and "data as of" in version_line, version_line)
-        check("dates, source links and editions read as words, not data tokens",
-              layout["date"] == "5 Mar 1997 | ≈ Feb 2000"
-              and layout["links"] == "eBay listing | eBay listing (2) | eBay image"
+        from labels import display_value, site_links
+        tokens = sorted({row["foilPattern"] or "holo" for row in CANONICAL_ITEMS} | {"owner-adjudicated", "jumbo", "none"})
+        links = sorted({url for row in CANONICAL_ITEMS for url in row["sourceLinks"] if url.startswith("http")})
+        check("the table and the static card pages use the same words for tokens and source links",
+              page.evaluate("tokens => tokens.map(displayValue)", tokens) == [display_value(token) for token in tokens]
+              and page.evaluate("links => siteLinks(links)", links) == [list(pair) for pair in site_links(links)])
+        check("source links and editions read as words, not data tokens",
+              layout["links"] == "eBay listing | eBay listing (2) | eBay image"
               and layout["edition"] == "—", str(layout))
 
         # --- UI audit phase 3 (#1304): checkbox facets with counts, column menu ---
@@ -1364,7 +1271,7 @@ def main() -> int:
           return [...document.querySelectorAll('.view-group')].map((group) => ({
             title: group.querySelector('h3').textContent,
             languages: [...group.querySelectorAll('.view-tile')].map((tile) =>
-              rows.get(new URL(tile.href).searchParams.get('item')).languageLabel),
+              rows.get(new URL(tile.href).pathname.split('/').at(-2)).languageLabel),
           }));
         }""")
         titles = [group["title"] for group in grid]
@@ -1468,7 +1375,7 @@ def main() -> int:
         check("keyboard focus in the petrol masthead stands out (WCAG 2.2 non-text contrast 3:1)",
               focus_ring["visible"] and contrast_ratio(focus_ring["ring"], focus_ring["band"]) >= 3, str(focus_ring))
         check("the masthead carries the wordmark and links the newest owner photo to its card page",
-              (identity["word"] or "").startswith("ZzSnoredex") and (identity["latest"] or "").startswith("card.html?item=")
+              (identity["word"] or "").startswith("ZzSnoredex") and (identity["latest"] or "").startswith("cards/item-")
               and (identity["photo"] or "").startswith(("images/previews/SPEC-", "images/gallery/")), str(identity))
         gallery_view = browser.new_page()
         gallery_view.goto(origin + "/index.html?view=grid")
@@ -1485,32 +1392,31 @@ def main() -> int:
         card_href = page.locator("#rows tr:not(.yearsep) .col-card a.card-link").first.get_attribute("href")
         detail = browser.new_page()
         detail.goto(url.split("?", 1)[0].split("#", 1)[0].rsplit("/", 1)[0]
-                    + "/card.html?item=item-b1542cca-9f6c-5862-be65-b18d4e791919")
-        detail.wait_for_selector("#card-siblings:not([hidden]) li")
+                    + "/cards/item-b1542cca-9f6c-5862-be65-b18d4e791919/")
         card_view = detail.evaluate("""() => ({
           title: document.querySelector('main h1').textContent, tab: document.title,
           terms: [...document.querySelectorAll('#card-facts dt')].map((dt) => dt.textContent),
           siblings: [...document.querySelectorAll('#card-siblings li')].map((li) => li.textContent),
           current: document.querySelector('#card-siblings li[aria-current="page"]')?.textContent,
-          links: document.querySelectorAll('#card-siblings a[href^="card.html?item="]').length,
+          links: document.querySelectorAll('#card-siblings a[href^="../item-"]').length,
         })""")
         # #1517: a local name that differs from the English one carries the English name with it.
-        detail.goto(detail.url.split("?", 1)[0] + "?item=item-304c80bb-14b9-49e2-8c07-9c36ccccd426")
-        detail.wait_for_selector("#card-content:not([hidden])")
+        detail.goto(detail.url.replace("item-b1542cca-9f6c-5862-be65-b18d4e791919",
+                                       "item-304c80bb-14b9-49e2-8c07-9c36ccccd426"))
         local_view = detail.evaluate("""() => ({title: document.querySelector('main h1').textContent,
           tab: document.title, alt: document.querySelector('#card-photo').alt})""")
         check("a Japanese printing's card page also names the card in English",
               local_view["title"].startswith("ハリマロン (Chespin) · ")
-              and local_view["tab"].startswith("ハリマロン (Chespin) · ")
+              and local_view["tab"].startswith("ハリマロン (Chespin) 148 · ")
               and local_view["alt"] == "Card front: ハリマロン (Chespin)", str(local_view))
         check("an English printing's card page names the card once",
               card_view["title"].startswith("Snorlax · ") and card_view["title"].count("Snorlax") == 1
-              and card_view["tab"].startswith(card_view["title"]), str(card_view["title"]))
+              and card_view["tab"] == "Snorlax 11/64 · Jungle · English · Unlimited · Holo · Snoredex", str(card_view["title"]))
         detail.close()
         order = ["Set", "Set code / number", "Language", "Release", "Edition", "Finish", "Foil pattern",
                  "Rarity", "Artist", "Stamp / marking", "Distribution", "Card size", "Evidence status"]
         check("the table's card name opens the card page",
-              (card_href or "").startswith("card.html?item=item-"), str(card_href))
+              (card_href or "").startswith("cards/item-"), str(card_href))
         check("the card page lists its facts in the shared order and links the other printings of the card",
               card_view["terms"] == [t for t in order if t in card_view["terms"]]
               and {"Release", "Rarity", "Evidence status"} <= set(card_view["terms"])
@@ -2292,7 +2198,7 @@ def main() -> int:
           return hit && hit.closest('a.card-link') ? hit.closest('a.card-link').getAttribute('href') : null;
         }""")
         check("a mobile card opens its card page from anywhere on the card",
-              (tap_target or "").startswith("card.html?item="), str(tap_target))
+              (tap_target or "").startswith("cards/item-"), str(tap_target))
         check("mobile cards keep only the core identity and evidence cells",
               all(narrow_columns["core"]) and narrow_columns["usualHidden"] and not any(narrow_columns["withdrawn"])
               and narrow_columns["more"], str(narrow_columns))
@@ -2475,7 +2381,7 @@ def main() -> int:
         check_collection_navigation(browser, origin)
         print("[ok ] collection return navigation and legacy gallery redirect")
         check_card_pages(browser, origin)
-        check_card_facts(browser, origin)
+        check_card_image_loading(browser, origin)
         print("[ok ] card detail pages, own previews and per-print social links")
         check_release_dates(browser, origin)
         print("[ok ] inherited, explicit unknown and overridden release dates across list, grid, matrix and detail")

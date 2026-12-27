@@ -17,7 +17,7 @@ or depicted work. No repository licence grant applies to this material.
 
 ## Platform icons
 
-The Instagram, Facebook and Threads glyphs in `site/social.js` come from
+The Instagram, Facebook and Threads glyphs in `scripts/labels.py` come from
 [Simple Icons](https://simpleicons.org) 16.38.1, released under CC0 1.0. The marks themselves are
 trademarks of Meta Platforms, Inc. The page shows them unmodified and in one plain colour, only to
 link to this project's own posts. That use follows Meta's

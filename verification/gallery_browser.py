@@ -19,7 +19,7 @@ VIEWPORTS = {
 
 def key_selector(key):
     require(all(c.isalnum() or c in "-_" for c in key), f"Invalid card ID: {key}")
-    return f'[href^="card.html?item={key}&"]'
+    return f'[href="cards/{key}/"]'
 
 
 def check_image(node, expected, artifact):
@@ -30,9 +30,10 @@ def check_image(node, expected, artifact):
         return
     image = node.locator("img")
     image.scroll_into_view_if_needed()
+    # the largest rendition is the image's src; the browser may show a smaller one from srcset
     source, natural = image.evaluate(
-        "async img => { await img.decode(); return "
-        "[img.currentSrc, img.naturalWidth]; }")
+        "async img => { const full = new Image(); full.src = img.src; await Promise.all([img.decode(), full.decode()]); "
+        "return [full.src, full.naturalWidth]; }")
     path = unquote(urlsplit(source).path).lstrip("/")
     require(path == expected, f"Wrong image shown: {path}, expected {expected}")
     with Image.open(local_path(artifact, path, "images/")) as decoded:
@@ -72,7 +73,7 @@ def check_grid(page, origin, cards, rows, keys, artifact):
         if not rows[key]["image"]:
             require(node.locator(".view-placeholder").count() == 1, f"Missing placeholder: {key}")
         node.click()
-        page.wait_for_selector("#card-content:not([hidden])")
+        page.wait_for_selector("#card-content")
         expected, exact = detail_image(key, artifact)
         check_image(page.locator("#card-content figure"), expected, artifact)
         require(cards[key]["number"] in page.locator("#card-facts").inner_text(), f"Wrong details for {key}")
@@ -124,7 +125,7 @@ def check_page(page, origin, cards, keys, artifact, all_groups):
     expected = {key for key, card in cards.items() if card["kind"] == "verified-printing"}
     require(set(rows) == expected, "Collection inventory differs from the verified printings.")
     if all_groups:
-        shown = page.locator(".view-tile").evaluate_all("nodes => nodes.map(n => new URL(n.href).searchParams.get('item'))")
+        shown = page.locator(".view-tile").evaluate_all("nodes => nodes.map(n => new URL(n.href).pathname.split('/').at(-2))")
         require(set(shown) == expected and len(shown) == len(expected), "Grid omits or repeats printings.")
     visible = [key for key in keys if key in rows]
     check_grid(page, origin, cards, rows, visible, artifact)

@@ -29,6 +29,7 @@ sys.dont_write_bytecode = True  # the build leaves no __pycache__ in the checkou
 import collection  # noqa: E402
 from derived import DATE_FIELDS, available_finishes, completeness, dated_editions  # noqa: E402
 from json_schema import vocabulary  # noqa: E402
+from labels import PAGE_LABELS  # noqa: E402
 from owner_photo import owner_specimen  # noqa: E402
 from wanted import wanted_points  # noqa: E402
 
@@ -739,7 +740,7 @@ def latest_photo_html(rows: list, owner_items: dict) -> str:
     where = " · ".join(filter(None, (row["setName"], row["number"], row["languageLabel"])))
     renditions = ", ".join(f"{path} {width}w" for path, width in row.get("imageRenditions", ())[:2])
     responsive = f' srcset="{html.escape(renditions)}" sizes="84px"' if renditions else ""
-    return (f'<a class="latest" href="card.html?item={html.escape(row["rowId"])}">'
+    return (f'<a class="latest" href="cards/{html.escape(row["rowId"])}/">'
             f'<img src="{html.escape(row["image"])}"{responsive} alt="{html.escape("Owner photo: " + row["name"] + ", " + where)}">'
             f'<span><small>Latest owner photo</small><strong>{html.escape(row["name"])}</strong>'
             f'{html.escape(where)}</span></a>')
@@ -787,6 +788,7 @@ def index_page(rows: list, meta: dict, counts: dict, owner_items: dict, specimen
         **licence_slots(),
         "block:data-rows": json_block("data-rows", rows), "block:data-coverage": json_block("data-coverage", COVERAGE),
         "block:data-meta": json_block("data-meta", {"catalogueFingerprint": fingerprint}),
+        "block:data-labels": json_block("data-labels", PAGE_LABELS),
     })
 
 
