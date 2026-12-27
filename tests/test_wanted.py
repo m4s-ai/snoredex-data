@@ -131,11 +131,14 @@ def check_unassigned_rules() -> None:
     bad = {"ruleId": "FR-contradiction", "name": "Low holo",
            "byRarity": {"low": {"expects": ["holo"], "excludes": ["non-holo"]}}}
     item = {"itemId": "item-zero", "itemKind": "verified-printing", "localSetId": west,
+            "localizationId": "en", "localSetCode": "X", "cardName": "Snorlax", "localCardName": None,
+            "collectorNumber": "1", "collectorNumberDenominator": "9",
             "finishUnitId": "F1", "rarity": {"display": "Common"}, "finish": "non-holo", "distribution": None}
     items = [item, dict(item, itemId="item-stamp", finish="holo", distribution={"name": "test distribution"}),
              dict(item, itemId="item-jp", finishUnitId="F2", localSetId=japan)]
     model = {"sets": {"localSets": local_sets, "finishRules": [rule, bad]}, "items": items,
-             "byId": {row["itemId"]: row for row in items}, "languages": {"ko": "Korean"},
+             "byId": {row["itemId"]: row for row in items}, "languages": {"en": "English", "ko": "Korean"},
+             "rowById": {"item-zero": {"image": None, "sourceLinks": ["https://example.org/card", "https://example.org/1.webp"]}},
              "editions": [{"localSetId": korea, "localSetCode": "X", "localizationId": "ko"}]}
     open_points = [{"id": point, "set": "X", "language": language} for point, language in (
         ("finish-open:F1:mirror-holo", "English"), ("finish-open:F1:reverse-holo", "English"),
@@ -144,6 +147,24 @@ def check_unassigned_rules() -> None:
     assert set(result) == {f"set-rule-unassigned:{west}", f"set-rule-unassigned:{korea}"}
     assert result[f"set-rule-unassigned:{west}"]["missing"].endswith("FR-fit Low non-holo")
     assert result[f"set-rule-unassigned:{korea}"]["missing"] == "No rule fits the available finish evidence"
+    # the affected cards come with their card page and picture (a source's image file where the table has none)
+    named = result[f"set-rule-unassigned:{west}"]
+    assert (named["card"], named["number"]) == ("Snorlax", "1/9")
+    assert ("card.html?item=item-zero", "https://example.org/1.webp") in {(c["link"], c["image"]) for c in named["cards"]}
+    assert (result[f"set-rule-unassigned:{korea}"]["card"], result[f"set-rule-unassigned:{korea}"]["cards"]) == (korea, [])
+
+
+def check_edition_cards(docs: dict) -> None:
+    """An edition's point lists every verified printing of that edition, and no other card."""
+    docs = copy.deepcopy(docs)
+    printings = [r for r in docs["printings.json"]["printings"] if r["active"] and r["itemKind"] == "verified-printing"]
+    edition = printings[0]["setEditionId"]
+    codes = docs["sets.json"]["setEditionCodes"]
+    codes[:] = [row for row in codes if row["setEditionId"] != edition]
+    row = points(docs)[f"edition-code:{edition}"]
+    assert row["card"] and row["number"]
+    assert sorted(c["link"] for c in row["cards"]) == sorted(
+        f"card.html?item={r['itemId']}" for r in printings if r["setEditionId"] == edition)
 
 
 def existing_points(rows: dict) -> dict:
@@ -196,6 +217,7 @@ def main() -> int:
     assert existing_points(points({**base_docs, "sets.json": legacy})) == existing_points(base)
     check_unassigned_rules()
     check_work_log(base)
+    check_edition_cards(base_docs)
     check_promo_series_dates(base_docs, base)
     for kind, opener in OPENERS.items():
         docs = copy.deepcopy(base_docs)

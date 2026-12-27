@@ -1133,9 +1133,20 @@ def check_wanted_list(browser, origin):
     page.fill("#w-q", "")
     page.locator("#w-kinds input").first.check()
     check_unassigned_rule_filter(page, points)
+    check_wanted_cards(page, points)
     check_wanted_status(page, points)
     check_wanted_phone(page, len(points))
     page.close()
+
+
+def check_wanted_cards(page, points):
+    """A set-level point names its affected cards in its row, each linked to its card page and picture."""
+    grouped = [p for p in points if p.get("cards")]
+    found = {p["id"]: page.locator(f'#w-rows tr[data-point="{p["id"]}"] td.card a').evaluate_all(
+        "(links) => links.map((a) => a.getAttribute('href'))") for p in grouped}
+    check("wanted list links the cards and pictures of a set-level point",
+          all(found[p["id"]] == [href for c in p["cards"] for href in (c["link"], c["image"]) if href] for p in grouped),
+          str(found)[:300])
 
 
 def check_wanted_status(page, points):
@@ -1191,7 +1202,11 @@ def check_wanted_phone(page, total):
           page.locator("#w-rows tr").first.locator("td.more details").get_attribute("open") is not None
           and page.locator("#w-rows tr").first.locator("td.more").inner_text().count("Point ") == 1)
     page.click('button.sort[data-key="card"]')
-    cards = page.locator("#w-rows tr td.card").all_inner_texts()
+    # by the card's name; a set-level row shows more than the name in that cell
+    cards = page.evaluate("""() => {
+      const name = Object.fromEntries(JSON.parse(document.querySelector('#wanted').textContent).map((p) => [p.id, p.card]));
+      return [...document.querySelectorAll('#w-rows tr')].map((row) => name[row.dataset.point]);
+    }""")
     order = page.evaluate("(c) => c.slice().sort(new Intl.Collator(undefined, {numeric: true, sensitivity: 'base'}).compare)", cards)
     check("wanted list sorts on a phone", cards == order, cards[:3])
     page.fill("#w-q", "zzzz-no-such-point")

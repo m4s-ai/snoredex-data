@@ -3,7 +3,7 @@
   "use strict";
   const POINTS = JSON.parse(document.getElementById("wanted").textContent);
   const KEYS = ["kind", "card", "set", "number", "language", "finish", "missing", "status", "worked", "settle", "id"];
-  const EXPORT = KEYS.concat("note", "log", "link", "ref");
+  const EXPORT = KEYS.concat("note", "log", "link", "ref", "cards");
   const kinds = [...new Set(POINTS.map((p) => p.kind))].sort();
   const statuses = [...new Set(POINTS.map((p) => p.status))].sort();
   const state = { q: "", status: "", kinds: new Set(kinds), key: "set", dir: 1 };
@@ -29,7 +29,25 @@
       .sort((a, b) => state.dir * collator.compare(a[state.key], b[state.key]) || collator.compare(a.id, b.id));
   }
 
+  const anchor = (href, text) => href ? `<a href="${escapeHTML(href)}">${escapeHTML(text)}</a>` : escapeHTML(text);
+
+  // A set-level point names its affected cards, each with its card page and picture.
+  function setCard(p, c) {
+    const about = [c.language === p.language ? "" : c.language, c.finish].filter(Boolean).map(escapeHTML);
+    return `<li>${[anchor(c.link, `${c.card} ${c.number}`.trim()), ...about,
+      c.image ? anchor(c.image, "Image") : "no image"].join(" · ")}</li>`;
+  }
+
+  // The TSV holds the same list as text, with addresses that work outside the site.
+  function exported(p, key) {
+    if (key !== "cards") return p[key];
+    const full = (path) => path && new URL(path, document.baseURI).href;
+    return (p.cards || []).map((c) => [`${c.card} ${c.number}`.trim(), c.language, c.finish, full(c.link), full(c.image)]
+      .filter(Boolean).join(" ")).join(" | ");
+  }
+
   function cell(p, key) {
+    if (key === "card" && p.cards && p.cards.length) return `<ul class="cards">${p.cards.map((c) => setCard(p, c)).join("")}</ul>`;
     if (key === "card" && p.link) return `<a href="${escapeHTML(p.link)}">${escapeHTML(p.card)}</a>`;
     if (key === "id" && /^https?:/.test(p.ref)) return `<a href="${escapeHTML(p.ref)}">${escapeHTML(p.id)}</a>`;
     if (key === "status" && p.note) return `${escapeHTML(p.status)}<span class="note">${escapeHTML(p.note)}</span>`;
@@ -73,7 +91,7 @@
   document.getElementById("w-tsv").addEventListener("click", () => {
     const clean = (s) => String(s).replace(/[\t\r\n]+/g, " ");
     const text = [EXPORT.join("\t"),
-      ...shown().map((p) => EXPORT.map((k) => clean(p[k])).join("\t"))].join("\n") + "\n";
+      ...shown().map((p) => EXPORT.map((k) => clean(exported(p, k))).join("\t"))].join("\n") + "\n";
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([text], { type: "text/tab-separated-values" }));
     link.download = "snoredex-wanted.tsv";
