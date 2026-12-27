@@ -254,11 +254,11 @@ def check_command(root, *args):
 
 
 def file_artifact(root, artifact):
-    from publish import render_pages, versioned_asset_links
+    from publish import rendered_pages, versioned_asset_links
 
     check_command(root, "scripts/publish.py", "--out", artifact)
     check_command(root, "scripts/publish.py", "--out", artifact, "--verify")
-    pages = render_pages(root)
+    pages = rendered_pages()
     for path in artifact.rglob("*"):
         if path.is_file() and path.suffix != ".md" and path.name != ".nojekyll":
             name = path.relative_to(artifact).as_posix()

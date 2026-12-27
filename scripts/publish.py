@@ -23,9 +23,10 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-from build import write_outputs
+from build import ASSET_BASE_URL, write_outputs
 from card_pages import SOCIAL_FILE, render_pages
 from collection import read_only
+from discovery import SHARE_IMAGE, robots, sitemap
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_PREFIX = "_site"
@@ -55,6 +56,7 @@ FILES = [
     "card.html",
     "404.html",
     "favicon.svg",
+    SHARE_IMAGE,
     SOCIAL_FILE,
     "README.md",
     "DATA-GUIDE.md",
@@ -241,10 +243,17 @@ def published_bytes(relative: str, pages: dict[str, str], published: set[str]) -
     return data
 
 
+def rendered_pages() -> dict[str, str]:
+    """The files that exist only in the artifact: the card pages, the sitemap of all indexable pages, robots.txt."""
+    pages = render_pages(ROOT)
+    texts = [(ROOT / "index.html").read_text(encoding="utf-8"), *pages.values()]
+    return pages | {"sitemap.xml": sitemap(texts), "robots.txt": robots(ASSET_BASE_URL)}
+
+
 def build(out: Path) -> None:
     out = validate_output(out)
     write_outputs(ROOT)
-    pages = render_pages(ROOT)
+    pages = rendered_pages()
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -332,7 +341,7 @@ def verify(out: Path) -> int:
         print(f"{out} does not exist; run without --verify first", file=sys.stderr)
         return 1
     write_outputs(ROOT)
-    pages = render_pages(ROOT)
+    pages = rendered_pages()
     published = set(collect(pages)) | pages.keys()
     allowed = published | {".nojekyll"}
     allowed.update(name for name in RUNTIME_FILES if (out / name).is_file())
