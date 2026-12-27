@@ -80,8 +80,8 @@ td.status .note { display: block; color: var(--muted); font-size: 12px; }
       set-wide owner ruling for every edition language or the retained source that states the rule (FP2).
       Get owner approval for a new definition first. Use a set-specific profile for an exception.</li>
       <li><strong>Record individual closures.</strong> One <code>finishDecisions</code> entry per finish unit with
-      <code>finishUnitId</code>, <code>availableFinishes</code> equal to the unit's and the rest as
-      <code>rejectedFinishes</code>; set unit and printings to <code>owner-adjudicated</code> with
+      <code>finishUnitId</code>, <code>availableFinishes</code> naming the unit's available finishes and the rest as
+      <code>rejectedFinishes</code>; set the unit to <code>owner-adjudicated</code> and give its printings
       <code>completenessEvidence</code>; drop settled “source lists known finishes only” notes; leave
       not-applicable units alone. A rule for a whole rarity class goes to <code>rarityFinishRules</code>,
       which O1 enforces.</li>

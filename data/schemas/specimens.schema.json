@@ -16,7 +16,7 @@
       "const": "snoredex-specimens"
     },
     "schemaVersion": {
-      "const": "1.0.0"
+      "const": "2.0.0"
     },
     "note": {
       "type": "string"
@@ -31,10 +31,9 @@
         "additionalProperties": false,
         "required": [
           "specimenId",
-          "setCode",
-          "number",
-          "variant",
-          "language",
+          "setEditionId",
+          "collectorNumber",
+          "collectorNumberDenominator",
           "heldBy",
           "inspectedFrom",
           "photograph",
@@ -46,22 +45,27 @@
           "specimenId": {
             "$ref": "vocabularies.schema.json#/$defs/specimen-id"
           },
-          "setCode": {
-            "type": "string"
+          "setEditionId": {
+            "description": "The set edition of the card, which gives its set and language; null where no such edition was printed.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
-          "number": {
-            "description": "As printed; null for an unnumbered card.",
+          "collectorNumber": {
+            "description": "As the catalogue writes it; null for an unnumbered card.",
             "type": [
               "string",
               "null"
             ],
             "minLength": 1
           },
-          "variant": {
-            "$ref": "vocabularies.schema.json#/$defs/specimen-variant"
-          },
-          "language": {
-            "type": "string"
+          "collectorNumberDenominator": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
           },
           "heldBy": {
             "$ref": "vocabularies.schema.json#/$defs/held-by"

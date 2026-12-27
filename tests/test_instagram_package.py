@@ -80,7 +80,7 @@ class InstagramDraftTests(unittest.TestCase):
         item.update(releaseDate=None)
         edition = next(row for row in model["sets"]["setEditions"]
                        if row["setEditionId"] == item["setEditionId"])
-        edition.update(releaseDate=None)
+        edition.update(releaseEventId=None)
         caption, _ = post_copy(model, item, None)
         self.assertNotIn("Released:", caption)
         self.assertNotIn("released", caption)

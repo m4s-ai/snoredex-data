@@ -1,4 +1,4 @@
--- snoredex.sqlite 4.0.0: the canonical model in data/ as a relational database, built by
+-- snoredex.sqlite 5.0.0: the canonical model in data/ as a relational database, built by
 -- scripts/build.py. This file is the database contract. JSON text columns end in _json.
 -- {name} stands for the closed list of that name in data/schemas/vocabularies.schema.json; the build
 -- fills it in. Tables with wide rows keep their rowid, narrow ones do without. Reading needs SQLite 3.37.
@@ -14,7 +14,6 @@ CREATE TABLE metadata (
 -- One language of the legacy language claims (the old candidate-universe language codes).
 CREATE TABLE languages (
     language_code TEXT PRIMARY KEY,
-    source_name TEXT NOT NULL,
     display_name TEXT NOT NULL,
     region TEXT NOT NULL CHECK (region IN ('Western', 'Southeast Asia', 'Asia')),
     display_order INTEGER NOT NULL
@@ -343,10 +342,10 @@ CREATE TABLE release_rows (
     product_id INTEGER NOT NULL REFERENCES legacy_products(product_id),
     edition TEXT CHECK (edition IN ({edition})),
     release_date TEXT NOT NULL,
-    date_precision TEXT NOT NULL CHECK (date_precision IN ({date-precision})),
-    date_approximate INTEGER NOT NULL CHECK (date_approximate IN (0, 1)),
+    release_date_precision TEXT NOT NULL CHECK (release_date_precision IN ({date-precision})),
+    release_approximate INTEGER NOT NULL CHECK (release_approximate IN (0, 1)),
     date_sort TEXT NOT NULL,
-    source_provider_id TEXT REFERENCES providers(provider_id),
+    provider_id TEXT REFERENCES providers(provider_id),
     source_url TEXT,
     source_page TEXT,
     source_field TEXT
@@ -377,49 +376,49 @@ CREATE TABLE finish_unit_products (
     PRIMARY KEY (finish_unit_id, product_id)
 ) STRICT, WITHOUT ROWID;
 
--- One finish-store printing; item_id is the item that carries it, if any. same_printing_as names the row of
+-- One printing as its sources record it; item_id is the item that carries it, if any. same_printing_as names the row of
 -- the same card under another legacy product's unit.
-CREATE TABLE finish_printings (
-    printing_id TEXT PRIMARY KEY,
+CREATE TABLE source_printings (
+    source_printing_id TEXT PRIMARY KEY,
     item_id TEXT UNIQUE REFERENCES printings(item_id),
     finish_unit_id TEXT NOT NULL REFERENCES finish_units(finish_unit_id),
     finish TEXT NOT NULL CHECK (finish IN ({finish})),
     finish_family TEXT CHECK (finish_family IN ({finish})),
     foil_pattern TEXT CHECK (foil_pattern IN ({foil-pattern})),
     card_size TEXT NOT NULL CHECK (card_size IN ({card-size})),
-    verification_status TEXT NOT NULL CHECK (verification_status IN ({finish-verification})),
+    finish_verification_status TEXT NOT NULL CHECK (finish_verification_status IN ({finish-verification})),
     distribution_json TEXT,
     markings_json TEXT NOT NULL,
     product_id INTEGER REFERENCES legacy_products(product_id),
     release_date TEXT,
     image_path TEXT,
-    same_printing_as TEXT REFERENCES finish_printings(printing_id)
+    same_printing_as TEXT REFERENCES source_printings(source_printing_id)
 ) STRICT, WITHOUT ROWID;
 
--- One source a finish printing cites, in recorded order; source_json is the record verbatim.
-CREATE TABLE finish_printing_sources (
-    printing_id TEXT NOT NULL REFERENCES finish_printings(printing_id),
+-- One source a source printing cites, in recorded order; source_json is the record verbatim.
+CREATE TABLE source_printing_sources (
+    source_printing_id TEXT NOT NULL REFERENCES source_printings(source_printing_id),
     source_order INTEGER NOT NULL,
     provider_id TEXT REFERENCES providers(provider_id),
     url TEXT,
     identity_url TEXT,
     source_type TEXT NOT NULL,
     evidence TEXT NOT NULL,
-    authority_class TEXT,
+    source_authority TEXT,
     coverage TEXT,
-    retrieved_at TEXT,
+    checked_at TEXT,
     source_json TEXT NOT NULL,
-    PRIMARY KEY (printing_id, source_order)
+    PRIMARY KEY (source_printing_id, source_order)
 ) STRICT;
 
 -- One owner decision on the finishes of one card in one language, or of every card of a set that has no
--- decision of its own (number null). An empty number names an unnumbered card.
+-- decision of its own (decision set-finish-rule). An unnumbered card has no number but names its finish unit.
 CREATE TABLE finish_adjudications (
     adjudication_id TEXT PRIMARY KEY,
     finish_unit_id TEXT REFERENCES finish_units(finish_unit_id),
     set_code TEXT NOT NULL,
-    number TEXT,
-    language TEXT NOT NULL,
+    collector_number TEXT,
+    language_code TEXT NOT NULL REFERENCES languages(language_code),
     decision TEXT NOT NULL CHECK (decision IN ('finish-complete', 'set-finish-rule')),
     available_finishes_json TEXT NOT NULL,
     rejected_finishes_json TEXT,
@@ -452,10 +451,9 @@ CREATE TABLE rarity_finish_rules (
 -- that is only a local filing path is left out.
 CREATE TABLE specimens (
     specimen_id TEXT PRIMARY KEY,
-    set_code TEXT NOT NULL,
-    number TEXT,
-    variant TEXT NOT NULL CHECK (variant IN ({specimen-variant})),
-    language TEXT NOT NULL,
+    set_edition_id TEXT REFERENCES set_editions(set_edition_id),
+    collector_number TEXT,
+    collector_number_denominator TEXT,
     held_by TEXT NOT NULL CHECK (held_by IN ({held-by})),
     held_by_note TEXT,
     inspected_from TEXT NOT NULL,
@@ -507,14 +505,16 @@ CREATE INDEX language_claims_language_code ON language_claims(language_code);
 CREATE INDEX language_claims_adjudication_id ON language_claims(adjudication_id);
 CREATE INDEX language_claims_provider_id ON language_claims(provider_id);
 CREATE INDEX release_rows_product_id ON release_rows(product_id);
-CREATE INDEX release_rows_source_provider_id ON release_rows(source_provider_id);
+CREATE INDEX release_rows_provider_id ON release_rows(provider_id);
 CREATE INDEX finish_units_language_code ON finish_units(language_code);
 CREATE INDEX finish_unit_products_product_id ON finish_unit_products(product_id);
-CREATE INDEX finish_printings_finish_unit_id ON finish_printings(finish_unit_id);
-CREATE INDEX finish_printings_same_printing_as ON finish_printings(same_printing_as);
-CREATE INDEX finish_printings_product_id ON finish_printings(product_id);
-CREATE INDEX finish_printing_sources_provider_id ON finish_printing_sources(provider_id);
+CREATE INDEX source_printings_finish_unit_id ON source_printings(finish_unit_id);
+CREATE INDEX source_printings_same_printing_as ON source_printings(same_printing_as);
+CREATE INDEX source_printings_product_id ON source_printings(product_id);
+CREATE INDEX source_printing_sources_provider_id ON source_printing_sources(provider_id);
 CREATE INDEX finish_adjudications_finish_unit_id ON finish_adjudications(finish_unit_id);
+CREATE INDEX finish_adjudications_language_code ON finish_adjudications(language_code);
+CREATE INDEX specimens_set_edition_id ON specimens(set_edition_id);
 CREATE INDEX specimens_same_card_as_specimen_id ON specimens(same_card_as_specimen_id);
 CREATE INDEX specimen_citations_item_id ON specimen_citations(item_id);
 CREATE INDEX specimen_citations_unit_id ON specimen_citations(unit_id);
@@ -555,7 +555,7 @@ LEFT JOIN release_events r USING (release_event_id);
 CREATE VIEW app_language_claims AS
 SELECT
     c.unit_id, c.product_id, lp.card_name, lp.set_code, lp.collector_number, lp.variant_token,
-    lp.variant_name, lp.cardmarket_url, c.language_code, lg.source_name AS language,
+    lp.variant_name, lp.cardmarket_url, c.language_code, lg.display_name AS language,
     c.repository_verdict, c.application_status, pr.display_name AS provider,
     pr.authority_tier, c.corroborated, c.source_url, c.source_ref, c.source_type, c.evidence,
     c.evidence_granularity, c.evidence_inference, c.checked_at, c.adjudication_id,

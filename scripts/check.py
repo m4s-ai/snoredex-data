@@ -27,6 +27,7 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
+from derived import available_finishes, completeness, dated_editions
 from expect import FAMILY, RARITY_CLASSES, assigned_profiles, rarity_class, rule_holds
 from json_schema import errors as schema_errors, read_schema, vocabulary
 from owner_photo import photographer_problem
@@ -44,6 +45,7 @@ FINISHES = vocabulary("finish")
 GRANULARITIES = vocabulary("granularity")
 COMPLETENESS = vocabulary("completeness")
 IDENTITY = vocabulary("identity-state")
+SET_WIDE = "set-finish-rule"  # an owner finish decision on a whole set
 MARKING_ROLES = vocabulary("marking-role")
 MAPPED, UNMAPPED = ("mapped", "mapped-by-explicit-equivalence"), ("needs-explicit-equivalence", "unmapped")
 SPECIMEN_PROVIDERS = ("inspected-specimen", "cardmarket-listing-photo", "seller-listing-photo")  # cite a SPEC (S14)
@@ -74,7 +76,7 @@ COLLECTIONS = {
     "claims.languageClaims": "unitId",
     "claims.releaseRows": "rowId",
     "claims.finishUnits": "finishUnitId",
-    "claims.finishPrintings": "printingId",
+    "claims.sourcePrintings": "sourcePrintingId",
 }
 SORTED_BY = {"sets.languages": "displayOrder"}  # every other collection is sorted by its id
 
@@ -219,7 +221,7 @@ def finish_rule_errors(model: dict) -> list:
 
 # --- mutations for --selftest (copy-on-write, so the loaded base model stays intact) ---
 
-P, C, FP, FU = "printings.printings", "claims.languageClaims", "claims.finishPrintings", "claims.finishUnits"
+P, C, FP, FU = "printings.printings", "claims.languageClaims", "claims.sourcePrintings", "claims.finishUnits"
 SRC = "sources.sources"
 RESOLVED_CLAIM = lambda c: c["repositoryVerdict"] in RESOLVED
 SPECIMEN = lambda c: RESOLVED_CLAIM(c) and c["providerId"] in SPECIMEN_PROVIDERS
@@ -394,7 +396,7 @@ def dated_edition(m: dict, **values) -> list:
 
 def foreign_marker(m: dict) -> None:
     """Cite, for the first marker, the specimen another localization's marker cites in another language."""
-    language = {loc["localizationId"]: loc["language"] for loc in rows(m, "sets.localizations")}
+    language = language_tags(m)
     first = rows(m, MARK)[0]
     other = next(r for r in rows(m, MARK) if language[r["localizationId"]] != language[first["localizationId"]])
     edit(m, MARK).update(sourceRef=other["sourceRef"])
@@ -451,9 +453,9 @@ def simple_ref(source: str, field: str, target: str, key: str | None):
 def provider_refs(model: dict) -> tuple[int, list]:
     found = [(r["itemId"], r[field]["providerId"]) for r in rows(model, "evidence.printingEvidence")
              for field in ("languageEvidence", "dateSource") if r.get(field)]
-    found += [*pairs(model, C, "providerId"), *pairs(model, "claims.releaseRows", "sourceProviderId")]
+    found += [*pairs(model, C, "providerId"), *pairs(model, "claims.releaseRows", "providerId")]
     found += [*pairs(model, REL, "providerId"), *pairs(model, EV, "providerId"), *pairs(model, CODE, "providerId")]
-    found += [(r["printingId"], s["providerId"]) for r in rows(model, FP) for s in r["sources"]]
+    found += [(r["sourcePrintingId"], s["providerId"]) for r in rows(model, FP) for s in r["sources"]]
     return missing(found, ids(model, "evidence.providers"))
 
 
@@ -473,7 +475,7 @@ def printing_units(model: dict) -> tuple[int, list]:
     units = ids(model, FU)
     found = [(r["itemId"], r["sourcePrintingId"], r["finishUnitId"]) for r in rows(model, P)
              if r["sourcePrintingId"] and r["finishUnitId"] in units]
-    found += [(r["printingId"], r["printingId"], r["finishUnitId"]) for r in rows(model, FP)
+    found += [(r["sourcePrintingId"], r["sourcePrintingId"], r["finishUnitId"]) for r in rows(model, FP)
               if r.get("finishUnitId") in units]
     return len(found), [label for label, printing, unit in found if not printing.startswith(unit + "-")]
 
@@ -549,16 +551,16 @@ def profile_support(model: dict) -> tuple[int, list]:
 
 
 def set_decision_covers(profile: dict, decision: dict | None, sets: dict, setwide: dict | None = None) -> bool:
-    """A set-wide owner finish decision (no number) on this local set's code that rejects every excluded finish,
+    """A set-wide owner finish decision on this local set's code that rejects every excluded finish,
     one for each language its editions are in (a code can be shared across localities); `setwide` holds the
     owner's set-wide decisions by (set code, language), the cited decision one of them."""
     code, languages = sets.get(profile["localSetId"], ("", set()))
-    if not decision or decision["number"] is not None or decision["setCode"].casefold() != code.casefold():
+    if not decision or decision["decision"] != SET_WIDE or decision["setCode"].casefold() != code.casefold():
         return False
-    setwide = setwide or {(code.casefold(), decision["language"]): decision}
+    setwide = setwide or {(code.casefold(), decision["languageCode"]): decision}
     covered = [setwide.get((code.casefold(), language), {}) for language in languages]
-    return decision["language"] in languages and all(
-        row.get("number", "") is None and set(profile["excludes"]) <= set(row["rejectedFinishes"]) for row in covered)
+    return decision["languageCode"] in languages and all(
+        row and set(profile["excludes"]) <= set(row["rejectedFinishes"]) for row in covered)
 
 
 def source_covers(profile: dict, tiers: dict, files: dict) -> bool:
@@ -572,16 +574,16 @@ def source_covers(profile: dict, tiers: dict, files: dict) -> bool:
 def decision_scope_selftest() -> None:
     """FP2's scope: only a set-wide decision on this set, in all its editions' languages, rejecting the finish."""
     profile = {"localSetId": "LOCALSET:KR:sv2a", "excludes": ["non-holo"]}
-    sets = {"LOCALSET:KR:sv2a": ("sv2a", {"Korean"})}
-    decision = {"number": None, "setCode": "sv2a", "language": "Korean", "rejectedFinishes": ["non-holo"]}
+    sets = {"LOCALSET:KR:sv2a": ("sv2a", {"ko"})}
+    decision = {"decision": SET_WIDE, "setCode": "sv2a", "languageCode": "ko", "rejectedFinishes": ["non-holo"]}
     assert set_decision_covers(profile, decision, sets)
-    two = {"LOCALSET:KR:sv2a": ("sv2a", {"Korean", "English"})}  # one decision per language of the set
+    two = {"LOCALSET:KR:sv2a": ("sv2a", {"ko", "en"})}  # one decision per language of the set
     assert not set_decision_covers(profile, decision, two)
-    english = {**decision, "language": "English"}
-    assert set_decision_covers(profile, decision, two, {("sv2a", "Korean"): decision, ("sv2a", "English"): english})
-    assert not set_decision_covers(profile, decision, two, {("sv2a", "Korean"): decision, ("sv2a", "English"): {
+    english = {**decision, "languageCode": "en"}
+    assert set_decision_covers(profile, decision, two, {("sv2a", "ko"): decision, ("sv2a", "en"): english})
+    assert not set_decision_covers(profile, decision, two, {("sv2a", "ko"): decision, ("sv2a", "en"): {
         **english, "rejectedFinishes": []}})
-    for wrong in ({"language": "Japanese"}, {"number": "143"}, {"setCode": "sv2"}, {"rejectedFinishes": []}):
+    for wrong in ({"languageCode": "ja"}, {"decision": "finish-complete"}, {"setCode": "sv2"}, {"rejectedFinishes": []}):
         assert not set_decision_covers(profile, {**decision, **wrong}, sets), wrong
     stated = {"basis": "source-stated", "providerId": "bulbapedia", "sourceUrl": "https://example.org/deck",
               "sourceRef": "verification/evidence/x/capture.json", "evidence": "The deck's cards are all non-holofoil."}
@@ -598,13 +600,13 @@ def profile_exclusions(model: dict) -> tuple[int, list]:
     source states and a retained capture holds (owner decision, 2026-12-13)."""
     decided = {row["adjudicationId"]: row for row in model["owner"]["finishDecisions"]}
     tiers = {row["providerId"]: row["authorityTier"] for row in rows(model, "evidence.providers")}
-    language = {row["localizationId"]: row["language"] for row in rows(model, "sets.localizations")}
+    language = language_tags(model)
     spoken = {}
     for edition in rows(model, ED):  # a broken localization reference is its own rule's finding
         spoken.setdefault(edition["localSetId"], set()).add(language.get(edition["localizationId"]))
     sets = {row["localSetId"]: (row["localSetCode"], spoken.get(row["localSetId"], set())) for row in rows(model, LS)}
-    setwide = {(row["setCode"].casefold(), row["language"]): row for row in model["owner"]["finishDecisions"]
-               if row["number"] is None}
+    setwide = {(row["setCode"].casefold(), row["languageCode"]): row for row in model["owner"]["finishDecisions"]
+               if row["decision"] == SET_WIDE}
     return failing(finish_evidence(model), lambda p: p["excludes"] and (
         not (p.get("basis") == "owner-adjudication" and set_decision_covers(
             p, decided.get(p.get("adjudicationId")), sets, setwide)
@@ -728,7 +730,7 @@ REFERENCES = {
     "evidence.printingEvidence 1:1 printings.printings": (
         lambda m: (len(rows(m, "evidence.printingEvidence")), sorted(ids(m, P) ^ ids(m, "evidence.printingEvidence"))),
         replace("evidence", printingEvidence=lambda records: records[1:])),
-    "every providerId -> evidence.providers": (provider_refs, break_ref("claims.releaseRows", "sourceProviderId")),
+    "every providerId -> evidence.providers": (provider_refs, break_ref("claims.releaseRows", "providerId")),
     "finishUnits.products.productId -> claims.legacyProducts": (
         lambda m: missing(((label, pid) for label, pid, _ in unit_products(m)), ids(m, "claims.legacyProducts")),
         lambda m: edit(m, FU, lambda u: u["products"])["products"][0].update(productId=-1)),
@@ -842,7 +844,7 @@ def marking_error(marks: list, finish: str | None) -> bool:
 
 def markings(model: dict) -> tuple[int, list]:
     marked = [(r["itemId"], r["markings"], r["finish"]) for r in rows(model, P)]
-    marked += [(r["printingId"], r["markings"], r["finish"]) for r in rows(model, FP) if "markings" in r]
+    marked += [(r["sourcePrintingId"], r["markings"], r["finish"]) for r in rows(model, FP) if "markings" in r]
     return len(marked), [label for label, marks, finish in marked if marking_error(marks, finish)]
 
 
@@ -866,14 +868,14 @@ def unknown_finishes(model: dict) -> tuple[int, list]:
     """An unknown finish keeps its finish unit unresolved."""
     open_units = {u["finishUnitId"] for u in rows(model, FU) if u["unresolved"]}
     unknown = [(r["itemId"], r["finishUnitId"]) for r in rows(model, P) if r["finish"] == "unknown"]
-    unknown += [(r["printingId"], r["finishUnitId"]) for r in rows(model, FP) if r.get("finish") == "unknown"]
+    unknown += [(r["sourcePrintingId"], r["finishUnitId"]) for r in rows(model, FP) if r.get("finish") == "unknown"]
     return len(unknown), [label for label, unit in unknown if unit not in open_units]
 
 
 def decision_problem(unit: dict, decision: dict | None, printed: set) -> str | None:
     """E13: an owner finish decision names exactly the list the evidence established, rejects nothing
     still available, and never applies to a finish unit with no printing at all."""
-    label, available = unit["finishUnitId"], sorted(unit["availableFinishes"])
+    label, available = unit["finishUnitId"], available_finishes(unit)
     named = sorted((decision or {}).get("availableFinishes") or [])
     if unit["completenessStatus"] == "owner-adjudicated" and (not decision or named != available):
         return f"{label}: owner-adjudicated, decision names {named if decision else 'nothing'}, unit has {available}"
@@ -892,7 +894,7 @@ def edition_places(model: dict) -> dict:
     local = {s["localSetId"]: s for s in rows(model, LS)}
     return {e["setEditionId"]: (local[e["localSetId"]]["locality"], e.get("releaseDate"),
                                 local[e["localSetId"]]["localSetCode"])
-            for e in rows(model, ED) if e["localSetId"] in local}
+            for e in dated(model) if e["localSetId"] in local}
 
 
 def rarity_rules(model: dict) -> tuple[int, list]:
@@ -918,22 +920,21 @@ def rule_rejects_holo(m: dict) -> None:
 def decision_keys(rows_: list) -> tuple[dict, dict]:
     """A decision names its unit by finishUnitId where set code, number and language do not tell it apart
     (unnumbered promos share them); every other decision matches its unit by those three."""
-    by_unit = {d["finishUnitId"]: d for d in rows_ if "finishUnitId" in d}
-    return by_unit, {(d["setCode"], d["number"], d["language"]): d for d in rows_ if "finishUnitId" not in d}
+    cards = [d for d in rows_ if d["decision"] != SET_WIDE]
+    by_unit = {d["finishUnitId"]: d for d in cards if "finishUnitId" in d}
+    return by_unit, {unit_key(d): d for d in cards if "finishUnitId" not in d}
 
 
-def unit_key(unit: dict, names: dict) -> tuple:
-    """A finish unit as an owner decision names it: a decision writes an unnumbered card as ""."""
-    return unit["setCode"], unit["collectorNumber"] or "", names.get(unit["languageCode"])
+def unit_key(row: dict) -> tuple:
+    """What an owner decision and its finish unit share."""
+    return row["setCode"], row["collectorNumber"], row["languageCode"]
 
 
 def finish_decisions(model: dict) -> tuple[int, list]:
-    """Owner finishDecisions, keyed by set code, number and language name, against the finish units."""
-    names = {row["languageCode"]: row["sourceName"] for row in rows(model, "sets.languages")}
+    """Owner finishDecisions, keyed by set code, number and language, against the finish units."""
     by_unit, decisions = decision_keys(model["owner"]["finishDecisions"])
     printed = {r["finishUnitId"] for r in rows(model, P)} | {r.get("finishUnitId") for r in rows(model, FP)}
-    pairs = [(u, by_unit.get(u["finishUnitId"]) or decisions.get(unit_key(u, names)))
-             for u in rows(model, FU) if u["languageCode"] in names]  # an unresolved language: its reference
+    pairs = [(u, by_unit.get(u["finishUnitId"]) or decisions.get(unit_key(u))) for u in rows(model, FU)]
     problems = [decision_problem(unit, decision, printed) for unit, decision in pairs]
     problems += [f"{unit}: no such finish unit" for unit in by_unit.keys() - ids(model, FU)]
     return sum(decision is not None for _, decision in pairs), [p for p in problems if p]
@@ -943,7 +944,7 @@ def gallery_sizes_error(row: dict) -> bool:
     """Three sizes, 240, 480 and a full size of 600-1200 px, each named by its own SHA-256."""
     sizes = row["images"]
     if any(not isinstance(s, dict) or type(s.get("width")) is not int or not isinstance(s.get("sha256"), str)
-           or s.get("path") != f"images/gallery/{s['sha256']}.webp" for s in sizes):
+           or s.get("path") != f"images/gallery/{s['sha256'].removeprefix('sha256:')}.webp" for s in sizes):
         return True  # a malformed size rejects its row, as marking_error does
     widths = [size["width"] for size in sizes]
     return len(widths) != 3 or widths[:2] != [240, 480] or not 600 <= widths[2] <= 1200
@@ -1097,7 +1098,21 @@ def variant_set(m: dict) -> list:
     return [dict(copy, localSetId="LOCALSET:~", localSetCode=row["cardmarketSetCode"])]
 
 
-def marker_error(row: dict, language: str, specimens: dict) -> bool:
+def language_tags(model: dict) -> dict:
+    return {row["localizationId"]: row["languageTag"] for row in rows(model, "sets.localizations")}
+
+
+def edition_languages(model: dict) -> dict:
+    """The language tag of each set edition; a specimen speaks its edition's language."""
+    tags = language_tags(model)
+    return {row["setEditionId"]: tags.get(row["localizationId"]) for row in rows(model, ED)}
+
+
+def dated(model: dict) -> list[dict]:
+    return dated_editions(model["sets"])
+
+
+def marker_error(row: dict, language: str, specimens: dict, spoken: dict) -> bool:
     """LM1: the marker cites a specimen of its language whose observation shows the marker as a word."""
     ref = str(row["sourceRef"] or "")
     if not ref.startswith("specimen:"):
@@ -1106,13 +1121,13 @@ def marker_error(row: dict, language: str, specimens: dict) -> bool:
     if specimen is None:  # an unknown specimen: its reference rule
         return False
     shown = re.search(rf"\s{re.escape(str(row['marker']))}\b", specimen.get("observed") or "")
-    return specimen["language"] != language or not shown
+    return spoken.get(specimen["setEditionId"]) != language or not shown
 
 
 def locality_markers(model: dict) -> tuple[int, list]:
-    languages = {loc["localizationId"]: loc["language"] for loc in rows(model, "sets.localizations")}
+    languages, spoken = language_tags(model), edition_languages(model)
     found = [r for r in rows(model, MARK) if r["localizationId"] in languages]
-    return failing(found, lambda r: marker_error(r, languages[r["localizationId"]], model["specimens"]),
+    return failing(found, lambda r: marker_error(r, languages[r["localizationId"]], model["specimens"], spoken),
                    lambda r: r["localizationId"])
 
 
@@ -1127,23 +1142,6 @@ def release_sources(model: dict) -> tuple[int, list]:
     tiers = {p["providerId"]: p["authorityTier"] for p in rows(model, "evidence.providers")}
     found = [e for e in rows(model, EV) if e["providerId"] in tiers]  # an unknown provider: its reference
     return failing(found, lambda e: release_source_error(e, tiers), lambda e: e["releaseEventId"])
-
-
-RELEASE_FIELDS = ("releaseDate", "releaseDatePrecision", "releaseApproximate")
-
-
-def edition_date_error(edition: dict, events: dict) -> bool:
-    """RE2: no event, no date; with an event the edition repeats the event's date exactly."""
-    event_id = edition["releaseEventId"]
-    if event_id is None:
-        return edition["releaseDate"] is not None
-    event = events.get(event_id)
-    return event is not None and any(edition[f] != event[f] for f in RELEASE_FIELDS)
-
-
-def edition_dates(model: dict) -> tuple[int, list]:
-    events = {e["releaseEventId"]: e for e in rows(model, EV)}
-    return failing(rows(model, ED), lambda e: edition_date_error(e, events), lambda e: e["setEditionId"])
 
 
 def unused_events(model: dict) -> tuple[int, list]:
@@ -1164,14 +1162,13 @@ def not_printed_source(m: dict) -> None:
         edit(m, name)[field].append("CLAIM:legacy:" + unit)
 
 
-DATED = ((P, "releaseDatePrecision"), (ED, "releaseDatePrecision"), (EV, "releaseDatePrecision"),
-         ("claims.releaseRows", "datePrecision"))
+DATED = (P, EV, "claims.releaseRows")
 
 
 def month_dates(model: dict) -> tuple[int, list]:
     """D1: a date known only to its month is stored on the 1st (owner ruling 2026-11-16)."""
-    dated = [(name, row, field) for name, field in DATED for row in rows(model, name) if row.get("releaseDate")]
-    return failing(dated, lambda t: t[1].get(t[2]) == "month" and not re.fullmatch(r"\d{4}-\d{2}-01", t[1]["releaseDate"]),
+    found = [(name, row) for name in DATED for row in rows(model, name) if row.get("releaseDate")]
+    return failing(found, lambda t: t[1].get("releaseDatePrecision") == "month" and not re.fullmatch(r"\d{4}-\d{2}-01", t[1]["releaseDate"]),
                    lambda t: f"{t[0]}: {t[1]['releaseDate']}")
 
 
@@ -1189,13 +1186,13 @@ def early_run_card(printing: dict, editions: dict) -> bool:
 def early_run_cards(model: dict) -> tuple[int, list]:
     """D2: a run card is not dated before its own set edition: it reached the shops with that edition.
     An earlier date is another locality's start carried over, never this edition's evidence."""
-    editions = {e["setEditionId"]: e for e in rows(model, ED)}
+    editions = {e["setEditionId"]: e for e in dated(model)}
     return failing(rows(model, P), lambda r: early_run_card(r, editions),
                    lambda r: f"{r['itemId']}: {r['releaseDate']} before {editions[r['setEditionId']]['releaseDate']}")
 
 
 def early_card(m: dict) -> None:
-    editions = {e["setEditionId"]: e for e in rows(m, ED)}
+    editions = {e["setEditionId"]: e for e in dated(m)}
     item = edit(m, P, lambda r: not r.get("releaseDate") and not r.get("distribution")
                 and (r.get("rarity") or {}).get("display") not in DISTRIBUTION_RARITIES
                 and (editions.get(r["setEditionId"]) or {}).get("releaseDate", "0") > "1997")
@@ -1206,14 +1203,14 @@ def repeated_dates(model: dict) -> tuple[int, list]:
     """D4: an item carries its own date only where it differs from its set edition's. A copy of the
     edition's day can claim a precision or exactness the edition does not have, and outlives a
     corrected edition date (#612: Russian TCGdex placeholders shown as exact)."""
-    editions = {e["setEditionId"]: e for e in rows(model, ED)}
+    editions = {e["setEditionId"]: e for e in dated(model)}
     return failing(rows(model, P), lambda r: r.get("releaseDate") is not None
                    and r["releaseDate"] == (editions.get(r["setEditionId"]) or {}).get("releaseDate"),
                    lambda r: f"{r['itemId']}: repeats {r['releaseDate']} of {r['setEditionId']}")
 
 
 def repeated_date(m: dict) -> None:
-    editions = {e["setEditionId"]: e for e in rows(m, ED)}
+    editions = {e["setEditionId"]: e for e in dated(m)}
     item = edit(m, P, lambda r: "releaseDate" not in r and (editions.get(r["setEditionId"]) or {}).get("releaseDate"))
     edition = editions[item["setEditionId"]]
     item.update(releaseDate=edition["releaseDate"], releaseDatePrecision=edition["releaseDatePrecision"],
@@ -1305,20 +1302,19 @@ def code_markers(model: dict) -> tuple[int, list]:
                    lambda pair: pair[0]["setEditionId"])
 
 
-def code_specimen_error(row: dict, language: str, specimens: dict) -> bool:
+def code_specimen_error(row: dict, specimens: dict, spoken: dict) -> bool:
     """PC3: the cited specimen is in the edition's language and its observation shows the code as written."""
     specimen = specimens.get(str(row["sourceRef"]).removeprefix("specimen:"))
     if specimen is None:  # an unknown specimen: its reference rule
         return False
     shown = re.search(rf"(?<!\w){re.escape(row['printedSetCode'])}(?!\w)", specimen.get("observed") or "")
-    return specimen["language"] != language or not shown
+    return spoken.get(specimen["setEditionId"]) != spoken.get(row["setEditionId"]) or not shown
 
 
 def code_specimens(model: dict) -> tuple[int, list]:
-    language = {loc["localizationId"]: loc["language"] for loc in rows(model, "sets.localizations")}
-    found = [(r, e) for r, e, _ in code_context(model) if str(r["sourceRef"] or "").startswith("specimen:")]
-    return failing(found, lambda pair: code_specimen_error(
-        pair[0], language.get(pair[1]["localizationId"]), model["specimens"]), lambda pair: pair[0]["setEditionId"])
+    spoken = edition_languages(model)
+    found = [r for r, _, _ in code_context(model) if str(r["sourceRef"] or "").startswith("specimen:")]
+    return failing(found, lambda r: code_specimen_error(r, model["specimens"], spoken), lambda r: r["setEditionId"])
 
 
 def composed_code_error(row: dict, base_set: dict) -> bool:
@@ -1365,7 +1361,9 @@ def foreign_code_marker(m: dict) -> None:
 def foreign_code_specimen(m: dict) -> None:
     row = edit(m, CODE, lambda r: str(r["sourceRef"] or "").startswith("specimen:"))
     cited = m["specimens"][row["sourceRef"].removeprefix("specimen:")]
-    row["sourceRef"] = "specimen:" + next(k for k, s in m["specimens"].items() if s["language"] != cited["language"])
+    spoken = edition_languages(m)
+    row["sourceRef"] = "specimen:" + next(k for k, s in m["specimens"].items()
+                                          if spoken.get(s["setEditionId"]) != spoken[cited["setEditionId"]])
 
 
 def marked_base(m: dict) -> None:
@@ -1384,31 +1382,50 @@ def records(name: str, test, subset=None):
 
 # --- names and references that nothing else resolves, so a slip in them stayed silent ---
 
-def language_names(model: dict) -> set:
-    """The one spelling of each language in specimens and owner decisions (sets.localizations `language`)."""
-    return {row["language"] for row in rows(model, "sets.localizations")}
+def specimen_editions(model: dict) -> tuple[int, list]:
+    return missing(((s["specimenId"], s["setEditionId"]) for s in model["specimens"].values()), ids(model, ED))
 
 
-def specimen_languages(model: dict) -> tuple[int, list]:
-    names = language_names(model)
-    return failing(model["specimens"].values(), lambda s: s["language"] not in names, lambda s: s["specimenId"])
+def cited_cards(model: dict) -> dict:
+    """The cards (set edition, number, denominator) behind each printing reference a specimen can make."""
+    cards = {}
+    for row in rows(model, P):
+        card = row["setEditionId"], row["collectorNumber"], row["collectorNumberDenominator"]
+        for ref in {row["itemId"], row["sourcePrintingId"]} - {None}:
+            cards[ref] = card
+    return cards
+
+
+def specimen_cards(model: dict) -> tuple[int, list]:
+    """SP3: a specimen that cites printings of one card carries that card's set edition and number."""
+    cards = cited_cards(model)
+    found = [(s, {cards[ref] for ref in s["citedBy"] if ref in cards}) for s in model["specimens"].values()]
+    found = [(s, named) for s, named in found if len(named) == 1]
+    card = lambda s: (s["setEditionId"], s["collectorNumber"], s["collectorNumberDenominator"])  # noqa: E731
+    return failing(found, lambda pair: card(pair[0]) not in pair[1], lambda pair: f"{pair[0]['specimenId']}: {card(pair[0])}")
+
+
+def renumbered_specimen(m: dict) -> None:
+    cards = cited_cards(m)
+    key = next(k for k, s in m["specimens"].items() if len({cards[r] for r in s["citedBy"] if r in cards}) == 1)
+    m["specimens"] = dict(m["specimens"], **{key: dict(m["specimens"][key], collectorNumber="~")})
 
 
 def decision_units(model: dict) -> tuple[int, list]:
     """OA1: a decision on one card finds its finish unit; a set-wide decision carries no number."""
-    names, codes = language_names(model), {r["languageCode"]: r["sourceName"] for r in rows(model, "sets.languages")}
-    units = {unit_key(u, codes) for u in rows(model, FU)}
-    lost = lambda d: d["language"] not in names or (  # noqa: E731
-        d["number"] is not None and "finishUnitId" not in d
-        and (d["setCode"], d["number"], d["language"]) not in units)
+    codes, units = ids(model, "sets.languages"), {unit_key(u) for u in rows(model, FU)}
+    lost = lambda d: d["languageCode"] not in codes or (  # noqa: E731
+        d["collectorNumber"] is not None if d["decision"] == SET_WIDE
+        else "finishUnitId" not in d and unit_key(d) not in units)
     return failing(model["owner"]["finishDecisions"], lost, lambda d: d["adjudicationId"])
 
 
 def misspelled_decision(m: dict) -> None:
-    """Spell a set-wide decision's language as the page displays it; no finish profile cites the decision."""
+    """Name a set-wide decision's language instead of its tag; no finish profile cites the decision."""
     m["owner"] = copy.deepcopy(m["owner"])
-    m["owner"]["finishDecisions"].append(dict(m["owner"]["finishDecisions"][0], adjudicationId="OAF-~", number=None,
-                                              setCode="~", language="Chinese (Traditional)"))
+    m["owner"]["finishDecisions"].append(dict(m["owner"]["finishDecisions"][0], adjudicationId="OAF-~",
+                                              decision=SET_WIDE, collectorNumber=None, setCode="~",
+                                              languageCode="T-Chinese"))
 
 
 SOURCE_CLAIM = "CLAIM:reviewed-positive-evidence:"  # the claim names a record of data/sources.json
@@ -1506,10 +1523,11 @@ def split_rarity(m: dict) -> None:
 
 
 def unit_completeness(model: dict) -> tuple[int, list]:
-    """CS1: a finish list closes for its whole unit, so each active printing of the unit carries its status."""
+    """CS1: a finish list closes for its whole unit, so each active printing of the unit carries the
+    completenessEvidence of that decision, and no printing of an open unit does."""
     status = {u["finishUnitId"]: u["completenessStatus"] for u in rows(model, FU)}
     found = [r for r in rows(model, P) if r["active"] and r["finishUnitId"] in status]
-    return failing(found, lambda r: r["completenessStatus"] != status[r["finishUnitId"]], lambda r: r["itemId"])
+    return failing(found, lambda r: completeness(r) != status[r["finishUnitId"]], lambda r: r["itemId"])
 
 
 def release_artworks(model: dict) -> tuple[int, list]:
@@ -1540,9 +1558,7 @@ def set_ids(model: dict) -> tuple[int, list]:
 
 
 def reopen_printing(m: dict) -> None:
-    row = edit(m, P, lambda r: r["active"] and r["completenessStatus"] == "owner-adjudicated")
-    row["completenessStatus"] = "positive-evidence-only"
-    row.pop("completenessEvidence", None)
+    edit(m, P, lambda r: r["active"] and "completenessEvidence" in r).pop("completenessEvidence")
 
 
 def sets_without_edition(model: dict) -> tuple[int, list]:
@@ -1578,9 +1594,6 @@ DOMAIN = {
     "item kind matches what the item carries": (item_kinds, change(
         P, lambda r: r["itemKind"] == "finish-candidate", progressClass="current-known")),
     "work mapping state matches workId": (work_mapping, change(P, workMappingState="unmapped")),
-    "owner-adjudicated completeness carries completenessEvidence": (
-        records(P, lambda r: r["completenessStatus"] == "owner-adjudicated" and "completenessEvidence" not in r),
-        lambda m: edit(m, P, lambda r: "completenessEvidence" in r).pop("completenessEvidence")),
     "markings are role-structured and finish-safe": (markings, change(
         P, markings=[{"kind": "stamp", "role": "invented", "text": "x"}])),
     "not-applicable finish units carry nothing": (not_applicable_units, change(
@@ -1601,7 +1614,7 @@ DOMAIN = {
     "O1: an owner rarity rule holds for every set card of its class": (rarity_rules, rule_rejects_holo),
     "E13: an owner finish decision closes only the list the evidence established": (finish_decisions, change(
         FU, lambda u: u["completenessStatus"] == "owner-adjudicated",
-        availableFinishes=["holo", "mirror-holo", "non-holo", "reverse-holo"])),
+        finishStatus=dict.fromkeys(("holo", "mirror-holo", "non-holo", "reverse-holo"), "confirmed"))),
     "A1: every active printing names an artwork, one per card release": (
         release_artworks, change(P, lambda r: r["active"], artworkGroupId=None)),
     "A2: every artwork is shown by a printing": (
@@ -1624,8 +1637,6 @@ DOMAIN = {
     "LM1: a locality marker cites a specimen of its language that shows it": (locality_markers, foreign_marker),
     "LS1: no local set rests on a claim the owner adjudicated not-printed": (adjudicated_sets, not_printed_source),
     "RE1: a release event's source is checkable or strong": (release_sources, weak_release),
-    "RE2: a set edition's release date is its event's": (edition_dates, change(
-        ED, lambda e: e["releaseEventId"], releaseDate="1999-01-01")),
     "D1: a date known only to its month falls on the 1st": (month_dates, mid_month),
     "D2: a run card is not dated before its own set edition": (early_run_cards, early_card),
     "D3: an item dated by its set edition cites that edition's source": (inherited_date_source, stale_date_source),
@@ -1648,8 +1659,8 @@ DOMAIN = {
         profile_exclusions, lambda m: edit(m, PROF, lambda p: bool(p["excludes"])).update(  # a card decision does
             basis="owner-adjudication",  # not reach a set
             adjudicationId=m["owner"]["finishDecisions"][0]["adjudicationId"])),
-    "SP1: a specimen names its language as sets.localizations spells it": (
-        specimen_languages, change_specimen(language="Chinese (Traditional)")),
+    "SP1: a specimen names an existing set edition": (specimen_editions, change_specimen(setEditionId="EDITION:~none")),
+    "SP3: a specimen carries the set edition and number of the card it cites": (specimen_cards, renumbered_specimen),
     "SP2: every specimen citedBy resolves to a printing, claim or set edition": (
         specimen_citations, change_specimen(citedBy=[None])),
     "SR1: every claim, rarity and set reference resolves": (claim_references, cite_unknown_source),
@@ -1659,7 +1670,7 @@ DOMAIN = {
     "OA1: an owner finish decision names a known language and, for one card, an existing finish unit": (
         decision_units, misspelled_decision),
     "RA1: one printed rarity has one normalizedId": (rarity_ids, split_rarity),
-    "CS1: an active printing carries the completeness status of its finish unit": (unit_completeness, reopen_printing),
+    "CS1: an active printing carries completenessEvidence exactly where the owner closed its unit": (unit_completeness, reopen_printing),
     "LS2: every local set has a set edition": (sets_without_edition, add_row(LS, orphan_set)),
     "FR1: each finish-rule assignment names a known rule": (known_finish_rules, unregistered_finish_rule),
     "FR2: a set has at most one finish-rule assignment per locality": (

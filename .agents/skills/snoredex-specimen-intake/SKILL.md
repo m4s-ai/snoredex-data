@@ -91,9 +91,9 @@ about unresolved decisions.
    separate permission, it is part of intake. The pushed file is what reserves the id. It is never
    changed, renamed or deleted afterwards; a wrong photograph gets a new record, not an overwrite.
 7. Record. Add the register entry to `data/specimens.json` here, keeping the fields existing
-   records use: `specimenId`, `setCode`, `number`, `variant`, `language` (the `language` name in
-   `data/sets.json` `localizations`, such as `T-Chinese`, never its `displayName`), `heldBy` and
-   `variant` (closed lists in `data/schemas/vocabularies.schema.json`; `heldByNote` for any detail),
+   records use: `specimenId`, `setEditionId`, `collectorNumber` and `collectorNumberDenominator` (all
+   three as the cited printing writes them, SP3), `heldBy` (a closed list in
+   `data/schemas/vocabularies.schema.json`; `heldByNote` for any detail),
    `inspectedFrom`, `observed`, `recordedAt` (the real inspection date), `photograph` (the file
    name), `photographSha256` (the hash just computed), `photographSource` (the issue or image URL)
    and `listingUrl` for a seller photo (never invent one), `photographedBy` and
@@ -147,7 +147,7 @@ When a filed owner photograph turns out to show another printing, only the owner
 in chat or recorded by Hermes. The photo's bytes, SPEC number and archive copy stay; one data PR
 moves its records (owner decision, 2026-12-13, SPEC-1227 from CSVE2C 122 to CS1DC 152):
 
-1. `data/specimens.json`: `setCode` and `number` as printed, `citedBy` the new printing, and
+1. `data/specimens.json`: `setEditionId` and the collector number of the new printing, `citedBy` the new printing, and
    `observed` and `physicalObservation.basis` naming the old and the corrected assignment with dates.
 2. `data/claims.json`: move the `owner-attestation` identity source with `sourceRef: specimen:SPEC-n`
    to the new printing, quoting the owner's correction; drop it from the old one.
@@ -202,10 +202,10 @@ standard site build does not need it. SPEC-0742 is the worked example.
   holder instead of the card. Then read the four corners off enlarged, labelled pixel grids of each
   corner region and crop with those.
 - **Data:** one `images.assets` row (`assetId` = `asset-` + the UUIDv5 in the URL namespace of
-  `https://github.com/m4s-ai/snoredex-data/asset/v1/` + its `path`; `sha256` = the register's
+  `https://github.com/m4s-ai/snoredex-data/asset/v1/` + its `path`; `sha256` = `sha256:` + the register's
   `photographSha256`; `imageScope`; `altTextBasis` as existing rows write it; `preview`), one
   `images.galleryImages` row (`itemId`, `recipe` `intake-spec-nnnn`, `mediaKind`, `scope`, `source`,
-  `images` with each size's `width`, `height`, `path` and `sha256`), and the item's `imageAssetId`
+  `images` with each size's `width`, `height`, `path` and prefixed `sha256`), and the item's `imageAssetId`
   in `data/printings.json`. Use `"mediaKind": "photo"` for photographs (`"render"` for renders).
   Reuse `gallery_apply.asset_row` and `gallery_apply.gallery_row` when their reviewed-input shape
   fits, and `scripts/check.py`'s `dump` for canonical `data/` serialization; ordinary pretty-printed

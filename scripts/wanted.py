@@ -304,9 +304,7 @@ def wanted_points(document: dict, claims: dict, images: dict, sets: dict, rows: 
              "rarityRules": json.loads(OWNER.read_text(encoding="utf-8")).get("rarityFinishRules", []),
              "languages": localization_field(document, "displayName"),
              "localities": localization_field(document, "locality"),
-             # the site's language names, so a unit's row reads like the table's (cs, hu have no localization)
-             "unitLanguages": {**{row["languageCode"]: row["displayName"] for row in sets["languages"]},
-                               **{row["languageTag"]: row["displayName"] for row in document["localizations"]}}}
+             "unitLanguages": {row["languageCode"]: row["displayName"] for row in sets["languages"]}}
     found = [*unit_points(model), *item_points(model), *row_points(model), *claim_points(model),
              *edition_points(model), *deviation_points()]
     found.extend(unassigned_rule_points(model, found))

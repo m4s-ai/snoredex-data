@@ -16,6 +16,8 @@ import re
 import sys
 from pathlib import Path
 
+from derived import dated_editions
+
 ROOT = Path(__file__).resolve().parents[1]
 # Lists the same numbers, so a number carries across; any other relation needs the number looked up.
 SAME_NUMBERS = {"identical-list", "same-list-different-finish"}
@@ -138,12 +140,12 @@ def load(root: Path = ROOT) -> dict:
     read = lambda name: json.loads((root / "data" / name).read_text(encoding="utf-8"))  # noqa: E731
     sets, printings = read("sets.json"), read("printings.json")["printings"]
     owner = json.loads((root / "data" / "owner_adjudications.json").read_text(encoding="utf-8"))
-    return {"sets": sets, "printings": [row for row in printings if row["active"]],
+    return {"sets": dict(sets, setEditions=dated_editions(sets)), "printings": [row for row in printings if row["active"]],
             "profiles": finish_profiles(sets),
             "editionSets": {row["setEditionId"]: row["localSetId"] for row in sets["setEditions"]},
             "languages": {row["localizationId"]: row["displayName"] for row in sets["localizations"]},
-            "sourceLanguages": {row["localizationId"]: row["language"] for row in sets["localizations"]},
-            "decisions": {(row["setCode"].casefold(), number_key(row["number"]), row["language"]): row
+            "languageTags": {row["localizationId"]: row["languageTag"] for row in sets["localizations"]},
+            "decisions": {(row["setCode"].casefold(), number_key(row["collectorNumber"]), row["languageCode"]): row
                           # a decision naming its unit yields to one keyed by set, number and language
                           for row in sorted(owner["finishDecisions"], key=lambda r: "finishUnitId" not in r)}}
 
@@ -225,7 +227,7 @@ def edition_row(model: dict, edition: dict, local_set: dict, how: tuple, number:
     hope = expected(local_set["locality"], edition.get("releaseDate"), rarity_class(rarity), profile)
     has = held(model, edition["setEditionId"], number) if same else []
     decision = model["decisions"].get((local_set["localSetCode"].casefold(), number_key(number),
-                                       model["sourceLanguages"][edition["localizationId"]])) if same else None
+                                       model["languageTags"][edition["localizationId"]])) if same else None
     return {"set": local_set["localSetCode"], "language": model["languages"][edition["localizationId"]],
             "released": edition.get("releaseDate") or "?", "relation": relation,
             "number": number if same else "look it up", "expects": hope,
@@ -396,11 +398,11 @@ def check_baseline(model: dict) -> None:
     holo = "30C EN 119 English (Common): holo"  # without its profile, the holo common deviates
     bare = dict(model, profiles={k: v for k, v in model["profiles"].items() if k[0] != "LOCALSET:WEST:30C-EN"})
     assert holo in deviations(bare)
-    decided = dict(bare, decisions={**model["decisions"], ("30c en", "119", "English"): {
+    decided = dict(bare, decisions={**model["decisions"], ("30c en", "119", "en"): {
         "availableFinishes": ["holo"], "adjudicationId": "OAF-test"}})
     assert holo not in deviations(decided)
     # an owner exclusion the catalogue contradicts is a deviation, however the annotation reads
-    undecided = without_decision(model, ("sv2a", "143", "Korean"))
+    undecided = without_decision(model, ("sv2a", "143", "ko"))
     excluded = dict(undecided, profiles={**model["profiles"], ("LOCALSET:KR:sv2a", "low"): {
         "expects": ["reverse-holo"], "excludes": ["non-holo", "holo"], "adjudicationId": "OAF-test"}})
     assert "sv2a 143 Korean (U): non-holo" in deviations(excluded)

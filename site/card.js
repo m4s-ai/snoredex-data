@@ -105,7 +105,8 @@ function showCard(item, sets, artwork, evidence) {
   title.textContent = [name, number, language?.displayName, displayValue(item.finish), displayValue(item.foilPattern)]
     .filter(Boolean).join(" · ");
   document.title = `${title.textContent} · Snoredex`;
-  const datedBy = Object.hasOwn(item, "releaseDate") ? item : edition;
+  const datedBy = Object.hasOwn(item, "releaseDate") ? item
+    : sets.releaseEvents.find((entry) => entry.releaseEventId === edition?.releaseEventId);
   showFacts(cardFacts({
     set: set?.localSetName, code: [code?.printedSetCode || set?.localSetCode, number].filter(Boolean).join(" "),
     language: language?.displayName,

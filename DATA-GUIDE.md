@@ -75,7 +75,7 @@ current record. They qualify coverage, not the positive card records already ret
 | `applicationStatus` (language claims) | `exists` the printing is established; `needs-evidence` a confirmation that does not reach the exact card; `not-printed` settled absence by owner adjudication; `disputed` a source disagrees, unsettled; `unresolved` not yet researched; `out-of-scope` a code card |
 | `repositoryVerdict` (language claims) | the raw verdict: `confirmed`, `contradicted`, `needs-manual-review`, `pending`, `out-of-scope`. Show `applicationStatus`, not this |
 | `finishVerificationStatus` (items) | `confirmed` or `observed` established; `owner-attested` on the owner's word; `marketplace-claimed` a marketplace positive only; `pending` nothing yet |
-| `completenessStatus` (items, finish units) | `owner-adjudicated` the owner closed the finish list; `positive-evidence-only` finishes found, every unlisted alternative still unknown; `pending` no positive evidence; `not-applicable` every product-language claim is contradicted |
+| `completenessStatus` (finish units; derived for catalogue items) | `owner-adjudicated` the owner closed the finish list; `positive-evidence-only` finishes found, every unlisted alternative still unknown; `pending` no positive evidence; `not-applicable` every product-language claim is contradicted |
 | `itemKind` / `progressClass` | `verified-printing` / `current-known` a printing to collect; `finish-candidate` / `research` a marketplace finish claim awaiting evidence |
 | `markings[].role` | `print-identity`, `reverse-holo-treatment` (part of the reverse design), `distribution-promo` (does not imply a reverse holo) |
 
@@ -123,8 +123,10 @@ type. The schemas also cover `data/specimens.json`, `data/owner_adjudications.js
 and `data/wanted_log.json`. The closed lists stand in
 [`vocabularies.schema.json`](data/schemas/vocabularies.schema.json); a new value is added there in
 the change that first uses it. A missing value is `null` or its field is absent, never an empty
-string or a dash; the one exception is an owner decision's `number`, where `""` names the unnumbered
-card and `null` the whole set. A date of checking or recording is a day.
+string or a dash. A date of checking or recording is a day and is called `checkedAt` or `recordedAt`.
+A language is named by its BCP 47 `languageCode` or through a set edition; its name stands once, as the
+`displayName` in `languages`. A SHA-256 carries the prefix `sha256:`, except `photographSha256`, whose
+name says what it is.
 
 `scripts/check.py` validates format, schema, references and the domain rules; the catalogue, pages
 and database are built from these files and add only derived fields.
@@ -139,8 +141,8 @@ to), `sourcePrintingId` and `finishUnitId` (its finish-store printing), `sourceC
 `collectorNumberDenominator` (as printed), `edition` and `editionAssignmentStatus`,
 `finishVerificationStatus`, `finish`, `foilPattern`, `markings` (`kind`, `role`,
 `text`), `distribution`, `cardSize`, `errorClass`, `rarity` (display text, normalized id, evidence
-status, claim refs), `completenessStatus` and `completenessEvidence`, and
-`imageAssetId`. `releaseDate`, `releaseDatePrecision` and `releaseApproximate` appear only where the
+status, claim refs), `completenessEvidence` (the owner decision that closed its finish list; the
+catalogue derives `completenessStatus` from it), and `imageAssetId`. `releaseDate`, `releaseDatePrecision` and `releaseApproximate` appear only where the
 item's date differs from its set edition's (rule D4); a copy of the edition's day would claim a
 precision or exactness the edition does not have. A run card is never dated before its own set edition
 (rule D2): an earlier date is another locality's start carried over; promos, distributions and
@@ -203,8 +205,8 @@ exception profiles are source data used by `scripts/expect.py` and the wanted li
   an edition of it has a printed code.
 
 - `releaseEvents` — the dated release of a set edition and its source. A `setEditions` record with
-  a date names its `releaseEventId` and repeats the event's `releaseDate`, `releaseDatePrecision`
-  and `releaseApproximate` (rule RE2); an edition without an event has no date established, and a
+  a date names its `releaseEventId`; the date, `releaseDatePrecision` and `releaseApproximate` stand
+  only in the event, and the build carries them to the edition. An edition without an event has no date established, and a
   date is never derived from the cards of a set. Each event records `providerId`, `sourceUrl`,
   `sourceRef` (a retained file under `verification/evidence/` or null), `evidence` (the page and
   field or the quoted wording) and `checkedAt` (the retrieval date, null where none was recorded).
@@ -314,8 +316,9 @@ product URL, `isCodeCard`, axes), `languageClaims` (one claim per product and la
 application status, adjudication, provider, corroboration, source URL and reference, source type,
 evidence text, granularity, inference, check date, editions), `releaseRows` (legacy release dates
 and their sources), `finishUnits` (one card number in one language: applicability, availability,
-completeness, mapping and pattern statuses, available finishes, per-finish status, and the products
-it names) and `finishPrintings` (every finish-store printing with its sources verbatim; the facts an
+completeness, mapping and pattern statuses, per-finish status, and the products it names; the
+available finishes follow from the per-finish status) and `sourcePrintings` (every finish-store
+printing, keyed by `sourcePrintingId`, with its sources verbatim; the facts an
 item already carries are not repeated; `samePrintingAs` names the record of the same card under another
 legacy product). `meta` keeps the metadata of the previous database.
 
@@ -395,7 +398,8 @@ Cite `specimen:SPEC-nnnn` in the relevant field. Register the source, photograph
 in [the specimen register](data/specimens.json). Keep the original with GPS removed
 losslessly in the [photo archive](https://github.com/m4s-ai/snoredex-photos) before landing the
 record. Retain WebP originals. The original issue or listing URL records provenance. Preserve
-each registered photograph’s name and bytes. Write `language` as the `language` name in
-`sets.localizations` (`T-Chinese`), never its `displayName` (SP1). `citedBy` names printings, claims or
+each registered photograph’s name and bytes. `setEditionId` names the set and
+language the card shows, `collectorNumber` and `collectorNumberDenominator` its number as the catalogue
+writes it; a specimen without a matching edition holds null and says so in `observed` (SP1, SP3). `citedBy` names printings, claims or
 set editions that exist (SP2). Check the archive with `python scripts/check.py --photos DIR`. The [intake procedure](.agents/skills/snoredex-specimen-intake/SKILL.md) covers
 derivatives and distinguishes photographic authorship from custody.

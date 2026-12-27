@@ -8,7 +8,7 @@ from pathlib import Path
 
 from gallery_workflow import (
     IMAGES, PHOTO, REGISTER, digest, edition_facts, index, local_path, photo_states,
-    read, require, round_inputs, save, verify_bytes, write,
+    read, require, round_inputs, save, spoken_in, verify_bytes, write,
 )
 from check import dump  # importable once gallery_workflow has put scripts/ on the path
 
@@ -94,14 +94,13 @@ def prepare_outputs(root, stage, specimen_id):
     require(preview["dimensions"][0] == 360, "Unexpected preview width.")
     files.append(prepared_bytes(root, preview, "images/previews/", preview["dimensions"]))
     return files, [{"width": output["width"], "height": output["height"], "path": output["canonicalPath"],
-                    "sha256": output["sha256"]} for output in renders]
+                    "sha256": "sha256:" + output["sha256"]} for output in renders]
 
 
-def specimen_matches(specimen, row):
-    registered = normalized_number(specimen["number"], row["setCode"])
-    printed = normalized_number(row["number"], row["setCode"])
-    return (specimen["language"] == row["language"] and
-            registered in (printed, printed.partition("/")[0]))
+def specimen_matches(specimen, row, editions):
+    registered = normalized_number(specimen["collectorNumber"], row["setCode"]), specimen["collectorNumberDenominator"]
+    number, _, denominator = normalized_number(row["number"], row["setCode"]).partition("/")
+    return spoken_in(specimen, editions) == row["language"] and registered in ((number, None), (number, denominator or None))
 
 
 def verify_original_geometry(photos, row, stage):
@@ -124,7 +123,7 @@ def apply_source(root, row, stage, specimen, items, targets, editions):
     ids = row["itemIds"]
     validate_targets(row, ids, targets, items, editions)
     require(set(stage["targetIds"]) == set(ids), "Preparation and intake refer to different targets.")
-    require(specimen_matches(specimen, row),
+    require(specimen_matches(specimen, row, editions),
             f"Specimen language or number mismatch: {row['specimenId']}")
     citations = set(specimen["citedBy"])
     require(all(item_citations(items[key]) & citations for key in ids),
@@ -185,7 +184,7 @@ def existing_association(gallery, accepted, registry, row, items, targets, editi
     key = row["itemId"]
     require(key in targets and row["scope"] == "representative", "Reuse requires a round target and representative scope.")
     spec = registry[row["specimenId"]]
-    require(spec["language"] == editions[items[key]["setEditionId"]]["language"], f"Reused source language mismatch: {key}")
+    require(spoken_in(spec, editions) == spoken_in(items[key], editions), f"Reused source language mismatch: {key}")
     photo_path = PHOTO + spec["photograph"]
     candidate = allow_reuse(items, gallery, row, photo_path)
     info = dict(row, itemIds=[key], photoRepositoryPath=photo_path, mediaKind=candidate["mediaKind"])

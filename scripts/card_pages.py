@@ -153,12 +153,14 @@ def sibling_group(item_id: str, printings: list, sets: dict) -> list:
 
 
 def set_rows(group: list, sets: dict) -> dict:
-    """The set editions, local sets, codes and languages the group's printings name, in file order."""
+    """The set editions, their release events, local sets, codes and languages the group's printings name, in file order."""
     used = {row["setEditionId"] for row in group}
     editions = [row for row in sets["setEditions"] if row["setEditionId"] in used]
     local = {row["localSetId"] for row in editions}
     languages = {row["localizationId"] for row in editions}
+    released = {row["releaseEventId"] for row in editions}
     return {"setEditions": editions,
+            "releaseEvents": [row for row in sets["releaseEvents"] if row["releaseEventId"] in released],
             "localSets": [row for row in sets["localSets"] if row["localSetId"] in local],
             "setEditionCodes": [row for row in sets["setEditionCodes"] if row["setEditionId"] in used],
             "localizations": [row for row in sets["localizations"] if row["localizationId"] in languages]}

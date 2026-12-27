@@ -73,16 +73,12 @@
         "additionalProperties": false,
         "required": [
           "languageCode",
-          "sourceName",
           "displayName",
           "region",
           "displayOrder"
         ],
         "properties": {
           "languageCode": {
-            "type": "string"
-          },
-          "sourceName": {
             "type": "string"
           },
           "displayName": {
@@ -275,9 +271,6 @@
           "localSetId",
           "localizationId",
           "identityState",
-          "releaseDate",
-          "releaseDatePrecision",
-          "releaseApproximate",
           "releaseEventId"
         ],
         "properties": {
@@ -292,29 +285,6 @@
           },
           "identityState": {
             "$ref": "vocabularies.schema.json#/$defs/identity-state"
-          },
-          "releaseDate": {
-            "anyOf": [
-              {
-                "$ref": "vocabularies.schema.json#/$defs/stored-date"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "releaseDatePrecision": {
-            "anyOf": [
-              {
-                "$ref": "vocabularies.schema.json#/$defs/date-precision"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "releaseApproximate": {
-            "type": "boolean"
           },
           "releaseEventId": {
             "type": [

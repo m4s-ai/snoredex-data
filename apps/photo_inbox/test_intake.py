@@ -135,7 +135,7 @@ def filing_checks(temp):
     assert record["photographSha256"] == f"sha256:{summary['sha256']}" and record["citedBy"] == [
         facts["item"]["sourcePrintingId"]]
     claims = json.loads(files["data/claims.json"])
-    source = next(r for r in claims["finishPrintings"] if r["printingId"] == facts["item"]["sourcePrintingId"])
+    source = next(r for r in claims["sourcePrintings"] if r["sourcePrintingId"] == facts["item"]["sourcePrintingId"])
     assert source["sources"][0]["providerId"] == "owner-attestation" and source["sources"][0]["source"][
         "sourceRef"] == "specimen:SPEC-9999"
     social = json.loads(files["data/social.json"])
@@ -456,7 +456,7 @@ def reproduction_checks(photos):
     original = (photos / intake.PHOTO_DIR / specimen["photograph"]).read_bytes()
     assert "sha256:" + intake.sha256(original).hexdigest() == specimen["photographSha256"]
     renditions, preview = intake.faces(original, corners)
-    assert [intake.sha256(d).hexdigest() for d in renditions.values()] == [i["sha256"] for i in row["images"]]
+    assert ["sha256:" + intake.sha256(d).hexdigest() for d in renditions.values()] == [i["sha256"] for i in row["images"]]
     with Image.open(BytesIO(preview)) as made, Image.open(intake.ROOT / "images/previews/SPEC-1125.webp") as retained:
         assert (made.size, made.info["icc_profile"]) == (retained.size, retained.info["icc_profile"])
 

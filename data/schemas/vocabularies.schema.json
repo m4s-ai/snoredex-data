@@ -248,32 +248,6 @@
         "not established"
       ]
     },
-    "specimen-variant": {
-      "description": "Which version of the card the record files: the Cardmarket variant token, or what tells it apart.",
-      "enum": [
-        "1st-edition",
-        "V1",
-        "V2",
-        "V3",
-        "base",
-        "colorless-energy-star",
-        "cosmos-holo",
-        "energy-symbol",
-        "highlighter-error",
-        "holo",
-        "jumbo-no-set-logo",
-        "jumbo-sword-shield-stamp",
-        "love-ball",
-        "master-ball",
-        "mirror-holo",
-        "non-holo",
-        "poke-ball",
-        "prerelease",
-        "reverse-holo",
-        "unlimited",
-        "white-border-test-print"
-      ]
-    },
     "provider-category": {
       "enum": [
         "card-database",
@@ -333,10 +307,6 @@
     "sha256": {
       "type": "string",
       "pattern": "^sha256:[0-9a-f]{64}$"
-    },
-    "bare-sha256": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
     },
     "item-id": {
       "type": "string",

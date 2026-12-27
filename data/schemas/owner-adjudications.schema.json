@@ -92,8 +92,8 @@
         "required": [
           "adjudicationId",
           "setCode",
-          "number",
-          "language",
+          "collectorNumber",
+          "languageCode",
           "decision",
           "availableFinishes",
           "basis",
@@ -109,14 +109,16 @@
           "setCode": {
             "type": "string"
           },
-          "number": {
-            "description": "An empty string names the unnumbered card, null the whole set.",
+          "collectorNumber": {
+            "description": "Null for a decision on the whole set, and for an unnumbered card, which finishUnitId names.",
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "minLength": 1
           },
-          "language": {
+          "languageCode": {
+            "description": "The language tag, as in sets.languages.",
             "type": "string"
           },
           "decision": {
