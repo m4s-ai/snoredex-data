@@ -26,6 +26,7 @@ from pathlib import Path
 from build import ASSET_BASE_URL, ROW_FILES, write_outputs
 from card_pages import SOCIAL_FILE, render_pages
 from collection import read_only
+from counter import with_counter
 from discovery import SHARE_IMAGE, robots, sitemap
 from language_pages import render_language_pages
 
@@ -244,7 +245,7 @@ def published_bytes(relative: str, pages: dict[str, str], published: set[str]) -
     if relative.endswith(".md"):
         return relink_markdown(data.decode("utf-8"), relative, published).encode("utf-8")
     if relative.endswith(".html"):
-        return versioned_asset_links(data.decode("utf-8"), ROOT).encode("utf-8")
+        return versioned_asset_links(with_counter(data.decode("utf-8"), relative), ROOT).encode("utf-8")
     return data
 
 

@@ -76,6 +76,7 @@ Open <http://localhost:8000/>. To change the data or the page and check a releas
 | Identify a specimen or trace a decision | [Specimen register](data/specimens.json), [photo archive](https://github.com/m4s-ai/snoredex-photos) and [owner adjudications](data/owner_adjudications.json) |
 | Review earlier investigations | [Evidence directory guide](verification/evidence/README.md) |
 | Use the private owner photo inbox | [Upload, identify and publish a photo](apps/photo_inbox/README.md) |
+| Set up or start the visitor count | [Visitor totals](apps/visitor_stats/README.md) |
 | Change the project or check a release | [Working rules](AGENTS.md), [development workflow](verification/DEVELOPMENT-WORKFLOW.md) and [issue tracker](https://github.com/m4s-ai/snoredex-data/issues) |
 
 ## Licence and authorship

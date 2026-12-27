@@ -1,0 +1,48 @@
+# The public door of the visitor count (#1762). It lets only the count request through and hands GoatCounter
+# neither the visitor's IP address nor their browser: GoatCounter would keep the browser line of a bot for 30 days.
+{
+	admin off
+	auto_https off
+	persist_config off
+	# A failed request would otherwise be logged with IP address and headers.
+	log default {
+		output stderr
+		level WARN
+		exclude http.log.error http.handlers.reverse_proxy
+	}
+}
+
+:{$COUNT_LISTEN:8080} {
+	@bot header_regexp User-Agent (?i)(bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|curl|wget|python|scrapy|axios|http-client)
+	@nobrowser not header_regexp User-Agent .
+	@count {
+		method POST
+		path /count
+		header Origin https://www.snoredex.app
+	}
+	# In this order, so that a bot gets an answer and is not counted.
+	handle @bot {
+		respond 204
+	}
+	handle @nobrowser {
+		respond 204
+	}
+	handle @count {
+		reverse_proxy {$GOATCOUNTER:goatcounter:8080} {
+			header_up Host {$STATS_HOST}
+			header_up User-Agent "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"
+			header_up X-Forwarded-For 192.0.2.1
+			header_up -X-Real-Ip
+			header_up -Forwarded
+			header_up -True-Client-Ip
+			header_up -Cf-*
+			header_up -Referer
+			header_up -Cookie
+			header_up -Accept-Language
+			header_up -Sec-*
+		}
+	}
+	handle {
+		respond 404
+	}
+}

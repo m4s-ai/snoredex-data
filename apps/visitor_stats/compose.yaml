@@ -1,0 +1,45 @@
+# Visitor totals for www.snoredex.app (#1762). README.md beside this file explains the setup.
+x-hardened: &hardened
+  restart: unless-stopped
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+services:
+  goatcounter:
+    <<: *hardened
+    image: arp242/goatcounter:2.7.0
+    container_name: snoredex-stats
+    # The door hides every visitor's address, so the limit applies to all of them together.
+    environment:
+      GOATCOUNTER_DB: sqlite+/data/stats.sqlite3
+    command: ["serve", "-automigrate", "-ratelimit", "count:50/1"]
+    tmpfs:
+      - /tmp
+    ports:
+      - "${DASHBOARD_BIND:-127.0.0.1:8771}:8080"
+    volumes:
+      - ${STATS_DATA:?set STATS_DATA in .env}:/data
+
+  door:
+    <<: *hardened
+    image: caddy:2.11.9-alpine
+    container_name: snoredex-stats-door
+    user: "1000:1000"
+    # The image's caddy binary carries this file capability and does not start without it.
+    cap_add:
+      - NET_BIND_SERVICE
+    environment:
+      STATS_HOST: ${STATS_HOST:?set STATS_HOST in .env}
+      XDG_DATA_HOME: /tmp
+      XDG_CONFIG_HOME: /tmp
+    tmpfs:
+      - /tmp
+    ports:
+      - "${COUNT_BIND:-127.0.0.1:8770}:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - goatcounter

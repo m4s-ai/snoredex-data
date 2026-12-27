@@ -27,7 +27,7 @@ from datetime import date
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit
 from threading import Thread
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1053,6 +1053,70 @@ def check_foreign_rows(browser, origin):
     page.wait_for_selector("#rows .rowmore")
     check("reloading brings the table back", page.locator("#loading").count() == 0)
     page.close()
+
+
+def check_visitor_count(browser, origin):
+    """#1762: the count names pages and functions only, once each, and respects a reader who opts out."""
+    from counter import with_counter
+    counter, site = "https://stats.example.org/count", "https://www.snoredex.app"
+    card = "cards/" + build.read("printings.json")["printings"][0]["itemId"] + "/"
+    context = browser.new_context()
+    context.add_init_script("Object.defineProperty(navigator, 'webdriver', { get: () => false })")
+    sent = []
+
+    def count(route, request):
+        sent.append((dict(parse_qsl(urlsplit(request.url).query)), request.headers, request.post_data))
+        route.abort()  # a counter that is down must not matter
+
+    def published(route, request):
+        path = urlsplit(request.url).path.lstrip("/")
+        if path.startswith("images/") or path == "collector_deployment.json":
+            return route.fulfill(status=404)
+        response = route.fetch(url=f"{origin}/{path}")
+        name = path + "index.html" if not path or path.endswith("/") else path
+        if not name.endswith(".html"):
+            return route.fulfill(response=response)
+        return route.fulfill(content_type="text/html",
+                             body=with_counter(response.text(), name, counter, "https://example.org/privacy"))
+
+    context.route(counter + "**", count)
+    context.route(site + "/**", published)
+    page = context.new_page()
+
+    def fields():
+        page.wait_for_timeout(200)
+        found = [entry[0] for entry in sent]
+        sent.clear()
+        return found
+
+    page.goto(site + "/?q=jungle&view=grid", referer="https://example.net/some/private/path?x=1")
+    page.wait_for_selector("#collection-view article, #collection-view a")
+    headers = sent[0][1]
+    check("the count names the page and the other site, never the search or its address",
+          fields() == [{"p": "/", "r": "example.net"}, {"p": "entry", "e": "true"}])
+    check("a count request carries no cookie and no referrer", not {"cookie", "referer"} & headers.keys(), str(headers))
+    page.fill("#f-q", "secret words")
+    page.fill("#f-q", "other words")
+    page.click('.view-switch button[data-view="list"]')
+    check("functions count once per page, without what was typed",
+          fields() == [{"p": "search", "e": "true"}, {"p": "view-list", "e": "true"}])
+    page.reload()
+    page.wait_for_selector("#count-switch:not([hidden])")
+    check("a reload is not counted", fields() == [])
+    page.evaluate("(path) => { location.href = path; }", "/" + card)
+    page.wait_for_url(site + "/" + card)
+    check("a card opened from this site counts as a page and not as an entry", fields() == [{"p": "/" + card}])
+    kept = page.evaluate("() => [document.cookie, Object.keys(localStorage)]")
+    page.click("#count-switch")
+    page.goto(site + "/")
+    check("after opting out nothing is counted, and nothing was stored before",
+          fields() == [] and kept == ["", []] and page.evaluate("() => Object.keys(localStorage)") == ["snoredex-no-count"],
+          str(kept))
+    page.click("#count-switch")
+    page.add_init_script("Object.defineProperty(navigator, 'globalPrivacyControl', { get: () => true })")
+    page.goto(site + "/" + card)
+    check("Global Privacy Control turns the count off", fields() == [] and page.is_disabled("#count-switch"))
+    context.close()
 
 
 def check_loading_hint(browser, origin):
@@ -2471,6 +2535,7 @@ def main() -> int:
         check_cameo_filter(browser, origin)
         check_wanted_list(browser, origin)
         check_deployment_footer(browser, origin)
+        check_visitor_count(browser, origin)
         check_loading_hint(browser, origin)
         check_language_pages(browser, origin)
         check_stepped_start(browser, origin)

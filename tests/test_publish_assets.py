@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import publish  # noqa: E402
+from counter import CLAIM, with_counter  # noqa: E402
 from publish import filter_previews  # noqa: E402
 
 
@@ -43,6 +44,37 @@ class PublishedBytesTests(unittest.TestCase):
                     self.assertEqual(publish.changed_files(out, pages, published),
                                      [f"{name}: not what this commit publishes"])
                     (out / name).write_bytes(kept)
+
+
+class CounterTests(unittest.TestCase):
+    """The visitor count (#1762) is off by default and never starts without a privacy notice."""
+    COUNT, PRIVACY = "https://stats.example.org/count", "https://example.org/privacy"
+    HOME = f"<head></head><body>{CLAIM}</body>"
+    CARD = "<head></head><body></body>"
+
+    def test_off_changes_nothing(self):
+        self.assertEqual(with_counter(self.HOME, "index.html", "", ""), self.HOME)
+
+    def test_on_replaces_the_claim_and_loads_the_script(self):
+        home = with_counter(self.HOME, "index.html", self.COUNT, self.PRIVACY)
+        card = with_counter(self.CARD, "cards/item-x/index.html", self.COUNT, self.PRIVACY)
+        self.assertNotIn("No analytics", home)
+        self.assertIn('src="site/count.js"', home)
+        self.assertIn('src="../../site/count.js"', card)
+        for page in (home, card):
+            self.assertIn(f'data-counter="{self.COUNT}"', page)
+            self.assertIn(f'href="{self.PRIVACY}"', page)
+
+    def test_uncounted_pages_stay_as_they_are(self):
+        for name in ("wanted.html", "404.html", "gallery.html"):
+            self.assertEqual(with_counter(self.HOME, name, self.COUNT, self.PRIVACY), self.HOME)
+
+    def test_half_a_setup_or_a_changed_footer_fails(self):
+        for addresses in ((self.COUNT, ""), ("", self.PRIVACY), ("http://stats.example.org/count", self.PRIVACY)):
+            with self.assertRaises(ValueError):
+                with_counter(self.HOME, "index.html", *addresses)
+        with self.assertRaises(ValueError):
+            with_counter(self.CARD, "index.html", self.COUNT, self.PRIVACY)
 
 
 class SymbolicLinkTests(unittest.TestCase):
