@@ -63,7 +63,7 @@ def item_card(item: dict, languages: dict) -> dict:
     linked = item["itemKind"] == "verified-printing"
     return {"card": item["localCardName"] or item["cardName"], "set": item["localSetCode"] or "",
             "number": number, "language": languages[item["localizationId"]], "finish": item["finish"] or "",
-            "link": f"card.html?item={item['itemId']}" if linked else ""}
+            "link": f"cards/{item['itemId']}/" if linked else ""}
 
 
 def card_image(row: dict | None) -> str:

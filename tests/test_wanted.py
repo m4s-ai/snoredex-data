@@ -155,7 +155,7 @@ def check_unassigned_rules() -> None:
     # the affected cards come with their card page and picture (a source's image file where the table has none)
     named = result[f"set-rule-unassigned:{west}"]
     assert (named["card"], named["number"]) == ("Snorlax", "1/9")
-    assert ("card.html?item=item-zero", "https://example.org/1.webp") in {(c["link"], c["image"]) for c in named["cards"]}
+    assert ("cards/item-zero/", "https://example.org/1.webp") in {(c["link"], c["image"]) for c in named["cards"]}
     assert (result[f"set-rule-unassigned:{korea}"]["card"], result[f"set-rule-unassigned:{korea}"]["cards"]) == (korea, [])
 
 
@@ -169,7 +169,7 @@ def check_edition_cards(docs: dict) -> None:
     row = points(docs)[f"edition-code:{edition}"]
     assert row["card"] and row["number"]
     assert sorted(c["link"] for c in row["cards"]) == sorted(
-        f"card.html?item={r['itemId']}" for r in printings if r["setEditionId"] == edition)
+        f"cards/{r['itemId']}/" for r in printings if r["setEditionId"] == edition)
 
 
 def check_language_rule(docs: dict, base: dict) -> None:

@@ -14,11 +14,11 @@ that owns it. Read [AGENTS.md](../../../AGENTS.md) first.
 
 - **Static site.** `scripts/build.py` writes `index.html` and the legacy `gallery.html` redirect from
   `templates/index.html`, `site/gallery.html` and `data/`. The collection has list, grid, binder and
-  matrix views; there is no separate public gallery. The card detail page is `card.html`
-  with `site/card.js`; `scripts/publish.py` renders the per-card share pages from
-  `templates/card.html` via `scripts/card_pages.py`, each with a `facts.json` holding the rows the
-  card page reads (#1479). Without it, as in a local preview, the card page reads the full `data/` files. Styles and scripts: `site/app.css`,
-  `site/app.js`, `site/card.css`, `site/navigation.js`, `site/social.js`. Never edit a built page.
+  matrix views; there is no separate public gallery. Each printing's page
+  `cards/<itemId>/` is static (#1748): `scripts/publish.py` renders it from `templates/card.html` via
+  `scripts/card_pages.py`, so a local preview serves the built `_site`. `card.html` only forwards old links.
+  Display words shared by table and card pages live in `scripts/labels.py`. Styles and scripts: `site/app.css`,
+  `site/app.js`, `site/card.css`, `site/card.js`, `site/card-link.js`, `site/navigation.js`, `site/labels.js`. Never edit a built page.
 - **Photo inbox.** `apps/photo_inbox/templates/index.html`, `static/inbox.js` and
   `static/inbox.css`, served by `app.py` on the owner's LAN and used mostly on a phone. Its routes
   and JSON fields belong to `app.py`; a UI fix keeps them.
@@ -31,4 +31,4 @@ that owns it. Read [AGENTS.md](../../../AGENTS.md) first.
 
 Use `python tests/test_site.py` for the public collection and
 `python apps/photo_inbox/test_app.py` for the phone inbox. For a published-page defect,
-reproduce it against the output of `scripts/publish.py` so the rendered share pages are covered.
+reproduce it against the output of `scripts/publish.py` so the rendered card pages are covered.

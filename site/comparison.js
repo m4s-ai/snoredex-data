@@ -27,7 +27,7 @@ function snoredexCell(row) {
   }
   const i = row.item;
   cell.append(link(`${i.localCardName || i.cardName} · ${i.collectorNumber ?? "ohne Nummer"}${i.collectorNumberDenominator ? "/" + i.collectorNumberDenominator : ""}`,
-    `card.html?item=${encodeURIComponent(i.itemId)}`));
+    `_site/cards/${encodeURIComponent(i.itemId)}/`));  // served from the repository root beside the built artifact
   cell.append(text("p", `${i.localSetName} (${i.localSetCode})`));
   cell.append(text("p", `${languageName(row.language)} · ${i.edition || "Edition: —"} · ${i.finish || "Finish: unbekannt"}`));
   const details = [i.foilPattern, ...i.markings.map(m => m.text), i.cardSize === "jumbo" ? "Jumbo" : null,

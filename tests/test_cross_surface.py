@@ -102,14 +102,12 @@ def check_cameo_release(out, document):
 def check_views(browser, origin, out, raw, dated, representative, retired):
     page = browser.new_page()
     page.route("**/index.html?view=grid", lambda route: route.fulfill(path=out / "index.html"))
-    page.route("**/data/printings.json", lambda route: route.fulfill(json=raw))
-    # card pages read their facts.json (#1479): cut it from the same fixture
-    from card_pages import card_facts, read_social
-    data = {name: json.loads((ROOT / f"data/{name}.json").read_text(encoding="utf-8"))
-            for name in ("sets", "images", "evidence")} | {"printings": raw}
-    social = read_social(ROOT)
-    page.route("**/cards/*/facts.json", lambda route: route.fulfill(
-        json=card_facts(urlsplit(route.request.url).path.split("/")[-2], data, social)))
+    # the static card pages (#1748), rendered from the same fixture
+    from card_pages import render_pages
+    from check import load
+    cards = render_pages(ROOT, dict(load(), printings=raw))
+    page.route("**/cards/*/", lambda route: route.fulfill(
+        content_type="text/html", body=cards[urlsplit(route.request.url).path.lstrip("/") + "index.html"]))
     page.goto(origin + "/index.html?view=grid")
     def tile(item):
         return page.locator(f'.view-tile[href*="{item}"]')
@@ -119,13 +117,13 @@ def check_views(browser, origin, out, raw, dated, representative, retired):
     assert tile(representative).locator(".view-badge.reference").text_content() == "Reference image"
     assert tile(retired).count() == 0
 
-    page.goto(origin + f"/card.html?item={dated}")
+    page.goto(origin + f"/cards/{dated}/")
     page.locator("#card-content").wait_for()
     assert page.locator("#card-facts dt", has_text="Release").locator("xpath=following-sibling::dd[1]").inner_text() == "Undated"
-    page.goto(origin + f"/card.html?item={representative}")
+    page.goto(origin + f"/cards/{representative}/")
     page.locator("#card-content").wait_for()
     assert "Representative card image" in page.locator("#image-caption").inner_text()
-    page.goto(origin + f"/card.html?item={retired}")
+    page.goto(origin + f"/cards/{retired}/")
     page.get_by_text("This printing is no longer in the active collection.", exact=True).wait_for()
     page.close()
 

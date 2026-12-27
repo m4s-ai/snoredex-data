@@ -40,10 +40,11 @@ From the repository root with Python 3.11:
 
 ```console
 python scripts/regen.py --base origin/main
-python -m http.server 8000
+python scripts/publish.py --out _site
+python -m http.server 8000 --directory _site
 ```
 
-Open <http://localhost:8000/>. After changing source data, run `python scripts/regen.py` to rebuild
+Open <http://localhost:8000/>. The card pages exist only in the published artifact, which `publish.py` builds. After changing source data, run `python scripts/regen.py` to rebuild
 and validate the outputs.
 
 ### Commands
@@ -99,9 +100,10 @@ inbox has its own profile with `images/gallery/` ([Operations](apps/photo_inbox/
 
 ### Local CardCorpus comparison
 
-Serve the repository and open <http://localhost:8000/comparison.html> to compare active catalogue
+Serve the repository root (`python -m http.server 8000`) and open <http://localhost:8000/comparison.html> to compare active catalogue
 items with the pinned CardCorpus variants. This maintainer tool runs locally against
 `site/cardcorpus-snorlax.json`. Its separate refresh command is `python scripts/cardcorpus_snapshot.py`.
+Its card links open the pages that `python scripts/publish.py --out _site` built.
 The two catalogues count different units. An unmatched row records a gap in the comparison.
 The owner's 2026-12-01 decision accepts the CardCorpus evidence for the English Jungle 27/64
 highlighter error and white-border test print. [Source and attribution](THIRD_PARTY_NOTICES.md#cardcorpus-comparison-snapshot).

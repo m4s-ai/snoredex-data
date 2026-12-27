@@ -5,16 +5,14 @@
 }
 .card-page :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .printing-detail { overflow-wrap: anywhere; }
-.printing-detail [hidden] { display: none; }
-#card-content:not([hidden]) {
+#card-content {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   align-items: start;
   gap: 1rem;
 }
 .printing-detail figure { margin: 0; }
-#card-photo { max-width: 100%; height: auto; }
-#card-photo:not([hidden]) { display: block; }
+#card-photo { display: block; max-width: 100%; height: auto; }
 .printing-detail .stamped { --stamp-size: clamp(12px, 2vw, 20px); --stamp-border: 3px; }
 #card-facts { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; margin: 0; }
 #card-facts dt { font-weight: 600; }
@@ -36,5 +34,7 @@
 .post-icon svg { width: 1.75rem; height: 1.75rem; fill: currentColor; }
 .post-icon:hover, .post-icon:focus-visible { opacity: .7; }
 @media (max-width: 36rem) {
-  #card-content:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  #card-content { grid-template-columns: minmax(0, 1fr); }
+  /* The facts stay within reach; the picture opens at full size (#1756). Keep in step with `sizes` in card_pages.py. */
+  #card-photo { max-width: 15rem; }
 }

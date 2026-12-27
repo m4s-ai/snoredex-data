@@ -3,29 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The former detail page. Links saved as card.html?item=… open the printing's own page (#1748). -->
+<meta name="robots" content="noindex">
 <title>Card details · Snoredex</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site/app.css">
 <link rel="stylesheet" href="site/card.css">
 <script src="site/navigation.js" defer></script>
-<script src="site/social.js" defer></script>
-<script src="site/card.js" defer></script>
+<script src="site/card-link.js" defer></script>
 </head>
 <body class="card-page">
 <header><nav aria-label="Collection"><a id="back-to-collection" href="index.html#collection">← Back to collection</a></nav></header>
 <main class="printing-detail">
   <h1>Card details</h1>
-  <p id="card-status" role="status">Loading card details…</p>
-  <noscript><p>Enable JavaScript to load the selected printing.</p></noscript>
-  <div id="card-content" hidden>
-    <figure><span class="stamped"><img id="card-photo" hidden alt=""><span id="image-stamp" class="image-stamp" hidden></span></span><figcaption id="image-caption"></figcaption></figure>
-    <div>
-      <dl id="card-facts"></dl>
-      <section id="card-siblings" hidden><h2>Other printings of this card</h2><ul class="sibling-list"></ul></section>
-      <section id="card-posts" hidden><h2>Published posts</h2><ul></ul></section>
-      <section id="card-evidence" hidden><h2>Sources</h2><ul></ul></section>
-    </div>
-  </div>
+  <p id="card-status" role="status">Opening the card…</p>
+  <noscript><p>This link needs JavaScript. Every card is also linked from the collection.</p></noscript>
 </main>
 </body>
 </html>
