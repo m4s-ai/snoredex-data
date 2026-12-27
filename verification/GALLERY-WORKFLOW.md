@@ -29,8 +29,8 @@ For the dated decisions and source packets, see the [gallery research index](evi
 3. Follow [specimen intake](../.agents/skills/snoredex-specimen-intake/SKILL.md) for immutable
    archive originals, GPS handling and reserved IDs. Provide `registry-additions.json` with the
    `specimens` array. In `intake.json` provide `round`, `acceptedAssociationCount` and `intake`.
-   Each intake row carries `candidateId`, `specimenId`, `itemIds`, `setEditionId`, `setCode`,
-   `number`, `language`, `scope`, `mediaKind`, `photograph`, `photoRepositoryPath`,
+   Each intake row carries `candidateId`, `specimenId`, `itemIds`, `setEditionId`, `localSetCode`,
+   `number`, `languageCode`, `scope`, `mediaKind`, `photograph`, `photoRepositoryPath`,
    `photoRepositorySha256`, `originalSourceSha256`, `originalBytesUnchanged` and `sourceUrl`.
    Intake hashes are raw SHA-256 hex. Use the complete printed number. Use existing specimen IDs
    for identical originals. For an already prepared representative image, put `itemId`,

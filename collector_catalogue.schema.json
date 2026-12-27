@@ -38,7 +38,7 @@
           "const": "snoredex-collector-catalogue"
         },
         "schemaVersion": {
-          "const": "2.0.0"
+          "const": "3.0.0"
         },
         "datasetId": {
           "type": "string"
@@ -682,8 +682,7 @@
       "required": [
         "localizationId",
         "locality",
-        "language",
-        "languageTag",
+        "languageCode",
         "script",
         "displayName",
         "displayOrder"
@@ -695,10 +694,7 @@
         "locality": {
           "type": "string"
         },
-        "language": {
-          "type": "string"
-        },
-        "languageTag": {
+        "languageCode": {
           "type": "string"
         },
         "script": {

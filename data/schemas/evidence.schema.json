@@ -6,12 +6,16 @@
   "additionalProperties": false,
   "required": [
     "$schema",
+    "schemaVersion",
     "providers",
     "printingEvidence"
   ],
   "properties": {
     "$schema": {
       "const": "schemas/evidence.schema.json"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
     },
     "providers": {
       "type": "array",

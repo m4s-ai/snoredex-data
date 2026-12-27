@@ -10,7 +10,7 @@ before building anything on the data.
 | You want | Read |
 |---|---|
 | A ready-to-use application database | [`snoredex.sqlite`](https://www.snoredex.app/snoredex.sqlite), starting from its `app_*` views ([DATABASE.md](DATABASE.md)) |
-| A versioned collector-app contract | [`collector_catalogue.json`](https://www.snoredex.app/collector_catalogue.json) (contract 2.0.0), [schema](collector_catalogue.schema.json), [fixture](collector_catalogue.fixture.json) |
+| A versioned collector-app contract | [`collector_catalogue.json`](https://www.snoredex.app/collector_catalogue.json) (contract 3.0.0), [schema](collector_catalogue.schema.json), [fixture](collector_catalogue.fixture.json) |
 | A personal have/need tracker | [`snoredex-tracker-template.sqlite`](https://www.snoredex.app/snoredex-tracker-template.sqlite) and `scripts/collection.py` |
 | The facts themselves | the files in `data/`, below |
 | Final owner decisions | [`data/owner_adjudications.json`](data/owner_adjudications.json) |
@@ -101,7 +101,8 @@ Beyond the fields of `data/`, the catalogue derives:
 - on `items` the set, language and release date resolved from the edition, `finishFamily`, `imageScope`,
   `sourceLinks` and the sort keys. The illustrator and `cameo` stand on the item's artwork.
 
-Contract 2.0.0 dropped what was empty, repeated or left over from the predecessor: `evidenceLinks`
+Contract 3.0.0 names the language of a localization by `languageCode` alone; `language` and
+`languageTag` are gone. Contract 2.0.0 dropped what was empty, repeated or left over from the predecessor: `evidenceLinks`
 (the same list as `sourceLinks`), `correctionLink`, `cardReleaseId`, `physicalPrintingId`,
 `finishGroupId`, `languageId`, `identityState`, the two Cardmarket variant fields of a set, the set
 code and name repeated on an edition, the attribution repeated on each asset, `previousFingerprint`
@@ -116,16 +117,15 @@ and `inactiveItems` split that total, and the kind and progress totals count act
 
 ## The files in `data/`
 
-The model files are UTF-8 JSON with one record per line, sorted by id; `data/social.json` is
-indented JSON. Each file's fields, types and closed value lists are declared once, as JSON Schema in
-`data/schemas/`, and a model file names its schema in `$schema`, so an editor can check it while you
-type. The schemas also cover `data/specimens.json`, `data/owner_adjudications.json`
-and `data/wanted_log.json`. The closed lists stand in
+Every file is UTF-8 JSON with one record per line; the model files are sorted by id. Each file's
+fields, types and closed value lists are declared once, as JSON Schema in `data/schemas/`. Every file
+starts with `$schema`, which names that schema, so an editor can check the file while you type, and
+`schemaVersion`, which changes with the shape of the file. The closed lists stand in
 [`vocabularies.schema.json`](data/schemas/vocabularies.schema.json); a new value is added there in
 the change that first uses it. A missing value is `null` or its field is absent, never an empty
 string or a dash. A date of checking or recording is a day and is called `checkedAt` or `recordedAt`.
-A language is named by its BCP 47 `languageCode` or through a set edition; its name stands once, as the
-`displayName` in `languages`. A SHA-256 carries the prefix `sha256:`.
+A language is named by its BCP 47 `languageCode` or through a set edition; its name is the
+`displayName` in `languages`, which `localizations` repeats unchanged (rule LN1). A SHA-256 carries the prefix `sha256:`.
 
 `scripts/check.py` validates format, schema, references and the domain rules; the catalogue, pages
 and database are built from these files and add only derived fields.
@@ -136,7 +136,9 @@ and database are built from these files and add only derived fields.
 `itemId` (stable), `legacyChecklistIds` (old tracker keys, unique), `active`, `itemKind`,
 `progressClass`, `workId` and `workMappingState`, `artworkGroupId` (the illustration it shows; compared by
 image, never inferred from name, attacks or work), `setEditionId` (the set edition the item belongs
-to), `sourcePrintingId` and `finishUnitId` (its finish-store printing), `sourceClaimRefs`, `cardName` and `localCardName`, `collectorNumber` and
+to), `sourcePrintingId` and `finishUnitId` (its finish-store printing), `sourceClaimRefs` (the claims behind it: `CLAIM:legacy:` names a
+language claim, `CLAIM:specimen:` a specimen and `CLAIM:reviewed-positive-evidence:` a source, rule SR4;
+`CLAIM:source-first:` is the identity key of a printing from outside the legacy baseline), `cardName` and `localCardName`, `collectorNumber` and
 `collectorNumberDenominator` (as printed), `edition` and `editionAssignmentStatus`,
 `finishVerificationStatus`, `finish`, `foilPattern`, `markings` (`kind`, `role`,
 `text`), `distribution`, `cardSize`, `errorClass`, `rarity` (display text, normalized id, evidence
@@ -158,7 +160,7 @@ says it has none.
 
 `localizations` (locality-qualified languages: `WEST/es-ES` and
 `LATAM/es-419` are distinct; their `displayOrder` is the language order of the table and
-gallery), `languages` (the legacy claim language codes), `localSets` (a set or
+gallery), `languages` (every language a claim, finish unit or localization names), `localSets` (a set or
 product of one locality, with its source references; never one resting on a claim the owner
 adjudicated `not-printed`, rule LS1), `setEditions` (a local set released in one
 localization, with its release date where known) and `works` (card text, by `cardKey`).
@@ -315,16 +317,16 @@ event URL there (rule D3), so correcting an edition date means correcting its it
 ### data/claims.json
 
 the evidence layer behind the legacy universe. `legacyProducts` (one
-Cardmarket product: set, number, variant token and name, rarity, artist and its source, image,
+Cardmarket product: its `cardmarketSetCode`, number, variant token and name, rarity, artist and its source, image,
 product URL, `isCodeCard`, axes), `languageClaims` (one claim per product and language: verdict,
 application status, adjudication, provider, corroboration, source URL and reference, source type,
 evidence text, granularity, inference, check date, editions), `releaseRows` (legacy release dates
 and their sources), `finishUnits` (one card number in one language: applicability, availability,
 completeness, mapping and pattern statuses, per-finish status, and the products it names; the
-available finishes follow from the per-finish status) and `sourcePrintings` (every finish-store
+available finishes follow from the per-finish status, and the set from its products or printings) and `sourcePrintings` (every finish-store
 printing, keyed by `sourcePrintingId`, with its sources verbatim; the facts an
 item already carries are not repeated; `samePrintingAs` names the record of the same card under another
-legacy product). `meta` keeps the metadata of the previous database.
+legacy product).
 
 ### data/sources.json
 
@@ -339,7 +341,7 @@ the same change; a source nothing cites is removed.
 
 ### data/social.json
 
-one row per printing shared on social media, keyed by `itemId`, with the
+`shares`: one row per printing shared on social media, keyed by `itemId`, with the
 owner photograph its posts show (`specimenId`). `shortAlias` is the printing's verified YOURLS
 keyword: recorded only from a verified result, kept on the same item, never reused for another.
 `postCorners` holds the approved cover's card corners (four `[x, y]` pairs, clockwise from top left
@@ -366,8 +368,8 @@ and the catalogue. Apply established set rules to all items of the set, regardle
 
 ### Language, finish and markings
 
-A legacy language unit refers to one product and language. A finish unit groups a set code,
-collector number and language across V-tokens. Every printing belongs to a finish unit, a
+A legacy language unit refers to one product and language. A finish unit groups a card
+number in one set and language across V-tokens. Every printing belongs to a finish unit, a
 source-first printing included (owner decision, 2026-12-16). A new printing joins the unit of its
 card release, or opens a new one. A unit without a Cardmarket product has no `products` and the
 mapping and pattern statuses `not-applicable`. Its finish statuses are those its printings carry,
@@ -382,6 +384,9 @@ and every other finish is `pending`. Read the [status fields](#the-status-vocabu
 - Read a V-token alongside its own `variantName`. In xsv2a, V1/V2 mean Poké Ball/Master Ball.
   In xm2a they mean Colorless Energy star/Poké Ball. In PPS8 they mean Non-Holo/Holo.
   The xJTG variants distinguish stamps.
+- A marking's `text` quotes what is printed (`GameStop`, `丸美屋`); its `kind` says what the mark is, and
+  where it sits belongs in the specimen record (rule MK1). Only a mark without words, an
+  `observed-marking`, gets a short description. `product-logo` is the name of a product or brand.
 - Preserve the technical `finish` and individual printing IDs when grouping mirror-holo and
   reverse-holo under the displayed `finishFamily` of Reverse Holo.
 - Determine run membership from the denominator for the printed set and locality. A distribution

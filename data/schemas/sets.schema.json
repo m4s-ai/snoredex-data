@@ -6,6 +6,7 @@
   "additionalProperties": false,
   "required": [
     "$schema",
+    "schemaVersion",
     "localizations",
     "languages",
     "localSets",
@@ -24,6 +25,9 @@
     "$schema": {
       "const": "schemas/sets.schema.json"
     },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
     "localizations": {
       "type": "array",
       "items": {
@@ -32,8 +36,7 @@
         "required": [
           "localizationId",
           "locality",
-          "language",
-          "languageTag",
+          "languageCode",
           "script",
           "displayName",
           "displayOrder"
@@ -45,10 +48,7 @@
           "locality": {
             "type": "string"
           },
-          "language": {
-            "type": "string"
-          },
-          "languageTag": {
+          "languageCode": {
             "type": "string"
           },
           "script": {

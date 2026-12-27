@@ -129,7 +129,7 @@ class Catalogue:
         self.languages = {row["localizationId"]: row["displayName"] for row in doc["localizations"]}
         self.labels = unique_labels(self.items, self.languages)
         self.asset_paths = {asset["assetId"]: asset["path"] for asset in doc["assets"]}
-        self.social = {row["itemId"]: row for row in social}
+        self.social = {row["itemId"]: row for row in social["shares"]}
         self.thumbs = {row["itemId"]: min(row["images"], key=lambda image: image["width"])["path"]
                        for row in images["galleryImages"] if row.get("images")}
         self.largest = {row["itemId"]: max(row["images"], key=lambda image: image["width"])["path"]

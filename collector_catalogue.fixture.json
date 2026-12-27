@@ -6,11 +6,11 @@
   "catalogue": {
     "meta": {
       "schema": "snoredex-collector-catalogue",
-      "schemaVersion": "2.0.0",
+      "schemaVersion": "3.0.0",
       "datasetId": "fixture",
       "sourceRepository": "https://github.com/m4s-ai/snoredex-data",
       "dataAsOf": "2026-08-24",
-      "catalogueFingerprint": "sha256:3ba66fe2b5d6049a4304ac69a6c26ec78b86cba7078884b8c6a35a84fcb83b68",
+      "catalogueFingerprint": "sha256:abfb99058dd9070f6fcec91ddcdd4137fcf381e05042ce9c5e6d7caf52ff2eb4",
       "assetBaseUrl": "https://snoredex.app/",
       "assetAttribution": {
         "rightsStatus": "third-party-rights-excluded-from-project-grants",
@@ -31,8 +31,7 @@
       {
         "localizationId": "fixture-loc-west-es",
         "locality": "WEST",
-        "language": "Spanish",
-        "languageTag": "es-ES",
+        "languageCode": "es-ES",
         "script": "Latn",
         "displayName": "Spanish (Europe)",
         "displayOrder": 10
@@ -40,8 +39,7 @@
       {
         "localizationId": "fixture-loc-latam-es",
         "locality": "LATAM",
-        "language": "Spanish",
-        "languageTag": "es-419",
+        "languageCode": "es-419",
         "script": "Latn",
         "displayName": "Spanish (Latin America)",
         "displayOrder": 20
@@ -49,8 +47,7 @@
       {
         "localizationId": "fixture-loc-west-en",
         "locality": "WEST",
-        "language": "English",
-        "languageTag": "en",
+        "languageCode": "en",
         "script": "Latn",
         "displayName": "English",
         "displayOrder": 30
@@ -58,8 +55,7 @@
       {
         "localizationId": "fixture-loc-west-pt",
         "locality": "WEST",
-        "language": "Portuguese",
-        "languageTag": "pt",
+        "languageCode": "pt",
         "script": "Latn",
         "displayName": "Portuguese",
         "displayOrder": 40
@@ -67,8 +63,7 @@
       {
         "localizationId": "fixture-loc-cn-zh-hans",
         "locality": "CN",
-        "language": "S-Chinese",
-        "languageTag": "zh-Hans",
+        "languageCode": "zh-Hans",
         "script": "Hans",
         "displayName": "Chinese (Simplified)",
         "displayOrder": 50
@@ -76,8 +71,7 @@
       {
         "localizationId": "fixture-loc-tw-zh-hant",
         "locality": "TW",
-        "language": "T-Chinese",
-        "languageTag": "zh-Hant",
+        "languageCode": "zh-Hant",
         "script": "Hant",
         "displayName": "Chinese (Traditional)",
         "displayOrder": 60

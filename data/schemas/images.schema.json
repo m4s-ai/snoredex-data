@@ -6,6 +6,7 @@
   "additionalProperties": false,
   "required": [
     "$schema",
+    "schemaVersion",
     "assets",
     "galleryImages",
     "artworks",
@@ -14,6 +15,9 @@
   "properties": {
     "$schema": {
       "const": "schemas/images.schema.json"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
     },
     "assets": {
       "type": "array",

@@ -148,10 +148,7 @@ def load(root: Path = ROOT) -> dict:
             "profiles": finish_profiles(sets),
             "editionSets": {row["setEditionId"]: row["localSetId"] for row in sets["setEditions"]},
             "languages": {row["localizationId"]: row["displayName"] for row in sets["localizations"]},
-            "languageTags": {row["localizationId"]: row["languageTag"] for row in sets["localizations"]},
-            "decisions": {(row["setCode"].casefold(), number_key(row["collectorNumber"]), row["languageCode"]): row
-                          # a decision naming its unit yields to one keyed by set, number and language
-                          for row in sorted(owner["finishDecisions"], key=lambda r: "finishUnitId" not in r)}}
+            "decisions": {row["finishUnitId"]: row for row in owner["finishDecisions"] if "finishUnitId" in row}}
 
 
 def find_sets(model: dict, query: str, locality: str | None = None) -> list[dict]:
@@ -225,13 +222,24 @@ def to_find(hope: list[str], has: list[str], decision: dict | None) -> list[str]
     return left + [f"owner closed the list: {decision['adjudicationId']}"]
 
 
+def units_of(model: dict, edition_id: str, number: str) -> list[str]:
+    """The finish units of a set card; its Poké Ball and Master Ball printings can have one of their own."""
+    return sorted({row["finishUnitId"] for row in at(model, edition_id, number) if not row["distribution"]})
+
+
+def card_decision(model: dict, edition_id: str, number: str) -> dict | None:
+    """The owner's finish decision on this card, joined where the card has several finish units."""
+    found = [model["decisions"][unit] for unit in units_of(model, edition_id, number) if unit in model["decisions"]]
+    return found and {"adjudicationId": ", ".join(row["adjudicationId"] for row in found),
+                      "availableFinishes": sorted({f for row in found for f in row["availableFinishes"]})} or None
+
+
 def edition_row(model: dict, edition: dict, local_set: dict, how: tuple, number: str, rarity: str) -> dict:
     relation, same = how
     profile = model["profiles"].get((local_set["localSetId"], rarity_class(rarity)))
     hope = expected(local_set["locality"], edition.get("releaseDate"), rarity_class(rarity), profile)
     has = held(model, edition["setEditionId"], number) if same else []
-    decision = model["decisions"].get((local_set["localSetCode"].casefold(), number_key(number),
-                                       model["languageTags"][edition["localizationId"]])) if same else None
+    decision = card_decision(model, edition["setEditionId"], number) if same else None
     return {"set": local_set["localSetCode"], "language": model["languages"][edition["localizationId"]],
             "released": edition.get("releaseDate") or "?", "relation": relation,
             "number": number if same else "look it up", "expects": hope,
@@ -392,9 +400,9 @@ def check_rule_scope() -> None:
     assert not rule_holds(late, "Rare", "WEST", None, "x")
 
 
-def without_decision(model: dict, key: tuple) -> dict:
-    """The model as if the owner had not decided this card, so an exclusion on it still shows."""
-    return dict(model, decisions={k: row for k, row in model["decisions"].items() if k != key})
+def without_decision(model: dict, units: list[str]) -> dict:
+    """The model as if the owner had not decided these finish units, so an exclusion on them still shows."""
+    return dict(model, decisions={k: row for k, row in model["decisions"].items() if k not in units})
 
 
 def check_baseline(model: dict) -> None:
@@ -402,11 +410,11 @@ def check_baseline(model: dict) -> None:
     holo = "30C EN 119 English (Common): holo"  # without its profile, the holo common deviates
     bare = dict(model, profiles={k: v for k, v in model["profiles"].items() if k[0] != "LOCALSET:WEST:30C-EN"})
     assert holo in deviations(bare)
-    decided = dict(bare, decisions={**model["decisions"], ("30c en", "119", "en"): {
+    decided = dict(bare, decisions={**model["decisions"], units_of(model, "EDITION:WEST:en:30C-EN", "119")[0]: {
         "availableFinishes": ["holo"], "adjudicationId": "OAF-test"}})
     assert holo not in deviations(decided)
     # an owner exclusion the catalogue contradicts is a deviation, however the annotation reads
-    undecided = without_decision(model, ("sv2a", "143", "ko"))
+    undecided = without_decision(model, units_of(model, "EDITION:KR:ko:sv2a", "143"))
     excluded = dict(undecided, profiles={**model["profiles"], ("LOCALSET:KR:sv2a", "low"): {
         "expects": ["reverse-holo"], "excludes": ["non-holo", "holo"], "adjudicationId": "OAF-test"}})
     assert "sv2a 143 Korean (U): non-holo" in deviations(excluded)

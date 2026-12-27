@@ -6,7 +6,7 @@ import json
 import re
 
 from build import ASSET_BASE_URL, SPECIMEN_DIR, card_records
-from check import load
+from check import dump, load
 from owner_photo import owner_specimen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,8 +74,18 @@ def checked_tone(target, item_id: str) -> None:
         raise ValueError(f"Invalid tone target: {item_id}")
 
 
+def write_social(root: Path, rows) -> None:
+    """Replace the shares in data/social.json, one record per line and in one step: a crash leaves the old
+    or the new file."""
+    path = root / SOCIAL_FILE
+    document = dict(json.loads(path.read_text(encoding="utf-8")), shares=list(rows))
+    pending = path.with_name(path.name + ".tmp")
+    pending.write_text(dump(document), encoding="utf-8", newline="\n")
+    pending.replace(path)
+
+
 def read_social(root: Path) -> dict:
-    rows = json.loads((root / SOCIAL_FILE).read_text(encoding="utf-8"))
+    rows = json.loads((root / SOCIAL_FILE).read_text(encoding="utf-8"))["shares"]
     items, aliases, posts = {}, set(), set()
     for row in rows:
         if not isinstance(row, dict) or row.keys() - SOCIAL_FIELDS or "instagramPosts" not in row:

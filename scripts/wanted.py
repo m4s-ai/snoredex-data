@@ -85,15 +85,23 @@ def set_card(local: dict, items: list, model: dict) -> dict:
             "finish": "", "link": "", "cards": cards}
 
 
+def unit_set_code(unit: dict, model: dict) -> str:
+    """The Cardmarket set code of the unit's product, or the set code of its printing where it has none."""
+    products = {row["productId"] for row in unit["products"]}
+    codes = [row["cardmarketSetCode"] for row in model["claims"]["legacyProducts"] if row["productId"] in products]
+    codes += [row["localSetCode"] for row in model["byId"].values() if row["finishUnitId"] == unit["finishUnitId"]]
+    return codes[0]
+
+
 def unit_card(unit: dict, model: dict) -> dict:
-    """A finish unit's card: the printed identity of one of its printings, else the unit's legacy fields
-    (a legacy set code or number can differ from the localized printing, e.g. sv4K 059 for KR 060)."""
+    """A finish unit's card: the printed identity of one of its printings, else the unit's own number and the
+    Cardmarket code of its product (both can differ from the localized printing, e.g. sv4K 059 for KR 060)."""
     linked = next((i for i in model["items"] if i["finishUnitId"] == unit["finishUnitId"]
                    and i["itemKind"] == "verified-printing"), None)
     if linked:
         return dict(item_card(linked, model["languages"]), finish="")
     languages = model["unitLanguages"]
-    return {"card": unit["cardName"], "set": unit["setCode"], "number": unit["collectorNumber"] or "",
+    return {"card": unit["cardName"], "set": unit_set_code(unit, model), "number": unit["collectorNumber"] or "",
             "language": languages.get(unit["languageCode"], unit["languageCode"]), "finish": "",
             "link": ""}
 
@@ -214,7 +222,7 @@ def claim_points(model: dict) -> list[dict]:
     for claim in model["claims"]["languageClaims"]:
         if claim["applicationStatus"] in ("needs-evidence", "disputed"):
             product = products[claim["productId"]]
-            card = {"card": product["cardName"], "set": product["setCode"], "number": product["collectorNumber"] or "",
+            card = {"card": product["cardName"], "set": product["cardmarketSetCode"], "number": product["collectorNumber"] or "",
                     "language": model["unitLanguages"].get(claim["languageCode"], claim["languageCode"]),
                     "finish": product["variantName"] or product["variantToken"] or "", "link": ""}
             found.append(point("language-claim", claim["unitId"], card,

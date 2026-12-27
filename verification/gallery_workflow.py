@@ -103,11 +103,12 @@ def freeze(root, output, ids, number):
 
 
 def edition_facts(root):
-    """Each set edition's language name and local set code, read from its fields: its id is an opaque key."""
+    """Each set edition's language and local set code, read from its fields: its id is an opaque key."""
     sets = read(root / "data/sets.json")
-    language = {row["localizationId"]: row["language"] for row in sets["localizations"]}
+    language = {row["localizationId"]: {"languageCode": row["languageCode"], "language": row["displayName"]}
+                for row in sets["localizations"]}
     code = {row["localSetId"]: row["localSetCode"] for row in sets["localSets"]}
-    return {row["setEditionId"]: {"language": language[row["localizationId"]], "setCode": code[row["localSetId"]]}
+    return {row["setEditionId"]: {**language[row["localizationId"]], "localSetCode": code[row["localSetId"]]}
             for row in sets["setEditions"]}
 
 
@@ -161,7 +162,7 @@ def photo_states(photos, intake):
 
 def spoken_in(row, editions):
     """The language of the set edition a specimen or printing names."""
-    return (editions.get(row["setEditionId"]) or {}).get("language")
+    return (editions.get(row["setEditionId"]) or {}).get("languageCode")
 
 
 def verify_bytes(root, path, expected, prefix):

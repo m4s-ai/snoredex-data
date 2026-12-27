@@ -46,8 +46,8 @@ UNDATED = "9999-99-99"
 MIME = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp"}
 ATTRIBUTION = {"rightsStatus": "third-party-rights-excluded-from-project-grants",
                "licenceRef": "LICENSE.md", "noticeRef": "THIRD_PARTY_NOTICES.md"}
-# Catalogue contract 2.0.0 constants.
-CATALOGUE_META = {"schema": "snoredex-collector-catalogue", "schemaVersion": "2.0.0",
+# Catalogue contract 3.0.0 constants.
+CATALOGUE_META = {"schema": "snoredex-collector-catalogue", "schemaVersion": "3.0.0",
                   "datasetId": "snoredex-data/snorlax-current-known", "sourceRepository": REPOSITORY}
 CATALOGUE_SCOPE = {"policy": "positive-evidence/current-known", "allLocalitiesComplete": False,
                    "absenceIsNotEvidence": True}
@@ -72,12 +72,7 @@ CATALOGUE_FAMILY = {"non-holo": "non-holo", "holo": "holo", "reverse-holo": "rev
                     "mirror-holo": "reverse-holo", "unknown": "unknown"}
 TABLE_FAMILY = {key: value for key, value in CATALOGUE_FAMILY.items() if key != "unknown"}
 FINISH_LABEL = {"non-holo": "Non-Holo", "holo": "Holo", "reverse-holo": "Reverse Holo"}
-LANG_CODE = {
-    "English": "EN", "French": "FR", "German": "DE", "Italian": "IT", "Spanish": "ES",
-    "Portuguese": "PT", "Dutch": "NL", "Polish": "PL", "Russian": "RU", "Japanese": "JA",
-    "Korean": "KO", "T-Chinese": "ZH-T", "S-Chinese": "ZH-S", "Indonesian": "ID", "Thai": "TH",
-    "Spanish (Latin America)": "ES-LA",
-}
+SHORT_LANGUAGE = {"es-ES": "ES", "es-419": "ES-LA", "zh-Hant": "ZH-T", "zh-Hans": "ZH-S"}  # else the code in capitals
 
 
 def read(name: str) -> dict:
@@ -212,7 +207,7 @@ def cardmarket_codes(sets: dict, printings: list, claims: dict) -> dict:
     """Cardmarket set codes per local set: the legacy products behind the claims its printings (or, for a
     placeholder, its own source references) cite. Marketplace bookkeeping, never evidence."""
     product = {u["unitId"]: u["productId"] for u in claims["languageClaims"]}
-    code = {p["productId"]: p["setCode"] for p in claims["legacyProducts"]}
+    code = {p["productId"]: p["cardmarketSetCode"] for p in claims["legacyProducts"]}
     found = {s["localSetId"]: set() for s in sets["localSets"]}
     for local_set, ref in cited_claims(sets, printings):
         if ref.startswith("CLAIM:legacy:"):
@@ -430,12 +425,11 @@ def image_kind(item: dict, asset: dict) -> str:
 
 def table_row(item: dict, localization: dict, artwork: dict, asset: dict, grades: dict, providers: dict,
               order: int, sets: dict) -> dict:
-    language = {"LATAM": "Spanish (Latin America)"}.get(localization["locality"], localization["language"])
+    code = SHORT_LANGUAGE.get(localization["languageCode"], localization["languageCode"].upper())
     date_sort, display, date_status = date_view(item)
     shown, finishes, technical = finish_view(item)
     patterns = list(filter(None, [item["foilPattern"]]))
     markings = sorted(set(mark_values(item, "text")))
-    lang_codes = [LANG_CODE[language]] if language in LANG_CODE else []
     grade = grades["languageEvidence"]
     row = {
         "rowId": item["itemId"], "sourceRowId": item["itemId"], "order": order,
@@ -444,7 +438,7 @@ def table_row(item: dict, localization: dict, artwork: dict, asset: dict, grades
         "languageOrder": localization["displayOrder"], "sourceLinks": item["sourceLinks"],
         "name": item["cardName"], "setCode": item["localSetCode"] or "Unknown",
         "setName": item["localSetName"] or "Unknown", "number": printed_number(item),
-        "variant": item["finish"] or "unresolved", "variantName": f'{localization["locality"]} · {language}',
+        "variant": item["finish"] or "unresolved", "variantName": f'{localization["locality"]} · {localization["displayName"]}',
         "rarity": item["rarity"]["display"], "artist": artwork["artist"],
         "edition": edition_label(item),
         "dateSort": date_sort, "dateDisplay": display, "dateStatus": date_status,
@@ -462,8 +456,8 @@ def table_row(item: dict, localization: dict, artwork: dict, asset: dict, grades
         "distributions": list(filter(None, [(item["distribution"] or {}).get("kind")])),
         "evidence": sorted(filter(None, {item["finishVerificationStatus"] or "pending",
                                          item["completenessStatus"], item["itemKind"]})),
-        "confirmedLanguages": [language], "langCodes": lang_codes,
-        "langEvidence": {code: language_evidence(grade, providers[grade["providerId"]]) for code in lang_codes},
+        "langCodes": [code],
+        "langEvidence": {code: language_evidence(grade, providers[grade["providerId"]])},
         "correctionUrl": correction_link(item), **sets,
     }
     row["search"] = row_search(row, item.get("localCardName"))
@@ -776,7 +770,6 @@ def open_claims_note(count: int) -> str:
 
 
 def index_page(rows: list, meta: dict, counts: dict, owner_items: dict, specimens: dict, fingerprint: str) -> str:
-    languages = [{"code": code, "name": name} for name, code in LANG_CODE.items()]
     research = [(len(rows), "confirmed printings")] + [(counts[key], label) for key, label in STAT_LABELS]
     for row in rows:
         if row["rowId"] in owner_items:
@@ -793,7 +786,7 @@ def index_page(rows: list, meta: dict, counts: dict, owner_items: dict, specimen
         "unique_urls": counts["uniqueUrls"], "non_url_classes": counts["nonUrlEvidenceClasses"],
         **licence_slots(),
         "block:data-rows": json_block("data-rows", rows), "block:data-coverage": json_block("data-coverage", COVERAGE),
-        "block:data-meta": json_block("data-meta", {"languages": languages, "catalogueFingerprint": fingerprint}),
+        "block:data-meta": json_block("data-meta", {"catalogueFingerprint": fingerprint}),
     })
 
 
@@ -812,7 +805,7 @@ def gallery_page() -> str:
 # --- snoredex.sqlite ---
 
 SCHEMA_SQL = ROOT / "templates" / "schema.sql"
-DATABASE_SCHEMA = ("snoredex-database", "5.0.0")
+DATABASE_SCHEMA = ("snoredex-database", "6.0.0")
 APPLICATION_ID = 0x534E4F52  # "SNOR", so `file` and readers can tell the file from other SQLite files
 OWNER_ADJUDICATIONS = ROOT / "data" / "owner_adjudications.json"  # owner file, read in place
 SPECIMENS = ROOT / "data" / "specimens.json"  # curated specimen store, read in place

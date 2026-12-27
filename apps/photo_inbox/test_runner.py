@@ -234,7 +234,7 @@ def setup(temp, alias=None):
     data = remote(temp, "data", {"apps/photo_inbox/intake.py": FAKE_INTAKE,
                                  "scripts/regen.py": "import os, sys; sys.exit(bool(os.environ.get('FAKE_GATE_FAIL')))\n",
                                  "verification/publication_audit.py": "",
-                                 "data/social.json": json.dumps(social, indent=2) + "\n",
+                                 "data/social.json": json.dumps({"shares": social}) + "\n",
                                  "scripts/build.py": BUILD_STUB, "data/catalogue.json": json.dumps(catalogue),
                                  "data/specimens.json": json.dumps({"specimens": []}),
                                  "data/images.json": json.dumps({"galleryImages": []})})
@@ -286,7 +286,7 @@ def recite(data_remote, temp, cited):
 
 
 def social_on(data_remote, ref):
-    return json.loads(git("--git-dir", data_remote, "show", f"{ref}:data/social.json"))
+    return json.loads(git("--git-dir", data_remote, "show", f"{ref}:data/social.json"))["shares"]
 
 
 def posted(root, field="ig:snoredex", url="https://www.instagram.com/p/abc/"):
