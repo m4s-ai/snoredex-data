@@ -138,21 +138,36 @@ def unit_points(model: dict) -> list[dict]:
     return found
 
 
-def carried_finishes(model: dict) -> set:
-    """The owner-attested printings whose finish an owner language rule carries over: a plain card of the same
-    local set, number and make is confirmed in another of the set's languages. The rule's release bound reads the
-    set's first release, so a late translation of an older set stays outside. Promos, stamped cards and
-    distributions are never carried."""
+def first_releases(editions: list) -> dict:
+    """Local set -> the earliest release of any of its editions."""
     first = {}
-    for edition in model["editions"]:
+    for edition in editions:
         if edition["releaseDate"]:
             first[edition["localSetId"]] = min(edition["releaseDate"], first.get(edition["localSetId"], "9999"))
-    plain = [i for i in model["items"] if i["itemKind"] == "verified-printing" and not i["distribution"]
-             and not i["markings"] and rarity_class(i["rarity"]["display"] or "") != "promo"]
-    make = lambda i: tuple(i[key] for key in ("localSetId", "collectorNumber", "finish", "foilPattern", "edition",  # noqa: E731
-                                              "cardSize"))
-    confirmed = {make(i) for i in plain if i["finishVerificationStatus"] == "confirmed"}
-    return {i["itemId"] for i in plain if i["finishVerificationStatus"] == "owner-attested" and make(i) in confirmed
+    return first
+
+
+def make_of(item: dict) -> tuple:
+    """What two languages of one set card share when they are built the same."""
+    return tuple(item[key] for key in ("localSetId", "collectorNumber", "finish", "foilPattern", "edition", "cardSize"))
+
+
+def plain_card(item: dict) -> bool:
+    """A set card as the booster holds it: no promo, no stamp, no other distribution."""
+    return (item["itemKind"] == "verified-printing" and not item["distribution"] and not item["markings"]
+            and rarity_class(item["rarity"]["display"] or "") != "promo")
+
+
+def carried_finishes(model: dict) -> set:
+    """The owner-attested printings whose finish an owner language rule carries over: the same plain card is
+    confirmed in another language of its set. The rule's release bound reads the set's first release, so a late
+    translation of an older set stays outside."""
+    first = first_releases(model["editions"])
+    by_status = defaultdict(list)
+    for item in filter(plain_card, model["items"]):
+        by_status[item["finishVerificationStatus"]].append(item)
+    confirmed = set(map(make_of, by_status["confirmed"]))
+    return {i["itemId"] for i in by_status["owner-attested"] if make_of(i) in confirmed
             and any(scope_holds(rule, model["localities"][i["localizationId"]], first.get(i["localSetId"]),
                                 i["localSetCode"]) for rule in model["languageRules"])}
 
@@ -299,6 +314,7 @@ def set_rule_point(local: dict, card: dict, languages: set, observed: dict, rule
 
 
 def unassigned_rule_points(model: dict, points: list[dict]) -> list[dict]:
+    """Sets with an open finish point and no set rule. A promo series is no set and never gets one (owner)."""
     sets = model["sets"]
     open_sets = finish_sets(model, points)
     affected = finish_items(model, points)
@@ -309,7 +325,7 @@ def unassigned_rule_points(model: dict, points: list[dict]) -> list[dict]:
     found = []
     for local in sets["localSets"]:
         key = local["localSetId"]
-        if key not in open_sets or local.get("finishRule"):
+        if key not in open_sets or local.get("finishRule") or local["productKind"] == "promo-series":
             continue
         found.append(set_rule_point(local, set_card(local, affected[key], model), names[key], observed[key], sets.get("finishRules", [])))
     return found

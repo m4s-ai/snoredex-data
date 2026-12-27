@@ -94,6 +94,8 @@ that states the rule outright and has a retained capture (FP2). The rule definit
 the owner's approval. Its assignment carries the proof for this set. Propose a new definition to
 the owner before adding it. A set-specific exception overrides the assigned clause for its own
 rarity class under the same evidence checks. [Data fields](DATA-GUIDE.md#language-finish-and-markings)
+A promo series is no set and gets no set rule: each promo exists in the finish its evidence shows (owner
+decisions, 2026-12-16 and 2026-12-27).
 
 An owner rule may also cover a whole rarity class (`rarityFinishRules`), in every set or narrowed to a
 region, a release bound and excepted sets: set cards from Double Rare and RR up are holo only, with no

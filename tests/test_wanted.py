@@ -124,7 +124,8 @@ OPENERS = {
 
 def check_unassigned_rules() -> None:
     west, japan, korea = "LOCALSET:WEST:X", "LOCALSET:JP:X", "LOCALSET:KR:X"
-    local_sets = [{"localSetId": key, "localSetCode": "X", "localSetName": key} for key in (west, japan, korea)]
+    local_sets = [{"localSetId": key, "localSetCode": "X", "localSetName": key, "productKind": "physical-card-set-or-product"}
+                  for key in (west, japan, korea)]
     local_sets[1]["finishRule"] = {"ruleId": "FR-fit"}
     rule = {"ruleId": "FR-fit", "name": "Low non-holo",
             "byRarity": {"low": {"expects": ["non-holo"], "excludes": ["holo"]}}}
@@ -147,6 +148,10 @@ def check_unassigned_rules() -> None:
     assert set(result) == {f"set-rule-unassigned:{west}", f"set-rule-unassigned:{korea}"}
     assert result[f"set-rule-unassigned:{west}"]["missing"].endswith("FR-fit Low non-holo")
     assert result[f"set-rule-unassigned:{korea}"]["missing"] == "No rule fits the available finish evidence"
+    promo = copy.deepcopy(model)
+    promo["sets"]["localSets"][0]["productKind"] = "promo-series"
+    assert [row["id"] for row in unassigned_rule_points(promo, open_points)] == [
+        f"set-rule-unassigned:{korea}"], "a promo series gets no set rule"
     # the affected cards come with their card page and picture (a source's image file where the table has none)
     named = result[f"set-rule-unassigned:{west}"]
     assert (named["card"], named["number"]) == ("Snorlax", "1/9")

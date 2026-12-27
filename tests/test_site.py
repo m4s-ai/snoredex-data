@@ -1132,21 +1132,37 @@ def check_wanted_list(browser, origin):
           and page.locator("#w-count").inner_text().startswith("Showing 0 of"))
     page.fill("#w-q", "")
     page.locator("#w-kinds input").first.check()
-    check_unassigned_rule_filter(page, points)
-    check_wanted_cards(page, points)
+    check_wanted_cards(browser, origin, points)
     check_wanted_status(page, points)
     check_wanted_phone(page, len(points))
     page.close()
 
 
-def check_wanted_cards(page, points):
-    """A set-level point names its affected cards in its row, each linked to its card page and picture."""
-    grouped = [p for p in points if p.get("cards")]
-    found = {p["id"]: page.locator(f'#w-rows tr[data-point="{p["id"]}"] td.card a').evaluate_all(
-        "(links) => links.map((a) => a.getAttribute('href'))") for p in grouped}
+def check_wanted_cards(browser, origin, points):
+    """A set-level point names its affected cards in its row, each linked to its card page and picture. The rows are
+    added to the page here, so the check does not depend on such a point being open in the data."""
+    cards = [{"card": f"Test {n}", "number": f"{n}/9", "language": "German", "finish": "holo",
+              "link": f"card.html?item=item-{n}", "image": image} for n, image in ((1, "https://example.org/1.webp"), (2, ""))]
+    added = [dict(points[0], id=f"set-rule-unassigned:TEST-{n}", kind="Set rule unassigned", card="Test 1, Test 2", link="",
+                  missing=missing, cards=cards)
+             for n, missing in enumerate(("Compatible with observed classes · FR-TEST", "No rule fits"))]
+    page = browser.new_page()
+
+    def with_rows(route):
+        reply = route.fetch()
+        head, rest = reply.text().split('id="wanted">', 1)
+        old, tail = rest.split("</script>", 1)
+        route.fulfill(response=reply, body=head + 'id="wanted">' + json.dumps(json.loads(old) + added) + "</script>" + tail)
+
+    page.route("**/wanted.html", with_rows)
+    page.goto(origin + "/wanted.html")
+    page.wait_for_selector("#w-rows tr")
+    row = page.locator(f'#w-rows tr[data-point="{added[0]["id"]}"] td.card')
+    links = row.locator("a").evaluate_all("(links) => links.map((a) => a.getAttribute('href'))")
     check("wanted list links the cards and pictures of a set-level point",
-          all(found[p["id"]] == [href for c in p["cards"] for href in (c["link"], c["image"]) if href] for p in grouped),
-          str(found)[:300])
+          links == [cards[0]["link"], cards[0]["image"], cards[1]["link"]] and "no image" in row.inner_text(), str(links))
+    check_unassigned_rule_filter(page, [p for p in points if p["kind"] == added[0]["kind"]] + added)
+    page.close()
 
 
 def check_wanted_status(page, points):
