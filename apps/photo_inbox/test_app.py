@@ -230,10 +230,10 @@ def catalogue_repo(folder, filed_photo):
                               {"localizationId": "LOCALIZATION:WEST:en", "displayName": "English"}],
             "assets": assets},
         "data/specimens.json": {"specimens": specimens},
-        "data/social.json": [{"itemId": ITEMS["ready"], "specimenId": "SPEC-0904", "instagramPosts": [],
+        "data/social.json": {"shares": [{"itemId": ITEMS["ready"], "specimenId": "SPEC-0904", "instagramPosts": [],
                               "shortAlias": "sdready"},
                              {"itemId": ITEMS["posted"], "specimenId": "SPEC-0905", "shortAlias": "sdposted",
-                              "instagramPosts": ["https://www.instagram.com/p/test/"]}],
+                              "instagramPosts": ["https://www.instagram.com/p/test/"]}]},
         "data/images.json": {"galleryImages": []},
     }
     for name, data in files.items():
@@ -826,7 +826,7 @@ def permalink_checks(temp):
     repo, inbox = Path(temp) / "links-repo", Path(temp) / "links-inbox"
     (repo / "data").mkdir(parents=True)
     social = [{"itemId": ITEMS["ready"], "specimenId": "SPEC-0904", "instagramPosts": []}]
-    (repo / "data/social.json").write_text(json.dumps(social, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (repo / "data/social.json").write_text(json.dumps({"shares": social}) + "\n", encoding="utf-8", newline="\n")
     (inbox / ".posts/SPEC-0904").mkdir(parents=True)
     targets = {"ig:snoredex": {"status": "published", "permalink": "https://www.instagram.com/p/abc/"},
                "fb_page:1": {"status": "published", "permalink": "https://www.facebook.com/1/posts/2"},
@@ -834,7 +834,7 @@ def permalink_checks(temp):
     (inbox / ".posts/SPEC-0904/order.json").write_text(json.dumps({"itemId": ITEMS["ready"], "targets": targets}),
                                                           encoding="utf-8", newline="\n")
     assert import_links(inbox, repo) == 2 and import_links(inbox, repo) == 0, "each link once"
-    row = json.loads((repo / "data/social.json").read_text(encoding="utf-8"))[0]
+    row = json.loads((repo / "data/social.json").read_text(encoding="utf-8"))["shares"][0]
     assert row == dict(social[0], instagramPosts=["https://www.instagram.com/p/abc/"],
                        facebookPosts=["https://www.facebook.com/1/posts/2"]), row
     # A malformed order stays local; the other published orders still return through the PR.

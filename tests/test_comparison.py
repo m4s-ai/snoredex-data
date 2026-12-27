@@ -78,15 +78,15 @@ def check_comparison(browser, origin):
       const card = {set:'english/prize-pack',id:'117', language:'en',number:{printed:'117/159',short:'117'},setInfo:{englishName:prize.localSetName},variants:[{id:'holo',finish:'holo',edition:'unlimited'}]};
       assert(numberMatches(prize, card, {}), 'Prize Pack prefixes normalize');
       assert(numberMatches({...prize,collectorNumber:'017/SM-P',collectorNumberDenominator:null}, {...card,number:{printed:'017/SM-P',short:'017'}}, {}), 'Promo slash notation normalizes');
-      assert(!cardCandidates(prize,[card],{}, {languageTag:'es-419'}).length, 'Language and locality stay distinct');
+      assert(!cardCandidates(prize,[card],{}, {languageCode:'es-419'}).length, 'Language and locality stay distinct');
       assert(!numberMatches({...prize,collectorNumberDenominator:'100'}, card,{}), 'Printed totals must agree');
       for (const [lang,a,b] of [['ko','기본','확장'], ['th','ชุดเริ่มต้น','โบราณ']]) {
         const native = {...prize,localSetCode:'own',localSetName:a,collectorNumber:'117',distribution:null};
         const other = {...card,language:lang,setInfo:{name:b,code:'other'}};
-        assert(!cardCandidates(native,[other],{}, {languageTag:lang}).length, 'Different native sets cannot cross-match');
-        assert(cardCandidates(native,[{...other,setInfo:{name:a}}],{}, {languageTag:lang}).length===1, 'Matching native set names remain usable');
+        assert(!cardCandidates(native,[other],{}, {languageCode:lang}).length, 'Different native sets cannot cross-match');
+        assert(cardCandidates(native,[{...other,setInfo:{name:a}}],{}, {languageCode:lang}).length===1, 'Matching native set names remain usable');
       }
-      const fixture = {items:[{...prize,collectorNumber:'117',itemId:'test',active:true,localizationId:'en',setEditionId:'e',distribution:null}],localizations:[{localizationId:'en',languageTag:'en'}],setEditions:[{setEditionId:'e'}]};
+      const fixture = {items:[{...prize,collectorNumber:'117',itemId:'test',active:true,localizationId:'en',setEditionId:'e',distribution:null}],localizations:[{localizationId:'en',languageCode:'en'}],setEditions:[{setEditionId:'e'}]};
       const extra = {...card,variants:[...card.variants,{id:'first',finish:'holo',edition:'first_edition'}]};
       const comparison = compare(fixture,{cards:[extra]});
       assert(comparison[0].status === 'match', 'Unique variant matched');
@@ -101,9 +101,9 @@ def check_comparison(browser, origin):
       assert(ambiguous[0].status==='uncertain' && ambiguous[0].variants.length===2, 'An exact candidate cannot hide another compatible alternative');
       const deck = {...prize,cardName:'Snorlax',localSetCode:'EXS',collectorNumber:null,distribution:{kind:'fixed-deck',name:'Quick Starter Gift Set Red Deck'}};
       const japanese = corpus.cards.filter(c=>c.language==='ja');
-      const deckCards = cardCandidates(deck,japanese,{}, {languageTag:'ja'});
+      const deckCards = cardCandidates(deck,japanese,{}, {languageCode:'ja'});
       assert(deckCards.length===1 && deckCards[0].set==='japanese/quick-starter-gift-set', 'A shared legacy set code cannot merge Vending and Quick Starter');
-      const wcd = cat.items.find(i=>i.localSetCode==='WCD23 LOR' && i.distribution?.name==='2023 Colorless Lugia' && cat.localizations.some(l=>l.localizationId===i.localizationId && l.languageTag==='en'));
+      const wcd = cat.items.find(i=>i.localSetCode==='WCD23 LOR' && i.distribution?.name==='2023 Colorless Lugia' && cat.localizations.some(l=>l.localizationId===i.localizationId && l.languageCode==='en'));
       const wcdEdition = cat.setEditions.find(e=>e.setEditionId===wcd.setEditionId);
       const wcdLanguage = cat.localizations.find(l=>l.localizationId===wcd.localizationId);
       const wcdCards = cardCandidates(wcd,corpus.cards,wcdEdition,wcdLanguage);

@@ -291,7 +291,6 @@ def changes(data, specimen, job, corners, facts, summary, archive):
     owner chose to replace it. Returns the files, the SPEC kept and the SPEC replaced."""
     item, attested = facts["item"], (job.get("describedAt") or job["receivedAt"])[:10]
     data["specimens"]["specimens"].append(specimen_record(specimen, job, facts, summary))
-    data["specimens"]["count"] = len(data["specimens"]["specimens"])
     out = {}
     if item.get("sourcePrintingId"):  # a legacy printing: its finish-store row cites the specimen
         row = next(r for r in data["claims"]["sourcePrintings"] if r["sourcePrintingId"] == item["sourcePrintingId"])
@@ -306,7 +305,7 @@ def changes(data, specimen, job, corners, facts, summary, archive):
         kept = None
     if not kept:
         out.update(imaging(data, specimen, item, facts, corners, archive))  # notes the toning in the record
-    out["data/specimens.json"] = json.dumps(data["specimens"], ensure_ascii=False, indent=2) + "\n"
+    out["data/specimens.json"] = dump(data["specimens"])
     return out, kept, replaced
 
 
@@ -335,9 +334,9 @@ def imaging(data, specimen, item, facts, corners, archive):
                                      key=lambda g: g["itemId"])
     item["imageAssetId"] = asset_id
     data["printings"]["meta"].update(dataAsOf=today())
-    share = next((r for r in data["social"] if r["itemId"] == item["itemId"]), None)
+    share = next((r for r in data["social"]["shares"] if r["itemId"] == item["itemId"]), None)
     if share is None:
-        data["social"].append({"itemId": item["itemId"], "specimenId": specimen, "instagramPosts": [],
+        data["social"]["shares"].append({"itemId": item["itemId"], "specimenId": specimen, "instagramPosts": [],
                                "postCorners": corners, "toneTarget": list(target)})
     elif not share["instagramPosts"]:  # a replaced photo not posted yet: the draft follows the new one
         share.update(specimenId=specimen, postCorners=corners, toneTarget=list(target))
@@ -345,7 +344,7 @@ def imaging(data, specimen, item, facts, corners, archive):
     files[f"images/previews/{specimen}.webp"] = preview
     files.update(dict.fromkeys(before - rendition_paths(images)))  # no printing shows these any more
     return {"data/images.json": dump(images), "data/printings.json": dump(data["printings"]),
-            "data/social.json": json.dumps(data["social"], ensure_ascii=False, indent=2) + "\n", **files}
+            "data/social.json": dump(data["social"]), **files}
 
 
 def write_files(root, files):

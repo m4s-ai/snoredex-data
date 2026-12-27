@@ -37,12 +37,12 @@ records = json.loads(path.read_text())
 records["specimens"].append({"specimenId": spec, "photographedBy": "collection owner", "citedBy": ["printing-" + str(n)]})
 path.write_text(json.dumps(records))
 path = data / "data/social.json"
-rows = json.loads(path.read_text())
+social = json.loads(path.read_text())
 row = {"itemId": source["itemId"], "specimenId": spec, "instagramPosts": []}
 if source.get("alias"):
     row["shortAlias"] = source["alias"]
-rows.append(row)
-path.write_text(json.dumps(rows, indent=2) + "\\n")
+social["shares"].append(row)
+path.write_text(json.dumps(social) + "\\n")
 (data / "index.html").write_text(spec + "\\n")
 subprocess.run(["git", "add", "-A"], check=True)
 subprocess.run(["git", "commit", "-q", "-m", "File " + spec], check=True)
@@ -105,7 +105,7 @@ def setup(temp, count=10, existing=()):
                             "sourcePrintingId": f"printing-{n}", "sourceClaimRefs": []}
                            for n, item in enumerate(items, 1)]}
     data = remote(temp, "data", {"apps/photo_inbox/intake.py": FAKE_INTAKE, "scripts/regen.py": FAKE_GATE,
-                                 "verification/publication_audit.py": "", "data/social.json": "[]\n",
+                                 "verification/publication_audit.py": "", "data/social.json": '{"shares": []}\n',
                                  "scripts/build.py": BUILD_STUB, "data/catalogue.json": json.dumps(catalogue),
                                  "data/specimens.json": json.dumps({"specimens": []}),
                                  "data/images.json": json.dumps({"galleryImages": []})})
@@ -139,7 +139,7 @@ def make(root, github, data, photos):
 
     def verify(items):
         remote = {row["itemId"]: row for row in github.published}
-        local = {row["itemId"]: row for row in json.loads((run.data / "data/social.json").read_text())}
+        local = {row["itemId"]: row for row in json.loads((run.data / "data/social.json").read_text())["shares"]}
         if not all(remote.get(item) == local.get(item) for item in items):
             raise runner.RunError("Public rows do not reconcile against main")
 
@@ -424,15 +424,15 @@ def public_reconciliation():
         item = "item-11111111-1111-5111-8111-111111111111"
         row = {"itemId": item, "specimenId": "SPEC-0001", "shortAlias": "sdtest", "instagramPosts": [],
                "threadsPosts": ["https://www.threads.com/@snoredex/post/abc"]}
-        (repo / "data/social.json").write_text(json.dumps([row]), encoding="utf-8", newline="\n")
-        with (patch("night_batch.request", return_value=json.dumps([row]).encode()),
+        (repo / "data/social.json").write_text(json.dumps({"shares": [row]}), encoding="utf-8", newline="\n")
+        with (patch("night_batch.request", return_value=json.dumps({"shares": [row]}).encode()),
               patch("night_batch.card_plan", return_value=({"itemId": item}, "preview.png")) as plan,
               patch("night_batch.verify_public_page") as page, patch("night_batch.verify_redirect") as redirect):
             night_batch.verify_publication(repo, [item])
             plan.assert_called_once_with(item, None, repo)
             page.assert_called_once_with({"itemId": item}, "preview.png", repo)
             redirect.assert_called_once()
-        with patch("night_batch.request", return_value=json.dumps([dict(row, threadsPosts=[])]).encode()):
+        with patch("night_batch.request", return_value=json.dumps({"shares": [dict(row, threadsPosts=[])]}).encode()):
             try:
                 night_batch.verify_publication(repo, [item])
             except runner.RunError:

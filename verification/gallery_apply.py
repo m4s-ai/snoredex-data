@@ -33,7 +33,7 @@ def same_number(row, item):
     if item["collectorNumber"] is None:  # an unnumbered card: its source says so instead of naming a number
         return row["number"] == "unnumbered" and item["collectorNumberDenominator"] is None
     number, _, denominator = row["number"].partition("/")
-    return (item["collectorNumber"].lstrip("0") == normalized_number(number, row["setCode"]) and
+    return (item["collectorNumber"].lstrip("0") == normalized_number(number, row["localSetCode"]) and
             item["collectorNumberDenominator"] == (denominator or None))
 
 
@@ -42,13 +42,13 @@ def validate_targets(row, ids, targets, items, editions):
     require(row["scope"] != "exact-printing" or len(ids) == 1, "An exact source must name one printing.")
     first = items[ids[0]]
     edition = editions[row["setEditionId"]]
-    require(edition["setCode"] == row["setCode"], "Source set code mismatch.")
+    require(edition["localSetCode"] == row["localSetCode"], "Source set code mismatch.")
     for key in ids:
         item = items[key]
         require(all(item.get(field) == first.get(field) for field in RELEASE_FIELDS),
                 f"One source would cross release, markings or distribution: {key}")
         require(item["setEditionId"] == row["setEditionId"], f"Set edition changed: {key}")
-        require(edition["language"] == row["language"], f"Source language mismatch: {key}")
+        require(edition["languageCode"] == row["languageCode"], f"Source language mismatch: {key}")
         require(same_number(row, item), f"Printed number mismatch: {key}")
 
 
@@ -98,9 +98,9 @@ def prepare_outputs(root, stage, specimen_id):
 
 
 def specimen_matches(specimen, row, editions):
-    registered = normalized_number(specimen["collectorNumber"], row["setCode"]), specimen["collectorNumberDenominator"]
-    number, _, denominator = normalized_number(row["number"], row["setCode"]).partition("/")
-    return spoken_in(specimen, editions) == row["language"] and registered in ((number, None), (number, denominator or None))
+    registered = normalized_number(specimen["collectorNumber"], row["localSetCode"]), specimen["collectorNumberDenominator"]
+    number, _, denominator = normalized_number(row["number"], row["localSetCode"]).partition("/")
+    return spoken_in(specimen, editions) == row["languageCode"] and registered in ((number, None), (number, denominator or None))
 
 
 def verify_original_geometry(photos, row, stage):
@@ -145,10 +145,10 @@ def gallery_row(row, key, renders):
             "scope": row["scope"], "source": row["photoRepositoryPath"], "images": renders}
 
 
-def asset_row(row, stage, item):
+def asset_row(row, stage, item, edition):
     source = row["photoRepositoryPath"]
     scope = "exact-printing" if row["scope"] == "exact-printing" else "card-release"
-    label = f"{row['language']} {item['cardName']} — {row['setCode']} {row['number']}; {scope}"
+    label = f"{edition['language']} {item['cardName']} — {row['localSetCode']} {row['number']}; {scope}"
     return {"assetId": "asset-" + str(uuid.uuid5(uuid.NAMESPACE_URL, ASSET_NAMESPACE + source)),
             "path": source, "sha256": "sha256:" + row["photoRepositorySha256"], "imageScope": scope,
             "altTextBasis": label, "preview": stage["preview"]["canonicalPath"]}
@@ -220,8 +220,8 @@ def write_round_outputs(root, folder, number, files, register, registry, images,
     specimens = register["specimens"] + [registry[key] for key in sorted(registry.keys() - prior.keys())]
     for path, data in files:
         save(path, data)
-    register.update(count=len(registry), specimens=specimens)
-    write(root / REGISTER, register)
+    register.update(specimens=specimens)
+    save(root / REGISTER, dump(register).encode())
     images.update(assets=[assets[key] for key in sorted(assets)], galleryImages=[gallery[key] for key in sorted(gallery)])
     save(root / IMAGES, dump(images).encode())
     write(folder / "accepted.json", {"round": number, "targets": [accepted[key] for key in sorted(accepted)]})
@@ -250,7 +250,7 @@ def apply_round(root, folder, photos):
         files.extend(outputs)
         ensure_unique_original(registry, sid, additions[sid])
         merge(registry, sid, additions[sid])
-        asset = asset_row(row, stage, items[row["itemIds"][0]])
+        asset = asset_row(row, stage, items[row["itemIds"][0]], editions[row["setEditionId"]])
         merge_asset(assets, asset)
         record_associations(gallery, accepted, row, renders)
     for row in intake.get("reusedSpecimens", []):

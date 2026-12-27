@@ -5,34 +5,25 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "meta",
+    "$schema",
+    "schemaVersion",
+    "policy",
     "decisions",
     "finishDecisions",
     "rarityFinishRules",
     "languageFinishRules"
   ],
   "properties": {
-    "meta": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "schema",
-        "schemaVersion",
-        "policy"
-      ],
-      "properties": {
-        "schema": {
-          "const": "owner-adjudications"
-        },
-        "schemaVersion": {
-          "type": "string"
-        },
-        "policy": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        }
+    "$schema": {
+      "const": "schemas/owner-adjudications.schema.json"
+    },
+    "schemaVersion": {
+      "const": "2.0.0"
+    },
+    "policy": {
+      "type": "array",
+      "items": {
+        "type": "string"
       }
     },
     "decisions": {
@@ -92,9 +83,6 @@
         "additionalProperties": false,
         "required": [
           "adjudicationId",
-          "setCode",
-          "collectorNumber",
-          "languageCode",
           "decision",
           "availableFinishes",
           "basis",
@@ -107,19 +95,12 @@
           "adjudicationId": {
             "type": "string"
           },
-          "setCode": {
-            "type": "string"
+          "finishUnitId": {
+            "$ref": "vocabularies.schema.json#/$defs/finish-unit-id",
+            "description": "The card a finish-complete decision closes (rule OA1)."
           },
-          "collectorNumber": {
-            "description": "Null for a decision on the whole set, and for an unnumbered card, which finishUnitId names.",
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1
-          },
-          "languageCode": {
-            "description": "The language tag, as in sets.languages.",
+          "setEditionId": {
+            "description": "The set edition a set-finish-rule covers (rule OA1).",
             "type": "string"
           },
           "decision": {
@@ -163,9 +144,6 @@
               "$ref": "vocabularies.schema.json#/$defs/known-finish"
             },
             "uniqueItems": true
-          },
-          "finishUnitId": {
-            "$ref": "vocabularies.schema.json#/$defs/finish-unit-id"
           }
         }
       }

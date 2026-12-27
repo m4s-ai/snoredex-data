@@ -45,12 +45,11 @@ class GalleryWorkflowTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()
             prior = [{"specimenId": "SPEC-0002"}, {"specimenId": "SPEC-0001"}]
-            register = {"count": 2, "specimens": prior}
+            register = {"specimens": prior}
             registry = {row["specimenId"]: row for row in reversed(prior)}
             registry["SPEC-0003"] = {"specimenId": "SPEC-0003"}
             write_round_outputs(root, root / "review", 1, [], register, registry, {}, {}, {}, {})
             self.assertEqual(read(root / REGISTER)["specimens"], prior + [registry["SPEC-0003"]])
-            self.assertEqual(read(root / REGISTER)["count"], 3)
             for damaged in (None, {"specimenId": "SPEC-0002", "changed": True}):
                 with self.subTest(damaged=damaged):
                     invalid = dict(registry)
@@ -123,29 +122,29 @@ class GalleryWorkflowTests(unittest.TestCase):
             merge_asset(assets, dict(prior, sha256="Different bytes"))
 
     def test_unnumbered_printing_needs_an_unnumbered_source(self):
-        editions = {"EDITION:JP:ja:PRG": {"language": "Japanese", "setCode": "PRG"}}
+        editions = {"EDITION:JP:ja:PRG": {"languageCode": "ja", "localSetCode": "PRG"}}
         item = {"setEditionId": "EDITION:JP:ja:PRG", "collectorNumber": None,
                 "collectorNumberDenominator": None}
-        row = {"scope": "representative", "setEditionId": item["setEditionId"], "setCode": "PRG",
-               "number": "unnumbered", "language": "Japanese"}
+        row = {"scope": "representative", "setEditionId": item["setEditionId"], "localSetCode": "PRG",
+               "number": "unnumbered", "languageCode": "ja"}
         validate_targets(row, ["a"], {"a": {}}, {"a": item}, editions)
         with self.assertRaisesRegex(ValueError, "Printed number mismatch"):
             validate_targets(dict(row, number="74"), ["a"], {"a": {}}, {"a": item}, editions)
 
     def test_swsh_printed_number_matches_canonical_specimen(self):
-        editions = {"EDITION:WEST:en:SWSH": {"language": "English", "setCode": "SWSH"},
-                    "EDITION:WEST:de:SWSH": {"language": "German", "setCode": "SWSH"}}
+        editions = {"EDITION:WEST:en:SWSH": {"languageCode": "en", "localSetCode": "SWSH"},
+                    "EDITION:WEST:de:SWSH": {"languageCode": "de", "localSetCode": "SWSH"}}
         item = {"setEditionId": "EDITION:WEST:en:SWSH", "collectorNumber": "068",
                 "collectorNumberDenominator": None}
-        row = {"scope": "exact-printing", "setEditionId": item["setEditionId"], "setCode": "SWSH",
-               "number": "SWSH068", "language": "English"}
+        row = {"scope": "exact-printing", "setEditionId": item["setEditionId"], "localSetCode": "SWSH",
+               "number": "SWSH068", "languageCode": "en"}
         specimen = {"collectorNumber": "068", "collectorNumberDenominator": None, "setEditionId": "EDITION:WEST:en:SWSH"}
         validate_targets(row, ["a"], {"a": {}}, {"a": item}, editions)
         self.assertTrue(specimen_matches(specimen, row, editions))
-        self.assertFalse(specimen_matches(specimen, dict(row, setCode="XY"), editions))
+        self.assertFalse(specimen_matches(specimen, dict(row, localSetCode="XY"), editions))
         self.assertFalse(specimen_matches(dict(specimen, setEditionId="EDITION:WEST:de:SWSH"), row, editions))
         self.assertFalse(specimen_matches(dict(specimen, collectorNumber="069"), row, editions))
-        row.update(setCode="VIV", number="131/185")
+        row.update(localSetCode="VIV", number="131/185")
         self.assertTrue(specimen_matches(dict(specimen, collectorNumber="131"), row, editions))
         self.assertTrue(specimen_matches(dict(specimen, collectorNumber="131", collectorNumberDenominator="185"), row,
                                          editions))
@@ -187,16 +186,16 @@ class GalleryWorkflowTests(unittest.TestCase):
         self.assertEqual(rows, {"card": expected})
 
     def test_intake_rejects_set_code_in_language_field(self):
-        editions = {"EDITION:WEST:en:VIV": {"language": "English", "setCode": "VIV"}}
+        editions = {"EDITION:WEST:en:VIV": {"languageCode": "en", "localSetCode": "VIV"}}
         item = {"setEditionId": "EDITION:WEST:en:VIV", "collectorNumber": "131",
                 "collectorNumberDenominator": "185", "markings": []}
         targets = {"a": {}, "b": {}}
         items = {"a": item, "b": dict(item, markings=["store stamp"])}
-        row = {"scope": "representative", "setEditionId": item["setEditionId"], "setCode": "VIV",
-               "number": "131/185", "language": "VIV"}
+        row = {"scope": "representative", "setEditionId": item["setEditionId"], "localSetCode": "VIV",
+               "number": "131/185", "languageCode": "VIV"}
         with self.assertRaisesRegex(ValueError, "language mismatch"):
             validate_targets(row, ["a"], targets, items, editions)
-        row["language"] = "English"
+        row["languageCode"] = "en"
         validate_targets(row, ["a"], targets, items, editions)
         with self.assertRaisesRegex(ValueError, "marks|markings"):
             validate_targets(row, ["a", "b"], targets, items, editions)

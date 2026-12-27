@@ -37,7 +37,7 @@ export function numberMatches(item, card, edition) {
 }
 
 export function cardCandidates(item, cards, edition, localization) {
-  const possible = cards.filter(c => language(c.language) === language(localization.languageTag) &&
+  const possible = cards.filter(c => language(c.language) === language(localization.languageCode) &&
     numberMatches(item, c, edition));
   const aliasId = item.distribution?.name === "Quick Starter Gift Set Red Deck" ?
     "japanese/quick-starter-gift-set" : setAliases[item.localSetCode];
@@ -116,7 +116,7 @@ export function compare(catalogue, snapshot) {
     if (status === "match") matched.add(variantKey(exact[0].card, exact[0].variant));
     for (const v of compatible) possible.add(variantKey(v.card, v.variant));
     return {item, localization, cards, variants: status === "match" ? exact : variants,
-      status, language: localization.languageTag};
+      status, language: localization.languageCode};
   });
   for (const card of snapshot.cards) {
     for (const variant of card.variants) {

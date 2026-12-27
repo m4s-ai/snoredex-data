@@ -5,24 +5,20 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "schema",
+    "$schema",
     "schemaVersion",
     "note",
-    "count",
     "specimens"
   ],
   "properties": {
-    "schema": {
-      "const": "snoredex-specimens"
+    "$schema": {
+      "const": "schemas/specimens.schema.json"
     },
     "schemaVersion": {
-      "const": "2.0.0"
+      "const": "3.0.0"
     },
     "note": {
       "type": "string"
-    },
-    "count": {
-      "type": "integer"
     },
     "specimens": {
       "type": "array",

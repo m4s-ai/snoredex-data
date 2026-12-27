@@ -371,7 +371,7 @@ def check_card_without_posts(browser, origin, item, serve_share):
         (lambda route: route.abort(), f"{origin}/cards/{item}/"),
         (lambda route: route.fulfill(content_type="application/json", body="["), detail),
         (lambda route: route.fulfill(json={"posts": []}), detail),
-        (lambda route: route.fulfill(json=[{"itemId": item, "specimenId": "SPEC-0001"}]), detail),
+        (lambda route: route.fulfill(json={"shares": [{"itemId": item, "specimenId": "SPEC-0001"}]}), detail),
     ):
         page.route(social, intercept)
         page.goto(url)
@@ -413,7 +413,7 @@ def check_card_facts(browser, origin):
     """#1479: a card read from its facts.json shows exactly what the full data files show, for sibling
     groups, an owner photo, a retired printing and an unknown id."""
     printings = json.loads((ROOT / "data/printings.json").read_text(encoding="utf-8"))["printings"]
-    social = json.loads((ROOT / "data/social.json").read_text(encoding="utf-8"))
+    social = json.loads((ROOT / "data/social.json").read_text(encoding="utf-8"))["shares"]
     groups = {}
     for row in printings:
         if row["active"] and row["itemKind"] == "verified-printing":
@@ -519,7 +519,7 @@ def check_card_pages(browser, origin):
 
     page = browser.new_page(viewport={"width": 393, "height": 852})
     page.route("**/cards/item-*/", serve_share)
-    page.route("**/data/social.json", lambda route: route.fulfill(json=list(rows.values())))
+    page.route("**/data/social.json", lambda route: route.fulfill(json={"shares": list(rows.values())}))
     # The card page names the pattern in words, as the table does (UI audit 2026-12-01).
     for item, foil in [(poke, "Poké Ball"), (master, "Master Ball")]:
         page.goto(f"{origin}/cards/{item}/")
@@ -540,7 +540,7 @@ def check_card_pages(browser, origin):
 
     other = next(item for item in CANONICAL_ITEMS if item["itemId"] not in rows)
     page = browser.new_page(viewport={"width": 1280, "height": 900})
-    page.route("**/data/social.json", lambda route: route.fulfill(json=list(rows.values())))
+    page.route("**/data/social.json", lambda route: route.fulfill(json={"shares": list(rows.values())}))
     page.goto(f"{origin}/card.html?item={other['itemId']}")
     page.wait_for_selector("#card-content:not([hidden])")
     check_posts(page, other["itemId"])

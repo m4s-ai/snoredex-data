@@ -103,12 +103,12 @@ def replace_checks(temp, owned, kept):
     folder = make_job(temp / "replace", owned)
     choose(folder, "replace", kept)
     job_record, corners, data, facts, archive, summary = intake.plan(intake.ROOT, folder, temp)
-    before = next((dict(r) for r in data["social"] if r["itemId"] == owned), None)
+    before = next((dict(r) for r in data["social"]["shares"] if r["itemId"] == owned), None)
     files, still, replaced = intake.changes(data, "SPEC-9999", job_record, corners, facts, summary, archive)
     assert still is None and replaced == kept, (still, replaced)
     gallery = [g for g in json.loads(files["data/images.json"])["galleryImages"] if g["itemId"] == owned]
     assert [g["recipe"] for g in gallery] == ["intake-spec-9999"], "the new photo is the printing's image"
-    row = next(r for r in json.loads(files["data/social.json"]) if r["itemId"] == owned)
+    row = next(r for r in json.loads(files["data/social.json"])["shares"] if r["itemId"] == owned)
     if before and before["instagramPosts"]:
         assert row == before, "a posted card keeps its post's photo"
     else:
@@ -138,7 +138,7 @@ def filing_checks(temp):
     source = next(r for r in claims["sourcePrintings"] if r["sourcePrintingId"] == facts["item"]["sourcePrintingId"])
     assert source["sources"][0]["providerId"] == "owner-attestation" and source["sources"][0]["source"][
         "sourceRef"] == "specimen:SPEC-9999"
-    social = json.loads(files["data/social.json"])
+    social = json.loads(files["data/social.json"])["shares"]
     row = next(r for r in social if r["itemId"] == plain)
     assert {key: row[key] for key in ("specimenId", "instagramPosts", "postCorners")} == {
         "specimenId": "SPEC-9999", "instagramPosts": [], "postCorners": CORNERS}
@@ -451,7 +451,7 @@ def reproduction_checks(photos):
     """The archived original and approved corners give the retained gallery bytes and a preview of the same shape."""
     data = intake.model(intake.ROOT)
     row = next(g for g in data["images"]["galleryImages"] if g["recipe"] == "intake-spec-1125")
-    corners = next(r["postCorners"] for r in data["social"] if r["specimenId"] == "SPEC-1125")
+    corners = next(r["postCorners"] for r in data["social"]["shares"] if r["specimenId"] == "SPEC-1125")
     specimen = next(s for s in data["specimens"]["specimens"] if s["specimenId"] == "SPEC-1125")
     original = (photos / intake.PHOTO_DIR / specimen["photograph"]).read_bytes()
     assert "sha256:" + intake.sha256(original).hexdigest() == specimen["photographSha256"]

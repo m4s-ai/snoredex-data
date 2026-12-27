@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": [
     "$schema",
-    "meta",
+    "schemaVersion",
     "legacyProducts",
     "languageClaims",
     "releaseRows",
@@ -17,17 +17,8 @@
     "$schema": {
       "const": "schemas/claims.schema.json"
     },
-    "meta": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "legacyDatabase"
-      ],
-      "properties": {
-        "legacyDatabase": {
-          "type": "object"
-        }
-      }
+    "schemaVersion": {
+      "const": "1.0.0"
     },
     "legacyProducts": {
       "type": "array",
@@ -37,7 +28,7 @@
         "required": [
           "productId",
           "cardName",
-          "setCode",
+          "cardmarketSetCode",
           "collectorNumber",
           "setName",
           "rarity",
@@ -62,7 +53,7 @@
           "cardName": {
             "type": "string"
           },
-          "setCode": {
+          "cardmarketSetCode": {
             "type": "string"
           },
           "collectorNumber": {
@@ -372,7 +363,6 @@
         "required": [
           "finishUnitId",
           "cardName",
-          "setCode",
           "collectorNumber",
           "languageCode",
           "applicabilityStatus",
@@ -389,9 +379,6 @@
             "$ref": "vocabularies.schema.json#/$defs/finish-unit-id"
           },
           "cardName": {
-            "type": "string"
-          },
-          "setCode": {
             "type": "string"
           },
           "collectorNumber": {

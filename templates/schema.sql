@@ -1,4 +1,4 @@
--- snoredex.sqlite 5.0.0: the canonical model in data/ as a relational database, built by
+-- snoredex.sqlite 6.0.0: the canonical model in data/ as a relational database, built by
 -- scripts/build.py. This file is the database contract. JSON text columns end in _json.
 -- {name} stands for the closed list of that name in data/schemas/vocabularies.schema.json; the build
 -- fills it in. Tables with wide rows keep their rowid, narrow ones do without. Reading needs SQLite 3.37.
@@ -23,8 +23,7 @@ CREATE TABLE languages (
 CREATE TABLE localizations (
     localization_id TEXT PRIMARY KEY,
     locality TEXT NOT NULL,
-    language TEXT NOT NULL,
-    language_tag TEXT NOT NULL,
+    language_code TEXT NOT NULL REFERENCES languages(language_code),
     script TEXT,
     display_name TEXT NOT NULL,
     display_order INTEGER NOT NULL
@@ -283,7 +282,7 @@ CREATE TABLE gallery_placeholders (
 CREATE TABLE legacy_products (
     product_id INTEGER PRIMARY KEY,
     card_name TEXT NOT NULL,
-    set_code TEXT NOT NULL,
+    cardmarket_set_code TEXT NOT NULL,
     collector_number TEXT,
     set_name TEXT NOT NULL,
     rarity TEXT,
@@ -355,7 +354,6 @@ CREATE TABLE release_rows (
 CREATE TABLE finish_units (
     finish_unit_id TEXT PRIMARY KEY,
     card_name TEXT NOT NULL,
-    set_code TEXT NOT NULL,
     collector_number TEXT,
     language_code TEXT NOT NULL REFERENCES languages(language_code),
     applicability_status TEXT NOT NULL CHECK (applicability_status IN ('applicable', 'not-applicable')),
@@ -411,14 +409,12 @@ CREATE TABLE source_printing_sources (
     PRIMARY KEY (source_printing_id, source_order)
 ) STRICT;
 
--- One owner decision on the finishes of one card in one language, or of every card of a set that has no
--- decision of its own (decision set-finish-rule). An unnumbered card has no number but names its finish unit.
+-- One owner decision on the finishes of one finish unit, or of every card of a set edition that has no
+-- decision of its own (decision set-finish-rule).
 CREATE TABLE finish_adjudications (
     adjudication_id TEXT PRIMARY KEY,
     finish_unit_id TEXT REFERENCES finish_units(finish_unit_id),
-    set_code TEXT NOT NULL,
-    collector_number TEXT,
-    language_code TEXT NOT NULL REFERENCES languages(language_code),
+    set_edition_id TEXT REFERENCES set_editions(set_edition_id),
     decision TEXT NOT NULL CHECK (decision IN ('finish-complete', 'set-finish-rule')),
     available_finishes_json TEXT NOT NULL,
     rejected_finishes_json TEXT,
@@ -426,7 +422,9 @@ CREATE TABLE finish_adjudications (
     basis TEXT NOT NULL,
     decided_at TEXT NOT NULL,
     rationale TEXT NOT NULL,
-    evidence_refs_json TEXT NOT NULL
+    evidence_refs_json TEXT NOT NULL,
+    CHECK ((finish_unit_id IS NULL) = (decision = 'set-finish-rule')),
+    CHECK ((set_edition_id IS NULL) = (decision = 'finish-complete'))
 ) STRICT;
 
 -- One owner rule that settles the finishes of a rarity class; regions, excepted sets and the release
@@ -513,7 +511,8 @@ CREATE INDEX source_printings_same_printing_as ON source_printings(same_printing
 CREATE INDEX source_printings_product_id ON source_printings(product_id);
 CREATE INDEX source_printing_sources_provider_id ON source_printing_sources(provider_id);
 CREATE INDEX finish_adjudications_finish_unit_id ON finish_adjudications(finish_unit_id);
-CREATE INDEX finish_adjudications_language_code ON finish_adjudications(language_code);
+CREATE INDEX finish_adjudications_set_edition_id ON finish_adjudications(set_edition_id);
+CREATE INDEX localizations_language_code ON localizations(language_code);
 CREATE INDEX specimens_set_edition_id ON specimens(set_edition_id);
 CREATE INDEX specimens_same_card_as_specimen_id ON specimens(same_card_as_specimen_id);
 CREATE INDEX specimen_citations_item_id ON specimen_citations(item_id);
@@ -554,7 +553,7 @@ LEFT JOIN release_events r USING (release_event_id);
 -- One row per language claim with its product, provider grade and any owner adjudication.
 CREATE VIEW app_language_claims AS
 SELECT
-    c.unit_id, c.product_id, lp.card_name, lp.set_code, lp.collector_number, lp.variant_token,
+    c.unit_id, c.product_id, lp.card_name, lp.cardmarket_set_code, lp.collector_number, lp.variant_token,
     lp.variant_name, lp.cardmarket_url, c.language_code, lg.display_name AS language,
     c.repository_verdict, c.application_status, pr.display_name AS provider,
     pr.authority_tier, c.corroborated, c.source_url, c.source_ref, c.source_type, c.evidence,

@@ -53,7 +53,7 @@ def detail_image(key, artifact):
     images = read(artifact / "data/images.json")
     item = next(row for row in read(artifact / "data/printings.json")["printings"] if row["itemId"] == key)
     prepared = next((row for row in images["galleryImages"] if row["itemId"] == key), {})
-    posts = next((row for row in read(artifact / "data/social.json") if row["itemId"] == key), None)
+    posts = next((row for row in read(artifact / "data/social.json")["shares"] if row["itemId"] == key), None)
     owner = owner_preview(images, posts, prepared)
     if owner:
         return owner, True

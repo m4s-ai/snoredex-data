@@ -6,12 +6,16 @@
   "additionalProperties": false,
   "required": [
     "$schema",
+    "schemaVersion",
     "meta",
     "printings"
   ],
   "properties": {
     "$schema": {
       "const": "schemas/printings.schema.json"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
     },
     "meta": {
       "type": "object",

@@ -8,7 +8,7 @@ from uuid import uuid4
 import zipfile
 
 import runner
-from card_pages import read_social
+from card_pages import read_social, write_social
 from yourls_cards import ASSET_BASE_URL, BATCH_LIMIT, SHORT_BASE, card_plan, request, select_keyword, verify_public_page, verify_redirect
 from yourls_cards import outage as yourls_outage
 
@@ -65,7 +65,7 @@ def verify_publication(repo, items):
         return
     local = read_social(repo)
     fresh = "?v=" + uuid4().hex[:12]  # past a cached copy: Pages serves with max-age=600
-    public = {row["itemId"]: row for row in json.loads(request(ASSET_BASE_URL + "data/social.json" + fresh, 2 * 1024 * 1024))}
+    public = {row["itemId"]: row for row in json.loads(request(ASSET_BASE_URL + "data/social.json" + fresh, 2 * 1024 * 1024))["shares"]}
     for item in items:
         if public.get(item) != local[item]:
             raise runner.RunError(f"Der öffentliche Social-Datenstand für {item} ist noch nicht abgeglichen.")
@@ -631,7 +631,6 @@ class Batch:
 
     def alias_pr(self):
         self.runner.prepare()
-        path = self.runner.data / "data/social.json"
         rows = read_social(self.runner.data)
         items, changed = [], False
         for _job, state in self.states():
@@ -644,7 +643,7 @@ class Batch:
             changed |= rows[item].get("shortAlias") != state["alias"]
             rows[item]["shortAlias"] = state["alias"]
         if changed:
-            path.write_text(json.dumps(list(rows.values()), ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+            write_social(self.runner.data, rows.values())
             self.runner.git(self.runner.data, "switch", "-q", "-C", self.state["branch"])
             self.runner.check_script("scripts/regen.py", "--base", "origin/main")
             message = "Record the nightly batch's verified short links (#679)"

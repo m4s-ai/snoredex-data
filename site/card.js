@@ -15,7 +15,7 @@ async function readJSON(path) {
 
 async function readSocial() {
   try {
-    const rows = await readJSON("data/social.json");
+    const {shares: rows} = await readJSON("data/social.json");
     if (!Array.isArray(rows) || rows.some((row) => typeof row?.itemId !== "string")) return;
     const matches = rows.filter((row) => row.itemId === itemId);
     if (!matches.length) return null;

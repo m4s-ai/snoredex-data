@@ -43,9 +43,9 @@ class YourlsTests(unittest.TestCase):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / name, target)
             path = root / "data/social.json"
-            rows = json.loads(path.read_text(encoding="utf-8"))
-            next(row for row in rows if row["itemId"] == POKE)["shortAlias"] = "sdrootfixture"
-            path.write_text(json.dumps(rows), encoding="utf-8", newline="\n")
+            social = json.loads(path.read_text(encoding="utf-8"))
+            next(row for row in social["shares"] if row["itemId"] == POKE)["shortAlias"] = "sdrootfixture"
+            path.write_text(json.dumps(social), encoding="utf-8", newline="\n")
             plan, preview = card_plan(POKE, None, root)
             self.assertEqual(plan["shortAlias"], "sdrootfixture")
             self.assertEqual(preview, self.preview)

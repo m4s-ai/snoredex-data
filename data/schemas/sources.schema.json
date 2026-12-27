@@ -6,11 +6,15 @@
   "additionalProperties": false,
   "required": [
     "$schema",
+    "schemaVersion",
     "sources"
   ],
   "properties": {
     "$schema": {
       "const": "schemas/sources.schema.json"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
     },
     "sources": {
       "type": "array",

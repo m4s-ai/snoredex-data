@@ -9,11 +9,11 @@ from argparse import ArgumentParser
 from pathlib import Path
 import sys
 
-from posting import published_links, write_json
+from posting import published_links
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from card_pages import PLATFORM_URLS, SOCIAL_FILE, checked_posts, read_social  # noqa: E402
+from card_pages import PLATFORM_URLS, SOCIAL_FILE, checked_posts, read_social, write_social  # noqa: E402
 
 
 def record(data_dir, root=ROOT):
@@ -38,7 +38,7 @@ def add_links(root, links):
                 added += len(new)
     if added:
         validate_links(by_item.values())
-        write_json(root / SOCIAL_FILE, list(by_item.values()))
+        write_social(root, by_item.values())
     return added
 
 

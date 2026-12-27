@@ -2,7 +2,7 @@
 # Application database and collection tracker
 
 [`snoredex.sqlite`](https://www.snoredex.app/snoredex.sqlite) is the catalogue as a relational database, schema
-`snoredex-database` 5.0.0. It is built from the canonical model in `data/`
+`snoredex-database` 6.0.0. It is built from the canonical model in `data/`
 ([`data/printings.json`](data/printings.json) and its neighbours) and holds the same facts: the
 catalogue items, their sets and localizations, images, providers, the legacy language claims with
 their Cardmarket products, release rows and finish evidence, plus the owner adjudications and
@@ -52,8 +52,8 @@ python scripts/build.py           # writes snoredex.sqlite and the other outputs
 
 `owner_adjudications` holds the decisions on language claims, `finish_adjudications` those on the
 finishes of a card in one language, and `rarity_finish_rules` the rules for a whole rarity class.
-`finish_adjudications.decision` is `set-finish-rule` for a whole set; a null `collector_number` in any
-other decision is an unnumbered card.
+A decision on one card names its `finish_unit_id`; one for a whole set (`set-finish-rule`) names its
+`set_edition_id` instead.
 
 `specimens` has one column per recorded field; `observed_finish` and `observed_foil_pattern` are read
 from the physical observation. `specimen_citations` lists what each specimen backs. Its `item_id` or
@@ -87,7 +87,7 @@ WHERE cameo = 1 AND active = 1;
 SELECT application_status, COUNT(*) FROM app_language_claims GROUP BY application_status;
 
 -- Settled absences and the owner decision behind each
-SELECT unit_id, card_name, set_code, language, adjudication_decided_at
+SELECT unit_id, card_name, cardmarket_set_code, language, adjudication_decided_at
 FROM app_language_claims WHERE application_status = 'not-printed';
 ```
 
@@ -119,6 +119,13 @@ FROM tracker
 WHERE language = 'Japanese' AND active = 1 AND status = 'need'
 ORDER BY release_date;
 ```
+
+## Changes in 6.0.0
+
+- `legacy_products.set_code` is now `cardmarket_set_code`, in `app_language_claims` too; `finish_units` has no
+  set code, because its products or printings name the set.
+- `finish_adjudications` names a card by `finish_unit_id` or a set by `set_edition_id` alone.
+- `localizations` has `language_code` in place of `language` and `language_tag`.
 
 ## Changes in 5.0.0
 

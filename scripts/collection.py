@@ -65,7 +65,7 @@ def catalogue_rows(catalogue: Path) -> tuple[list, list, list, str]:
 
 def read_catalogue(db) -> tuple[list, list, list, str]:
     version = db.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone()
-    if not version or not version[0].startswith("5."):
+    if not version or not version[0].startswith("6."):
         raise sqlite3.DatabaseError("not a 5.x catalogue; build it with scripts/build.py")
     cursor = db.execute("SELECT * FROM app_checklist ORDER BY item_id")
     columns, rows = [row[0] for row in cursor.description], cursor.fetchall()
@@ -203,7 +203,7 @@ def selftest_catalogue(path: Path, items: list) -> Path:
     db = sqlite3.connect(path)
     db.executescript("""
         CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT);
-        INSERT INTO metadata VALUES ('schema_version', '5.0.0'), ('catalogue_fingerprint', 'sha256:test');
+        INSERT INTO metadata VALUES ('schema_version', '6.0.0'), ('catalogue_fingerprint', 'sha256:test');
         CREATE TABLE app_checklist (item_id TEXT, active INTEGER, progress_class TEXT, card_name TEXT);
         CREATE TABLE printing_legacy_ids (item_id TEXT, legacy_checklist_id TEXT);
         CREATE VIEW collection_tracker_seed AS SELECT item_id, progress_class = 'current-known' AS wanted

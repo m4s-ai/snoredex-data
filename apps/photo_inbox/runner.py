@@ -57,6 +57,7 @@ from posting import NoRedirect, published_links
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 # ponytail: the allowlist of the runner's own checkout, not the clone's; both are main once the inbox is updated
 import publish  # noqa: E402
+from card_pages import write_social  # noqa: E402
 
 REPO = "m4s-ai/snoredex-data"
 DATA_URL = f"https://github.com/{REPO}.git"
@@ -838,7 +839,7 @@ class Runner:
         if state.get("aliasItem") != item_id:  # verified for another printing, or before #672 said for which
             self.step_alias(folder, state)
         path = self.data / "data/social.json"
-        rows = json.loads(path.read_text(encoding="utf-8"))
+        rows = json.loads(path.read_text(encoding="utf-8"))["shares"]
         row = next((row for row in rows if row["itemId"] == item_id), None)
         if row is None:
             raise RunError("Der Druck hat auf main keine Share-Zeile.")
@@ -847,7 +848,7 @@ class Runner:
                 self.defer_publication([item_id])
             return  # recorded already, by this run before it stopped or by hand
         row["shortAlias"] = state["alias"]
-        path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        write_social(self.data, rows)
         branch = f"intake/{state['specimen']}-alias"
         self.git(self.data, "switch", "-q", "-C", branch)
         self.check_script("scripts/regen.py", "--base", "origin/main")

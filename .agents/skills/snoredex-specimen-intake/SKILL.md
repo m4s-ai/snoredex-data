@@ -98,7 +98,7 @@ about unresolved decisions.
    name), `photographSha256` (the hash just computed), `photographSource` (the issue or image URL)
    and `listingUrl` for a seller photo (never invent one), `photographedBy` and
    `photographedByBasis` where the photographer is established (DATA-GUIDE.md), and `citedBy` (the
-   exact `unitId`, printing id or claim reference the image supports; it must resolve, SP2). Update the register's `count`. File a seller photograph as a
+   exact `unitId`, printing id or claim reference the image supports; it must resolve, SP2). File a seller photograph as a
    third-party-held specimen, never as a bare marketplace link.
    Preserve existing records and their order; append the new entry without sorting or reformatting
    the whole register. Once the staged evidence is settled and the archive reservation is pushed,
