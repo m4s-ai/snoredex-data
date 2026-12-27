@@ -17,7 +17,7 @@ form. The grid groups the printings of a card by collecting category. Card detai
 same collection filters, view and sort order; old gallery links open the collection grid.
 Every printing has its own static page at `cards/<itemId>/`, complete without JavaScript; older links
 of the form `card.html?item=<itemId>` open it. Its social preview uses an exact owner photograph
-when one is available.
+when one is available and the site's own graphic otherwise.
 
 The catalogue covers documented physical releases. A marketplace language filter is a starting
 point for research. For example, the Spanish KSS 26 was digital-only. An unlisted printing or a

@@ -78,7 +78,7 @@ class GalleryWorkflowTests(unittest.TestCase):
                             encoding="utf-8", newline="\n")
             (artifact / "cards").mkdir()
             (artifact / "cards/one.html").write_bytes(b"share page")
-            with patch("gallery_workflow.check_command"), patch("publish.render_pages", return_value={"cards/one.html": "share page"}):
+            with patch("gallery_workflow.check_command"), patch("publish.rendered_pages", return_value={"cards/one.html": "share page"}):
                 file_artifact(root, artifact)
                 page.write_bytes(b"modified page")
                 with self.assertRaisesRegex(ValueError, "Artifact differs"):

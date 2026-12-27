@@ -7,6 +7,7 @@ import re
 
 from build import ASSET_BASE_URL, SPECIMEN_DIR, mark_values, printed_number
 from check import dump, load
+from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, breadcrumbs
 from image_size import image_size
 from labels import SOCIAL_ICONS, display_date, display_value, site_links
 from owner_photo import owner_specimen
@@ -322,11 +323,11 @@ def sibling_items(item: dict, tables: dict) -> list[str]:
 
 
 def preview_meta(preview: str, name: str) -> str:
-    """The share preview, only ever the printing's own exact owner photo."""
-    if not preview:
-        return '<meta name="twitter:card" content="summary">'
-    return (f'<meta property="og:image" content="{escape(ASSET_BASE_URL + preview)}">\n'
-            f'<meta property="og:image:alt" content="{escape("Card front: " + name)}">\n'
+    """The share preview: the printing's own exact owner photo, else the site's neutral graphic. Another
+    printing's picture never stands in (#1755)."""
+    image, alt = (preview, "Card front: " + name) if preview else (SHARE_IMAGE, SHARE_IMAGE_ALT)
+    return (f'<meta property="og:image" content="{escape(ASSET_BASE_URL + image)}">\n'
+            f'<meta property="og:image:alt" content="{escape(alt)}">\n'
             '<meta name="twitter:card" content="summary_large_image">')
 
 
@@ -345,9 +346,11 @@ def card_page(template: Template, item: dict, share: dict | None, preview: str, 
         section("card-evidence", "Sources", [f"<li>{link(url, label)}</li>" for label, url in site_links(sources)]),
         "</div></div>"))
     cameo = tables["artworks"][item["artworkGroupId"]]["cameo"]
+    url = f"{ASSET_BASE_URL}cards/{item['itemId']}/"
+    meta = preview_meta(preview, heading) + "\n" + breadcrumbs([("Snoredex", ASSET_BASE_URL), (title, url)])
     return template.substitute(
         title=escape(title), description=escape(page_description(item, facts, cameo)), heading=escape(heading),
-        url=ASSET_BASE_URL + f"cards/{item['itemId']}/", meta=preview_meta(preview, heading), content=content)
+        url=url, meta=meta, content=content)
 
 
 def retired_page(template: Template, item_id: str) -> str:
