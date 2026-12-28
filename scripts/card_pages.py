@@ -346,7 +346,7 @@ def figure_html(image: dict | None, name: str) -> str:
     caption = "" if image["exact"] else "Representative card image" + (f", stamped: {stamp}" if stamp else "")
     full = f"{UP}{escape(largest['path'])}"
     return (f'<figure><a href="{full}" title="Open the full-size image"><span class="stamped">'
-            f'<img id="card-photo" src="{full}" srcset="{escape(srcset)}" sizes="(max-width: 36rem) 15rem, (max-width: 56rem) 16rem, 25rem" '
+            f'<img id="card-photo" src="{full}" srcset="{escape(srcset)}" sizes="(max-width: 36rem) 12.5rem, (max-width: 56rem) 16rem, 22rem" '
             f'width="{largest["width"]}" height="{largest["height"]}" fetchpriority="high" '
             f'alt="{escape("Card front: " + name)}">{label}</span></a>'
             f'<figcaption id="image-caption">{escape(caption)}</figcaption></figure>')

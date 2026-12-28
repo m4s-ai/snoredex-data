@@ -89,7 +89,7 @@ Reuse these classes from `site/app.css` before writing a new one.
 | Filter | `.facet-menu`, `.chip` | a filter with counts; an active filter that can be removed |
 | Status | `.pill` with the status class | evidence status in words |
 | Finish | `.treatment` | finish and pattern labels |
-| Stage | `.stage`, `.page-intro` | the petrol area that shows one card on the cream disc, or a page heading (`site/card.css`) |
+| Stage | `.stage`, `.page-intro` | the petrol area that shows one card centred on a cream disc that holds all of it, or a page heading (`site/card.css`) |
 | Finish label | `.label[data-finish]` | the finish in words, with a small card that shows where the foil sits (`site/card.css`) |
 | Related cards | `.tiles` | small card pictures that link to other printings (`site/card.css`) |
 | Card tile | `.view-tile`, `.view-caption`, `.view-badge` | a card picture with its facts |

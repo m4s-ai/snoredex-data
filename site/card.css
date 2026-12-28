@@ -5,6 +5,7 @@
   --stage-soft: #d5e2dc;
   --stage-line: rgba(242, 230, 200, .24);
   --disc: var(--cream);
+  --card: min(22rem, 26vw);
   font-size: 16px;
   overflow-x: clip;
 }
@@ -32,21 +33,21 @@
 .page-intro p { margin: 0; color: var(--stage-soft); }
 #card-content {
   display: grid;
-  grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: clamp(2rem, 7vw, 7rem);
-  padding-block: clamp(1.5rem, 4vw, 3.5rem);
+  gap: clamp(2rem, 4.5vw, 4.5rem);
+  padding-block: clamp(1.25rem, 3vw, 2.5rem);
 }
-.printing-detail figure { position: relative; margin: 0; text-align: center; }
-.printing-detail figure::before { content: ""; position: absolute; z-index: 0; left: 50%; top: 50%; width: 140%; aspect-ratio: 1;
-  border-radius: 50%; background: var(--disc); transform: translate(-54%, -45%); }
-.printing-detail figure > a { position: relative; display: inline-block; cursor: zoom-in; }
+/* The disc is centred on the card and holds all of it: a card's diagonal is 1.72 times its width. */
+.printing-detail figure { display: grid; justify-items: center; align-items: center; margin: 0; }
+.printing-detail figure::before { content: ""; grid-area: 1 / 1; width: calc(var(--card) * 1.84); aspect-ratio: 1; border-radius: 50%; background: var(--disc); }
+.printing-detail figure > a { grid-area: 1 / 1; display: grid; cursor: zoom-in; }
 /* Card corners are cut the way the card is, so a scan's white corners never show. */
-#card-photo { display: block; max-width: 100%; height: auto; border-radius: 4.9% / 3.5%; box-shadow: 0 1.5rem 2.5rem -1rem rgba(8, 30, 35, .6); }
+#card-photo { display: block; width: auto; max-width: var(--card); height: auto; max-height: calc(var(--card) * 1.44); border-radius: 4.9% / 3.5%; box-shadow: 0 1.5rem 2.5rem -1rem rgba(8, 30, 35, .6); }
 .printing-detail .stamped { --stamp-size: clamp(12px, 2vw, 20px); --stamp-border: 3px; }
-#image-caption { position: relative; width: fit-content; margin: 1rem auto 0; padding: .3rem .85rem; border-radius: 99px; background: var(--stage-deep); color: var(--brand-ink); font-size: 14px; }
+#image-caption { margin-top: .75rem; color: var(--stage-soft); font-size: 14px; text-align: center; }
 /* Without a picture the caption fills an empty card. */
-figure > #image-caption:first-child { display: grid; place-content: center; width: min(100%, 17rem); aspect-ratio: 63 / 88; margin: 0 auto; border: 2px dashed #14363d; border-radius: 4.9% / 3.5%; background: none; color: #14363d; }
+figure > #image-caption:first-child { grid-area: 1 / 1; display: grid; place-content: center; width: var(--card); aspect-ratio: 63 / 88; margin: 0; border: 2px dashed #14363d; border-radius: 4.9% / 3.5%; background: none; color: #14363d; }
 #image-caption:empty { display: none; }
 .stage h1 { margin: 0; line-height: 1.1; letter-spacing: 0; }
 .stage h1 .name { display: block; margin-bottom: 1rem; font-size: clamp(2rem, 4.4vw, 3.4rem); font-weight: 750; text-wrap: balance; }
@@ -118,16 +119,15 @@ figure > #image-caption:first-child { display: grid; place-content: center; widt
 }
 .post-icon svg { width: 1.75rem; height: 1.75rem; fill: currentColor; }
 .post-icon:hover, .post-icon:focus-visible { opacity: .7; }
+/* Keep the card widths in step with `sizes` in card_pages.py: a phone loads the small picture (#1756). */
 @media (max-width: 56rem) {
-  #card-content { grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); align-items: start; gap: 2.5rem; }
-  #card-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; }
+  .card-page { --card: 16rem; }
+  #card-content { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 }
 @media (max-width: 36rem) {
+  .card-page { --card: min(12.5rem, calc((100vw - 2rem) / 1.84)); }
   .wide-only { display: none; }
-  #card-content { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-bottom: 1.75rem; }
-  /* The facts stay within reach; the picture opens at full size (#1756). Keep in step with `sizes` in card_pages.py. */
-  #card-photo { max-width: 15rem; }
-  .printing-detail figure::before { width: 24rem; transform: translate(-50%, -44%); }
+  #card-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; }
   .masthead.card-bar { flex-wrap: nowrap; gap: .75rem; }
   .card-bar .wordmark { display: inline-flex; gap: 8px; font-size: 18px; }
   .card-bar .wordmark::before { display: none; }
