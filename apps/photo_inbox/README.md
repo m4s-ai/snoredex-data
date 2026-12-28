@@ -8,7 +8,7 @@ the home network only and has no access code (owner decision, 2026-11-23). Each 
 in one tab at the bottom of the phone screen. [How the inbox works](OPERATIONS.md#how-the-inbox-works)
 explains each step's rules; [Operations](OPERATIONS.md) covers installation, the API, backup,
 recovery, nightly runs and tests; the [publishing guide](PUBLISHING.md) covers photo packages and
-short links.
+short links. The page's look follows the project's [style guide](../../STYLEGUIDE.md).
 
 ## Upload and identify a photo
 

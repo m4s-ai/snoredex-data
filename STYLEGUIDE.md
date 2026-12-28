@@ -8,6 +8,16 @@ that introduces the pattern.
 `site/app.css` holds the exact values. This guide names each colour by its variable and says what
 it is for. Where a page differs today, see [known deviations](#known-deviations).
 
+## Overview
+
+| Light | Dark |
+|---|---|
+| ![Colours, type and building blocks in light mode](styleguide/overview-light.png) | ![The same overview in dark mode](styleguide/overview-dark.png) |
+
+[`styleguide/overview.html`](styleguide/overview.html) is the page behind both pictures. It uses the real
+stylesheet, so opening it from a checkout shows the present design. After a change to colours or building
+blocks, renew the pictures with `python styleguide/render.py`.
+
 ## Identity
 
 | Element | Rule |
