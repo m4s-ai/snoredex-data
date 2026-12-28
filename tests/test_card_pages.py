@@ -2,6 +2,7 @@
 """The static card pages (#1748, #1752, #1753): whole, distinct, true to the catalogue, and only live ones indexable."""
 from html import unescape
 from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit
 import json
 import re
 import sys
@@ -14,6 +15,7 @@ from card_pages import distinct_titles, provider_categories, render_pages, sourc
 from image_size import image_size  # noqa: E402
 from labels import display_date, display_value, site_links  # noqa: E402
 from page_titles import TITLE_LENGTH, set_and_number, short_titles  # noqa: E402
+from page_rows import read_rows  # noqa: E402
 
 
 def found(pattern: str, page: str) -> str:
@@ -41,6 +43,19 @@ class CardPages(unittest.TestCase):
 
     def test_every_printing_has_exactly_one_page(self):
         self.assertEqual(self.pages.keys(), {f"cards/{key}/index.html" for key in self.active.keys() | self.retired})
+
+    def test_labels_open_a_collection_view_that_holds_the_printing(self):
+        fields = {"language": "languageLabel", "finish": "finishes", "pattern": "patterns", "q": "search"}
+        rows = {row["rowId"]: row for row in read_rows(ROOT)}
+        for item_id, item in self.active.items():
+            labels = re.findall(r'<a class="label" href="(.*?)"[^>]*>(.*?)</a>', self.page(item_id))
+            expected = [self.languages[item["localizationId"]], display_value(item["finish"]), display_value(item["foilPattern"])]
+            self.assertEqual([unescape(text) for _, text in labels], list(filter(None, expected)), item_id)
+            for href, _ in labels:
+                address = urlsplit(unescape(href))
+                self.assertEqual((address.path, address.fragment), ("../../", "collection"))
+                for field, value in parse_qsl(address.query, strict_parsing=True):
+                    self.assertIn(value, rows[item_id][fields[field]], (item_id, field))
 
     def test_facts_match_the_catalogue(self):
         for item_id, item in self.active.items():

@@ -54,6 +54,9 @@ figure > #image-caption:first-child { grid-area: 1 / 1; display: grid; place-con
 .stage h1 .english-name { font-size: .6em; font-weight: 500; color: var(--stage-soft); }
 .stage h1 .label { display: inline-flex; align-items: center; gap: .5rem; margin: 0 .4rem .4rem 0; padding: .45rem .85rem;
   border: 1px solid var(--stage-line); border-radius: 99px; font-size: 1rem; font-weight: 600; vertical-align: top; }
+.stage h1 a.label { text-decoration: none; }
+.stage h1 a.label:hover { border-color: var(--cream); text-decoration: underline; }
+.stage h1 a.label:focus-visible { border-radius: 99px; }
 /* A small card shows where the foil sits: in the picture (holo), around it (reverse) or on all of it (mirror). */
 .stage h1 .label[data-finish] { background: var(--cream); border-color: var(--cream); color: #14363d; }
 .label[data-finish]::before { content: ""; width: 13px; height: 18px; border: 1.5px solid #14363d; border-radius: 2.5px;
@@ -127,6 +130,7 @@ figure > #image-caption:first-child { grid-area: 1 / 1; display: grid; place-con
 @media (max-width: 36rem) {
   .card-page { --card: min(12.5rem, calc((100vw - 2rem) / 1.84)); }
   .wide-only { display: none; }
+  .stage h1 .label { min-height: 44px; }
   #card-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; }
   .masthead.card-bar { flex-wrap: nowrap; gap: .75rem; }
   .card-bar .wordmark { display: inline-flex; gap: 8px; font-size: 18px; }
