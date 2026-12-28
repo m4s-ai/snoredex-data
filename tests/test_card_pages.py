@@ -10,7 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from build import ASSET_BASE_URL, catalogue_text  # noqa: E402
-from card_pages import distinct_titles, render_pages, source_group  # noqa: E402
+from card_pages import distinct_titles, provider_categories, render_pages, source_group  # noqa: E402
 from image_size import image_size  # noqa: E402
 from labels import display_date, display_value, site_links  # noqa: E402
 from page_titles import TITLE_LENGTH, set_and_number, short_titles  # noqa: E402
@@ -146,12 +146,21 @@ class CardPages(unittest.TestCase):
             self.assertTrue(self.active.keys() >= set(linked), item_id)
 
     def test_sources_are_grouped_by_what_they_are(self):
-        tables = {"providers": {"asia.pokemon-card.com": "official-publisher", "github.com": "card-database",
-                                "bulbapedia.bulbagarden.net": "fan-wiki", "www.instagram.com": "licensee-partner"}}
+        tables = {"providers": provider_categories([
+            {"category": "official-publisher", "hosts": ["asia.pokemon-card.com", "pokemonkorea.co.kr", "a.cloudfront.net"]},
+            {"category": "card-database", "hosts": ["raw.githubusercontent.com"]},
+            {"category": "open-database", "hosts": ["api.tcgdex.net"]},
+            {"category": "fan-wiki", "hosts": ["bulbapedia.bulbagarden.net"]},
+            {"category": "licensee-partner", "hosts": ["www.instagram.com"]}])}
         for url, group in (("https://asia.pokemon-card.com/x.png", "Official"),
                            ("https://bulbapedia.bulbagarden.net/wiki/Jungle", "Databases and references"),
                            ("https://www.instagram.com/p/x/", "Listings and photographs"),
-                           ("https://github.com/m4s-ai/snoredex-photos/x.jpg", "Listings and photographs"),
+                           ("https://cards.image.pokemonkorea.co.kr/x.png", "Official"),
+                           ("https://assets.tcgdex.net/x.png", "Databases and references"),
+                           ("https://raw.githubusercontent.com/cardcorpus/x/y.json", "Databases and references"),
+                           ("https://raw.githubusercontent.com/m4s-ai/x/y.jpg", "Listings and photographs"),
+                           ("https://github.com/user-attachments/assets/x", "Further sources"),
+                           ("https://b.cloudfront.net/x", "Further sources"),
                            ("https://www.ebay.de/itm/1", "Listings and photographs"),
                            ("https://example.org/", "Further sources")):
             self.assertEqual(source_group(url, tables), group, url)

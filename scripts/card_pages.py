@@ -10,7 +10,7 @@ from build import ASSET_BASE_URL, SPECIMEN_DIR, mark_values, printed_number
 from check import dump, load
 from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, breadcrumbs, language_path
 from image_size import image_size
-from labels import SOCIAL_ICONS, display_date, display_value, site_kind, site_links
+from labels import SOCIAL_ICONS, display_date, display_value, site_keys, site_kind, site_links
 from owner_photo import owner_specimen
 from page_titles import set_and_number, short_titles
 
@@ -30,6 +30,7 @@ OFFICIAL, REFERENCE, OFFERS, FURTHER = "Official", "Databases and references", "
 SOURCE_GROUPS = {"official-publisher": OFFICIAL, "licensee-distributor": OFFICIAL, "licensee-partner": OFFICIAL,
                  "retail-listing": OFFERS, "marketplace": OFFERS, "marketplace-photo": OFFERS}
 OFFER_KINDS = ("listing", "auction", "post")
+SHARED_HOSTS = ("cloudfront", "b-cdn", "akamaized")  # they serve many sites, so only the whole host names a provider
 SOCIAL_FIELDS = {"itemId", "specimenId", "shortAlias", "postCorners", "carousel", "toneTarget", *PLATFORM_URLS}
 
 
@@ -179,6 +180,17 @@ def indexed(rows: list[dict], key: str) -> dict:
     return {row[key]: row for row in rows}
 
 
+def provider_categories(providers: list[dict]) -> dict[str, str]:
+    """Each provider's category by host and by site name, so that a site's image server counts as the site."""
+    hosts = [(host, row["category"]) for row in providers for host in row.get("hosts", [])]
+    names = {}
+    for host, category in hosts:
+        *_, name = site_keys(f"https://{host}/")[0]
+        if name not in SHARED_HOSTS:
+            names.setdefault(name, category)
+    return names | dict(hosts)
+
+
 def page_tables(model: dict) -> dict:
     """The model indexed for the card pages."""
     sets, images = model["sets"], model["images"]
@@ -191,8 +203,7 @@ def page_tables(model: dict) -> dict:
               "gallery": indexed(images["galleryImages"], "itemId"),
               "artworks": indexed(images["artworks"], "artworkGroupId"),
               "evidence": indexed(model["evidence"]["printingEvidence"], "itemId"),
-              "providers": {host: row["category"] for row in model["evidence"]["providers"]
-                            for host in row.get("hosts", [])}}
+              "providers": provider_categories(model["evidence"]["providers"])}
     tables["siblings"] = sibling_groups(model["printings"]["printings"], tables)
     tables["sameArtwork"] = {}
     for group in tables["siblings"].values():
@@ -415,8 +426,9 @@ def source_group(url: str, tables: dict) -> str:
     """Official, reference, offer or neither: by the kind of page first, then by the provider's category."""
     if site_kind(url) in OFFER_KINDS:
         return OFFERS
-    category = tables["providers"].get(urlsplit(url).hostname)
-    if category and "github.com/m4s-ai/" not in url:
+    keys = site_keys(url)[0]
+    category = tables["providers"].get(urlsplit(url).hostname) or tables["providers"].get(keys[-1])
+    if category and (not keys[-1].startswith("github") or "github/cardcorpus" in keys):  # GitHub hosts others' files too
         return SOURCE_GROUPS.get(category, REFERENCE)
     return OFFERS if site_kind(url) == "image" else REFERENCE if site_kind(url) == "product page" else FURTHER
 
