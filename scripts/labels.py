@@ -59,6 +59,7 @@ PATTERN_LABELS = {
 VALUE_LABELS = {
     "mirror-holo": "Mirror Holo", "none": "—", "positive-evidence-only": "Positive evidence only",
     "owner-adjudicated": "Owner adjudicated", "period": "Distribution period",
+    "by-day": "By this day at the latest",
 }
 
 # What site/labels.js reads from the page's data-labels block.
@@ -76,13 +77,15 @@ def display_value(value: str | None) -> str | None:
 
 
 def display_date(date: str | None, precision: str | None, approximate: bool) -> str:
-    """"5 Mar 1997", "Mar 1997" (month or period) or "1997" by recorded precision; "≈" marks an approximate date."""
+    """"5 Mar 1997", "Mar 1997" (month or period) or "1997" by recorded precision; "≈" marks an approximate date,
+    "by" a first day at the latest."""
     if not date:
         return "Undated"
     year, *rest = date.split("-")
     month = MONTHS[int(rest[0]) - 1] if rest else ""
     parts = {"year": [year], "month": [month, year], "period": [month, year]}.get(precision) or [str(int(rest[1])), month, year]
-    return ("≈ " if approximate else "") + " ".join(parts)
+    prefix = "≈ " if approximate else "by " if precision == "by-day" else ""
+    return prefix + " ".join(parts)
 
 
 def site_keys(url: str) -> tuple[list[str], str]:

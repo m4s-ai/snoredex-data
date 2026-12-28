@@ -218,13 +218,15 @@ def check_promo_series_dates(docs: dict, base: dict) -> None:
 
 
 def check_distribution_period(docs: dict, base: dict) -> None:
-    """A promo's distribution month is a complete date; the same date known only to its month is open."""
-    docs = copy.deepcopy(docs)
-    item = verified(docs, lambda r: r.get("releaseDatePrecision") == "period")
-    key = f"date:{item['itemId']}"
-    assert key not in base
-    item["releaseDatePrecision"] = "month"
-    assert set(points(docs)) - set(base) == {key}
+    """A promo's distribution month and its first day at the latest are complete; the same date known only to
+    its month is open."""
+    for precision in ("period", "by-day"):
+        changed = copy.deepcopy(docs)
+        item = verified(changed, lambda r: r.get("releaseDatePrecision") == precision)
+        key = f"date:{item['itemId']}"
+        assert key not in base
+        item["releaseDatePrecision"] = "month"
+        assert set(points(changed)) - set(base) == {key}
 
 
 def refused(entry: dict) -> bool:

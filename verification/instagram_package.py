@@ -41,7 +41,7 @@ def release_label(item: dict, edition: dict) -> str:
     source = item if item.get("releaseDate") else edition
     date = source.get("releaseDate")
     precision = source.get("releaseDatePrecision")
-    if not date or precision not in ("day", "period", "month", "year"):
+    if not date or precision not in ("day", "by-day", "period", "month", "year"):
         return ""
     year = date.split("-")[0]
     return f"c. {year}" if source.get("releaseApproximate") else year
