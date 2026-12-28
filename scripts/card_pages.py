@@ -11,7 +11,7 @@ from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, breadcrumbs, language_path
 from image_size import image_size
 from labels import SOCIAL_ICONS, display_date, display_value, site_links
 from owner_photo import owner_specimen
-from page_titles import short_titles
+from page_titles import set_and_number, short_titles
 
 ROOT = Path(__file__).resolve().parents[1]
 SOCIAL_FILE = "data/social.json"
@@ -262,16 +262,24 @@ def told_apart(titles: dict[str, str], facts: dict) -> dict[str, str]:
     return titles
 
 
-def title_parts(item: dict, facts: dict, title: str) -> dict[str, str]:
-    """What a shorter title chooses from. The set's code is the printed one without its language letter."""
-    number, code = printed_number(item) or "", facts.get("Set code / number", "").split(" ")[0]
+def title_parts(item: dict, facts: dict, title: str, own_code: str) -> dict[str, str]:
+    """What a card page's title chooses from, with the English card name; the page itself names the local one too."""
+    printed_code = facts.get("Set code / number", "").split(" ")[0]
     return {
-        "name": card_name(item), "english": item["cardName"], "number": number, "set": facts.get("Set"),
-        "code": number if number.casefold().startswith(code.casefold()) else joined(code, number, by=" "),
-        "language": facts["Language"], "edition": item["edition"], "finish": display_value(item["finish"]),
-        "pattern": display_value(item["foilPattern"]), "marks": joined(*mark_values(item, "text")),
+        "name": item["cardName"], "language": facts["Language"], "edition": item["edition"],
+        **set_and_number(facts.get("Set"), printed_number(item) or "", printed_code, own_code),
+        "finish": display_value(item["finish"]), "pattern": display_value(item["foilPattern"]),
+        "marks": joined(*mark_values(item, "text")),
         "extra": title.removeprefix(page_title(item, facts)).removeprefix(" · "),
         "year": facts.get("Release", "").split(" ")[-1]}
+
+
+def tab_titles(tables: dict, active: list[dict], facts: dict[str, dict], titles: dict[str, str]) -> dict[str, str]:
+    parts = {}
+    for item in active:
+        item_id, local_set = item["itemId"], tables["localSets"][tables["editions"][item["setEditionId"]]["localSetId"]]
+        parts[item_id] = title_parts(item, facts[item_id], titles[item_id], local_set["baseSetCode"])
+    return short_titles(parts)
 
 
 def page_description(item: dict, facts: dict, cameo: bool) -> str:
@@ -401,8 +409,7 @@ def render_pages(root: Path = ROOT, model: dict | None = None) -> dict[str, str]
     active = [item for item in printings.values() if item["active"]]
     facts = {item["itemId"]: dict(card_facts(item, tables)) for item in active}
     titles = distinct_titles(facts, active)
-    short = short_titles({item["itemId"]: title_parts(item, facts[item["itemId"]], titles[item["itemId"]])
-                          for item in active})
+    short = tab_titles(tables, active, facts, titles)
     template = Template((root / "templates/card.html").read_text(encoding="utf-8"))
     pages = {}
     for item_id, item in printings.items():

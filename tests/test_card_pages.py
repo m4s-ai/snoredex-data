@@ -13,7 +13,7 @@ from build import ASSET_BASE_URL, catalogue_text  # noqa: E402
 from card_pages import distinct_titles, render_pages  # noqa: E402
 from image_size import image_size  # noqa: E402
 from labels import display_date, display_value, site_links  # noqa: E402
-from page_titles import TITLE_LENGTH, short_titles  # noqa: E402
+from page_titles import TITLE_LENGTH, set_and_number, short_titles  # noqa: E402
 
 
 def found(pattern: str, page: str) -> str:
@@ -85,22 +85,40 @@ class CardPages(unittest.TestCase):
         self.assertEqual([title for title in titles if len(title) > TITLE_LENGTH], [])
 
     def test_a_title_names_only_what_the_printing_needs(self):
-        base = {"name": "Relaxo (Snorlax)", "english": "Snorlax", "number": "1/2", "set": "Jungle", "code": "JU 1/2",
-                "language": "German", "edition": None, "finish": "Non-Holo", "pattern": "", "marks": "",
-                "extra": "", "year": "2020"}
+        base = {"name": "Snorlax", **set_and_number("Jungle", "1/2", "JU", "JU"), "language": "German",
+                "edition": None, "finish": "Non-Holo", "pattern": "", "marks": "", "extra": "", "year": "2020"}
         reverse = dict(base, finish="Reverse Holo", pattern="Star", marks="Staff")
         ball = dict(reverse, pattern="Master Ball")
-        long_set = dict(ball, set="A set with a rather long name")
-        head = "Relaxo (Snorlax) 1/2 · Jungle · German"
-        for parts, titles in (([base], [head]), ([reverse], [f"{head} · Reverse Holo"]),
-                              ([base, dict(base, finish="Holo")], [f"{head} · Non-Holo", f"{head} · Holo"]),
+        long_set = dict(ball, **set_and_number("A set with a rather long name", "1/2", "JU", "JU"))
+        first, unlimited = dict(base, edition="1st Edition"), dict(base, edition="Unlimited")
+        head, brief = "Snorlax 1/2 · Jungle · German", "Snorlax JU 1/2 · German · Reverse Holo"
+        for parts, titles in (([base], [f"{head} · Non-Holo"]), ([reverse], [f"{head} · Reverse Holo"]),
+                              ([unlimited], [f"{head} · Non-Holo"]),
+                              ([first, unlimited], [f"{head} · 1st Edition · Non-Holo", f"{head} · Unlimited · Non-Holo"]),
                               ([reverse, ball], [f"{head} · Reverse Holo · Star", f"{head} · Reverse Holo · Master Ball"]),
                               ([long_set, dict(long_set, pattern="Poké Ball")],
-                               ["Relaxo (Snorlax) JU 1/2 · German · Reverse Holo · Master Ball",
-                                "Relaxo (Snorlax) JU 1/2 · German · Reverse Holo · Poké Ball"])):
+                               [f"{brief} · Master Ball", f"{brief} · Poké Ball"])):
             self.assertEqual(list(short_titles(dict(enumerate(parts))).values()), titles)
-        endless = short_titles({"a": dict(base, english="Snorlax " * 20, name="Snorlax " * 20)})["a"]
+        endless = short_titles({"a": dict(base, name="Snorlax " * 20)})["a"]
         self.assertTrue(endless.endswith("…") and len(endless) <= TITLE_LENGTH, endless)
+
+    def test_a_reprint_names_its_product_and_not_only_the_original_set(self):
+        prize = set_and_number("Play! Pokémon Prize Pack Series Eight", "JTG 117", "JTG", "PPS8 JTG")
+        self.assertEqual(prize, {"full": "JTG 117 · Prize Pack Series 8", "brief": "JTG 117 · Prize Pack 8",
+                                 "least": "JTG 117 · Prize Pack 8"})
+        championship = set_and_number("WCD 2023", "LOR 143", "LOR", "WCD23 LOR")
+        self.assertEqual((championship["full"], championship["brief"]),
+                         ("LOR 143 · World Championships Deck 2023", "LOR 143 · WCD 2023"))
+        titles = {key: unescape(found("<title>(.*?)</title>", page)) for key, page in self.pages.items()}
+        reprints = [titles[key] for key, page in self.pages.items()
+                    if "<dd>Play! Pokémon Prize Pack" in page or "<dd>WCD " in page]
+        self.assertTrue(reprints)
+        self.assertEqual([title for title in reprints if not re.search("Prize Pack|World Championships|WCD", title)], [])
+
+    def test_a_reverse_holo_says_so(self):
+        wrong = [item_id for item_id, item in self.active.items()
+                 if ("Reverse Holo" in found("<title>(.*?)</title>", self.page(item_id))) != (item["finish"] == "reverse-holo")]
+        self.assertEqual(wrong, [])
 
     def test_alike_titles_add_what_differs(self):
         base = {"cardName": "Snorlax", "localCardName": None, "collectorNumber": "1", "collectorNumberDenominator": None,

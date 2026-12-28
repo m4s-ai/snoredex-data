@@ -1498,7 +1498,7 @@ def main() -> int:
           tab: document.title, alt: document.querySelector('#card-photo').alt})""")
         check("a Japanese printing's card page also names the card in English",
               local_view["title"].startswith("ハリマロン (Chespin) · ")
-              and local_view["tab"].startswith("ハリマロン (Chespin) 148 · ")
+              and local_view["tab"].startswith("Chespin 148 · ")
               and local_view["alt"] == "Card front: ハリマロン (Chespin)", str(local_view))
         check("an English printing's card page names the card once",
               card_view["title"].startswith("Snorlax · ") and card_view["title"].count("Snorlax") == 1
