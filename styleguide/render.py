@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Take the two pictures STYLEGUIDE.md embeds from overview.html, in light and dark mode.
+"""Take the pictures made from the site's own styles: the two STYLEGUIDE.md embeds, in light and dark mode,
+and share-preview.png, which a shared link shows.
 
 Run after a change to the colours or building blocks in site/app.css. Needs requirements.txt (Playwright).
 
@@ -19,6 +20,9 @@ def main() -> None:
             page = browser.new_page(viewport={"width": 640, "height": 900}, device_scale_factor=2, color_scheme=scheme)
             page.goto((HERE / "overview.html").as_uri())
             page.screenshot(path=HERE / f"overview-{scheme}.png", full_page=True)
+        page = browser.new_page(viewport={"width": 1200, "height": 630}, color_scheme="light")
+        page.goto((HERE / "share-preview.html").as_uri())
+        page.screenshot(path=HERE.parent / "share-preview.png")
         browser.close()
 
 
