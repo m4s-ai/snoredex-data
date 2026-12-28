@@ -316,6 +316,10 @@ tr.yearsep td {
   filter: saturate(1.08);
   box-shadow: 0 5px 14px -5px rgba(0, 0, 0, .55);
 }
+.image-reload {
+  width: 100%; max-width: 40px; aspect-ratio: 63 / 88; padding: 0; border: 1px dashed var(--control-line);
+  border-radius: 4px; background: var(--panel); color: var(--accent); font-size: 16px; cursor: pointer;
+}
 /* Also floating over arbitrary content, and over card art rather than a known background, so the
  * same rule applies: the edge bounds the popup and takes the control line. */
 .card-preview {
@@ -325,7 +329,8 @@ tr.yearsep td {
   box-shadow: 0 18px 55px -16px rgba(0, 0, 0, .65);
   pointer-events: none;
 }
-.card-preview img { display: block; width: 100%; max-height: calc(100vh - 72px); object-fit: contain; border-radius: 6px; }
+.card-preview img[hidden] { display: none; }
+.card-preview img:not([hidden]) { display: block; width: 100%; max-height: calc(100vh - 72px); object-fit: contain; border-radius: 6px; }
 .card-preview figcaption {
   overflow: hidden; padding: 6px 3px 1px; color: var(--muted);
   font-size: 12px; line-height: 1.3; text-align: center; text-overflow: ellipsis; white-space: nowrap;
@@ -348,7 +353,8 @@ tr.yearsep td {
 .view-group-head h3 { margin: 0; font-size: 17px; }
 .view-group-head span { color: var(--muted); font-size: 13px; }
 .view-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
-.view-tile { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none; background: var(--bg); }
+/* align-content keeps a tile stretched to its row from growing the picture box the badge sits on. */
+.view-tile { display: grid; align-content: start; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none; background: var(--bg); }
 .view-tile:hover { border-color: var(--accent); }
 .view-picture { position: relative; display: block; }
 .view-picture img, .view-placeholder, .binder-slot img { display: block; width: 100%; aspect-ratio: 63 / 88; object-fit: contain; border-radius: 5px; }
@@ -598,7 +604,7 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   #rows .col-edition[title="No edition mark"] { visibility: hidden; }
   /* The card name's link covers the card; the image, language, Info controls stay above it. */
   #rows .card-link::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
-  #rows .card-preview-trigger, #rows .lang-evidence-trigger, #rows .rowmore { position: relative; z-index: 1; }
+  #rows .card-preview-trigger, #rows .image-reload, #rows .lang-evidence-trigger, #rows .rowmore { position: relative; z-index: 1; }
   #rows > tr:not(.yearsep):not(.rowdetail) > td {
     padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere; background: transparent;
   }
@@ -621,6 +627,7 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   #rows .col-evidence::before { content: "Evidence"; }
   #rows .col-more { display: block; grid-area: more; width: auto; margin: 0; }
   #rows .card-preview-trigger img { width: 58px; max-height: 84px; }
+  #rows .image-reload { width: 58px; max-width: none; }
   #rows .cell-clip { contain: none; overflow: visible; text-overflow: clip; white-space: normal; }
   #rows .cell-clip[data-clipped="true"] { cursor: auto; }
   #rows .cell-clip[data-clipped="true"]:hover { text-decoration: none; }
