@@ -285,8 +285,9 @@ def _history_candidates(root: Path, refs: list[str]) -> list[tuple[str, str]]:
     return sorted(((sha, path) for sha, _, path in objects if info.get(sha) in ("blob", "tag")), key=lambda row: row[1])
 
 
-# In a commit message these are ordinary words, and Codex signs its commits with a public address.
-MESSAGE_VOCABULARY = re.compile(r"api[_-]?key|passwd|password|authorization:|cookie:|codex@openai\.com", re.IGNORECASE)
+# In a commit message these are ordinary words, and Codex and Dependabot sign their commits with a public address.
+MESSAGE_VOCABULARY = re.compile(r"api[_-]?key|passwd|password|authorization:|cookie:|codex@openai\.com|support@github\.com",
+                                re.IGNORECASE)
 # "Bearer" before a word of letters alone is prose; a token holds digits or signs.
 BEARER_PROSE = re.compile(rb"\bbearer\s+[a-z]+(?![a-z0-9_-]|\.[a-z0-9])", re.IGNORECASE)
 # This message quotes the P6 output of its day: the bare pattern, no path and no name.
