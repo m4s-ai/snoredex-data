@@ -1,19 +1,17 @@
 /* Card pages, language pages and the old card link. Petrol is the body, the cream disc the belly (see app.css). */
 .card-page {
   --gutter: max(1rem, calc((100vw - 78rem) / 2));
-  --stage: #1d5a65;
-  --stage-deep: #174b54;
-  --stage-ink: #fbf5e4;
+  --stage-deep: color-mix(in srgb, var(--brand), #000 16%);
   --stage-soft: #d5e2dc;
   --stage-line: rgba(242, 230, 200, .24);
-  --disc: #f2e6c8;
+  --disc: var(--cream);
   font-size: 16px;
   overflow-x: clip;
 }
 @media (prefers-color-scheme: dark) {
-  .card-page { --stage: #133f47; --stage-deep: #0f343b; --disc: #dccfaa; }
+  .card-page { --disc: #dccfaa; }
 }
-.card-page :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+.card-page :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
 .masthead.card-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem;
   padding: .5rem var(--gutter); background: var(--stage-deep); border: 0; }
 .card-bar .wordmark { font-size: 20px; text-decoration: none; }
@@ -25,7 +23,7 @@
 .printing-detail { overflow-wrap: anywhere; }
 
 /* The stage: the card on its disc, the facts beside it. */
-.stage, .page-intro { background: var(--stage); color: var(--stage-ink); padding-inline: var(--gutter); }
+.stage, .page-intro { background: var(--brand); color: var(--brand-ink); padding-inline: var(--gutter); }
 .stage { overflow: clip; }
 .stage a, .page-intro a { color: inherit; text-underline-offset: .2em; }
 .stage :focus-visible, .page-intro :focus-visible { outline-color: var(--cream); }
@@ -46,7 +44,7 @@
 /* Card corners are cut the way the card is, so a scan's white corners never show. */
 #card-photo { display: block; max-width: 100%; height: auto; border-radius: 4.9% / 3.5%; box-shadow: 0 1.5rem 2.5rem -1rem rgba(8, 30, 35, .6); }
 .printing-detail .stamped { --stamp-size: clamp(12px, 2vw, 20px); --stamp-border: 3px; }
-#image-caption { position: relative; width: fit-content; margin: 1rem auto 0; padding: .3rem .85rem; border-radius: 99px; background: var(--stage-deep); color: var(--stage-ink); font-size: 14px; }
+#image-caption { position: relative; width: fit-content; margin: 1rem auto 0; padding: .3rem .85rem; border-radius: 99px; background: var(--stage-deep); color: var(--brand-ink); font-size: 14px; }
 /* Without a picture the caption fills an empty card. */
 figure > #image-caption:first-child { display: grid; place-content: center; width: min(100%, 17rem); aspect-ratio: 63 / 88; margin: 0 auto; border: 2px dashed #14363d; border-radius: 4.9% / 3.5%; background: none; color: #14363d; }
 #image-caption:empty { display: none; }
@@ -139,6 +137,6 @@ figure > #image-caption:first-child { display: grid; place-content: center; widt
 @media (max-width: 22rem) { .masthead.card-bar { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { .tiles img { transition: none; } }
 @media print {
-  .stage, .page-intro, .masthead.card-bar { --stage-ink: #14171a; --stage-soft: #4b5563; --stage-line: #c5ccd4; background: none; color: #14171a; }
+  .stage, .page-intro, .masthead.card-bar { --stage-soft: #4b5563; --stage-line: #c5ccd4; background: none; color: #14171a; }
   .printing-detail figure::before { display: none; }
 }

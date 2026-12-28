@@ -50,6 +50,7 @@ System fonts only; no web font is loaded. Body text on the website is 15px with 
 |---|---|
 | Wordmark | 28px, 21px on phones |
 | Page heading (`h1`) | 26px, 21px on narrow screens |
+| Card name on its own page | 32 to 54px with the screen width |
 | Section heading (`h2`) | 20px |
 | Subheading (`h3`) | 16px |
 | Table text, counts and buttons in dense areas | 13px |
@@ -67,7 +68,9 @@ System fonts only; no web font is loaded. Body text on the website is 15px with 
 - **Corners:** 6px for fields and buttons, 8px for panels and tables, 10 to 12px for tiles and larger
   cards, fully round for chips, pills and filter buttons.
 - **Shadows** belong to elements that float above the page, such as previews and popovers. Panels use an edge.
-- **Card pictures** keep the 63:88 card ratio with `object-fit: contain`. Never crop a card.
+  Card pictures on the stage and in `.tiles` cast one too.
+- **Card pictures** keep the 63:88 card ratio with `object-fit: contain`. Never crop a card. On its own page and in
+  `.tiles` a picture takes the card's round corners, so that a scan's white corners disappear.
 - **Breakpoints:** 480px for phones, 720px for narrow screens, 1024px for the wide table. The page
   itself never scrolls sideways; a wide table scrolls inside its own frame.
 
@@ -78,6 +81,7 @@ Reuse these classes from `site/app.css` before writing a new one.
 | Block | Class | Use |
 |---|---|---|
 | Masthead | `header.masthead`, `.brand`, `.mark`, `.wordmark` | the petrol band at the top of a page |
+| Compact masthead | `header.masthead.card-bar` | one line with mark, wordmark and links, on card and language pages |
 | Page frame | `.wrap` | page width and side margins |
 | Panel | `.controls`, `.callout` | grouped controls; a note with an accent edge |
 | Secondary button | `button.ghost` | actions beside the content |
@@ -85,6 +89,9 @@ Reuse these classes from `site/app.css` before writing a new one.
 | Filter | `.facet-menu`, `.chip` | a filter with counts; an active filter that can be removed |
 | Status | `.pill` with the status class | evidence status in words |
 | Finish | `.treatment` | finish and pattern labels |
+| Stage | `.stage`, `.page-intro` | the petrol area that shows one card on the cream disc, or a page heading (`site/card.css`) |
+| Finish label | `.label[data-finish]` | the finish in words, with a small card that shows where the foil sits (`site/card.css`) |
+| Related cards | `.tiles` | small card pictures that link to other printings (`site/card.css`) |
 | Card tile | `.view-tile`, `.view-caption`, `.view-badge` | a card picture with its facts |
 | Missing picture | `.view-placeholder` | hatched area that says what is missing |
 | Stamp | `.stamped`, `.image-stamp` | what a representative picture does not show, such as "Reverse Holo" |
@@ -112,7 +119,7 @@ Reuse these classes from `site/app.css` before writing a new one.
 | Surface | Source | State |
 |---|---|---|
 | Collection and wanted list | `site/app.css`, `templates/` | the reference for this guide |
-| Card and language pages | `site/card.css`, `templates/card.html` | uses the colours, not yet the masthead |
+| Card and language pages | `site/card.css`, `templates/card.html` | masthead, stage and tiles of this guide |
 | Photo inbox | `apps/photo_inbox/static/inbox.css` | own variables, laid out for thumbs |
 | Posts | [publishing rules](apps/photo_inbox/PUBLISHING.md), `verification/instagram_package.py` | the card photograph on a dark canvas |
 | CardCorpus comparison | `site/comparison.css` | local tool, not published; may keep its own look |
@@ -121,7 +128,6 @@ Reuse these classes from `site/app.css` before writing a new one.
 
 Reconcile one when its page is next redesigned, and delete its line here in the same change.
 
-- Card and language pages have no masthead, mark or wordmark, and their focus ring is 3px instead of 2px.
 - `404.html` carries its own blue link colour and no mark. It is served at any depth and loads no stylesheet.
 - The photo inbox uses blue as its accent and shows neither petrol nor the mark. Whether it adopts
   the identity is the owner's decision.
