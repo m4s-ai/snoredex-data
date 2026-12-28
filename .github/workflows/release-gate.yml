@@ -37,10 +37,10 @@ jobs:
       # The gate checks the tree. Only the Linux gate of a pull request also audits its history, because
       # the ruleset requires the gate, not the history job below; that job audits every other run. A
       # Windows PR gate then takes the PR base by its SHA (#1481): without it, regen.py --base fails
-      # instead of skipping tests.
+      # instead of skipping tests. The 0 stands last because an expression counts 0 as false.
       - uses: actions/checkout@v7
         with:
-          fetch-depth: ${{ (github.event_name == 'pull_request' && matrix.os == 'ubuntu-latest') && 0 || 1 }}
+          fetch-depth: ${{ (github.event_name != 'pull_request' || matrix.os == 'windows-latest') && 1 || 0 }}
 
       - name: Fetch the pull-request base
         if: github.event_name == 'pull_request' && runner.os == 'Windows'
