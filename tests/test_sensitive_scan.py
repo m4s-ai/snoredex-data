@@ -78,8 +78,9 @@ def verify_credentials_and_binaries() -> None:
 
 
 def verify_messages(root: Path) -> None:
-    """A commit message is as public as a file; ordinary words and the Codex signature are not findings."""
-    git(root, "commit", "-q", "--allow-empty", "-m", "Rotate the pass" + "word\n\nCo-Authored-By: Codex <codex" + AT + "openai.com>")
+    """A commit message is as public as a file; ordinary words and the signatures of Codex and Dependabot are not findings."""
+    git(root, "commit", "-q", "--allow-empty", "-m", "Rotate the pass" + "word\n\nCo-Authored-By: Codex <codex" + AT + "openai.com>\n"
+        "Signed-off-by: dependabot[bot] <support" + AT + "github.com>")
     assert scan.message_findings(root, ["HEAD"]) == []
     for prose in ("Shorten bear" + "er findings.", "Bear" + "er credentials"):
         assert scan.blob_findings(scan.BEARER_PROSE.sub(b"", prose.encode())) == [], prose
