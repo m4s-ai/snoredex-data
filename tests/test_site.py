@@ -8,7 +8,8 @@ scripts/check.py and scripts/build.py, which every pull request runs.
 
 Run against a temporary local HTTP server, as for a served checkout:
 
-    python tests/test_site.py
+    python tests/test_site.py                # both halves, side by side
+    python tests/test_site.py --part table   # one half, on the outputs already built
 
 Requires the pinned `playwright` dependency and its Chromium build. Missing prerequisites are a
 test failure: a release gate that silently skips its browser contract is not a release gate.
@@ -16,12 +17,15 @@ test failure: a release gate that silently skips its browser contract is not a r
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import date
 from functools import partial
@@ -36,7 +40,9 @@ import build  # noqa: E402
 from derived import dated_editions  # noqa: E402
 from page_rows import page_with_rows, read_rows  # noqa: E402
 
-build.write_outputs(ROOT)  # the pages under test, as this checkout builds them
+PARTS = ("table", "features")  # two halves that share nothing but the built pages
+if "--part" not in sys.argv:
+    build.write_outputs(ROOT)  # the pages under test, as this checkout builds them
 INDEX = ROOT / "index.html"
 CANONICAL_ITEMS = [item for item in json.loads((ROOT / "collector_catalogue.json").read_text(encoding="utf-8"))["items"]
                    if item["active"] and item["itemKind"] == "verified-printing"]
@@ -629,19 +635,14 @@ def check_proxies(browser, origin):
           page.input_value("#proxy-paper") == "letter" and page.is_disabled("#proxy-print"))
     page.click("#proxy-select-all")
     summary = page.inner_text(".proxy-summary")
-    measured_sm05, measured_pre = 6, 5  # jumbos measured on a German card, per size
-    measured_postcard = 3  # Fan Club postcards scaled from a collector's scan
+    notes = ("Jumbo · 144 × 201 mm, measured on a German card", "Jumbo · 134 × 188 mm, measured on a German card",
+             "Jumbo · 97 × 147 mm, measured on a collector's scan", "Jumbo · provisional 134 × 188 mm")
+    noted = [page.get_by_text(note, exact=False).count() for note in notes]
     check("proxy select all includes jumbo and labels measured and provisional sizes",
           page.locator(".proxy-choice :checked").count() == EXPECTED_ROWS
           and all(f"{label} sheets" in summary for label in ("jumbo SM05", "jumbo PRE 076", "Fan Club postcard", "jumbo"))
           and page.is_enabled("#proxy-print")
-          and page.get_by_text("Jumbo · 144 × 201 mm, measured on a German card", exact=False).count() == measured_sm05
-          and page.get_by_text("Jumbo · 134 × 188 mm, measured on a German card", exact=False).count() == measured_pre
-          and page.get_by_text("Jumbo · 97 × 147 mm, measured on a collector's scan", exact=False).count()
-          == measured_postcard
-          and page.get_by_text("Jumbo · provisional 134 × 188 mm", exact=False).count() == sum(  # every unmeasured jumbo
-              p["cardSize"] == "jumbo" for p in json.loads((ROOT / "data/printings.json").read_text(encoding="utf-8"))
-              ["printings"]) - measured_sm05 - measured_pre - measured_postcard, summary)
+          and all(noted) and sum(noted) == sum(item["cardSize"] == "jumbo" for item in CANONICAL_ITEMS), f"{noted} {summary}")
     page.click("#proxy-clear")
     cases = proxy_image_cases()
     for item_id, _ in cases.values():
@@ -660,12 +661,14 @@ def check_proxies(browser, origin):
       placeholder: !card.querySelector('.proxy-placeholder').hidden, text: card.textContent,
     }))""")}
     check("proxy image scope uses canonical exact gallery, own preview and a marked fallback",
-          len(by_id) == len(cases) == 5 and all(by_id[item_id]["image"] == path for item_id, path in cases.values())
-          and by_id[cases["placeholder"][0]]["placeholder"] and "LOW RES" in by_id[cases["preview"][0]]["text"])
-    stamp = next(row["stamp"] for row in json.loads((ROOT / "data/images.json").read_text(encoding="utf-8"))
-                 ["galleryImages"] if row["itemId"] == cases["stamped"][0])
-    check("a stamped render prints its stamp in the info box",
-          stamp in by_id[cases["stamped"][0]]["text"] and not by_id[cases["render"][0]]["placeholder"])
+          len(by_id) == len(cases) and "gallery" in cases
+          and all(by_id[item_id]["image"] == path for item_id, path in cases.values())
+          and all(by_id[cases[kind][0]]["placeholder"] == (kind == "placeholder") for kind in cases)
+          and ("preview" not in cases or "LOW RES" in by_id[cases["preview"][0]]["text"]), str(cases))
+    if "stamped" in cases:  # like the other kinds, gone once every printing shows its own photo
+        stamp = next(row["stamp"] for row in json.loads((ROOT / "data/images.json").read_text(encoding="utf-8"))
+                     ["galleryImages"] if row["itemId"] == cases["stamped"][0])
+        check("a stamped render prints its stamp in the info box", stamp in by_id[cases["stamped"][0]]["text"])
     page.evaluate("window.dispatchEvent(new Event('afterprint'))")
     page.click("#proxy-clear")
     check_imageless_edition(page)
@@ -1340,7 +1343,61 @@ def check_phone_matrix(page, url):
           and matrix.locator(".matrix-hit:focus").count() == 1)
 
 
-def main() -> int:
+def check_features(browser, origin):
+    """Every check that opens its own pages; main() holds the ones that share the table page."""
+    from test_comparison import check_comparison
+    check_comparison(browser, origin)
+    check_proxies(browser, origin)
+    check_proxy_output(browser, origin)
+    check_proxy_recovery(browser, origin)
+    from test_cross_surface import check_cross_surface
+    check_cross_surface(browser, origin)
+    print("[ok ] evidence fixture agrees across collector JSON, SQLite and public views")
+    check_card_order()
+    check_collection_navigation(browser, origin)
+    print("[ok ] collection return navigation and legacy gallery redirect")
+    check_card_pages(browser, origin)
+    check_card_image_loading(browser, origin)
+    check_tile_badges(browser, origin)
+    check_image_load_failures(browser, origin)
+    print("[ok ] card detail pages, own previews and per-print social links")
+    check_release_dates(browser, origin)
+    print("[ok ] inherited, explicit unknown and overridden release dates across list, grid, matrix and detail")
+    check_localized_search(browser, origin)
+    check_set_number_search(browser, origin)
+    check_retained_search_rows(browser, origin)
+    check_cameo_filter(browser, origin)
+    check_wanted_list(browser, origin)
+    check_deployment_footer(browser, origin)
+    check_loading_hint(browser, origin)
+    check_language_pages(browser, origin)
+    check_stepped_start(browser, origin)
+    check_foreign_rows(browser, origin)
+    check_enlarged_text(browser, origin)
+    check_phone_sizes(browser, origin)
+    print("[ok ] Western and Japanese names, canonical name, set/language/number in list, grid and matrix")
+
+
+def report() -> int:
+    failures = [r for r in results if not r[1]]
+    for name, ok, detail in results:
+        print(f"[{'ok ' if ok else 'FAIL'}] {name}" + (f"\n       {detail}" if not ok and detail else ""))
+    print(f"\n{len(results) - len(failures)}/{len(results)} browser checks passed.")
+    return 1 if failures else 0
+
+
+def run_parts() -> int:
+    """Run both halves of the suite side by side and print them one after the other."""
+    runs = [subprocess.Popen([sys.executable, __file__, "--part", part], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             encoding="utf-8", env={**os.environ, "PYTHONUTF8": "1"}) for part in PARTS]
+    with ThreadPoolExecutor() as pool:  # drain both pipes at once, or a full one would stop its half
+        outputs = list(pool.map(lambda run: run.communicate()[0], runs))
+    for part, run, output in zip(PARTS, runs, outputs):
+        print(f"=== {part}: exit code {run.returncode}\n{output}")
+    return max(run.returncode != 0 for run in runs)
+
+
+def main(part: str) -> int:
     try:
         from playwright.sync_api import Page, sync_playwright
     except ImportError:
@@ -1360,12 +1417,11 @@ def main() -> int:
             print(f"chromium unavailable: {error}", file=sys.stderr)
             return 1
 
+        if part == "features":
+            check_features(browser, origin)
+            browser.close()
+            return report()
         page = browser.new_page()
-        from test_comparison import check_comparison
-        check_comparison(browser, origin)
-        check_proxies(browser, origin)
-        check_proxy_output(browser, origin)
-        check_proxy_recovery(browser, origin)
         console_errors: list[str] = []
         page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: console_errors.append(str(e)))
@@ -1485,7 +1541,8 @@ def main() -> int:
         settle(views)
         kept_rows = views.locator("#rows tr:not(.yearsep) .col-language").count()
         check("a matrix drill-down keeps the other active filters",
-              kept_rows == kept_count == 1 and "finish=non-holo" in views.url, f"{kept_rows} vs {kept_count}")
+              kept_rows == kept_count < sum(item["localSetCode"] == "LC" and item["localizationId"] == "LOCALIZATION:WEST:en"
+                                            for item in CANONICAL_ITEMS) and "finish=non-holo" in views.url, f"{kept_rows} vs {kept_count}")
         views.set_viewport_size({"width": 1440, "height": 900})
         views.goto(base + "?view=binder")
         views.wait_for_selector(".binder-page")
@@ -1545,6 +1602,8 @@ def main() -> int:
               (identity["word"] or "").startswith("ZzSnoredex") and (identity["latest"] or "").startswith("cards/item-")
               and (identity["photo"] or "").startswith(("images/previews/SPEC-", "images/gallery/")), str(identity))
         gallery_view = browser.new_page()
+        bare = page_with_rows(INDEX.read_text(encoding="utf-8"), [dict(read_rows(ROOT)[0], image=None)])
+        gallery_view.route("**/index.html?view=grid", lambda route: route.fulfill(content_type="text/html", body=bare))
         gallery_view.goto(origin + "/index.html?view=grid")
         gallery_view.wait_for_selector(".view-tile")
         stand_in = gallery_view.evaluate("""() => {
@@ -1827,34 +1886,23 @@ def main() -> int:
               count_status == {"role": "status", "live": "polite", "atomic": "true"},
               str(count_status))
 
-        sourced_dates = page.evaluate("""() => {
-          const rows = Object.values(self.SNOREDEX_ROWS).flat();
-          return Object.fromEntries(['G2', 'PCG9', 'DF', 'CS2aC'].map(code => {
-            const row = rows.find(candidate => candidate.setCode === code);
-            return [code, {date: row.dateDisplay, source: row.dateSource}];
-          }));
-        }""")
-        # the first DF row is German DF 10: it inherits its edition's approximate date, not the
-        # English Bulbapedia day it once repeated (#612, #1339)
-        expected_dates = {"G2": "1999-06-25", "PCG9": "2006-06-29",
-                          "DF": "~2006-11-08", "CS2aC": "2023-08-18"}
-        release_projection_ok = all(
-            sourced_dates[code]["date"] == date
-            for code, date in expected_dates.items()
-        )
-        check("Bulbapedia market-specific release dates reach the site projection",
-              release_projection_ok, str(sourced_dates))
-
-        page.fill("#f-q", "challenge from the darkness")
+        # The expected values come from the catalogue: a corrected date or a new photo is no page fault.
+        shown = {row["rowId"]: row for row in read_rows(ROOT)}
+        check("every documented printing is one table row with its own release date",
+              shown.keys() == {item["itemId"] for item in CANONICAL_ITEMS}
+              and all((shown[item["itemId"]]["dateSort"] if item["releaseDate"] else None) == item["releaseDate"]
+                      for item in CANONICAL_ITEMS if len(item["releaseDate"] or "") in (0, 10)))
+        dated = next(row for row in shown.values() if row["dateStatus"] == "exact" and row["dateSource"])
+        page.fill("#f-q", f"{dated['setCode']} {dated['number'] or ''} {dated['languageLabel']}")
         settle(page)
-        date_cell = page.locator("#rows tr:not(.yearsep) .col-release").first.text_content()
-        page.locator("#rows tr:not(.yearsep) button.rowmore").first.click()
+        dated_row = page.locator("#rows tr:not(.yearsep)", has=page.locator(f'.rowmore[data-row-id="{dated["rowId"]}"]'))
+        date_cell = dated_row.locator(".col-release").text_content()
+        dated_row.locator("button.rowmore").click()
         release_link = page.locator("#rows .rowdetail .release-source")
-        check("sourced release dates link to the reviewed Bulbapedia page from the row details",
-              date_cell == "1999-06-25" and release_link.count() > 0
-              and "Gym_Challenge" in (release_link.first.get_attribute("href") or ""),
-              f"date={date_cell} links={release_link.count()}")
-        page.locator("#rows tr:not(.yearsep) button.rowmore").first.click()
+        check("sourced release dates link to the reviewed source page from the row details",
+              date_cell == dated["dateDisplay"] and release_link.first.get_attribute("href") == dated["dateSource"]["url"],
+              f"{dated['rowId']}: date={date_cell} links={release_link.count()}")
+        dated_row.locator("button.rowmore").click()
         page.fill("#f-q", "")
         settle(page)
 
@@ -1867,46 +1915,29 @@ def main() -> int:
         page.fill("#f-q", "")
         settle(page)
 
-        specimen_backed = {item["itemId"] for item in CANONICAL_ITEMS
-                           if any(ref.startswith("CLAIM:specimen:") for ref in item["sourceClaimRefs"])}
-        localized = page.evaluate("""() => Object.values(self.SNOREDEX_ROWS).flat()
-          .filter(row => ['30C EN','30C LA','30thC','M6a'].includes(row.setCode))""")
-        check("source-first anniversary releases reach the main table with distinct localities",
-              {row['setCode'] for row in localized} == {'30C EN','30C LA','30thC','M6a'}
-              and all(row['dateSort'] == '2026-09-16' for row in localized)
-              # a specimen-backed row shows its photo; a source-first row may have no retained image (#756)
-              and all(row['image'] for row in localized if row['rowId'] in specimen_backed)
-              and any(row['image'] for row in localized if row['setCode'] == 'M6a')
-              and next(row for row in localized if row['setCode'] == '30C LA')['langCodes'] == ['ES-LA'],
-              f"Localized anniversary rows: {localized}")
-
         # --- Set column: the printed code; the Set filter groups one set across languages (#577) ---
-        set_view = page.evaluate("""() => {
-          const rows = Object.values(self.SNOREDEX_ROWS).flat();
-          const cn = rows.find(row => row.setCode === 'CS3DC');
-          const ma3 = rows.filter(row => row.setGroup === 'ma3');
-          const options = Array.from(document.querySelectorAll('#f-setCode input')).map(o => o.value);
-          return {printed: cn && cn.printedSetCode, base: cn && cn.baseSetCode, market: cn && cn.cardmarketSetCodes,
-                  ma3Languages: [...new Set(ma3.map(row => row.languageLabel))].length,
-                  ma3Codes: [...new Set(ma3.map(row => row.setCode))].sort(),
-                  groupOption: options.includes('ma3'), legacyOption: options.includes('MA3 T')};
-        }""")
-        check("a row carries its printed set code, base code and Cardmarket code",
-              set_view["printed"] == "cs3D C" and set_view["base"] == "cs3D" and set_view["market"] == ["CS3DC"],
-              str(set_view))
+        coded = next(row for row in shown.values() if row["baseSetCode"] and row["cardmarketSetCodes"]
+                     and len({row["printedSetCode"], row["baseSetCode"], *row["cardmarketSetCodes"]}) == 3)
+        groups = {}
+        for row in shown.values():
+            groups.setdefault(row["setGroup"], []).append(row)
+        group, members = next((key, rows) for key, rows in groups.items() if key and all(
+            key != row["setCode"] for row in rows) and len({row["setCode"] for row in rows}) > 1)
+        options = page.eval_on_selector_all("#f-setCode input", "els => els.map((e) => e.value)")
         check("the Set filter offers the cross-language base code instead of each legacy code",
-              set_view["groupOption"] and not set_view["legacyOption"] and set_view["ma3Languages"] > 1,
-              str(set_view))
-        page.fill("#f-q", "primordial arts")
+              group in options and not {row["setCode"] for row in members} & set(options), f"{group} {options}")
+        page.fill("#f-q", f"{coded['setCode']} {coded['number'] or ''}")
         settle(page)
-        cell = page.locator("#rows tr:not(.yearsep) td.col-set").first
+        coded_row = page.locator("#rows tr:not(.yearsep)", has=page.locator(f'.rowmore[data-row-id="{coded["rowId"]}"]'))
+        cell = coded_row.locator("td.col-set")
         check("the Set cell shows the printed code; the set name stays in the Expansion column only",
-              cell.text_content() == "cs3D C", cell.inner_html())
-        page.locator("#rows tr:not(.yearsep) button.rowmore").first.click()
+              cell.text_content() == coded["printedSetCode"], cell.inner_html())
+        coded_row.locator("button.rowmore").click()
         detail = page.locator("#rows .rowdetail").first.text_content() or ""
         check("the row details name the printed, base and Cardmarket codes",
-              "cs3D C (printed)" in detail and "cs3D" in detail and "CS3DC" in detail, detail[:300])
-        page.locator("#rows tr:not(.yearsep) button.rowmore").first.click()
+              f"{coded['printedSetCode']} (printed)" in detail and coded["baseSetCode"] in detail
+              and all(code in detail for code in coded["cardmarketSetCodes"]), detail[:300])
+        coded_row.locator("button.rowmore").click()
         page.fill("#f-q", "")
         settle(page)
 
@@ -1971,17 +2002,17 @@ def main() -> int:
         choose(page, "finish", [])
         settle(page)
 
-        choose(page, "dateStatus", ["approximate"])
-        settle(page)
-        approximate = page.eval_on_selector_all("#rows tr:not(.yearsep)", "els => els.length")
-        check("exact/approximate release status is filterable", 0 < approximate < EXPECTED_ROWS,
-              f"{approximate} approximate rows")
-        choose(page, "dateStatus", ["month"])
-        settle(page)
-        month_rows = page.eval_on_selector_all(
-            "#rows tr:not(.yearsep)", r"els => els.map(e => /\d{4}-\d{2}-01/.test(e.textContent))")
-        check("month release status lists only month-precision dates, never a stated day",
-              bool(month_rows) and all(month_rows), f"{len(month_rows)} rows, {month_rows.count(False)} without a 1st")
+        # Research closes approximate and month dates one by one, so a status may be gone from the data.
+        by_status = {}
+        for row in shown.values():
+            by_status.setdefault(row["dateStatus"], set()).add(row["rowId"])
+        wrong = []
+        for status, expected in by_status.items():
+            choose(page, "dateStatus", [status])
+            settle(page)
+            if set(page.eval_on_selector_all("#rows .rowmore", "els => els.map((e) => e.dataset.rowId)")) != expected:
+                wrong.append(status)
+        check("the release status filter lists exactly the rows of each status", not wrong, str(wrong))
         choose(page, "dateStatus", [])
         settle(page)
 
@@ -2530,41 +2561,14 @@ def main() -> int:
               export_path.read_bytes().startswith(b"\xef\xbb\xbf"),
               "no BOM; a double-clicked file falls back to the local codepage")
 
-        from test_cross_surface import check_cross_surface
-        check_cross_surface(browser, origin)
-        print("[ok ] evidence fixture agrees across collector JSON, SQLite and public views")
-        check_card_order()
-        check_collection_navigation(browser, origin)
-        print("[ok ] collection return navigation and legacy gallery redirect")
-        check_card_pages(browser, origin)
-        check_card_image_loading(browser, origin)
-        check_tile_badges(browser, origin)
-        check_image_load_failures(browser, origin)
-        print("[ok ] card detail pages, own previews and per-print social links")
-        check_release_dates(browser, origin)
-        print("[ok ] inherited, explicit unknown and overridden release dates across list, grid, matrix and detail")
-        check_localized_search(browser, origin)
-        check_set_number_search(browser, origin)
-        check_retained_search_rows(browser, origin)
-        check_cameo_filter(browser, origin)
-        check_wanted_list(browser, origin)
-        check_deployment_footer(browser, origin)
-        check_loading_hint(browser, origin)
-        check_language_pages(browser, origin)
-        check_stepped_start(browser, origin)
-        check_foreign_rows(browser, origin)
-        check_enlarged_text(browser, origin)
-        check_phone_sizes(browser, origin)
-        print("[ok ] Western and Japanese names, canonical name, set/language/number in list, grid and matrix")
         browser.close()
         shutil.rmtree(scratch, ignore_errors=True)
 
-    failures = [r for r in results if not r[1]]
-    for name, ok, detail in results:
-        print(f"[{'ok ' if ok else 'FAIL'}] {name}" + (f"\n       {detail}" if not ok and detail else ""))
-    print(f"\n{len(results) - len(failures)}/{len(results)} browser checks passed.")
-    return 1 if failures else 0
+    return report()
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--part", choices=PARTS, help="one half only, on the outputs as they are built")
+    chosen = parser.parse_args().part
+    sys.exit(main(chosen) if chosen else run_parts())

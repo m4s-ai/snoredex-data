@@ -60,13 +60,14 @@ python scripts/regen.py                          # build outputs; every code sel
 python scripts/regen.py --base origin/main         # data/docs-only diffs skip unchanged-code tests
 python scripts/regen.py --photos DIR             # the gate with the photo checkout's originals
 python scripts/check.py                          # validate data/ (format, schema, references, rules)
-python scripts/check.py --selftest               # each rule fires on exactly its own mutation
+python scripts/check.py --selftest               # each rule fires on exactly its own mutation of tests/fixtures/model
 python scripts/check.py --photos DIR             # also: registered photographs exist with their bytes
 python scripts/build.py                          # write the outputs into the repository root (Git ignores them)
 python scripts/build.py --out DIR                # write them elsewhere
 python scripts/collection.py --help              # the personal tracker (DATABASE.md)
 python scripts/expect.py SET NUMBER RARITY       # printings to look for before a card search (a guide)
-python tests/test_site.py                 # browser suite (needs Chromium)
+python tests/test_site.py                 # browser suite, both halves at once (needs Chromium)
+python tests/test_site.py --part table    # one half (table or features) on the outputs already built
 python styleguide/render.py                      # renew the style guide's pictures (needs Chromium)
 python scripts/publish.py --out _site            # build the Pages artifact, THEN verify it
 python scripts/publish.py --out _site --verify
@@ -75,8 +76,8 @@ python verification/publication_audit.py --published # also fetched origin branc
 ```
 
 Without `--base`, `regen.py` runs every step in `STEPS`. With a base, only data/docs changes may
-skip unchanged-code selftests; data validation, the build, links and publication-tree checks
-always run. Code, schema and unknown paths retain the full suite. PR CI uses that selection on
+skip unchanged-code selftests; data validation, the build, every test that reads the live data, links
+and publication-tree checks always run. Code, schema and unknown paths retain the full suite. PR CI uses that selection on
 both platforms; the weekly run and L4 Pages gate always run all selftests. The
 pages, the catalogue and the `.sqlite` files are built, never committed. `publish.py --verify` compares
 the `.sqlite` files by logical dump, because SQLite embeds its library version.

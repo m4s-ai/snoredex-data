@@ -13,7 +13,7 @@ from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from check import FILES
+from check import FILES, load
 from yourls_cards import LEGACY_BASE_URLS, ROOT, SHORT_BASE, UnexpectedStatus, batch_plans, card_plan, main, provision, provision_result, run_batch, verify_public_page, verify_redirect
 
 POKE = "item-b26a638d-ed89-538b-ab49-a5c879572f60"
@@ -22,6 +22,13 @@ PLAIN = "item-bbea2621-c8f4-5647-b576-e309aa29d24a"
 
 
 class YourlsTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        model = load(ROOT)  # read once: no test changes this checkout
+        reader = patch("yourls_cards.load", side_effect=lambda root=ROOT: model if root == ROOT else load(root))
+        reader.start()
+        cls.addClassCleanup(reader.stop)
+
     def setUp(self):
         self.plan, self.preview = card_plan(POKE, None)
         self.missing = {"keyword": self.plan["shortAlias"], "errorCode": "404"}

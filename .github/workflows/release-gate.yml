@@ -34,12 +34,13 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      # A Windows PR gate checks the tree and its paths, never the history (Linux audits that), so it
-      # takes only the merge commit and then the PR base by its SHA (#1481). Without the base,
-      # regen.py --base fails instead of skipping tests. Every other run keeps the full history.
+      # The gate checks the tree. Only the Linux gate of a pull request also audits its history, because
+      # the ruleset requires the gate, not the history job below; that job audits every other run. A
+      # Windows PR gate then takes the PR base by its SHA (#1481): without it, regen.py --base fails
+      # instead of skipping tests. The 0 stands last because an expression counts 0 as false.
       - uses: actions/checkout@v7
         with:
-          fetch-depth: ${{ (github.event_name == 'pull_request' && matrix.os == 'windows-latest') && 1 || 0 }}
+          fetch-depth: ${{ (github.event_name != 'pull_request' || matrix.os == 'windows-latest') && 1 || 0 }}
 
       - name: Fetch the pull-request base
         if: github.event_name == 'pull_request' && runner.os == 'Windows'
@@ -57,17 +58,16 @@ jobs:
         shell: bash
         run: echo "key=$(python verification/sensitive_scan.py)" >> "$GITHUB_OUTPUT"
 
-      # Only matching-policy changes invalidate immutable blob results.
+      # Only matching-policy changes invalidate immutable blob results. The history job saves the memo:
+      # a gate, which reads fewer blobs, never replaces it.
       - name: Restore the history-scan memo
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
           path: .git/snoredex-memo
           # The memo is plain JSON of blob hashes: the Linux run on main seeds it for Windows too.
           enableCrossOsArchive: true
-          key: snoredex-memo-${{ steps.scanner.outputs.key }}-${{ runner.os }}-${{ github.run_id }}
-          restore-keys: |
-            snoredex-memo-${{ steps.scanner.outputs.key }}-Linux-
-            snoredex-memo-${{ steps.scanner.outputs.key }}-Windows-
+          key: snoredex-memo-${{ steps.scanner.outputs.key }}-Linux-${{ github.run_id }}
+          restore-keys: snoredex-memo-${{ steps.scanner.outputs.key }}-Linux-
 
       - name: Install browser test dependencies
         if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'
@@ -110,30 +110,13 @@ jobs:
             python scripts/regen.py
           fi
 
-      - name: Fetch published pull-request heads
-        if: runner.os == 'Linux' && github.event_name != 'pull_request'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=all&per_page=100" --jq '
-            .[] | select(.head.repo.full_name == env.GITHUB_REPOSITORY)
-            | "+refs/pull/\(.number)/head:refs/remotes/origin/pull/\(.number)/head"' > "${RUNNER_TEMP}/own-pull-heads.txt"
-          test -s "${RUNNER_TEMP}/own-pull-heads.txt"
-          git fetch --no-tags --stdin origin < "${RUNNER_TEMP}/own-pull-heads.txt"
-
       # The model/build gate above validates the merge tree; identities belong to the real PR head.
-      - name: Audit the committed history once on Linux
-        if: runner.os == 'Linux'
+      - name: Audit the pull request's history on Linux
+        if: runner.os == 'Linux' && github.event_name == 'pull_request'
         shell: bash
         env:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if [ "${GITHUB_EVENT_NAME}" = pull_request ]; then
-            python verification/publication_audit.py --candidate "${PR_HEAD}"
-          else
-            python verification/publication_audit.py --published
-          fi
+        run: python verification/publication_audit.py --candidate "${PR_HEAD}"
 
       - name: Browser tests
         if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'
@@ -217,9 +200,10 @@ jobs:
           print("no cache directories in the build tree")
           PY
 
-  post-push:
-    if: ${{ github.event_name == 'push' }}
-    name: post-push P6/P7 audit
+  # Beside the gate, not inside it: a deploy waits for both, but not for one after the other.
+  history:
+    if: ${{ github.event_name != 'pull_request' }}
+    name: history audit (P6/P7)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -267,10 +251,10 @@ jobs:
           test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
           echo "commit=${GITHUB_SHA} gate=P6/P7 result=running"
           set +e
-          python verification/publication_audit.py --published 2>&1 | tee post-push-findings.log
+          python verification/publication_audit.py --published 2>&1 | tee history-findings.log
           status=${PIPESTATUS[0]}
           set -e
-          grep -F "[ ok ] P6" post-push-findings.log
-          grep -F "[ ok ] P7" post-push-findings.log
+          grep -F "[ ok ] P6" history-findings.log
+          grep -F "[ ok ] P7" history-findings.log
           test "${status}" -eq 0
           echo "commit=${GITHUB_SHA} gate=P6/P7 result=passed"

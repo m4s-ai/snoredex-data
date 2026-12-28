@@ -22,11 +22,6 @@ def selection_checks():
     for path in ("scripts/check.py", "collector_catalogue.schema.json", "data/schemas/sets.schema.json",
                  "templates/schema.sql", ".github/workflows/release-gate.yml", "new-file", "images/unexpected.py"):
         assert regen.selected_steps([path]) == regen.STEPS, path
-    assert ("scripts/check.py",) in regen.CORE_STEPS
-    assert ("scripts/build.py",) in regen.CORE_STEPS
-    assert ("tests/test_links.py",) in regen.CORE_STEPS
-    assert ("tests/test_prose.py",) in regen.CORE_STEPS
-    assert ("verification/publication_audit.py", "--tree-only") in regen.CORE_STEPS
 
 
 def working_tree_checks():

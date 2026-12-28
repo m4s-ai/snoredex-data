@@ -35,7 +35,8 @@ connected tracking entries as authorized. An open PR is not a completed issue.
 ## Publication history audit in CI
 
 CI performs the P6/P7 history checks once on Linux against the real PR head, while model and
-build checks validate the merge tree. Main pushes and the L4 publication gate add fetched
+build checks validate the merge tree. Main pushes, the weekly run and the L4 publication gate audit
+the history in a job of its own beside the gate; a deploy waits for both. That job adds fetched
 permanent PR heads and tags with `--published`, excluding only synthetic PR merge refs.
 Matching-policy changes invalidate cached blob findings; comments and cache or Git code changes
 do not.
