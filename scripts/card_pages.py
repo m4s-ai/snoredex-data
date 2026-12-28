@@ -4,12 +4,13 @@ from pathlib import Path
 from string import Template
 import json
 import re
+from urllib.parse import urlsplit
 
 from build import ASSET_BASE_URL, SPECIMEN_DIR, mark_values, printed_number
 from check import dump, load
 from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, breadcrumbs, language_path
 from image_size import image_size
-from labels import SOCIAL_ICONS, display_date, display_value, site_links
+from labels import SOCIAL_ICONS, display_date, display_value, site_keys, site_kind, site_links
 from owner_photo import owner_specimen
 from page_titles import set_and_number, short_titles
 
@@ -24,6 +25,12 @@ PLATFORM_NAMES = {"instagramPosts": "Instagram", "facebookPosts": "Facebook", "t
 UP = "../../"  # from cards/<itemId>/ to the site root
 SHORT_ALIAS = re.compile(r"[a-zA-Z0-9-]+")
 SPECIMEN_ID = re.compile(r"SPEC-[0-9]{4,8}")
+# Sources are listed by what they are (evidence.json names each provider's category), the most official first.
+OFFICIAL, REFERENCE, OFFERS, FURTHER = "Official", "Databases and references", "Listings and photographs", "Further sources"
+SOURCE_GROUPS = {"official-publisher": OFFICIAL, "licensee-distributor": OFFICIAL, "licensee-partner": OFFICIAL,
+                 "retail-listing": OFFERS, "marketplace": OFFERS, "marketplace-photo": OFFERS}
+OFFER_KINDS = ("listing", "auction", "post")
+SHARED_HOSTS = ("cloudfront", "b-cdn", "akamaized")  # they serve many sites, so only the whole host names a provider
 SOCIAL_FIELDS = {"itemId", "specimenId", "shortAlias", "postCorners", "carousel", "toneTarget", *PLATFORM_URLS}
 
 
@@ -173,6 +180,17 @@ def indexed(rows: list[dict], key: str) -> dict:
     return {row[key]: row for row in rows}
 
 
+def provider_categories(providers: list[dict]) -> dict[str, str]:
+    """Each provider's category by host and by site name, so that a site's image server counts as the site."""
+    hosts = [(host, row["category"]) for row in providers for host in row.get("hosts", [])]
+    names = {}
+    for host, category in hosts:
+        *_, name = site_keys(f"https://{host}/")[0]
+        if name not in SHARED_HOSTS:
+            names.setdefault(name, category)
+    return names | dict(hosts)
+
+
 def page_tables(model: dict) -> dict:
     """The model indexed for the card pages."""
     sets, images = model["sets"], model["images"]
@@ -184,8 +202,14 @@ def page_tables(model: dict) -> dict:
               "photos": indexed(images["assets"], "path"), "assets": indexed(images["assets"], "assetId"),
               "gallery": indexed(images["galleryImages"], "itemId"),
               "artworks": indexed(images["artworks"], "artworkGroupId"),
-              "evidence": indexed(model["evidence"]["printingEvidence"], "itemId")}
-    return tables | {"siblings": sibling_groups(model["printings"]["printings"], tables)}
+              "evidence": indexed(model["evidence"]["printingEvidence"], "itemId"),
+              "providers": provider_categories(model["evidence"]["providers"])}
+    tables["siblings"] = sibling_groups(model["printings"]["printings"], tables)
+    tables["sameArtwork"] = {}
+    for group in tables["siblings"].values():
+        for artwork in dict.fromkeys(row["artworkGroupId"] for row in group):
+            tables["sameArtwork"].setdefault(artwork, []).append([row for row in group if row["artworkGroupId"] == artwork])
+    return tables
 
 
 def sibling_groups(printings: list[dict], tables: dict) -> dict[tuple, list[dict]]:
@@ -333,21 +357,42 @@ def figure_html(image: dict | None, name: str) -> str:
     caption = "" if image["exact"] else "Representative card image" + (f", stamped: {stamp}" if stamp else "")
     full = f"{UP}{escape(largest['path'])}"
     return (f'<figure><a href="{full}" title="Open the full-size image"><span class="stamped">'
-            f'<img id="card-photo" src="{full}" srcset="{escape(srcset)}" sizes="(max-width: 36rem) 15rem, 40vw" '
+            f'<img id="card-photo" src="{full}" srcset="{escape(srcset)}" sizes="(max-width: 36rem) 12.5rem, (max-width: 56rem) 16rem, 22rem" '
             f'width="{largest["width"]}" height="{largest["height"]}" fetchpriority="high" '
             f'alt="{escape("Card front: " + name)}">{label}</span></a>'
             f'<figcaption id="image-caption">{escape(caption)}</figcaption></figure>')
 
 
-def sibling_items(item: dict, tables: dict) -> list[str]:
+def tile(row: dict, first: str, rest: str, tables: dict, root: Path, current: bool = False) -> str:
+    """Another printing as its small picture with two lines of text; the page's own one is marked, not linked."""
+    image = card_image(row, None, tables, root)
+    picture = '<span class="no-picture">No image yet</span>'
+    if image:
+        small = image["sizes"][0]
+        stamp = f'<span class="image-stamp" aria-hidden="true">{escape(image["stamp"])}</span>' if image["stamp"] else ""
+        picture = (f'<span class="stamped"><img loading="lazy" src="{UP}{escape(small["path"])}" width="{small["width"]}" '
+                   f'height="{small["height"]}" alt="">{stamp}</span>')
+    text = f"<strong>{escape(first)}</strong>" + (f'<span class="sep"> · </span><span>{escape(rest)}</span>' if rest else "")
+    body = f'<span class="picture">{picture}</span><span class="tile-text">{text}</span>'
+    return (f'<li aria-current="page">{body}</li>' if current else f'<li><a href="../{row["itemId"]}/">{body}</a></li>')
+
+
+def sibling_items(item: dict, tables: dict, root: Path) -> list[str]:
     group = tables["siblings"].get(work_key(item, tables), [])
-    if len(group) < 2:
-        return []
+    return [tile(row, language_of(row, tables)["displayName"], joined(*printing_words(row)), tables, root,
+                 row["itemId"] == item["itemId"]) for row in group] if len(group) > 1 else []
+
+
+def artwork_items(item: dict, tables: dict, root: Path) -> list[str]:
+    """The other cards with this artwork, oldest first: one tile a card, in this page's language where it exists."""
+    own, language = work_key(item, tables), language_of(item, tables)
+    others = [next((row for row in group if language_of(row, tables) is language), group[0])
+              for group in tables["sameArtwork"].get(item["artworkGroupId"], []) if work_key(group[0], tables) != own]
+    others.sort(key=lambda row: (dated_by(row, tables).get("releaseDate") or "9999", row["itemId"]))
     items = []
-    for row in group:
-        label = joined(language_of(row, tables)["displayName"], *printing_words(row))
-        items.append(f'<li aria-current="page">{escape(label)}</li>' if row["itemId"] == item["itemId"]
-                     else f'<li>{link("../" + row["itemId"] + "/", label)}</li>')
+    for row in others:
+        facts = dict(card_facts(row, tables))
+        items.append(tile(row, facts.get("Set") or row["cardName"], joined(printed_number(row), facts["Language"]), tables, root))
     return items
 
 
@@ -361,40 +406,81 @@ def preview_meta(preview: str, name: str) -> str:
 
 
 def fact_html(label: str, value: str) -> str:
-    return link(UP + language_path(value), value) if label == "Language" else escape(value)
+    shown = link(UP + language_path(value), value) if label == "Language" else escape(value)
+    status = f' data-status="{escape(value.lower())}"' if label == "Evidence status" else ""
+    return f"<div{status}><dt>{escape(label)}</dt><dd>{shown}</dd></div>"
+
+
+def heading_html(item: dict, details: list[str]) -> str:
+    """The name large, with the English one behind a local one, then what the printing is as labels."""
+    local, _, english = card_name(item).partition(f" ({item['cardName']})") if item["localCardName"] else (item["cardName"], "", "")
+    named = f'{escape(local)} <span class="english-name">({escape(item["cardName"])})</span>' if local != item["cardName"] else escape(local)
+    finish = display_value(item["finish"])
+    labels = "".join(f'<span class="sep"> · </span><span class="label"'
+                     + (f' data-finish="{escape(item["finish"])}"' if text == finish else "")
+                     + f">{escape(text)}</span>" for text in details)
+    return f'<h1><span class="name">{named}</span>{labels}</h1>'
+
+
+def source_group(url: str, tables: dict) -> str:
+    """Official, reference, offer or neither: by the kind of page first, then by the provider's category."""
+    if site_kind(url) in OFFER_KINDS:
+        return OFFERS
+    keys = site_keys(url)[0]
+    category = tables["providers"].get(urlsplit(url).hostname) or tables["providers"].get(keys[-1])
+    if category and (not keys[-1].startswith("github") or "github/cardcorpus" in keys):  # GitHub hosts others' files too
+        return SOURCE_GROUPS.get(category, REFERENCE)
+    return OFFERS if site_kind(url) == "image" else REFERENCE if site_kind(url) == "product page" else FURTHER
+
+
+def sources_html(item: dict, tables: dict) -> str:
+    """The sources by kind; the one that states the release date says so."""
+    evidence = tables["evidence"].get(item["itemId"], {})
+    dated = (evidence.get("dateSource") or {}).get("url")
+    groups = {name: [] for name in (OFFICIAL, REFERENCE, OFFERS, FURTHER)}
+    for label, url in site_links([url for url in evidence.get("sourceLinks", []) if url.startswith(("https://", "http://"))]):
+        note = " <small>states the release date</small>" if url == dated else ""
+        groups[source_group(url, tables)].append(f"<li>{link(url, label)}{note}</li>")
+    listed = "".join(f"<div><h3>{name}</h3><ul>{''.join(items)}</ul></div>" for name, items in groups.items() if items)
+    return f'<section id="card-evidence"><h2>Sources</h2><div class="source-groups">{listed}</div></section>' if listed else ""
 
 
 def card_page(template: Template, item: dict, share: dict | None, preview: str, titles: tuple[str, str], facts: dict,
               tables: dict, root: Path) -> str:
     title, tab_title = titles
-    heading = joined(card_name(item), printed_number(item), facts["Language"], display_value(item["finish"]),
-                     display_value(item["foilPattern"]))
-    sources = [url for url in tables["evidence"].get(item["itemId"], {}).get("sourceLinks", [])
-               if url.startswith(("https://", "http://"))]
+    details = [text for text in (printed_number(item), facts["Language"], display_value(item["finish"]),
+                                 display_value(item["foilPattern"])) if text]
+    heading = joined(card_name(item), *details)
     content = "".join((
-        '<div id="card-content">', figure_html(card_image(item, share, tables, root), card_name(item)),
-        '<div><dl id="card-facts">',
-        *(f"<dt>{escape(label)}</dt><dd>{fact_html(label, value)}</dd>" for label, value in facts.items()), "</dl>",
-        section("card-siblings", "Other printings of this card", sibling_items(item, tables), "sibling-list"),
-        section("card-posts", "Published posts", post_items(share or {})),
-        section("card-evidence", "Sources", [f"<li>{link(url, label)}</li>" for label, url in site_links(sources)]),
-        "</div></div>"))
+        '<div class="stage"><div id="card-content">', figure_html(card_image(item, share, tables, root), card_name(item)),
+        '<div class="card-info">', heading_html(item, details), '<dl id="card-facts">',
+        *(fact_html(label, value) for label, value in facts.items()), "</dl>",
+        section("card-posts", "Published posts", post_items(share or {})), "</div></div></div>",
+        '<div class="card-more">',
+        section("card-siblings", "Other printings of this card", sibling_items(item, tables, root), "tiles"),
+        section("card-artwork", "Same artwork on other cards", artwork_items(item, tables, root), "tiles"),
+        sources_html(item, tables), "</div>"))
     cameo = tables["artworks"][item["artworkGroupId"]]["cameo"]
     url = f"{ASSET_BASE_URL}cards/{item['itemId']}/"
     meta = preview_meta(preview, heading) + "\n" + breadcrumbs(
         [("Snoredex", ASSET_BASE_URL), (facts["Language"], ASSET_BASE_URL + language_path(facts["Language"])), (title, url)])
     return template.substitute(
         title=escape(title), tab_title=escape(tab_title), description=escape(page_description(item, facts, cameo)),
-        heading=escape(heading), url=url, meta=meta, content=content)
+        url=url, meta=meta, content=content)
+
+
+def page_intro(heading: str, text: str) -> str:
+    """The head of a page that shows no single card."""
+    return f'<div class="page-intro"><h1>{escape(heading)}</h1>{text}</div>'
 
 
 def retired_page(template: Template, item_id: str) -> str:
     """A retired printing keeps its address for old links and stays out of search results (#1753)."""
     gone = "This printing is no longer in the active collection."
     return template.substitute(title="Retired printing", tab_title="Retired printing · Snoredex",
-                               description=gone, heading="Retired printing",
+                               description=gone,
                                url=ASSET_BASE_URL + f"cards/{item_id}/",
-                               meta='<meta name="robots" content="noindex">', content=f'<p id="card-status">{gone}</p>')
+                               meta='<meta name="robots" content="noindex">', content=page_intro("Retired printing", f'<p id="card-status">{gone}</p>'))
 
 
 def render_pages(root: Path = ROOT, model: dict | None = None) -> dict[str, str]:
