@@ -467,6 +467,47 @@ def check_card_image_loading(browser, origin):
           loaded in {size["path"] for size in row["images"][:2]} and shift < 0.1, f"{loaded}, shift {shift}")
 
 
+def check_tile_badges(browser, origin):
+    """A badge keeps its place on the picture however many lines the captions in its row take."""
+    page = browser.new_page(viewport={"width": 1400, "height": 900})
+    page.goto(origin + "/index.html?view=grid&q=call+of+legends")
+    page.locator(".view-badge").first.wait_for()
+    measured = page.evaluate("""() => {
+      const tiles = [...document.querySelectorAll('.view-tile')].filter((tile) => tile.querySelector('.view-badge'));
+      return {captions: new Set(tiles.map((t) => t.querySelector('.view-caption').offsetHeight)).size,
+        gaps: [...new Set(tiles.map((t) => Math.round(t.querySelector('.view-picture > :first-child').getBoundingClientRect().bottom
+          - t.querySelector('.view-badge').getBoundingClientRect().bottom)))]};
+    }""")
+    page.close()
+    check("picture badges sit at one height, whatever the caption's length",
+          measured["captions"] > 1 and measured["gaps"] == [6], str(measured))
+
+
+def check_image_load_failures(browser, origin):
+    """A page left open across a site update names removed pictures: it says so and offers a reload."""
+    page = browser.new_page(viewport={"width": 1400, "height": 900})
+    pictures = re.compile(r"/images/")
+    page.route(pictures, lambda route: route.fulfill(status=404))
+    page.goto(origin + "/index.html?view=grid&q=jungle")
+    page.locator(".view-tile [data-load-error]").first.wait_for()
+    tile = page.locator(".view-tile:has([data-load-error])").first
+    words = tile.locator(".view-placeholder").inner_text()
+    left_over = tile.locator("img, .view-badge, .image-stamp").count()
+    page.goto(origin + "/index.html?view=binder&q=jungle")
+    page.locator(".binder-slot [data-load-error]").first.wait_for()
+    page.goto(origin + "/index.html?q=jungle")
+    reload_button = page.locator("#rows .image-reload").first
+    reload_button.wait_for()
+    page.unroute(pictures)
+    with page.expect_navigation():
+        reload_button.click()
+    page.locator("#rows .card-preview-trigger img").first.wait_for()
+    recovered, address = page.locator("#rows .image-reload").count() == 0, page.url
+    page.close()
+    check("a picture that does not load asks for a reload in every view, and the reload keeps the filters",
+          "Reload the page" in words and not left_over and recovered and "q=jungle" in address, f"{words!r}, {left_over}, {address}")
+
+
 def proxy_image_cases():
     images = json.loads((ROOT / "data/images.json").read_text(encoding="utf-8"))
     gallery = {row["itemId"]: row for row in images["galleryImages"]}
@@ -2462,6 +2503,8 @@ def main() -> int:
         print("[ok ] collection return navigation and legacy gallery redirect")
         check_card_pages(browser, origin)
         check_card_image_loading(browser, origin)
+        check_tile_badges(browser, origin)
+        check_image_load_failures(browser, origin)
         print("[ok ] card detail pages, own previews and per-print social links")
         check_release_dates(browser, origin)
         print("[ok ] inherited, explicit unknown and overridden release dates across list, grid, matrix and detail")

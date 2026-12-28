@@ -1358,6 +1358,28 @@
   }
 
 
+  /* A page left open across a site update still names pictures that update removed. Say so in place
+   * of the browser's broken-image icon. Error events do not bubble, so listen while capturing. */
+  function initImageErrors() {
+    document.addEventListener("error", (event) => {
+      const image = event.target;
+      if (image.tagName !== "IMG") return;
+      const trigger = image.closest(".card-preview-trigger");
+      if (trigger) {
+        trigger.outerHTML = '<button type="button" class="image-reload" title="Image did not load. Reload the page" ' +
+          'aria-label="Image did not load. Reload the page"><span aria-hidden="true">↻</span></button>';
+        refreshCardPreview();
+        return;
+      }
+      const picture = image.closest(".view-picture, .binder-slot");
+      if (picture) picture.innerHTML = '<span class="view-placeholder" data-load-error>' +
+        "<strong>Image did not load</strong><span>Reload the page</span></span>";
+    }, true);
+    document.addEventListener("click", (event) => {
+      if (event.target.closest(".image-reload")) window.location.reload();
+    });
+  }
+
   function initCardPreview() {
     const preview = document.createElement("figure");
     preview.className = "card-preview";
@@ -1409,6 +1431,7 @@
       active = trigger;
       pinned = Boolean(keepOpen);
       const image = $("img", trigger);
+      previewImage.hidden = false;
       previewImage.src = trigger.dataset.previewSrc;
       caption.textContent = image.alt;
       trigger.setAttribute("aria-expanded", "true");
@@ -1444,6 +1467,11 @@
     });
     document.addEventListener("keydown", (event) => { if (event.key === "Escape") hide(); });
     previewImage.addEventListener("load", position);
+    previewImage.addEventListener("error", () => {
+      previewImage.hidden = true;
+      caption.textContent = "Image did not load. Reload the page.";
+      position();
+    });
     window.addEventListener("resize", position);
     window.addEventListener("scroll", position, { passive: true });
 
@@ -1570,6 +1598,7 @@
     if (event.target.closest?.('a[href^="cards/"]')) rememberCollection(location.href);
   }, { capture: true });
 
+  initImageErrors();
   initRowDetails();
   initViews();
   initExport();
