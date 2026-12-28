@@ -42,6 +42,7 @@ STEPS = (
     ("tests/test_gate_handoff.py",),
     ("tests/test_regen.py",),
     ("tests/test_inbox_ci.py",),
+    ("tests/test_inbox_design.py",),
     ("apps/photo_inbox/test_posting.py",),
     ("tests/test_links.py",),
     ("tests/test_prose.py",),
