@@ -224,7 +224,7 @@ def edited_post_image(data: bytes) -> bytes:
         photo = photo.resize(POST_SIZE, Image.Resampling.LANCZOS)
     else:
         photo.thumbnail(POST_SIZE, Image.Resampling.LANCZOS)
-    canvas = Image.new("RGB", POST_SIZE, "#171a1c")
+    canvas = Image.new("RGB", POST_SIZE, CANVAS)
     canvas.paste(photo, ((width - photo.width) // 2, (height - photo.height) // 2))
     output = io.BytesIO()
     # The pixels are already sRGB. Omitting the generated ICC profile keeps repeated exports byte-identical.
