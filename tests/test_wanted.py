@@ -217,6 +217,16 @@ def check_promo_series_dates(docs: dict, base: dict) -> None:
     assert all(restored[key] == row for key, row in base.items())
 
 
+def check_distribution_period(docs: dict, base: dict) -> None:
+    """A promo's distribution month is a complete date; the same date known only to its month is open."""
+    docs = copy.deepcopy(docs)
+    item = verified(docs, lambda r: r.get("releaseDatePrecision") == "period")
+    key = f"date:{item['itemId']}"
+    assert key not in base
+    item["releaseDatePrecision"] = "month"
+    assert set(points(docs)) - set(base) == {key}
+
+
 def refused(entry: dict) -> bool:
     try:
         work_log([entry], {"item-a"})
@@ -253,6 +263,7 @@ def main() -> int:
     check_edition_cards(base_docs)
     check_language_rule(base_docs, base)
     check_promo_series_dates(base_docs, base)
+    check_distribution_period(base_docs, base)
     for kind, opener in OPENERS.items():
         docs = copy.deepcopy(base_docs)
         point = opener(docs)

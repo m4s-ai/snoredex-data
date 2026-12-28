@@ -169,8 +169,9 @@ class CardPages(unittest.TestCase):
 class Words(unittest.TestCase):
     def test_dates(self):
         self.assertEqual([display_date("1997-03-05", "day", False), display_date("2000-02-01", "month", True),
-                          display_date("1999", "year", False), display_date(None, None, False)],
-                         ["5 Mar 1997", "≈ Feb 2000", "1999", "Undated"])
+                          display_date("2002-08-01", "period", False), display_date("1999", "year", False),
+                          display_date(None, None, False)],
+                         ["5 Mar 1997", "≈ Feb 2000", "Aug 2002", "1999", "Undated"])
 
     def test_source_links_name_the_site_and_number_repeats(self):
         links = site_links(["https://www.ebay.de/itm/1", "https://www.ebay.co.uk/itm/2", "https://i.ebayimg.com/x.jpg",

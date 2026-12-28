@@ -149,8 +149,13 @@ precision or exactness the edition does not have. A run card is never dated befo
 (rule D2): an earlier date is another locality's start carried over; promos, distributions and
 distribution rarities are exempt. A date known only to its month is stored on the 1st with
 `releaseDatePrecision: month` and shown as that day (rule D1, owner decision #581); a year date stays
-the bare year. The table's `dateStatus` says how far to trust the day: `exact` is a source-stated
-day, `month` and `year` carry a placeholder day or none, `approximate` is a flagged estimate,
+the bare year. A promo whose source names a month as the time it was handed out (a league month, a purchase
+campaign) was available from the 1st, and no finer date exists: it takes `releaseDatePrecision: period`, a
+complete date that opens no point on the wanted list (owner decision, 2026-12-28). Keep `month` where one day
+existed and the source leaves it out: a set, a tin or blister, a single event. Rule D5 holds a period to an item
+with its own `dateSource` and never to an estimate. The table's `dateStatus` says how far to trust the day:
+`exact` is a source-stated day, `period` a promo's distribution month from its 1st, `month` and `year` carry
+a placeholder day or none, `approximate` is a flagged estimate,
 `unknown` has no date. `meta` carries the data cutoff (`dataAsOf`), bumped by hand with a data
 change. The pages state no build time: the published
 site reads its publication time and commit from `collector_deployment.json`, and a local preview

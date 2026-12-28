@@ -48,6 +48,7 @@ STATUSES = {
 }
 UNIT_FINISH_POINTS = {"finish-open", "finish-marketplace", "finish-unresolved"}
 ITEM_FINISH_POINTS = {"finish-unknown", "finish-candidate", "owner-attested"}
+SETTLED_DATES = {"exact", "period"}  # a stated day, or the month a promo was handed out in (owner decision, 2026-12-28)
 DATE_GAPS = {"approximate": "only an approximate date", "month": "only the month", "year": "only the year",
              "unknown": "no date"}
 
@@ -206,7 +207,7 @@ def row_points(model: dict) -> list[dict]:
     found = []
     for row in model["rows"]:
         card = item_card(model["byId"][row["rowId"]], model["languages"])
-        if row["dateStatus"] != "exact":
+        if row["dateStatus"] not in SETTLED_DATES:
             found.append(point("date", row["rowId"], card, f"release date: {DATE_GAPS[row['dateStatus']]}"))
         if row["imageKind"] in ("reference", "none"):
             found.append(point("image", row["rowId"], card, "a reference picture only" if row["image"] else "no image"))

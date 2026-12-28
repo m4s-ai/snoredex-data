@@ -58,7 +58,7 @@ PATTERN_LABELS = {
 # Display words for catalogue tokens. Filters, URLs and exports keep the raw values.
 VALUE_LABELS = {
     "mirror-holo": "Mirror Holo", "none": "—", "positive-evidence-only": "Positive evidence only",
-    "owner-adjudicated": "Owner adjudicated",
+    "owner-adjudicated": "Owner adjudicated", "period": "Distribution period",
 }
 
 # What site/labels.js reads from the page's data-labels block.
@@ -76,12 +76,12 @@ def display_value(value: str | None) -> str | None:
 
 
 def display_date(date: str | None, precision: str | None, approximate: bool) -> str:
-    """"5 Mar 1997", "Mar 1997" or "1997" by recorded precision; "≈" marks an approximate date."""
+    """"5 Mar 1997", "Mar 1997" (month or period) or "1997" by recorded precision; "≈" marks an approximate date."""
     if not date:
         return "Undated"
     year, *rest = date.split("-")
     month = MONTHS[int(rest[0]) - 1] if rest else ""
-    parts = {"year": [year], "month": [month, year]}.get(precision) or [str(int(rest[1])), month, year]
+    parts = {"year": [year], "month": [month, year], "period": [month, year]}.get(precision) or [str(int(rest[1])), month, year]
     return ("≈ " if approximate else "") + " ".join(parts)
 
 
