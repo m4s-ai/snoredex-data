@@ -30,7 +30,8 @@ See [catalogue coverage](DATA-GUIDE.md#scope-and-caveats--read-before-using).
 ## Changing code or data
 
 Edit the canonical records in `data/` or the page sources in `templates/` and `site/`.
-Each factual change needs its supporting source. Follow the [build and review commands](#commands)
+Each factual change needs its supporting source. A change to how a page, the photo inbox or a post looks
+or reads follows the [style guide](STYLEGUIDE.md). Follow the [build and review commands](#commands)
 and the [development workflow](verification/DEVELOPMENT-WORKFLOW.md). For collection and gallery
 assets, see the [gallery workflow](verification/GALLERY-WORKFLOW.md).
 
@@ -66,6 +67,7 @@ python scripts/build.py --out DIR                # write them elsewhere
 python scripts/collection.py --help              # the personal tracker (DATABASE.md)
 python scripts/expect.py SET NUMBER RARITY       # printings to look for before a card search (a guide)
 python tests/test_site.py                 # browser suite (needs Chromium)
+python styleguide/render.py                      # renew the style guide's pictures (needs Chromium)
 python scripts/publish.py --out _site            # build the Pages artifact, THEN verify it
 python scripts/publish.py --out _site --verify
 python verification/publication_audit.py         # once on the final commit: tree and candidate history

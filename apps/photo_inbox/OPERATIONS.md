@@ -14,7 +14,8 @@ checkpoints. Avoid editing approvals or replaying external steps by hand.
 
 ## How the inbox works
 
-The owner's steps are in the [inbox guide](README.md); this is how each of them works.
+The owner's steps are in the [inbox guide](README.md); this is how each of them works. The page's colours,
+mark and wording follow the [style guide](../../STYLEGUIDE.md).
 
 ### The job
 

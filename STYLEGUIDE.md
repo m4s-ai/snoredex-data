@@ -8,6 +8,16 @@ that introduces the pattern.
 `site/app.css` holds the exact values. This guide names each colour by its variable and says what
 it is for. Where a page differs today, see [known deviations](#known-deviations).
 
+## Overview
+
+| Light | Dark |
+|---|---|
+| ![Colours, type and building blocks in light mode](styleguide/overview-light.png) | ![The same overview in dark mode](styleguide/overview-dark.png) |
+
+[`styleguide/overview.html`](styleguide/overview.html) is the page behind both pictures. It uses the real
+stylesheet, so opening it from a checkout shows the present design. After a change to colours or building
+blocks, renew the pictures with `python styleguide/render.py`.
+
 ## Identity
 
 | Element | Rule |
@@ -42,6 +52,11 @@ value for light and for dark mode.
 - **Contrast** is at least 4.5:1 for text and 3:1 for control edges and focus rings, in both modes.
   `--line` is below 3:1, so it never marks the edge of a control.
 
+- **The photo inbox** is served on its own and repeats the values under the same names;
+  `tests/test_inbox_design.py` compares them. Change a colour in both files.
+- **Lines drawn over a photograph**, such as the inbox's corner frame, are bright cyan with a dark edge,
+  because petrol vanishes on dark cards.
+
 ## Type
 
 System fonts only; no web font is loaded. Body text on the website is 15px with a line height of 1.55.
@@ -57,6 +72,8 @@ System fonts only; no web font is loaded. Body text on the website is 15px with 
 | Field labels, captions and chips | 12px |
 | Pills and badges | 11px, the smallest size for text |
 
+- Body text in the photo inbox is 17px. Its seven tab labels shrink below 11px on
+  narrow phones, so that all seven fit.
 - Uppercase with slight letter spacing is for the wordmark, stamps and short labels.
 - Paragraphs end at about 78 characters (`p { max-width: 78ch; }`).
 - Numbers that line up in columns use `font-variant-numeric: tabular-nums`.
@@ -121,7 +138,7 @@ Reuse these classes from `site/app.css` before writing a new one.
 |---|---|---|
 | Collection and wanted list | `site/app.css`, `templates/` | the reference for this guide |
 | Card and language pages | `site/card.css`, `templates/card.html` | masthead, stage and tiles of this guide |
-| Photo inbox | `apps/photo_inbox/static/inbox.css` | own variables, laid out for thumbs |
+| Photo inbox | `apps/photo_inbox/static/inbox.css` | the same colours, mark and petrol band; its own larger type and layout for thumbs |
 | Posts | [publishing rules](apps/photo_inbox/PUBLISHING.md), `verification/instagram_package.py` | the card photograph on a dark canvas |
 | CardCorpus comparison | `site/comparison.css` | local tool, not published; may keep its own look |
 
@@ -130,8 +147,6 @@ Reuse these classes from `site/app.css` before writing a new one.
 Reconcile one when its page is next redesigned, and delete its line here in the same change.
 
 - `404.html` carries its own blue link colour and no mark. It is served at any depth and loads no stylesheet.
-- The photo inbox uses blue as its accent and shows neither petrol nor the mark. Whether it adopts
-  the identity is the owner's decision.
 - `share-preview.png` sets the name in mixed case and on an off-white that is no variable.
 - Some phone controls on the collection are lower than 44px, one phone label is 10px, and the stamp on
   overview pictures is 9px.

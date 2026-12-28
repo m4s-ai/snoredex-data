@@ -3,7 +3,8 @@
 
 An owner photograph and its exact printing connect the image, the caption and the permanent link.
 [Prepare the post](#prepare-an-instagram-package), [verify the short link](#provision-a-short-link)
-and return to the [owner’s posting workflow](README.md#prepare-and-publish-a-post).
+and return to the [owner’s posting workflow](README.md#prepare-and-publish-a-post). Look and language follow
+the [style guide](../../STYLEGUIDE.md).
 
 ## Prepare an Instagram package
 

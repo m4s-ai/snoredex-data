@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- The style guide's overview (STYLEGUIDE.md): the real stylesheet and classes, so opening it shows the present design.
+     styleguide/render.py takes the pictures the guide embeds. Not part of the published site. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snoredex style guide: overview</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site/app.css">
+<style>
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.swatch i { display: block; height: 44px; border-radius: 8px; border: 1px solid var(--line); }
+.swatch b { display: block; margin-top: 4px; font-size: 13px; }
+.swatch small { color: var(--muted); font-size: 12px; }
+.sample { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 12px; }
+.sample > * { margin: 0; }
+.sample .view-tile { width: 130px; }
+.sample .callout { flex: 1; }
+.secondary-text { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header class="masthead"><div class="wrap">
+  <h1 class="wordmark"><span class="brand"><span class="mark" aria-hidden="true">Zz</span>Snoredex</span></h1>
+  <p class="tagline">Masthead: petrol, mark and wordmark</p>
+</div></header>
+<main class="wrap">
+<section>
+  <h2>Colours</h2>
+  <div class="swatches">
+    <div class="swatch"><i style="background: var(--brand)"></i><b>Petrol</b><small>--brand</small></div>
+    <div class="swatch"><i style="background: var(--cream)"></i><b>Cream</b><small>--cream</small></div>
+    <div class="swatch"><i style="background: var(--accent)"></i><b>Links, active</b><small>--accent</small></div>
+    <div class="swatch"><i style="background: var(--brand-soft)"></i><b>Quiet petrol</b><small>--brand-soft</small></div>
+    <div class="swatch"><i style="background: var(--bg)"></i><b>Background</b><small>--bg</small></div>
+    <div class="swatch"><i style="background: var(--panel)"></i><b>Panel</b><small>--panel</small></div>
+    <div class="swatch"><i style="background: var(--fg)"></i><b>Text</b><small>--fg</small></div>
+    <div class="swatch"><i style="background: var(--muted)"></i><b>Secondary text</b><small>--muted</small></div>
+    <div class="swatch"><i style="background: var(--control-line)"></i><b>Control edge</b><small>--control-line</small></div>
+    <div class="swatch"><i style="background: var(--focus)"></i><b>Keyboard focus</b><small>--focus</small></div>
+    <div class="swatch"><i style="background: var(--line)"></i><b>Separator</b><small>--line</small></div>
+    <div class="swatch"><i style="background: var(--chip)"></i><b>Filter chip</b><small>--chip</small></div>
+    <div class="swatch"><i style="background: var(--confirmed)"></i><b>Confirmed</b><small>--confirmed</small></div>
+    <div class="swatch"><i style="background: var(--marketplace)"></i><b>Marketplace</b><small>--marketplace</small></div>
+    <div class="swatch"><i style="background: var(--pending)"></i><b>Pending</b><small>--pending</small></div>
+    <div class="swatch"><i style="background: var(--contradicted)"></i><b>Contradicted</b><small>--contradicted</small></div>
+  </div>
+</section>
+<section>
+  <h2>Type</h2>
+  <p style="font-size: 26px; font-weight: 700; margin: 0">Page heading, 26px</p>
+  <h2>Section heading, 20px</h2>
+  <h3>Subheading, 16px</h3>
+  <p>Body text, 15px, with a <a href="#type">link</a>. <span class="secondary-text">Secondary text, 13px</span></p>
+</section>
+<section>
+  <h2>Building blocks</h2>
+  <div class="sample">
+    <div class="view-switch" role="group" aria-label="View"><button type="button" aria-pressed="true">List</button><button type="button" aria-pressed="false">Grid</button><button type="button" aria-pressed="false">Binder</button></div>
+    <button type="button" class="ghost">Reset all</button>
+  </div>
+  <div class="sample">
+    <details class="facet-menu is-active"><summary>Language</summary></details>
+    <details class="facet-menu"><summary>Set</summary></details>
+    <span class="chip">German <button type="button" aria-label="Remove German">×</button></span>
+  </div>
+  <div class="sample">
+    <span class="pill confirmed">Confirmed</span><span class="pill marketplace-claimed">Marketplace</span>
+    <span class="pill pending">Pending</span><span class="pill not-applicable">Contradicted</span>
+    <span class="treatment">Reverse Holo</span>
+  </div>
+  <div class="sample">
+    <div class="view-tile">
+      <span class="view-picture"><span class="view-placeholder"><strong>Snorlax</strong>No picture yet</span></span>
+      <span class="view-caption"><b>Snorlax</b>Set and number</span>
+    </div>
+    <div class="callout">A callout with an accent edge, for a note beside the content.</div>
+  </div>
+</section>
+</main>
+</body>
+</html>

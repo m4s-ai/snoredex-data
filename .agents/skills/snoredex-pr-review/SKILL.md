@@ -16,8 +16,9 @@ regenerates, commits, pushes, resolves threads or merges. Remediation belongs to
 
 Read [AGENTS.md](../../../AGENTS.md). Read [METHODOLOGY.md](../../../METHODOLOGY.md) when the diff
 changes a confirmation, contradiction, finish or source, and [DATA-GUIDE.md](../../../DATA-GUIDE.md)
-or [DATABASE.md](../../../DATABASE.md) when it changes a field or the database. These repository
-rules override the general guidelines below wherever they are more specific.
+or [DATABASE.md](../../../DATABASE.md) when it changes a field or the database.
+Read [STYLEGUIDE.md](../../../STYLEGUIDE.md) when it changes how something looks or reads.
+These repository rules override the general guidelines below wherever they are more specific.
 
 ## PR-review workflow
 

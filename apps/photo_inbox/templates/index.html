@@ -6,7 +6,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
-<title>SnoreDex-Fotoeingang</title>
+<title>Snoredex-Fotoeingang</title>
+<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
 <link rel="stylesheet" href="{{ url_for('static', filename='inbox.css') }}">
 <script src="{{ url_for('static', filename='inbox.js') }}" defer></script>
 <script src="{{ url_for('static', filename='corner-review.js') }}" defer></script>
@@ -15,7 +16,7 @@
 </head>
 <body>
 <header class="top">
-  <h1>Fotoeingang</h1>
+  <h1><span class="mark" aria-hidden="true">Zz</span>Fotoeingang</h1>
   <!-- one tab bar: at the bottom on a phone, below the title on a wide screen; a long label breaks at its
        soft hyphen when a wide system font leaves too little room (#677) -->
   <nav class="tabs" role="tablist" aria-label="Bereiche">
