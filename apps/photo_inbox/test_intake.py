@@ -74,18 +74,10 @@ def checked(files):
     model["specimens"] = {row["specimenId"]: row for row in specimens}
     model["photographs"] = {check.PHOTO_DIR + row["photograph"]: row.get("photographSha256")
                             for row in specimens if row.get("photograph")}
-    # the image files are checked on disk: place them for the check, then take them away again
-    images = [intake.ROOT / name for name, content in files.items() if isinstance(content, bytes)]
-    placed = [path for path in images if not path.exists()]
-    model["derivatives"] = {name for name in model["derivatives"] if files.get(name, b"") is not None} | {
-        name for name in files if name.startswith("images/") and files[name] is not None}
-    try:
-        for path in placed:
-            path.write_bytes(files[path.relative_to(intake.ROOT).as_posix()])
-        fired = check.fired(model)
-    finally:
-        for path in placed:
-            path.unlink(missing_ok=True)
+    changed = {name: content is not None for name, content in files.items() if name.startswith("images/")}
+    for known in ("files", "derivatives"):  # what the intake writes and takes away, without touching the disk
+        model[known] = {name for name in model[known] if changed.get(name, True)} | {n for n, new in changed.items() if new}
+    fired = check.fired(model)
     assert not fired, fired
 
 
