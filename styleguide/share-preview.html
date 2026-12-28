@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- The picture a shared link shows (share-preview.png, 1200 x 630). It shows no card and no artwork (#1755).
+     styleguide/render.py takes it. Not part of the published site. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Snoredex share preview</title>
+<link rel="stylesheet" href="../site/app.css">
+<style>
+body { display: grid; align-content: center; gap: 56px; width: 1200px; height: 630px; padding: 0 90px;
+  background: var(--brand); color: var(--brand-ink); }
+.wordmark { margin: 0; font-size: 108px; line-height: 1; }
+.brand { gap: 36px; }
+.mark { width: 150px; height: 150px; border-radius: 34px; font-size: 78px; }
+p { max-width: none; margin: 0; font-size: 46px; line-height: 1.35; }
+p span { display: block; color: var(--cream); }
+</style>
+</head>
+<body>
+<h1 class="wordmark"><span class="brand"><span class="mark">Zz</span>Snoredex</span></h1>
+<p>Documented Snorlax TCG printings
+<span>by language, edition and finish,</span>
+<span>each backed by evidence</span></p>
+</body>
+</html>

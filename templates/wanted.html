@@ -29,6 +29,10 @@ td.card .cards { list-style: none; margin: 0; padding: 0; min-width: 14rem; whit
   .wanted-scroll { overflow-x: visible; }
   .wanted-scroll thead tr { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 5px; }
   .wanted-scroll thead th { position: static; border: 0; padding: 0; }
+  .wanted-scroll button.sort, .kinds label, .playbook summary, td.more summary { min-height: 44px; }
+  .kinds { row-gap: 0; }
+  .kinds label, .wanted-scroll button.sort { display: inline-flex; align-items: center; gap: 6px; }
+  .playbook summary, td.more summary { align-content: center; }
   .wanted-scroll tbody tr { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 8px 5px; border-bottom: 1px solid var(--line); }
   .wanted-scroll tbody td { display: block; border: 0; padding: 0; white-space: normal; overflow-wrap: anywhere; min-width: 0; }
   .wanted-scroll tbody td:empty, .wanted-scroll td.settle, .wanted-scroll td.id { display: none; }

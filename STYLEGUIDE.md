@@ -16,14 +16,15 @@ it is for. Where a page differs today, see [known deviations](#known-deviations)
 
 [`styleguide/overview.html`](styleguide/overview.html) is the page behind both pictures. It uses the real
 stylesheet, so opening it from a checkout shows the present design. After a change to colours or building
-blocks, renew the pictures with `python styleguide/render.py`.
+blocks, renew the pictures with `python styleguide/render.py`. It also renews `share-preview.png`, the picture
+a shared link shows.
 
 ## Identity
 
 | Element | Rule |
 |---|---|
 | Name | "Snoredex" in running text. The masthead's `.wordmark` sets it in capitals through CSS, never in the markup |
-| Mark | "Zz" in a rounded square. Cream on petrol when it stands alone (`favicon.svg`, `share-preview.png`), petrol on cream on the petrol masthead (`.mark`) |
+| Mark | "Zz" in a rounded square. Cream on petrol when it stands alone (`favicon.svg`), petrol on cream on a petrol surface (`.mark`, `share-preview.png`) |
 | Petrol | `#1d5a65`, from Snorlax's body: masthead, selected controls, links in light mode |
 | Cream | `#f2e6c8`, from Snorlax's belly: the mark, and accents on petrol |
 | Artwork | The identity uses no Pokémon artwork or logo. Card pictures appear as catalogue content only |
@@ -52,8 +53,8 @@ value for light and for dark mode.
 - **Contrast** is at least 4.5:1 for text and 3:1 for control edges and focus rings, in both modes.
   `--line` is below 3:1, so it never marks the edge of a control.
 
-- **The photo inbox** is served on its own and repeats the values under the same names;
-  `tests/test_inbox_design.py` compares them. Change a colour in both files.
+- **The photo inbox and `404.html`** cannot load the stylesheet and repeat the values under the same names;
+  `tests/test_shared_colours.py` compares them. Change a colour in all three files.
 - **Lines drawn over a photograph**, such as the inbox's corner frame, are bright cyan with a dark edge,
   because petrol vanishes on dark cards.
 
@@ -117,7 +118,8 @@ Reuse these classes from `site/app.css` before writing a new one.
 ## Behaviour and accessibility
 
 - Everything works with the keyboard and shows a visible focus ring.
-- Main controls on phones are at least 44px high.
+- Main controls on phones are at least 44px high; `tests/test_site.py` measures them. Links in running text and the
+  language word in a card row stay at text height.
 - Text fields on phones use at least 16px, because iOS zooms into smaller ones.
 - Light and dark mode follow the device. Check a change in both, on a phone and on a wide screen.
 - Animation is short and explains a state; `prefers-reduced-motion` switches it off.
@@ -139,15 +141,11 @@ Reuse these classes from `site/app.css` before writing a new one.
 | Collection and wanted list | `site/app.css`, `templates/` | the reference for this guide |
 | Card and language pages | `site/card.css`, `templates/card.html` | masthead, stage and tiles of this guide |
 | Photo inbox | `apps/photo_inbox/static/inbox.css` | the same colours, mark and petrol band; its own larger type and layout for thumbs |
-| Posts | [publishing rules](apps/photo_inbox/PUBLISHING.md), `verification/instagram_package.py` | the card photograph on a dark canvas |
+| Posts | [publishing rules](apps/photo_inbox/PUBLISHING.md), `verification/instagram_package.py` | the card photograph; where it does not fill the frame, on the one near-black `CANVAS` of the renderer |
 | CardCorpus comparison | `site/comparison.css` | local tool, not published; may keep its own look |
 
 ### Known deviations
 
-Reconcile one when its page is next redesigned, and delete its line here in the same change.
+Reconcile a deviation when its page is next redesigned, and delete its line here in the same change.
 
-- `404.html` carries its own blue link colour and no mark. It is served at any depth and loads no stylesheet.
-- `share-preview.png` sets the name in mixed case and on an off-white that is no variable.
-- Some phone controls on the collection are lower than 44px, one phone label is 10px, and the stamp on
-  overview pictures is 9px.
-- Post canvases use two different near-black values.
+None at present. List a new one here when a page cannot follow the guide yet.

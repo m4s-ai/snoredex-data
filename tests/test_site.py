@@ -1271,6 +1271,41 @@ def check_wanted_phone(page, total):
 
 
 
+PHONE_CONTROLS = ("button:not(.lang-evidence-trigger), summary, select, .facet-option, .kinds label, "
+                  "input:not([type=checkbox], [type=radio])")
+
+
+def check_phone_sizes(browser, origin):
+    """STYLEGUIDE.md: on a phone main controls are at least 44px high and no text is below 11px (#1776)."""
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    for path, rows in (("/index.html", "#rows .rowmore"), ("/index.html?view=grid", ".view-tile"),
+                       ("/index.html?view=binder", ".binder-slot"), ("/index.html?view=matrix", ".matrix-hit"),
+                       ("/index.html?q=jungle&language=German", "#rows .rowmore"), ("/wanted.html", "#w-rows tr")):
+        page.goto(origin + path)
+        page.wait_for_selector(rows)
+        for panel in ("", "Filters", "Sort", "Actions"):
+            opener = page.locator(".phone-tools > details > summary", has_text=panel) if panel else None
+            if opener and not opener.count():
+                continue
+            if opener:
+                opener.click()
+            found = page.evaluate("""(selector) => {
+              const box = (node) => node.getBoundingClientRect();
+              const shown = (node) => node.checkVisibility() && box(node).width > 3 && box(node).height > 3;
+              const name = (node) => node.id || node.className || node.textContent.trim().slice(0, 20) || node.tagName;
+              const low = [...document.querySelectorAll(selector)].filter(shown)
+                .filter((node) => box(node).height < 43.5)
+                .map((node) => `${name(node)} ${Math.round(box(node).height)}px`);
+              const small = [...document.querySelectorAll("body *")].filter((node) => shown(node)
+                && [...node.childNodes].some((child) => child.nodeType === 3 && child.data.trim())
+                && parseFloat(getComputedStyle(node).fontSize) < 11).map(name);
+              return {low: [...new Set(low)], small: [...new Set(small)]};
+            }""", PHONE_CONTROLS)
+            check(f"phone controls and text keep their least size on {path} {panel}".rstrip(),
+                  not found["low"] and not found["small"], str(found))
+    page.close()
+
+
 def check_phone_matrix(page, url):
     page.goto(url + "?view=matrix#collection")
     matrix = page.get_by_role("region", name="Language matrix")
@@ -2519,6 +2554,7 @@ def main() -> int:
         check_stepped_start(browser, origin)
         check_foreign_rows(browser, origin)
         check_enlarged_text(browser, origin)
+        check_phone_sizes(browser, origin)
         print("[ok ] Western and Japanese names, canonical name, set/language/number in list, grid and matrix")
         browser.close()
         shutil.rmtree(scratch, ignore_errors=True)
