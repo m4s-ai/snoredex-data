@@ -1189,11 +1189,11 @@ def month_dates(model: dict) -> tuple[int, list]:
 
 
 def loose_periods(model: dict) -> tuple[int, list]:
-    """D5: a period is the month a source says a promo was handed out in, and closes the date (owner decision
-    2026-12-28). So it stands only on an item with its own date and date source, and is never an estimate; a set
+    """D5: a period is the month a source says a promo was handed out in, a by-day date the day a source shows it
+    was already out. Both close the date (owner decisions 2026-12-28), so either stands only on an item with its own date and date source, and is never an estimate; a set
     or product went on sale on one day, so its month stays "month"."""
     sourced = {r["itemId"] for r in rows(model, "evidence.printingEvidence") if r.get("dateSource")}
-    found = [(name, row) for name in DATED for row in rows(model, name) if row.get("releaseDatePrecision") == "period"]
+    found = [(name, row) for name in DATED for row in rows(model, name) if row.get("releaseDatePrecision") in ("period", "by-day")]
     return failing(found, lambda t: t[1]["releaseApproximate"] or t[1].get("itemId") not in sourced,
                    lambda t: f"{t[0]}: {t[1].get('itemId') or t[1].get('releaseEventId') or t[1].get('rowId')}")
 
@@ -1688,7 +1688,7 @@ DOMAIN = {
     "D2: a run card is not dated before its own set edition": (early_run_cards, early_card),
     "D3: an item dated by its set edition cites that edition's source": (inherited_date_source, stale_date_source),
     "D4: an item's own date differs from its set edition's": (repeated_dates, repeated_date),
-    "D5: a distribution period is a sourced promo date, never a set's or an estimate": (loose_periods, set_period),
+    "D5: a distribution period or by-day date is a sourced promo date, never a set's or an estimate": (loose_periods, set_period),
     "RE3: every release event dates a set edition": (unused_events, add_row(
         EV, lambda m: [dict(rows(m, EV)[0], releaseEventId="EVENT:~")])),
     "PC1: a printed set code rests on a card image, a tier 1-2 URL or the owner": (code_sources, weak_code),

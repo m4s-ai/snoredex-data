@@ -148,9 +148,10 @@
       ]
     },
     "date-precision": {
-      "description": "How exactly the source states the date; period is the month a promo was handed out in, dated from its 1st.",
+      "description": "How exactly the source states the date; period is the month a promo was handed out in, dated from its 1st; by-day is a day on which a promo was already out, its first day at the latest.",
       "enum": [
         "day",
+        "by-day",
         "period",
         "month",
         "year"

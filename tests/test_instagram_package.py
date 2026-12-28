@@ -51,6 +51,7 @@ class InstagramDraftTests(unittest.TestCase):
         self.assertEqual(release_label({}, edition), "c. 2026")
         self.assertEqual(release_label({"releaseDate": "2026", "releaseDatePrecision": "year"}, edition), "2026")
         self.assertEqual(release_label({"releaseDate": "2002-08-01", "releaseDatePrecision": "period"}, {}), "2002")
+        self.assertEqual(release_label({"releaseDate": "2016-10-13", "releaseDatePrecision": "by-day"}, {}), "2016")
         self.assertEqual(release_label({"releaseDate": "2026-11-12", "releaseDatePrecision": "day"}, {}),
                          "2026")
         self.assertEqual(release_label({"releaseDate": "2026-11-01"}, edition), "")

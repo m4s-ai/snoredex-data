@@ -366,9 +366,11 @@ def date_view(item: dict) -> tuple[str, str, str]:
     # a month date is stored and shown on the 1st (owner decision #581); a year date is the bare year
     if item["releaseApproximate"]:
         return date_sort, "~" + date, "approximate"
-    # "exact" is a source-stated day, "period" the 1st of the month a promo was handed out in;
+    # "by-day" is a day the promo was already out; "exact" is a source-stated day, "period" the 1st of the month a promo was handed out in;
     # a month or year date carries a placeholder day or none
     precision = item["releaseDatePrecision"]
+    if precision == "by-day":
+        return date_sort, "by " + date, precision
     return date_sort, date, precision if precision in ("period", "month", "year") else "exact"
 
 

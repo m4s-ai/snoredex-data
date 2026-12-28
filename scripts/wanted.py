@@ -48,7 +48,8 @@ STATUSES = {
 }
 UNIT_FINISH_POINTS = {"finish-open", "finish-marketplace", "finish-unresolved"}
 ITEM_FINISH_POINTS = {"finish-unknown", "finish-candidate", "owner-attested"}
-SETTLED_DATES = {"exact", "period"}  # a stated day, or the month a promo was handed out in (owner decision, 2026-12-28)
+# A stated day, a promo's first day at the latest, or the month it was handed out in (owner decisions, 2026-12-28)
+SETTLED_DATES = {"exact", "by-day", "period"}
 DATE_GAPS = {"approximate": "only an approximate date", "month": "only the month", "year": "only the year",
              "unknown": "no date"}
 

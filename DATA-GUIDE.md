@@ -152,9 +152,11 @@ distribution rarities are exempt. A date known only to its month is stored on th
 the bare year. A promo whose source names a month as the time it was handed out (a league month, a purchase
 campaign) was available from the 1st, and no finer date exists: it takes `releaseDatePrecision: period`, a
 complete date that opens no point on the wanted list (owner decision, 2026-12-28). Keep `month` where one day
-existed and the source leaves it out: a set, a tin or blister, a single event. Rule D5 holds a period to an item
-with its own `dateSource` and never to an estimate. The table's `dateStatus` says how far to trust the day:
-`exact` is a source-stated day, `period` a promo's distribution month from its 1st, `month` and `year` carry
+existed and the source leaves it out: a set, a tin or blister, a single event. Where a dated source shows a promo
+already out but names no first day, and the owner accepts that day, it takes `releaseDatePrecision: by-day`, shown
+as "by 13 Oct 2016": its first day at the latest, also complete (owner decision, 2026-12-28). Rule D5 holds both to
+an item with its own `dateSource` and never to an estimate. The table's `dateStatus` says how far to trust the day:
+`exact` is a source-stated day, `by-day` a promo's first day at the latest, `period` a promo's distribution month from its 1st, `month` and `year` carry
 a placeholder day or none, `approximate` is a flagged estimate,
 `unknown` has no date. `meta` carries the data cutoff (`dataAsOf`), bumped by hand with a data
 change. The pages state no build time: the published
