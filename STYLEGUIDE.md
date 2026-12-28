@@ -1,0 +1,131 @@
+<!-- doc: role=visual identity and interface conventions; stage=reference -->
+# Style guide
+
+How Snoredex looks and reads on the website, in the photo inbox and in posts. This first version
+records what already exists. Extend it when the owner approves a new pattern, in the same change
+that introduces the pattern.
+
+`site/app.css` holds the exact values. This guide names each colour by its variable and says what
+it is for. Where a page differs today, see [known deviations](#known-deviations).
+
+## Identity
+
+| Element | Rule |
+|---|---|
+| Name | "Snoredex" in running text. The masthead's `.wordmark` sets it in capitals through CSS, never in the markup |
+| Mark | "Zz" in a rounded square. Cream on petrol when it stands alone (`favicon.svg`, `share-preview.png`), petrol on cream on the petrol masthead (`.mark`) |
+| Petrol | `#1d5a65`, from Snorlax's body: masthead, selected controls, links in light mode |
+| Cream | `#f2e6c8`, from Snorlax's belly: the mark, and accents on petrol |
+| Artwork | The identity uses no Pokémon artwork or logo. Card pictures appear as catalogue content only |
+
+## Colours
+
+Use the variables, never a literal colour, so that dark mode and print follow. A new colour needs a
+value for light and for dark mode.
+
+| Variable | Use |
+|---|---|
+| `--bg`, `--panel` | page background; raised areas such as controls, table heads and callouts |
+| `--fg`, `--muted` | main text; labels, captions and secondary facts |
+| `--line` | decorative separators and card edges |
+| `--control-line` | the edge of anything a reader operates: fields, buttons, popovers |
+| `--accent` | links, active filters, hover edges |
+| `--focus` | the keyboard focus ring; on the petrol masthead the ring is `--cream` |
+| `--brand`, `--brand-ink` | petrol surfaces and the text on them |
+| `--brand-soft`, `--cream` | quiet petrol areas such as binder pages; cream highlights |
+| `--chip` | background of active filter chips |
+| `--confirmed`, `--marketplace`, `--pending`, `--contradicted` | evidence status only |
+
+- **Brand and status stay apart.** Petrol and cream never signal an evidence status, and a status
+  colour never decorates.
+- **Colour never carries meaning alone.** A status also has its word, a mark or an underline.
+- **Contrast** is at least 4.5:1 for text and 3:1 for control edges and focus rings, in both modes.
+  `--line` is below 3:1, so it never marks the edge of a control.
+
+## Type
+
+System fonts only; no web font is loaded. Body text on the website is 15px with a line height of 1.55.
+
+| Role | Website size |
+|---|---|
+| Wordmark | 28px, 21px on phones |
+| Page heading (`h1`) | 26px, 21px on narrow screens |
+| Section heading (`h2`) | 20px |
+| Subheading (`h3`) | 16px |
+| Table text, counts and buttons in dense areas | 13px |
+| Field labels, captions and chips | 12px |
+| Pills and badges | 11px, the smallest size for text |
+
+- Uppercase with slight letter spacing is for the wordmark, stamps and short labels.
+- Paragraphs end at about 78 characters (`p { max-width: 78ch; }`).
+- Numbers that line up in columns use `font-variant-numeric: tabular-nums`.
+
+## Space, shape and width
+
+- **Spacing:** choose from 4, 6, 8, 10, 12, 16, 20 and 28px. Related items sit 4 to 8px apart,
+  blocks 10 to 16px, sections 28px.
+- **Corners:** 6px for fields and buttons, 8px for panels and tables, 10 to 12px for tiles and larger
+  cards, fully round for chips, pills and filter buttons.
+- **Shadows** belong to elements that float above the page, such as previews and popovers. Panels use an edge.
+- **Card pictures** keep the 63:88 card ratio with `object-fit: contain`. Never crop a card.
+- **Breakpoints:** 480px for phones, 720px for narrow screens, 1024px for the wide table. The page
+  itself never scrolls sideways; a wide table scrolls inside its own frame.
+
+## Building blocks
+
+Reuse these classes from `site/app.css` before writing a new one.
+
+| Block | Class | Use |
+|---|---|---|
+| Masthead | `header.masthead`, `.brand`, `.mark`, `.wordmark` | the petrol band at the top of a page |
+| Page frame | `.wrap` | page width and side margins |
+| Panel | `.controls`, `.callout` | grouped controls; a note with an accent edge |
+| Secondary button | `button.ghost` | actions beside the content |
+| View switch | `.view-switch` | one choice out of a few views; the selected one is petrol |
+| Filter | `.facet-menu`, `.chip` | a filter with counts; an active filter that can be removed |
+| Status | `.pill` with the status class | evidence status in words |
+| Finish | `.treatment` | finish and pattern labels |
+| Card tile | `.view-tile`, `.view-caption`, `.view-badge` | a card picture with its facts |
+| Missing picture | `.view-placeholder` | hatched area that says what is missing |
+| Stamp | `.stamped`, `.image-stamp` | what a representative picture does not show, such as "Reverse Holo" |
+
+## Behaviour and accessibility
+
+- Everything works with the keyboard and shows a visible focus ring.
+- Main controls on phones are at least 44px high.
+- Text fields on phones use at least 16px, because iOS zooms into smaller ones.
+- Light and dark mode follow the device. Check a change in both, on a phone and on a wide screen.
+- Animation is short and explains a state; `prefers-reduced-motion` switches it off.
+- Purely decorative signs carry `aria-hidden="true"`. A card picture's alt text names the card.
+
+## Words
+
+- The website and the @SnoreDex posts are in English, the photo inbox in German.
+- Say what is known and what is open. A gap is "pending" or "unresolved"; only a recorded
+  owner adjudication says that a printing does not exist.
+- Link text names the site and what the link is, such as "eBay listing", never the full URL.
+- Display words for catalogue values come from `scripts/labels.py`, so every page says the same.
+- Dates read "5 Mar 1997", "Mar 1997" or "1997", as precise as the record.
+
+## Where it applies
+
+| Surface | Source | State |
+|---|---|---|
+| Collection and wanted list | `site/app.css`, `templates/` | the reference for this guide |
+| Card and language pages | `site/card.css`, `templates/card.html` | uses the colours, not yet the masthead |
+| Photo inbox | `apps/photo_inbox/static/inbox.css` | own variables, laid out for thumbs |
+| Posts | [publishing rules](apps/photo_inbox/PUBLISHING.md), `verification/instagram_package.py` | the card photograph on a dark canvas |
+| CardCorpus comparison | `site/comparison.css` | local tool, not published; may keep its own look |
+
+### Known deviations
+
+Reconcile one when its page is next redesigned, and delete its line here in the same change.
+
+- Card and language pages have no masthead, mark or wordmark, and their focus ring is 3px instead of 2px.
+- `404.html` carries its own blue link colour and no mark. It is served at any depth and loads no stylesheet.
+- The photo inbox uses blue as its accent and shows neither petrol nor the mark. Whether it adopts
+  the identity is the owner's decision.
+- `share-preview.png` sets the name in mixed case and on an off-white that is no variable.
+- Some phone controls on the collection are lower than 44px, one phone label is 10px, and the stamp on
+  overview pictures is 9px.
+- Post canvases use two different near-black values.

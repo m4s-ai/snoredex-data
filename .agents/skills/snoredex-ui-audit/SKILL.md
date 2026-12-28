@@ -8,7 +8,8 @@ description: Audit the static Snoredex pages (table, gallery, card detail and sh
 # Snoredex UI audit
 
 Find what a reader or the owner actually hits in the browser, and trace each defect to the source
-that owns it. Read [AGENTS.md](../../../AGENTS.md) first.
+that owns it. Read [AGENTS.md](../../../AGENTS.md) and the
+[style guide](../../../STYLEGUIDE.md) first.
 
 ## Sources
 
