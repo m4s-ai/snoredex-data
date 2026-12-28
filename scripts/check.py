@@ -1182,10 +1182,24 @@ DATED = (P, EV, "claims.releaseRows")
 
 
 def month_dates(model: dict) -> tuple[int, list]:
-    """D1: a date known only to its month is stored on the 1st (owner ruling 2026-11-16)."""
+    """D1: a month or period date is stored on the 1st (owner ruling 2026-11-16)."""
     found = [(name, row) for name in DATED for row in rows(model, name) if row.get("releaseDate")]
-    return failing(found, lambda t: t[1].get("releaseDatePrecision") == "month" and not re.fullmatch(r"\d{4}-\d{2}-01", t[1]["releaseDate"]),
+    return failing(found, lambda t: t[1].get("releaseDatePrecision") in ("month", "period") and not re.fullmatch(r"\d{4}-\d{2}-01", t[1]["releaseDate"]),
                    lambda t: f"{t[0]}: {t[1]['releaseDate']}")
+
+
+def loose_periods(model: dict) -> tuple[int, list]:
+    """D5: a period is the month a source says a promo was handed out in, and closes the date (owner decision
+    2026-12-28). So it stands only on an item with its own date and date source, and is never an estimate; a set
+    or product went on sale on one day, so its month stays "month"."""
+    sourced = {r["itemId"] for r in rows(model, "evidence.printingEvidence") if r.get("dateSource")}
+    found = [(name, row) for name in DATED for row in rows(model, name) if row.get("releaseDatePrecision") == "period"]
+    return failing(found, lambda t: t[1]["releaseApproximate"] or t[1].get("itemId") not in sourced,
+                   lambda t: f"{t[0]}: {t[1].get('itemId') or t[1].get('releaseEventId') or t[1].get('rowId')}")
+
+
+def set_period(m: dict) -> None:
+    edit(m, EV, lambda e: e["releaseDatePrecision"] == "month")["releaseDatePrecision"] = "period"
 
 
 # a distribution rarity carries the number of the run card it reprints and is no run member (AGENTS.md)
@@ -1670,10 +1684,11 @@ DOMAIN = {
     "LM1: a locality marker cites a specimen of its language that shows it": (locality_markers, foreign_marker),
     "LS1: no local set rests on a claim the owner adjudicated not-printed": (adjudicated_sets, not_printed_source),
     "RE1: a release event's source is checkable or strong": (release_sources, weak_release),
-    "D1: a date known only to its month falls on the 1st": (month_dates, mid_month),
+    "D1: a month or period date falls on the 1st": (month_dates, mid_month),
     "D2: a run card is not dated before its own set edition": (early_run_cards, early_card),
     "D3: an item dated by its set edition cites that edition's source": (inherited_date_source, stale_date_source),
     "D4: an item's own date differs from its set edition's": (repeated_dates, repeated_date),
+    "D5: a distribution period is a sourced promo date, never a set's or an estimate": (loose_periods, set_period),
     "RE3: every release event dates a set edition": (unused_events, add_row(
         EV, lambda m: [dict(rows(m, EV)[0], releaseEventId="EVENT:~")])),
     "PC1: a printed set code rests on a card image, a tier 1-2 URL or the owner": (code_sources, weak_code),
