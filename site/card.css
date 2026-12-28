@@ -78,7 +78,7 @@ figure > #image-caption:first-child { grid-area: 1 / 1; display: grid; place-con
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1.5rem 1.25rem; margin: 0; padding: 0; list-style: none; }
 .tiles a { display: block; color: inherit; text-decoration: none; }
 .tiles .picture { display: grid; align-items: end; aspect-ratio: 63 / 88; }
-.tiles .stamped { --stamp-size: 10px; display: block; }
+.tiles .stamped { --stamp-size: 11px; --stamp-top: 54%; display: block; }
 .tiles img { display: block; width: 100%; height: auto; max-height: 100%; border-radius: 4.9% / 3.5%; box-shadow: 0 2px 8px rgba(8, 30, 35, .25); transition: transform .15s; }
 .tiles a:hover img { transform: translateY(-4px); }
 .tiles a:hover strong { text-decoration: underline; text-underline-offset: .2em; }
@@ -107,7 +107,7 @@ figure > #image-caption:first-child { grid-area: 1 / 1; display: grid; place-con
 .overview-card p { margin: .15rem 0 .35rem; font-size: .9rem; color: var(--muted); }
 .overview-card ul { margin: 0; padding-left: 1.1rem; }
 .overview-card img { display: block; width: 100%; height: auto; border-radius: 4.9% / 3.5%; }
-.overview-picture { --stamp-size: 9px; --stamp-border: 2px; }
+.overview-picture { --stamp-size: 11px; --stamp-border: 2px; }
 .post-icon {
   display: inline-flex;
   align-items: center;

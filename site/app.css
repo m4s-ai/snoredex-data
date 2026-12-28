@@ -131,6 +131,7 @@ p { max-width: 78ch; }
 .field { display: flex; flex-direction: column; gap: 4px; }
 .field-search { flex: 1 1 260px; }
 .field label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+::placeholder { color: var(--muted); opacity: 1; }
 .field input, .field select {
   background: var(--bg); color: var(--fg); border: 1px solid var(--control-line);
   border-radius: 6px; padding: 6px 8px; font: inherit; min-width: 130px;
@@ -550,6 +551,13 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   .view-switch { width: 100%; font-size: 14px; }
   .view-switch button { padding: 9px 5px; }
   .phone-tools { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+  /* Everything a thumb operates is at least 44px high; fields use 16px, because iOS zooms into smaller ones (#1776). */
+  nav.sections .nav-toggle, nav.sections details[open] a, .phone-panel > summary, .facet-menu > summary, .facet-option,
+  .view-switch button, .binder-bar button, button.ghost, .matrix-hit, #rows .rowmore, .chip button { min-height: 44px; }
+  #rows .rowmore, .chip button, .matrix-hit { min-width: 44px; }
+  :is(.field, .binder-bar) :is(input, select), .facet-search { min-height: 44px; font-size: 16px; }
+  .phone-panel > summary, .facet-option, nav.sections details[open] a { align-content: center; }
+  .chip { padding-block: 0; }
   .phone-panel > summary { overflow-wrap: anywhere; cursor: pointer; list-style: none; }
   .phone-panel > summary::-webkit-details-marker { display: none; }
   .phone-panel > summary::after { content: " ▾"; }
@@ -579,7 +587,7 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
    * filters and lazy detail panels on the same stable row IDs. */
   .mobile-sort { display: flex; align-items: flex-end; gap: 8px; margin-top: 10px; }
   .mobile-sort .field { flex: 1 1 auto; }
-  .mobile-sort .ghost { flex: 0 0 auto; min-height: 38px; }
+  .mobile-sort .ghost { flex: 0 0 auto; }
   #collection-table-scroll {
     overflow: visible; border: 0; border-radius: 0;
   }
@@ -620,7 +628,7 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   #rows .col-evidence { display: block; grid-area: evidence; max-width: none; }
   #rows .col-evidence.is-usual { display: none; }
   #rows .col-evidence::before {
-    display: block; margin: 3px 0 1px; color: var(--muted); font-size: 10px;
+    display: block; margin: 3px 0 1px; color: var(--muted); font-size: 11px;
     font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
   }
   #rows .col-finish::before { content: "Finish "; color: var(--muted); font-size: 12px; }
