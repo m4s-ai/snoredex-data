@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 FILES = ("printings", "sets", "images", "evidence", "claims", "sources")
 SIDE_FILES = {"owner": "owner_adjudications", "register": "specimens", "social": "social", "wanted_log": "wanted_log"}
+FIXTURE = ROOT / "tests" / "fixtures" / "model"  # what --selftest breaks: fixed, so new cards never disturb it
 OWNER = ROOT / "data" / "owner_adjudications.json"
 SPECIMENS = ROOT / "data" / "specimens.json"
 PHOTO_DIR = "verification/specimens/"  # the originals' path, in the photo repository
@@ -123,9 +124,11 @@ def load(root: Path = ROOT) -> dict:
     side = {key: json.loads(side_raw[name].decode("utf-8-sig")) for key, name in SIDE_FILES.items()}
     specimens = side["register"]["specimens"]
     photographs = {PHOTO_DIR + row["photograph"]: row.get("photographSha256") for row in specimens if row.get("photograph")}
+    evidence = load_evidence(root)
+    named = {*image_paths(model), *evidence["evidence_paths"]}
     return dict(model, raw=raw, side_raw=side_raw, side=side, **side,
                 specimens={row["specimenId"]: row for row in specimens}, photographs=photographs,
-                derivatives=derivative_files(root), **load_evidence(root))
+                derivatives=derivative_files(root), files={path for path in named if (root / path).is_file()}, **evidence)
 
 
 def rows(model: dict, name: str) -> list:
@@ -508,7 +511,7 @@ def image_paths(model: dict) -> list:
 
 def repository_files(model: dict) -> tuple[int, list]:
     paths = [path for path in image_paths(model) if not path.startswith(PHOTO_DIR)]  # originals: the next rule
-    return len(paths), [path for path in paths if not (ROOT / path).is_file()]
+    return len(paths), [path for path in paths if path not in model["files"]]
 
 
 def unused_derivatives(model: dict) -> tuple[int, list]:
@@ -1041,17 +1044,14 @@ def relation_sourced(relation: dict, tiers: dict) -> bool:
     return str(relation["sourceUrl"] or "").startswith("http") and tiers[relation["providerId"]] <= 3
 
 
-def retained_evidence(ref: str | None) -> bool:
+def retained_evidence(ref: str | None, files: set) -> bool:
     """Nothing, or a retained proof file under verification/evidence/ (no path outside it)."""
-    if ref is None:
-        return True
-    inside = ref.startswith("verification/evidence/") and ".." not in ref.split("/")
-    return inside and (ROOT / ref).is_file()
+    return ref is None or (ref.startswith("verification/evidence/") and ref in files)
 
 
-def relation_source_error(relation: dict, tiers: dict) -> bool:
+def relation_source_error(relation: dict, tiers: dict, files: set) -> bool:
     """R2: a stated source with a URL (tier 1-3, never tier 5) or the owner; evidence and the decision recorded."""
-    kept = retained_evidence(relation["sourceRef"]) and str(relation["sourceUrl"] or "http").startswith("http")
+    kept = retained_evidence(relation["sourceRef"], files) and str(relation["sourceUrl"] or "http").startswith("http")
     described = len(str(relation["evidence"] or "")) >= 20 and bool(str(relation["decidedBy"] or "").strip())
     return not (relation_sourced(relation, tiers) and kept and described)
 
@@ -1059,7 +1059,7 @@ def relation_source_error(relation: dict, tiers: dict) -> bool:
 def relation_sources(model: dict) -> tuple[int, list]:
     tiers = {p["providerId"]: p["authorityTier"] for p in rows(model, "evidence.providers")}
     found = [r for r in rows(model, REL) if r["providerId"] in tiers]  # an unknown provider: its reference
-    return failing(found, lambda r: relation_source_error(r, tiers), lambda r: r["relationId"])
+    return failing(found, lambda r: relation_source_error(r, tiers, model["files"]), lambda r: r["relationId"])
 
 
 def merging_partners(model: dict) -> tuple[int, list]:
@@ -1147,17 +1147,17 @@ def locality_markers(model: dict) -> tuple[int, list]:
                    lambda r: r["localizationId"])
 
 
-def release_source_error(event: dict, tiers: dict) -> bool:
+def release_source_error(event: dict, tiers: dict, files: set) -> bool:
     """RE1, as E3: no URL fails only below tier 2; a URL is a URL; a sourceRef is a retained file."""
     url = str(event["sourceUrl"] or "")
     weak = not url and tiers[event["providerId"]] > 2
-    return weak or bool(url and not url.startswith("http")) or not retained_evidence(event["sourceRef"])
+    return weak or bool(url and not url.startswith("http")) or not retained_evidence(event["sourceRef"], files)
 
 
 def release_sources(model: dict) -> tuple[int, list]:
     tiers = {p["providerId"]: p["authorityTier"] for p in rows(model, "evidence.providers")}
     found = [e for e in rows(model, EV) if e["providerId"] in tiers]  # an unknown provider: its reference
-    return failing(found, lambda e: release_source_error(e, tiers), lambda e: e["releaseEventId"])
+    return failing(found, lambda e: release_source_error(e, tiers, model["files"]), lambda e: e["releaseEventId"])
 
 
 def unused_events(model: dict) -> tuple[int, list]:
@@ -1792,6 +1792,18 @@ def unused_finish_rules_selftest(base: dict) -> None:
     assert unused_finish_rules(staged) == ["FR-unused-test"]
 
 
+def fixture_model() -> dict:
+    """The small fixed model the negative cases break. It names photographs and evidence files without holding
+    them, so whatever it names counts as present."""
+    model = load(FIXTURE)
+    text = "".join(model["raw"][name].decode("utf-8") for name in FILES)
+    evidence = set(re.findall(r'"(verification/evidence/[^"]+)"', text))
+    images = set(image_paths(model))
+    return dict(model, files=images | evidence, evidence_paths=evidence,
+                evidence_files={path: "{}" for path in evidence if path.endswith(".json")},
+                derivatives={path for path in images if path.startswith(("images/gallery/", "images/previews/"))})
+
+
 def selftest(base: dict) -> int:
     assert not fired(base), fired(base)
     for name, (_, mutate) in RULES.items():
@@ -1903,13 +1915,13 @@ def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--selftest", action="store_true", help="mutate the loaded model, expect each rule to fire")
+    parser.add_argument("--selftest", action="store_true", help="mutate the fixture model, expect each rule to fire")
     parser.add_argument("--photos", type=Path, metavar="DIR", help="a checkout of the photo repository to verify")
     args = parser.parse_args()
-    model = load()
     if args.selftest:
         photo_selftest()
-        return selftest(model)
+        return selftest(fixture_model())
+    model = load()
     results = run(model)
     for name, (count, errors) in results.items():
         print(f"{'FAIL' if errors else 'ok  '} {name}: {count} checked"

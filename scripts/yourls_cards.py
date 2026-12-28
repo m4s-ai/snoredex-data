@@ -111,13 +111,13 @@ def select_keyword(rows: dict, item_id: str, alias: str | None) -> str:
     return alias
 
 
-def card_plan(item_id: str, alias: str | None, root=ROOT) -> tuple[dict, str]:
+def card_plan(item_id: str, alias: str | None, root=ROOT, model: dict | None = None) -> tuple[dict, str]:
     rows = read_social(root)
     if not ITEM_ID.fullmatch(item_id) or item_id not in rows:
         raise ValueError("A configured Snoredex printing is required")
     row = rows[item_id]
     alias = select_keyword(rows, item_id, alias)
-    model = load(root)
+    model = model or load(root)
     photos = {asset["path"]: asset for asset in model["images"]["assets"]}
     preview = approved_preview(root, model, row, photos)
     return dict(itemId=item_id, shortAlias=alias, shortUrl=SHORT_BASE + alias,
@@ -183,7 +183,8 @@ def batch_plans(item_ids: list[str], keyword: str | None) -> list[tuple[dict, st
         raise ValueError(f"Supply one to {BATCH_LIMIT} distinct item IDs")
     if keyword and len(item_ids) != 1:
         raise ValueError("A custom keyword applies to a single printing")
-    plans = [card_plan(item_id, keyword) for item_id in item_ids]
+    model = load(ROOT)
+    plans = [card_plan(item_id, keyword, model=model) for item_id in item_ids]
     if len({plan["shortAlias"] for plan, _ in plans}) != len(plans):
         raise ValueError("Two items in the batch would use the same YOURLS keyword")
     return plans
