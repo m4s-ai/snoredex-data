@@ -1498,11 +1498,11 @@ def main() -> int:
           tab: document.title, alt: document.querySelector('#card-photo').alt})""")
         check("a Japanese printing's card page also names the card in English",
               local_view["title"].startswith("ハリマロン (Chespin) · ")
-              and local_view["tab"].startswith("ハリマロン (Chespin) 148 · ")
+              and local_view["tab"].startswith("Chespin 148 · ")
               and local_view["alt"] == "Card front: ハリマロン (Chespin)", str(local_view))
         check("an English printing's card page names the card once",
               card_view["title"].startswith("Snorlax · ") and card_view["title"].count("Snorlax") == 1
-              and card_view["tab"] == "Snorlax 11/64 · Jungle · English · Unlimited · Holo · Snoredex", str(card_view["title"]))
+              and card_view["tab"] == "Snorlax 11/64 · Jungle · English · Unlimited · Holo", str(card_view["title"]))
         detail.close()
         order = ["Set", "Set code / number", "Language", "Release", "Edition", "Finish", "Foil pattern",
                  "Rarity", "Artist", "Stamp / marking", "Distribution", "Card size", "Evidence status"]
