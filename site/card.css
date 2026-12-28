@@ -1,34 +1,113 @@
+/* Card pages, language pages and the old card link. Petrol is the body, the cream disc the belly (see app.css). */
 .card-page {
-  margin: 0 auto;
-  padding: clamp(.75rem, 3vw, 2rem);
-  max-width: 100rem;
+  --gutter: max(1rem, calc((100vw - 78rem) / 2));
+  --stage-deep: color-mix(in srgb, var(--brand), #000 16%);
+  --stage-soft: #d5e2dc;
+  --stage-line: rgba(242, 230, 200, .24);
+  --disc: var(--cream);
+  --card: min(22rem, 26vw);
+  font-size: 16px;
+  overflow-x: clip;
 }
-.card-page :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (prefers-color-scheme: dark) {
+  .card-page { --disc: #dccfaa; }
+}
+.card-page :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+.masthead.card-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem;
+  padding: .5rem var(--gutter); background: var(--stage-deep); border: 0; }
+.card-bar .wordmark { font-size: 20px; text-decoration: none; }
+.card-bar .mark { width: 34px; height: 34px; font-size: 15px; }
+.card-bar nav { display: flex; gap: 1.5rem; }
+.card-bar nav a { padding: .65rem 0; text-decoration: none; font-weight: 500; }
+.card-bar nav a:hover { text-decoration: underline; text-underline-offset: .3em; }
+.sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; }
 .printing-detail { overflow-wrap: anywhere; }
+
+/* The stage: the card on its disc, the facts beside it. */
+.stage, .page-intro { background: var(--brand); color: var(--brand-ink); padding-inline: var(--gutter); }
+.stage { overflow: clip; }
+.stage a, .page-intro a { color: inherit; text-underline-offset: .2em; }
+.stage :focus-visible, .page-intro :focus-visible { outline-color: var(--cream); }
+.page-intro { padding-block: clamp(1.75rem, 4vw, 3.25rem); }
+.page-intro h1 { margin: 0 0 .75rem; font-size: clamp(1.75rem, 4vw, 2.6rem); line-height: 1.1; text-wrap: balance; }
+.page-intro p { margin: 0; color: var(--stage-soft); }
 #card-content {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  align-items: start;
-  gap: 1rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 4.5vw, 4.5rem);
+  padding-block: clamp(1.25rem, 3vw, 2.5rem);
 }
-.printing-detail figure { margin: 0; }
-#card-photo { display: block; max-width: 100%; height: auto; }
+/* The disc is centred on the card and holds all of it: a card's diagonal is 1.72 times its width. */
+.printing-detail figure { display: grid; justify-items: center; align-items: center; margin: 0; }
+.printing-detail figure::before { content: ""; grid-area: 1 / 1; width: calc(var(--card) * 1.84); aspect-ratio: 1; border-radius: 50%; background: var(--disc); }
+.printing-detail figure > a { grid-area: 1 / 1; display: grid; cursor: zoom-in; }
+/* Card corners are cut the way the card is, so a scan's white corners never show. */
+#card-photo { display: block; width: auto; max-width: var(--card); height: auto; max-height: calc(var(--card) * 1.44); border-radius: 4.9% / 3.5%; box-shadow: 0 1.5rem 2.5rem -1rem rgba(8, 30, 35, .6); }
 .printing-detail .stamped { --stamp-size: clamp(12px, 2vw, 20px); --stamp-border: 3px; }
-#card-facts { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; margin: 0; }
-#card-facts dt { font-weight: 600; }
-#card-facts dd { margin: 0; }
+#image-caption { margin-top: .75rem; color: var(--stage-soft); font-size: 14px; text-align: center; }
+/* Without a picture the caption fills an empty card. */
+figure > #image-caption:first-child { grid-area: 1 / 1; display: grid; place-content: center; width: var(--card); aspect-ratio: 63 / 88; margin: 0; border: 2px dashed #14363d; border-radius: 4.9% / 3.5%; background: none; color: #14363d; }
+#image-caption:empty { display: none; }
+.stage h1 { margin: 0; line-height: 1.1; letter-spacing: 0; }
+.stage h1 .name { display: block; margin-bottom: 1rem; font-size: clamp(2rem, 4.4vw, 3.4rem); font-weight: 750; text-wrap: balance; }
+.stage h1 .english-name { font-size: .6em; font-weight: 500; color: var(--stage-soft); }
+.stage h1 .label { display: inline-flex; align-items: center; gap: .5rem; margin: 0 .4rem .4rem 0; padding: .45rem .85rem;
+  border: 1px solid var(--stage-line); border-radius: 99px; font-size: 1rem; font-weight: 600; vertical-align: top; }
+/* A small card shows where the foil sits: in the picture (holo), around it (reverse) or on all of it (mirror). */
+.stage h1 .label[data-finish] { background: var(--cream); border-color: var(--cream); color: #14363d; }
+.label[data-finish]::before { content: ""; width: 13px; height: 18px; border: 1.5px solid #14363d; border-radius: 2.5px;
+  --foil: linear-gradient(135deg, #e0559a, #f0b429 35%, #35b58a 65%, #4a7fe0); --plain: linear-gradient(#fff, #fff);
+  background: var(--plain); }
+.label[data-finish="holo"]::before { background: var(--foil) 50% 2px / 8px 6px no-repeat, var(--plain); }
+.label[data-finish="reverse-holo"]::before { background: var(--plain) 50% 2px / 8px 6px no-repeat, var(--foil); }
+.label[data-finish="mirror-holo"]::before { background: var(--foil); }
+#card-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 0 2rem; margin: 1.25rem 0 0; }
+#card-facts > div { padding: .7rem 0; border-top: 1px solid var(--stage-line); }
+#card-facts dt { color: var(--stage-soft); font-size: 14px; }
+#card-facts dd { margin: 0; font-size: 1.1rem; font-weight: 600; }
+#card-facts [data-status="confirmed"] dd::before { content: "✓ " / ""; color: #8fe3b6; }
+#card-posts { padding-top: 1rem; }
+#card-posts h2 { margin: 0; font-size: 14px; font-weight: 400; color: var(--stage-soft); }
+#card-posts ul { display: flex; flex-wrap: wrap; gap: .25rem; list-style: none; margin: 0 0 0 -.5rem; padding: 0; }
+
+/* Below the stage: the way on to other cards, then the evidence. */
+.card-more { padding: .5rem var(--gutter) 3rem; }
+.card-more > section { padding-top: 2.25rem; }
+.card-more h2 { margin: 0 0 1rem; font-size: 1.5rem; line-height: 1.2; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1.5rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+.tiles a { display: block; color: inherit; text-decoration: none; }
+.tiles .picture { display: grid; align-items: end; aspect-ratio: 63 / 88; }
+.tiles .stamped { --stamp-size: 10px; display: block; }
+.tiles img { display: block; width: 100%; height: auto; max-height: 100%; border-radius: 4.9% / 3.5%; box-shadow: 0 2px 8px rgba(8, 30, 35, .25); transition: transform .15s; }
+.tiles a:hover img { transform: translateY(-4px); }
+.tiles a:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+.tiles .no-picture { display: grid; place-content: center; height: 100%; border: 1px dashed var(--control-line); border-radius: 6px; color: var(--muted); font-size: 14px; }
+.tile-text { display: block; margin-top: .6rem; font-size: 14px; line-height: 1.35; }
+.tile-text strong { display: block; font-size: 15px; }
+.tile-text span:last-child { color: var(--muted); }
+.tiles [aria-current="page"] img { outline: 3px solid var(--accent); outline-offset: 3px; }
+.tiles [aria-current="page"] strong { color: var(--accent); }
+.source-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.5rem 2rem; }
+.source-groups h3 { margin: 0 0 .35rem; font-size: 15px; font-weight: 500; color: var(--muted); }
+.source-groups ul { margin: 0; padding: 0; list-style: none; }
+.source-groups li { padding: .5rem 0; border-top: 1px solid var(--line); }
+.source-groups a { font-weight: 600; text-underline-offset: .2em; }
+.source-groups small { display: block; color: var(--muted); font-size: 14px; }
+.card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; padding: 1.25rem var(--gutter) 2rem;
+  border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+.card-foot p { margin: 0; }
 .sibling-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; }
 .sibling-list li { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 14px; }
 .sibling-list li[aria-current="page"] { border-color: var(--fg); font-weight: 650; }
 .sibling-list a { text-decoration: none; }
-.overview { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 1.25rem 1rem; padding: 0; list-style: none; }
+.overview { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 1.75rem 1.5rem; margin: 1.75rem 0 0; padding: 0; list-style: none; }
 .overview-card { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: .75rem; align-items: start; content-visibility: auto; contain-intrinsic-size: auto 10rem; }
 .overview-card h2 { margin: 0; font-size: 1.05rem; }
 .overview-card p { margin: .15rem 0 .35rem; font-size: .9rem; color: var(--muted); }
 .overview-card ul { margin: 0; padding-left: 1.1rem; }
-.overview-card img { display: block; width: 100%; height: auto; }
+.overview-card img { display: block; width: 100%; height: auto; border-radius: 4.9% / 3.5%; }
 .overview-picture { --stamp-size: 9px; --stamp-border: 2px; }
-#card-posts ul { display: flex; flex-wrap: wrap; gap: .25rem; list-style: none; margin: 0; padding: 0; }
 .post-icon {
   display: inline-flex;
   align-items: center;
@@ -40,8 +119,24 @@
 }
 .post-icon svg { width: 1.75rem; height: 1.75rem; fill: currentColor; }
 .post-icon:hover, .post-icon:focus-visible { opacity: .7; }
+/* Keep the card widths in step with `sizes` in card_pages.py: a phone loads the small picture (#1756). */
+@media (max-width: 56rem) {
+  .card-page { --card: 16rem; }
+  #card-content { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+}
 @media (max-width: 36rem) {
-  #card-content { grid-template-columns: minmax(0, 1fr); }
-  /* The facts stay within reach; the picture opens at full size (#1756). Keep in step with `sizes` in card_pages.py. */
-  #card-photo { max-width: 15rem; }
+  .card-page { --card: min(12.5rem, calc((100vw - 2rem) / 1.84)); }
+  .wide-only { display: none; }
+  #card-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; }
+  .masthead.card-bar { flex-wrap: nowrap; gap: .75rem; }
+  .card-bar .wordmark { display: inline-flex; gap: 8px; font-size: 18px; }
+  .card-bar .wordmark::before { display: none; }
+  .card-bar nav { font-size: 15px; white-space: nowrap; }
+  .tiles { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 1.25rem 1rem; }
+}
+@media (max-width: 22rem) { .masthead.card-bar { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { .tiles img { transition: none; } }
+@media print {
+  .stage, .page-intro, .masthead.card-bar { --stage-soft: #4b5563; --stage-line: #c5ccd4; background: none; color: #14171a; }
+  .printing-detail figure::before { display: none; }
 }

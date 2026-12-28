@@ -5,21 +5,25 @@
 const LABELS = JSON.parse(document.getElementById("data-labels").textContent);
 
 function siteKey(url) {
-  let host;
+  let host, path;
   try {
-    host = new URL(url).hostname.replace(/^www\./, "");
+    ({hostname: host, pathname: path} = new URL(url));
+    host = host.replace(/^www\./, "");
   } catch {
     return null;
   }
   const labels = host.split(".");
   const cut = labels.length > 2 && /^(?:co|com|or|ne|go|ac)$/.test(labels.at(-2)) ? 3 : 2;
-  return {host, key: labels.at(-cut), fallback: labels.slice(-cut).join(".")};
+  const key = labels.at(-cut);
+  // A file on GitHub is named after the owner of its repository where that is known.
+  const owner = key?.startsWith("github") ? `github/${path.split("/")[1]}` : host;
+  return {host, key, owner, fallback: labels.slice(-cut).join(".")};
 }
 
 function siteName(url) {
   const site = siteKey(url);
   if (!site) return url;
-  return LABELS.siteNames[site.host] || LABELS.siteNames[site.key] || site.fallback;
+  return LABELS.siteNames[site.owner] || LABELS.siteNames[site.host] || LABELS.siteNames[site.key] || site.fallback;
 }
 
 // Site name plus what the link is ("eBay listing", "Cardmarket image"); a repeat reads "eBay listing (2)"
