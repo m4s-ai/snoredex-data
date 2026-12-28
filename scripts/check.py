@@ -360,6 +360,19 @@ def unlocalized_edition(m: dict) -> list:
     return [dict(row, localizationId="LOCALIZATION:~none") for row in edition_of(m, plain_sets(m)[0])]
 
 
+def without_specimen(m: dict):
+    """A documented printing no specimen cites by id, so breaking its references touches no specimen (SP2, SP3)."""
+    cited = {ref for specimen in m["specimens"].values() for ref in specimen["citedBy"]}
+    refs = lambda printing: (printing["itemId"], printing["sourcePrintingId"])  # noqa: E731
+    return lambda printing: printing["sourcePrintingId"] and cited.isdisjoint(refs(printing))
+
+
+def inexact_image(m: dict):
+    """A printing with an image but no exact gallery image, so breaking the image leaves the exact-preview rule alone."""
+    shown = exact_gallery_items(m)
+    return lambda printing: printing["imageAssetId"] is not None and printing["itemId"] not in shown
+
+
 def undecided(_: dict):
     """A finish unit no owner decision names, so breaking it disturbs no decision."""
     return lambda unit: unit["completenessStatus"] == "positive-evidence-only"
@@ -416,10 +429,10 @@ def pairs(model: dict, name: str, field: str):
 # (source collection, field, target collection, target field or None for its id, negative case or None)
 SIMPLE_REFS = (
     (P, "workId", "sets.works", None, lambda: break_ref(P, "workId", lone_release)),
-    (P, "setEditionId", "sets.setEditions", None, None),
-    (P, "imageAssetId", "images.assets", None, None),
+    (P, "setEditionId", "sets.setEditions", None, lambda: break_ref(P, "setEditionId", without_specimen)),
+    (P, "imageAssetId", "images.assets", None, lambda: break_ref(P, "imageAssetId", inexact_image)),
     (P, "finishUnitId", FU, None, None),
-    (P, "sourcePrintingId", FP, None, None),
+    (P, "sourcePrintingId", FP, None, lambda: break_ref(P, "sourcePrintingId", without_specimen)),
     ("sets.setEditions", "localSetId", "sets.localSets", None, lambda: add_row(  # a copy: break_ref would leave a set
         ED, lambda m: edition_of(m, "LOCALSET:~none"))),  # without its edition (LS2)
     ("sets.setEditions", "localizationId", "sets.localizations", None,
