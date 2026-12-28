@@ -435,6 +435,33 @@ def check_card_pages(browser, origin):
     check("an unknown card address is a real 404 and a malformed old link says so", True)
 
 
+def check_card_labels(browser, origin):
+    """The labels under a card's name open the collection filtered to that language, finish or pattern."""
+    rows = {row["rowId"]: row for row in read_rows(ROOT)}
+    mirror = next(item for item in CANONICAL_ITEMS if item["finish"] == "mirror-holo")["itemId"]
+    cosmos = next(item for item in CANONICAL_ITEMS if item["foilPattern"] == "cosmos")["itemId"]
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    for item, wanted in [(cosmos, [lambda row: row["languageLabel"] == rows[cosmos]["languageLabel"],
+                                   lambda row: row["finishes"] == rows[cosmos]["finishes"],
+                                   lambda row: row["patterns"] == ["cosmos"]]),
+                         (mirror, [None, lambda row: row["variant"] == "mirror-holo"])]:
+        for index, matches in enumerate(wanted):
+            page.goto(f"{origin}/cards/{item}/")
+            label = page.locator("h1 a.label").nth(index)
+            assert label.bounding_box()["height"] >= 44
+            if matches is None:
+                continue
+            name = label.inner_text()
+            label.click()
+            page.wait_for_url("**/?*#collection")
+            page.locator("#rows .card-link").first.wait_for()
+            expected = sum(map(matches, rows.values()))
+            shown = int(re.search(r"\d+", page.locator("#count").inner_text().replace(",", ""))[0])
+            assert shown == expected, (name, shown, expected)
+    page.close()
+    check("each label on a card page opens the collection filtered to it", True)
+
+
 def check_language_pages(browser, origin):
     """#1760: a language's overview works without JavaScript, fits a phone and leads to its cards."""
     page = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 844})
@@ -1357,6 +1384,7 @@ def check_features(browser, origin):
     check_collection_navigation(browser, origin)
     print("[ok ] collection return navigation and legacy gallery redirect")
     check_card_pages(browser, origin)
+    check_card_labels(browser, origin)
     check_card_image_loading(browser, origin)
     check_tile_badges(browser, origin)
     check_image_load_failures(browser, origin)

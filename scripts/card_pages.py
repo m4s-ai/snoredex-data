@@ -4,9 +4,9 @@ from pathlib import Path
 from string import Template
 import json
 import re
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
-from build import ASSET_BASE_URL, SPECIMEN_DIR, mark_values, printed_number
+from build import ASSET_BASE_URL, FINISH_LABEL, SPECIMEN_DIR, mark_values, printed_number
 from check import dump, load
 from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, breadcrumbs, language_path
 from image_size import image_size
@@ -411,14 +411,24 @@ def fact_html(label: str, value: str) -> str:
     return f"<div{status}><dt>{escape(label)}</dt><dd>{shown}</dd></div>"
 
 
-def heading_html(item: dict, details: list[str]) -> str:
-    """The name large, with the English one behind a local one, then what the printing is as labels."""
+def collection_filters(item: dict, language: str) -> list[tuple[str, dict]]:
+    """Language, finish and foil pattern in words, each with the collection view that shows its printings.
+    The table files a technical finish such as Mirror Holo under its family, so only the search finds it alone."""
+    finish, pattern = item["finish"], item["foilPattern"]
+    filters = [(language, {"language": language}),
+               (display_value(finish), {"finish" if finish in FINISH_LABEL else "q": finish}),
+               (display_value(pattern), {"pattern": pattern})]
+    return [(text, query) for text, query in filters if text]
+
+
+def heading_html(item: dict, language: str) -> str:
+    """The name large, with the English one behind a local one, then what the printing is as links into the
+    collection. The number stands in the facts only: no view belongs to it (owner, 2026-12-28)."""
     local, _, english = card_name(item).partition(f" ({item['cardName']})") if item["localCardName"] else (item["cardName"], "", "")
     named = f'{escape(local)} <span class="english-name">({escape(item["cardName"])})</span>' if local != item["cardName"] else escape(local)
-    finish = display_value(item["finish"])
-    labels = "".join(f'<span class="sep"> · </span><span class="label"'
-                     + (f' data-finish="{escape(item["finish"])}"' if text == finish else "")
-                     + f">{escape(text)}</span>" for text in details)
+    labels = "".join(f'<span class="sep"> · </span><a class="label" href="{UP}?{escape(urlencode(query))}#collection"'
+                     + (f' data-finish="{escape(item["finish"])}"' if query.keys() & {"finish", "q"} else "")
+                     + f">{escape(text)}</a>" for text, query in collection_filters(item, language))
     return f'<h1><span class="name">{named}</span>{labels}</h1>'
 
 
@@ -453,7 +463,7 @@ def card_page(template: Template, item: dict, share: dict | None, preview: str, 
     heading = joined(card_name(item), *details)
     content = "".join((
         '<div class="stage"><div id="card-content">', figure_html(card_image(item, share, tables, root), card_name(item)),
-        '<div class="card-info">', heading_html(item, details), '<dl id="card-facts">',
+        '<div class="card-info">', heading_html(item, facts["Language"]), '<dl id="card-facts">',
         *(fact_html(label, value) for label, value in facts.items()), "</dl>",
         section("card-posts", "Published posts", post_items(share or {})), "</div></div></div>",
         '<div class="card-more">',
