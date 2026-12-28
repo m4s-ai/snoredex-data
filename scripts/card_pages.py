@@ -11,6 +11,7 @@ from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, breadcrumbs, language_path
 from image_size import image_size
 from labels import SOCIAL_ICONS, display_date, display_value, site_links
 from owner_photo import owner_specimen
+from page_titles import short_titles
 
 ROOT = Path(__file__).resolve().parents[1]
 SOCIAL_FILE = "data/social.json"
@@ -261,6 +262,18 @@ def told_apart(titles: dict[str, str], facts: dict) -> dict[str, str]:
     return titles
 
 
+def title_parts(item: dict, facts: dict, title: str) -> dict[str, str]:
+    """What a shorter title chooses from. The set's code is the printed one without its language letter."""
+    number, code = printed_number(item) or "", facts.get("Set code / number", "").split(" ")[0]
+    return {
+        "name": card_name(item), "english": item["cardName"], "number": number, "set": facts.get("Set"),
+        "code": number if number.casefold().startswith(code.casefold()) else joined(code, number, by=" "),
+        "language": facts["Language"], "edition": item["edition"], "finish": display_value(item["finish"]),
+        "pattern": display_value(item["foilPattern"]), "marks": joined(*mark_values(item, "text")),
+        "extra": title.removeprefix(page_title(item, facts)).removeprefix(" · "),
+        "year": facts.get("Release", "").split(" ")[-1]}
+
+
 def page_description(item: dict, facts: dict, cameo: bool) -> str:
     """The printing, its release and its artist in a few sentences, from documented facts only."""
     printed = joined(facts["Language"], *printing_words(item), by=", ")
@@ -343,8 +356,9 @@ def fact_html(label: str, value: str) -> str:
     return link(UP + language_path(value), value) if label == "Language" else escape(value)
 
 
-def card_page(template: Template, item: dict, share: dict | None, preview: str, title: str, facts: dict,
+def card_page(template: Template, item: dict, share: dict | None, preview: str, titles: tuple[str, str], facts: dict,
               tables: dict, root: Path) -> str:
+    title, tab_title = titles
     heading = joined(card_name(item), printed_number(item), facts["Language"], display_value(item["finish"]),
                      display_value(item["foilPattern"]))
     sources = [url for url in tables["evidence"].get(item["itemId"], {}).get("sourceLinks", [])
@@ -362,14 +376,15 @@ def card_page(template: Template, item: dict, share: dict | None, preview: str, 
     meta = preview_meta(preview, heading) + "\n" + breadcrumbs(
         [("Snoredex", ASSET_BASE_URL), (facts["Language"], ASSET_BASE_URL + language_path(facts["Language"])), (title, url)])
     return template.substitute(
-        title=escape(title), description=escape(page_description(item, facts, cameo)), heading=escape(heading),
-        url=url, meta=meta, content=content)
+        title=escape(title), tab_title=escape(tab_title), description=escape(page_description(item, facts, cameo)),
+        heading=escape(heading), url=url, meta=meta, content=content)
 
 
 def retired_page(template: Template, item_id: str) -> str:
     """A retired printing keeps its address for old links and stays out of search results (#1753)."""
     gone = "This printing is no longer in the active collection."
-    return template.substitute(title="Retired printing", description=gone, heading="Retired printing",
+    return template.substitute(title="Retired printing", tab_title="Retired printing · Snoredex",
+                               description=gone, heading="Retired printing",
                                url=ASSET_BASE_URL + f"cards/{item_id}/",
                                meta='<meta name="robots" content="noindex">', content=f'<p id="card-status">{gone}</p>')
 
@@ -386,6 +401,8 @@ def render_pages(root: Path = ROOT, model: dict | None = None) -> dict[str, str]
     active = [item for item in printings.values() if item["active"]]
     facts = {item["itemId"]: dict(card_facts(item, tables)) for item in active}
     titles = distinct_titles(facts, active)
+    short = short_titles({item["itemId"]: title_parts(item, facts[item["itemId"]], titles[item["itemId"]])
+                          for item in active})
     template = Template((root / "templates/card.html").read_text(encoding="utf-8"))
     pages = {}
     for item_id, item in printings.items():
@@ -395,6 +412,6 @@ def render_pages(root: Path = ROOT, model: dict | None = None) -> dict[str, str]
             share = rows.get(item_id)
             preview = (approved_preview(root, model, share, tables["photos"]) if share
                        else own_preview(root, model, item, tables["photos"]))
-            page = card_page(template, item, share, preview, titles[item_id], facts[item_id], tables, root)
+            page = card_page(template, item, share, preview, (titles[item_id], short[item_id]), facts[item_id], tables, root)
         pages[f"cards/{item_id}/index.html"] = page
     return pages

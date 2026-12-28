@@ -76,7 +76,7 @@ def language_page(template: Template, name: str, items: list[dict], facts: dict,
         "A printing that is missing here has no evidence yet; that does not mean it does not exist.</p>",
         '<ul class="overview">', *(card_entry(group, facts, tables, root) for group in groups), "</ul>",
         section("languages", "Other languages", others, "sibling-list")))
-    return template.substitute(title=escape(title), description=escape(f"{title}. {text}"), heading=escape(title),
+    return template.substitute(title=escape(title), tab_title=escape(title), description=escape(f"{title}. {text}"), heading=escape(title),
                                url=url, content=content, meta=preview_meta("", title) + "\n"
                                + breadcrumbs([("Snoredex", ASSET_BASE_URL), (name, url)]))
 
