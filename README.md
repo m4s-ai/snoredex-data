@@ -75,6 +75,7 @@ Open <http://localhost:8000/>. To change the data or the page and check a releas
 | Check whether a source supports a language, finish or absence decision | [Evidence methodology](METHODOLOGY.md) |
 | Identify a specimen or trace a decision | [Specimen register](data/specimens.json), [photo archive](https://github.com/m4s-ai/snoredex-photos) and [owner adjudications](data/owner_adjudications.json) |
 | Review earlier investigations | [Evidence directory guide](verification/evidence/README.md) |
+| Design a page or a building block | [Style guide](STYLEGUIDE.md) |
 | Use the private owner photo inbox | [Upload, identify and publish a photo](apps/photo_inbox/README.md) |
 | Change the project or check a release | [Working rules](AGENTS.md), [development workflow](verification/DEVELOPMENT-WORKFLOW.md) and [issue tracker](https://github.com/m4s-ai/snoredex-data/issues) |
 
