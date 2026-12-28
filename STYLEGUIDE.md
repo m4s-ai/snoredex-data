@@ -86,7 +86,8 @@ Reuse these classes from `site/app.css` before writing a new one.
 | Status | `.pill` with the status class | evidence status in words |
 | Finish | `.treatment` | finish and pattern labels |
 | Card tile | `.view-tile`, `.view-caption`, `.view-badge` | a card picture with its facts |
-| Missing picture | `.view-placeholder` | hatched area that says what is missing |
+| Missing picture | `.view-placeholder` | hatched area that says what is missing, or that a picture did not load and the page needs a reload |
+| Failed thumbnail | `.image-reload` | takes the place of a table thumbnail that did not load; reloads the page |
 | Stamp | `.stamped`, `.image-stamp` | what a representative picture does not show, such as "Reverse Holo" |
 
 ## Behaviour and accessibility
