@@ -23,6 +23,7 @@ with it. The website, the photo inbox, card links and personal trackers still ha
 | [`METHODOLOGY.md`](METHODOLOGY.md) | adding or changing any confirmation, contradiction, finish or source; it holds the evidence ladder and the source techniques |
 | [`DATA-GUIDE.md`](DATA-GUIDE.md) | reading or changing a field in `data/` |
 | [`DATABASE.md`](DATABASE.md) | touching `snoredex.sqlite`, `templates/schema.sql` or the tracker |
+| [`STYLEGUIDE.md`](STYLEGUIDE.md) | changing how a page, the inbox or a post looks or reads |
 | [`apps/photo_inbox/README.md`](apps/photo_inbox/README.md) | changing the owner workflow; read [Operations](apps/photo_inbox/OPERATIONS.md) for `docker/`, intake and tests |
 
 Priorities live in the issue tracker. Pick the matching skill in `.agents/skills/` by its
