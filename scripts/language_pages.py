@@ -5,8 +5,8 @@ from pathlib import Path
 from string import Template
 
 from build import ASSET_BASE_URL, UNDATED, natural_key, printed_number, release_sort, variant_order
-from card_pages import (UP, card_facts, card_image, card_name, dated_by, joined, language_of, link, page_tables, preview_meta,
-                        printing_words, section, told_apart)
+from card_pages import (UP, card_facts, card_image, card_name, dated_by, joined, language_of, link, page_intro, page_tables,
+                        preview_meta, printing_words, section, told_apart)
 from check import load
 from discovery import breadcrumbs, language_path
 
@@ -72,11 +72,11 @@ def language_page(template: Template, name: str, items: list[dict], facts: dict,
     others = [f'<li aria-current="page">{escape(other)}</li>' if other == name
               else f"<li>{link(UP + language_path(other), other)}</li>" for other in names]
     content = "".join((
-        f'<p id="overview-summary">{escape(text)} Cards that show Snorlax in their illustration are included. '
-        "A printing that is missing here has no evidence yet; that does not mean it does not exist.</p>",
-        '<ul class="overview">', *(card_entry(group, facts, tables, root) for group in groups), "</ul>",
-        section("languages", "Other languages", others, "sibling-list")))
-    return template.substitute(title=escape(title), tab_title=escape(title), description=escape(f"{title}. {text}"), heading=escape(title),
+        page_intro(title, f'<p id="overview-summary">{escape(text)} Cards that show Snorlax in their illustration are '
+                          "included. A printing that is missing here has no evidence yet; that does not mean it does not exist.</p>"),
+        '<div class="card-more"><ul class="overview">', *(card_entry(group, facts, tables, root) for group in groups), "</ul>",
+        section("languages", "Other languages", others, "sibling-list"), "</div>"))
+    return template.substitute(title=escape(title), tab_title=escape(title), description=escape(f"{title}. {text}"),
                                url=url, content=content, meta=preview_meta("", title) + "\n"
                                + breadcrumbs([("Snoredex", ASSET_BASE_URL), (name, url)]))
 

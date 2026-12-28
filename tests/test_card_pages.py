@@ -10,7 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from build import ASSET_BASE_URL, catalogue_text  # noqa: E402
-from card_pages import distinct_titles, render_pages  # noqa: E402
+from card_pages import distinct_titles, render_pages, source_group  # noqa: E402
 from image_size import image_size  # noqa: E402
 from labels import display_date, display_value, site_links  # noqa: E402
 from page_titles import TITLE_LENGTH, set_and_number, short_titles  # noqa: E402
@@ -134,6 +134,28 @@ class CardPages(unittest.TestCase):
             if image:
                 self.assertEqual(image_size(ROOT / image[1]), (int(image[2]), int(image[3])), item_id)
 
+    def test_the_same_artwork_leads_to_other_cards_only(self):
+        rocket_gang = self.page("item-9d61ad11-d98a-4f20-ae86-fd4a3b807abe")
+        shown = found('<section id="card-artwork">(.*?)</section>', rocket_gang)
+        self.assertIn("Team Rocket", shown)
+        for item_id in self.active:
+            tiles = found('<section id="card-artwork">(.*?)</section>', self.page(item_id))
+            linked = re.findall(r'href="../(item-[^/]+)/"', tiles)
+            siblings = found('<section id="card-siblings">(.*?)</section>', self.page(item_id))
+            self.assertEqual([key for key in linked if key == item_id or key in siblings], [], item_id)
+            self.assertTrue(self.active.keys() >= set(linked), item_id)
+
+    def test_sources_are_grouped_by_what_they_are(self):
+        tables = {"providers": {"asia.pokemon-card.com": "official-publisher", "github.com": "card-database",
+                                "bulbapedia.bulbagarden.net": "fan-wiki", "www.instagram.com": "licensee-partner"}}
+        for url, group in (("https://asia.pokemon-card.com/x.png", "Official"),
+                           ("https://bulbapedia.bulbagarden.net/wiki/Jungle", "Databases and references"),
+                           ("https://www.instagram.com/p/x/", "Listings and photographs"),
+                           ("https://github.com/m4s-ai/snoredex-photos/x.jpg", "Listings and photographs"),
+                           ("https://www.ebay.de/itm/1", "Listings and photographs"),
+                           ("https://example.org/", "Further sources")):
+            self.assertEqual(source_group(url, tables), group, url)
+
 
 class Words(unittest.TestCase):
     def test_dates(self):
@@ -145,6 +167,7 @@ class Words(unittest.TestCase):
         links = site_links(["https://www.ebay.de/itm/1", "https://www.ebay.co.uk/itm/2", "https://i.ebayimg.com/x.jpg",
                             "https://shop.example.org/card"])
         self.assertEqual([label for label, _ in links], ["eBay listing", "eBay listing (2)", "eBay image", "example.org"])
+        self.assertEqual(site_links(["https://raw.githubusercontent.com/cardcorpus/x/y.json"])[0][0], "CardCorpus")
 
 
 if __name__ == "__main__":

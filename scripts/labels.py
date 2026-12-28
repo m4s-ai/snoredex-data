@@ -13,13 +13,17 @@ SOCIAL_ICONS = {
 }
 
 # Link text names the site, never the full URL (owner, 2026-11-28); the link itself keeps the full URL.
+# A repository owner on GitHub has a key of its own: the site behind a data file is its publisher, not GitHub.
 # Keys are a whole host or the label before the registrable suffix (`ebay` covers ebay.de and ebay.co.uk).
 SITE_NAMES = {
     "asia.pokemon-card.com": "Pokémon Card Asia", "pokemon-card.com": "Pokémon Card Japan",
     "play.pokemon.com": "Play! Pokémon", "pokemon.cn": "Pokémon China", "drive.google.com": "Google Drive",
     "web.archive.org": "Wayback Machine", "auctions.yahoo.co.jp": "Yahoo! Auctions",
     "paypayfleamarket.yahoo.co.jp": "PayPay Flea Market", "efour.b-cdn.net": "Elite Fourum", "52poke": "52Poké",
+    "d1wx537rtdixyy.cloudfront.net": "Pokémon", "dz3we2x72f7ol.cloudfront.net": "Pokémon",
+    "github/cardcorpus": "CardCorpus", "github/m4s-ai": "Snoredex archive",
     "archive": "Internet Archive", "beehivetcg": "Beehive TCG", "bulbagarden": "Bulbapedia", "bunjang": "Bunjang",
+    "cardcorpus": "CardCorpus",
     "cardmarket": "Cardmarket", "cgccards": "CGC", "collectory": "Collectory", "ebay": "eBay", "ebayimg": "eBay",
     "elitefourum": "Elite Fourum", "excaliburtcg": "Excalibur TCG", "gamespress": "Pokémon Press",
     "github": "GitHub", "githubusercontent": "GitHub", "globalbunjang": "Bunjang", "imgur": "Imgur",
@@ -81,15 +85,29 @@ def display_date(date: str | None, precision: str | None, approximate: bool) -> 
     return ("≈ " if approximate else "") + " ".join(parts)
 
 
-def site_words(url: str) -> str:
-    """The site and what the link is ("eBay listing", "Cardmarket image"), never the URL."""
-    host = (urlsplit(url).hostname or "").removeprefix("www.")
+def site_keys(url: str) -> tuple[list[str], str]:
+    """The keys a link is looked up by, most telling first (GitHub owner, host, name), and its name without one."""
+    parts = urlsplit(url)
+    host = (parts.hostname or "").removeprefix("www.")
     labels = host.split(".")
     cut = 3 if len(labels) > 2 and labels[-2] in ("co", "com", "or", "ne", "go", "ac") else 2
     key = labels[-cut] if len(labels) >= cut else ""
-    name = SITE_NAMES.get(host) or SITE_NAMES.get(key) or ".".join(labels[-cut:])
-    image = re.search(r"\.(?:jpe?g|png|webp|gif)(?:[?#]|$)", url, re.IGNORECASE)
-    return " ".join(filter(None, (name, "image" if image else SITE_KINDS.get(host) or SITE_KINDS.get(key))))
+    owner = [f"github/{parts.path.split('/')[1]}"] if key.startswith("github") and "/" in parts.path else []
+    return [*owner, host, key], ".".join(labels[-cut:])
+
+
+def site_kind(url: str) -> str | None:
+    """What a link on a marketplace or social site points at; an image file always reads "image"."""
+    if re.search(r"\.(?:jpe?g|png|webp|gif)(?:[?#]|$)", url, re.IGNORECASE):
+        return "image"
+    return next((SITE_KINDS[key] for key in site_keys(url)[0] if key in SITE_KINDS), None)
+
+
+def site_words(url: str) -> str:
+    """The site and what the link is ("eBay listing", "Cardmarket image"), never the URL."""
+    keys, fallback = site_keys(url)
+    name = next((SITE_NAMES[key] for key in keys if key in SITE_NAMES), fallback)
+    return " ".join(filter(None, (name, site_kind(url))))
 
 
 def site_links(urls: list[str]) -> list[tuple[str, str]]:
