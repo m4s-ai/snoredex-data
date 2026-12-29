@@ -7,7 +7,7 @@ inbox reports the result in /version and its version line, and the operator can 
 
     docker compose exec inbox python apps/photo_inbox/toolchain.py --check
 
-Debian's packages (Tesseract) follow bookworm's updates and are not pinned; a moved version shows here.
+Debian's packages (Tesseract) follow Trixie's updates and are not pinned; a moved version shows here.
 """
 
 from importlib import metadata
