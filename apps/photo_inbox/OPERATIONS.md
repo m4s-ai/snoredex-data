@@ -280,7 +280,7 @@ A JPEG is decoded completely. A DNG is checked at header level only (a TIFF whos
 |---|---|
 | `GET /health` | 200 `{"ok": true}` while the data folder and the trash exist and the data folder is writable, else 503; the container's health check, which neither renders the page nor reads Git (#1477) |
 | `GET /version` | the running code, the mounted checkouts and the tools (#666, #681) |
-| `POST /uploads` | one photo as `application/octet-stream`; 201 new, 200 already there |
+| `POST /uploads` | one photo as `application/octet-stream`; 201 new, 200 already there; `file` names the stored format (`photo.dng` or `photo.jpg`), whose ending the upload line shows |
 | `GET /jobs` | every job, newest first |
 | `GET /runs` | every intake run the jobs record, newest first, and the last nightly round (#685) |
 | `POST /jobs/<id>/intake` | "Übernehmen": queues the job for the intake run, 202; 409 when it is not ready or already running, 503 without a runner |

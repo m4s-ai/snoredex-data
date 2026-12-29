@@ -76,6 +76,13 @@ function send(file, onProgress) {
   });
 }
 
+// iPhones can hand a DNG over named .jpeg, so the line shows the ending of the format the inbox stored
+function storedName(name, stored) {
+  const ending = stored?.split(".").pop();
+  const fits = {dng: /\.dng$/i, jpg: /\.jpe?g$/i}[ending];
+  return !fits || fits.test(name) ? name : `${name.replace(/\.[^.]*$/, "")}.${ending}`;
+}
+
 async function upload(event) {
   event.preventDefault();
   const files = [...field("photos").files];
@@ -96,7 +103,7 @@ async function upload(event) {
       line.textContent = `${file.name}: ${result.reply.error || `Fehler (HTTP ${result.status})`}`;
     } else {
       line.className = "ok";
-      line.textContent = `${file.name}: ${result.reply.existing ? "schon vorhanden" : "neu im Eingang"}`;
+      line.textContent = `${storedName(file.name, result.reply.file)}: ${result.reply.existing ? "schon vorhanden" : "neu im Eingang"}`;
     }
   }
   button.disabled = field("photos").disabled = false;

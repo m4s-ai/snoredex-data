@@ -102,7 +102,8 @@ def upload_checks(root, app, client):
     photo = jpeg(gps=True)
     digest = sha256(photo).hexdigest()
     first = post(client, photo)
-    assert first.status_code == 201 and first.json == {"id": digest, "status": "received", "existing": False}
+    assert first.status_code == 201 and first.json == {
+        "id": digest, "status": "received", "file": "photo.jpg", "existing": False}
     stored = root / digest
     assert (stored / "photo.jpg").read_bytes() == photo, "raw bytes kept unchanged"
     with Image.open(stored / "photo.jpg") as kept:
@@ -115,6 +116,7 @@ def upload_checks(root, app, client):
 
     raw = dng(b"MM")
     taken = post(client, raw)
+    assert taken.json["file"] == "photo.dng", "the answer names the stored format"
     assert taken.status_code == 201 and (root / taken.json["id"] / "photo.dng").read_bytes() == raw, "a DNG is kept"
     assert post(client, dng(b"II")).status_code == 201, "little-endian DNG"
     kept = jobs(root)
@@ -1304,7 +1306,9 @@ def browser_checks(root, files, repo, command, photos):
             lines = page.locator("#transfers li").all_text_contents()
             assert sum("neu im Eingang" in line for line in lines) == 2, lines
             assert sum("JPEG- oder DNG-Foto" in line for line in lines) == 1, lines
-            assert any("schon vorhanden" in line for line in lines), lines
+            assert lines[0] == "again.jpg: schon vorhanden", lines
+            assert lines[1] == "new.dng: neu im Eingang", "the line names the stored format, not the phone's ending"
+            assert lines[2].startswith("notes.txt: ") and lines[3] == "new.jpg: neu im Eingang", lines
 
             new = sha256(files[1].read_bytes()).hexdigest()
             page.click("#tab-fotos")
@@ -2328,7 +2332,7 @@ def main():
         trash_checks(root, create_app(root, repo, published).test_client(), digest, filed)
         corner_checks(Path(temp) / "corners", catalogue_repo(Path(temp) / "corners-repo", "sha256:none"))
         command = posts_checks(root, repo, temp)
-        names = ("again.jpg", "new.dng", "notes.txt", "new.jpg")
+        names = ("again.dng", "new.jpeg", "notes.txt", "new.jpg")  # an iPhone can name a DNG .jpeg
         bodies = (photo, dng_with_preview(jpeg((5, 6, 7), size=(48, 64))), b"not a photo", jpeg((9, 9, 9)))
         files = []
         for name, body in zip(names, bodies):
