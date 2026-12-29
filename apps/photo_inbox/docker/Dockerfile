@@ -1,16 +1,15 @@
 # Build from the repository root. The default target is the photo inbox.
-FROM python:3.12-slim-trixie@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS packages
+FROM python:3.15-slim-trixie@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS packages
 WORKDIR /app
 COPY apps/photo_inbox/requirements.lock apps/photo_inbox/requirements.lock
 RUN pip install --no-cache-dir -r apps/photo_inbox/requirements.lock --no-compile \
  && pip check && python -m pip uninstall -y pip \
- && rm -rf /usr/local/lib/python3.12/ensurepip /usr/local/include /usr/local/share/man \
- && rm -rf /usr/local/lib/python3.12/tkinter /usr/local/lib/python3.12/lib-dynload/_tkinter*.so \
- && cd /usr/local/lib/python3.12 \
- && rm -rf idlelib lib2to3 config-* site-packages/numpy/_core/include \
+ && cd "$(python -c 'import sysconfig; print(sysconfig.get_path("stdlib"))')" \
+ && rm -rf /usr/local/include /usr/local/share/man \
+ && rm -rf ensurepip tkinter lib-dynload/_tkinter*.so idlelib config-* site-packages/numpy/_core/include \
  && find site-packages/numpy -type d -name tests -prune -exec rm -rf {} + \
  && find . -type d -name __pycache__ -prune -exec rm -rf {} + \
- && rm -f /usr/local/bin/idle* /usr/local/bin/2to3* /usr/local/bin/*-config /usr/local/bin/f2py
+ && rm -f /usr/local/bin/idle* /usr/local/bin/*-config /usr/local/bin/f2py
 
 FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS sync
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \

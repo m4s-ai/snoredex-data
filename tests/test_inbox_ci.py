@@ -117,6 +117,10 @@ def toolchain_checks():
     dockerfile = (inbox / "docker" / "Dockerfile").read_text(encoding="utf-8")
     assert f"FROM {want['base']} AS packages" in dockerfile.splitlines(), "the image builds FROM the accepted base"
     assert re.fullmatch(r"[^@\s]+@sha256:[0-9a-f]{64}", want["base"]), "the base is fixed by its digest"
+    minor = want["python"].rpartition(".")[0]
+    assert want["base"].startswith(f"python:{minor}-"), "the accepted Python is the accepted base's"
+    workflow = (WORKFLOWS / "inbox-image.yml").read_text(encoding="utf-8")
+    assert f'python-version: "{minor}"' in workflow, "the inbox suites run on the image's Python"
     assert re.search(r"^FROM debian:trixie-slim@sha256:[0-9a-f]{64} AS sync$", dockerfile, re.M)
     assert "pip install --no-cache-dir -r apps/photo_inbox/requirements.lock" in dockerfile
     pins = [line for line in toolchain.LOCK.read_text(encoding="utf-8").splitlines() if line and line[0] != "#"]
