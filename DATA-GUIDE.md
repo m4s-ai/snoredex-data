@@ -351,7 +351,8 @@ the same change; a source nothing cites is removed.
 
 `shares`: one row per printing shared on social media, keyed by `itemId`, with the
 owner photograph its posts show (`specimenId`). `shortAlias` is the printing's verified YOURLS
-keyword: recorded only from a verified result, kept on the same item, never reused for another.
+keyword: recorded only from a verified result, kept on the same item, never reused for another. A row
+has none between the intake of its first photograph and that result.
 `postCorners` holds the approved cover's card corners (four `[x, y]` pairs, clockwise from top left
 in the upright photo), so every machine builds the same draft. `carousel` lists further own photos
 of the same printing in post order, one to nineteen, each with its `specimenId`, an `altText` and,
