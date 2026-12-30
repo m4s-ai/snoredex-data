@@ -17,8 +17,8 @@ for (const button of document.querySelectorAll("[data-copy]")) {
   });
 }
 
-// A name or search term is copied from the button itself (#1794). It stands beside the button as well, so where the
-// clipboard is missing the button stays hidden.
+// A name or search term is copied from the button itself (#1794). Its words stand on the page as well, so
+// where the clipboard is missing the button stays hidden.
 const copyButtons = navigator.clipboard ? document.querySelectorAll("button[data-copy-text]") : [];
 const copyStatus = document.createElement("p");
 copyStatus.className = "sep";
