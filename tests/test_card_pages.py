@@ -15,7 +15,7 @@ from card_pages import distinct_titles, provider_categories, render_pages, sourc
 from image_size import image_size  # noqa: E402
 from labels import display_date, display_value, site_links  # noqa: E402
 from page_titles import TITLE_LENGTH, set_and_number, short_titles  # noqa: E402
-from page_rows import read_rows  # noqa: E402
+from page_rows import TranslatableText, read_rows  # noqa: E402
 
 
 def found(pattern: str, page: str) -> str:
@@ -25,7 +25,7 @@ def found(pattern: str, page: str) -> str:
 
 def page_facts(page: str) -> dict:
     return {unescape(label): unescape(value) 
-            for label, value in re.findall(r"<dt>(.*?)</dt><dd>(?:<a [^>]*>)?(.*?)(?:</a>)?</dd>", page)}
+            for label, value in re.findall(r"<dt>(.*?)</dt><dd[^>]*>(?:<a [^>]*>)?(.*?)(?:</a>)?</dd>", page)}
 
 
 class CardPages(unittest.TestCase):
@@ -73,6 +73,18 @@ class CardPages(unittest.TestCase):
             self.assertTrue(facts["Set code / number"].endswith(number), item_id)
             for url in filter(lambda url: url.startswith("http"), item["sourceLinks"]):
                 self.assertIn(f'href="{url.replace("&", "&amp;")}"', self.page(item_id).replace("&#x27;", "'"))
+
+    def test_a_translation_leaves_the_printed_names_alone(self):
+        for item_id, item in self.active.items():
+            page = self.page(item_id)
+            facts, open_text = page_facts(page), set(TranslatableText(page.partition('<section id="card-evidence">')[0]).parts)
+            number = "/".join(filter(None, (item["collectorNumber"], item["collectorNumberDenominator"])))
+            names = {item["cardName"], item["localCardName"], item["localSetName"], facts["Set code / number"], number,
+                     facts.get("Artist"), facts.get("Stamp / marking"), *(mark.get("text") for mark in item["markings"])}
+            self.assertFalse(names & open_text, item_id)
+            product = facts.get("Distribution")  # how a card was sold may be translated, even where it names Snorlax
+            self.assertFalse([text for text in open_text - {product} if "Snorlax" in text], item_id)
+            self.assertLessEqual({"Language", facts["Language"]}, open_text, item_id)
 
     def test_active_pages_are_canonical_and_indexable(self):
         for item_id in self.active:
@@ -126,7 +138,7 @@ class CardPages(unittest.TestCase):
                          ("LOR 143 · World Championships Deck 2023", "LOR 143 · WCD 2023"))
         titles = {key: unescape(found("<title>(.*?)</title>", page)) for key, page in self.pages.items()}
         reprints = [titles[key] for key, page in self.pages.items()
-                    if "<dd>Play! Pokémon Prize Pack" in page or "<dd>WCD " in page]
+                    if any(value.startswith(("Play! Pokémon Prize Pack", "WCD ")) for value in page_facts(page).values())]
         self.assertTrue(reprints)
         self.assertEqual([title for title in reprints if not re.search("Prize Pack|World Championships|WCD", title)], [])
 

@@ -1,6 +1,7 @@
 """Display words shared by the table (site/labels.js reads them from the page) and the static card pages."""
 from __future__ import annotations
 
+from html import escape
 import re
 from urllib.parse import urlsplit
 
@@ -74,6 +75,13 @@ def display_value(value: str | None) -> str | None:
     if not value or value in WORDS:
         return WORDS.get(value, value)
     return value[0].upper() + value[1:].replace("-", " ") if re.fullmatch(r"[a-z0-9-]+", value) else value
+
+
+def kept_names(line: str, names) -> str:
+    """The line as HTML; those of its " · " parts that are names stay as printed when a browser translates the page
+    (#1797). namesHTML() in site/app.js does the same."""
+    return " · ".join(f'<span translate="no">{escape(part)}</span>' if part in names else escape(part)
+                      for part in line.split(" · "))
 
 
 def display_date(date: str | None, precision: str | None, approximate: bool) -> str:
