@@ -22,7 +22,7 @@ def product_names(name: str) -> tuple[str, str]:
     return (f"World Championships Deck {name[4:]}", name) if name.startswith("WCD ") else (name, name)
 
 
-def set_and_number(name: str, number: str, printed: str, own: str) -> dict[str, str]:
+def set_and_number(name: str | None, number: str, printed: str, own: str) -> dict[str, str]:
     """The number with the set in full, and in brief: the printed code says enough only where it is the set's own.
     A reprint in a Prize Pack or a championship deck carries the original set's code, so its product stays named."""
     code = printed if printed.casefold().startswith(own.casefold()) else ""

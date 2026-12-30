@@ -93,7 +93,7 @@ figure > #image-caption:first-child { grid-area: 1 / 1; display: grid; place-con
 .tiles .no-picture { display: grid; place-content: center; height: 100%; border: 1px dashed var(--control-line); border-radius: 6px; color: var(--muted); font-size: 14px; }
 .tile-text { display: block; margin-top: .6rem; font-size: 14px; line-height: 1.35; }
 .tile-text strong { display: block; font-size: 15px; }
-.tile-text span:not(.sep) { display: block; color: var(--muted); }
+.tile-text > span:not(.sep) { display: block; color: var(--muted); }
 .tiles [aria-current="page"] img { outline: 3px solid var(--accent); outline-offset: 3px; }
 .tiles [aria-current="page"] strong { color: var(--accent); }
 .news-day h3, .dated h3 { margin: 1.25rem 0 .75rem; font-size: 1rem; }

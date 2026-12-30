@@ -6,9 +6,10 @@ from string import Template
 
 from build import ASSET_BASE_URL, UNDATED, natural_key, printed_number, release_sort, variant_order
 from card_pages import (UP, card_facts, card_image, card_name, dated_by, joined, language_of, link, page_intro, page_tables,
-                        preview_meta, printing_words, section, told_apart)
+                        preview_meta, printed_names, printing_words, section, told_apart)
 from check import load
 from discovery import breadcrumbs, language_path
+from labels import kept_names
 
 
 def counted(number: int, one: str, many: str) -> str:
@@ -23,13 +24,13 @@ def grouped(items: list[dict]) -> list[list[dict]]:
     return list(groups.values())
 
 
-def thumbnail(item: dict, tables: dict, root: Path) -> str:
+def thumbnail(item: dict, names: set[str], tables: dict, root: Path) -> str:
     """The card's smallest prepared image with its proportions; its link is the card's own, so it needs no text."""
     image = card_image(item, None, tables, root)
     if not image:
         return '<span class="overview-picture"></span>'
     small, stamp = image["sizes"][0], image["stamp"]
-    label = f'<span class="image-stamp">{escape(stamp)}</span>' if stamp else ""
+    label = f'<span class="image-stamp">{kept_names(stamp, names)}</span>' if stamp else ""
     return (f'<a class="overview-picture stamped" href="{UP}cards/{item["itemId"]}/" tabindex="-1" aria-hidden="true">'
             f'<img loading="lazy" src="{UP}{escape(small["path"])}" width="{small["width"]}" height="{small["height"]}" '
             f'alt="">{label}</a>')
@@ -39,7 +40,7 @@ def printing_item(item: dict, words: str, facts: dict) -> str:
     """One printing: what tells it apart, linked to its page, and its evidence status where that is not "Confirmed"."""
     status = facts.get("Evidence status", "")
     note = "" if status == "Confirmed" else f" <small>{escape(status)}</small>"
-    return f"<li>{link(UP + 'cards/' + item['itemId'] + '/', words)}{note}</li>"
+    return f'<li><a href="{UP}cards/{item["itemId"]}/">{kept_names(words, printed_names(item, facts))}</a>{note}</li>'
 
 
 def card_entry(members: list[dict], facts: dict, tables: dict, root: Path) -> str:
@@ -47,9 +48,11 @@ def card_entry(members: list[dict], facts: dict, tables: dict, root: Path) -> st
     words = told_apart({item["itemId"]: joined(*printing_words(item)) or "Finish pending" for item in members}, facts)
     pictured = next((item for item in members if card_image(item, None, tables, root)), members[0])
     artists = sorted({facts[item["itemId"]]["Artist"] for item in members if "Artist" in facts[item["itemId"]]})
-    details = joined(first.get("Set"), first["Set code / number"], first["Release"], " / ".join(artists))
-    return (f'<li class="overview-card">{thumbnail(pictured, tables, root)}<div>'
-            f"<h2>{escape(joined(card_name(members[0]), printed_number(members[0]), by=' '))}</h2><p>{escape(details)}</p>"
+    credit = " / ".join(artists)
+    details = joined(first.get("Set"), first["Set code / number"], first["Release"], credit)
+    names = {credit}.union(*(printed_names(item, facts[item["itemId"]]) for item in members))
+    return (f'<li class="overview-card">{thumbnail(pictured, names, tables, root)}<div>'
+            f'<h2 translate="no">{escape(joined(card_name(members[0]), printed_number(members[0]), by=" "))}</h2><p>{kept_names(details, names)}</p>'
             f'<ul>{"".join(printing_item(item, words[item["itemId"]], facts[item["itemId"]]) for item in members)}</ul></div></li>')
 
 

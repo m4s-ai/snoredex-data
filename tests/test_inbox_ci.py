@@ -133,7 +133,7 @@ def toolchain_checks():
     locked = {name.lower() for name in want["packages"]}
     assert set(chosen) <= locked, ("every chosen package is locked", set(chosen) - locked)
     gate = (WORKFLOWS.parents[1] / "requirements-check.txt").read_text(encoding="utf-8").splitlines()
-    gate = {line for line in gate if line and line[0] != "#" and ";" not in line and not line.startswith("ruff==")}
+    gate = {line for line in gate if line and line[0] != "#" and ";" not in line and not line.startswith(("ruff==", "ty=="))}
     assert gate <= set(pins), ("the inbox validates the data with the gate's versions", gate - set(pins))
 
     have = {"python": want["python"], "tesseract": want["tesseract"], "languages": ["osd", *want["languages"]],

@@ -6,9 +6,10 @@ from string import Template
 
 from build import ASSET_BASE_URL, UNDATED, natural_key, printed_number, release_sort, variant_order
 from card_pages import (UP, card_facts, card_image, dated_by, figure_html, joined, language_of, link, page_intro,
-                        page_tables, preview_meta, printing_words, read_social, section, tile_body, told_apart)
+                        page_tables, preview_meta, printed_names, printing_words, read_social, section, tile_body, told_apart)
 from check import load
 from discovery import artwork_path, breadcrumbs
+from labels import kept_names
 from language_pages import counted
 from page_titles import cut
 
@@ -53,7 +54,7 @@ def picture_note(image: dict | None) -> str:
 
 def languages(items: list[dict], tables: dict) -> list[str]:
     rows = {row["displayName"]: row["displayOrder"] for row in (language_of(item, tables) for item in items)}
-    return sorted(rows, key=rows.get)
+    return sorted(rows, key=lambda name: rows[name])
 
 
 def coverage(items: list[dict], tables: dict) -> list[str]:
@@ -66,7 +67,8 @@ def artwork_tile(group: str, items: list[dict], facts: dict, shares: dict, table
     image, first = pictured(items, shares, tables, root), items[0]
     path = artwork_path(group) if len(items) > 1 else f"cards/{first['itemId']}/"
     body = tile_body(image, first["cardName"], [tables["artworks"][group]["artist"], facts[first["itemId"]]["Release"],
-                                                *coverage(items, tables), picture_note(image)])
+                                                *coverage(items, tables), picture_note(image)],
+                     printed_names(first, facts[first["itemId"]]))
     return f'<li><a href="{UP}{path}">{body}</a></li>'
 
 
@@ -82,7 +84,8 @@ def printing_tiles(items: list[dict], facts: dict, shares: dict, tables: dict, r
         language, place, words = lines[item_id]
         image = card_image(item, shares.get(item_id), tables, root)
         extra = apart[item_id].removeprefix(alike[item_id]).removeprefix(" · ")
-        body = tile_body(image, language, [place, joined(words, extra), picture_note(image)])
+        body = tile_body(image, language, [place, joined(words, extra), picture_note(image)],
+                         printed_names(item, facts[item_id]) | {place})
         tiles[item_id] = f'<li><a href="{UP}cards/{item_id}/">{body}</a></li>'
     return tiles
 
@@ -103,16 +106,27 @@ def filled(template: Template, title: str, text: str, path: str, content: str, t
                                meta=preview_meta("", title) + "\n" + breadcrumbs([("Snoredex", ASSET_BASE_URL), *trail, (title, url)]))
 
 
+def origin_html(origin: str, first: dict) -> str:
+    """"by <artist>, first in <set>" with both names left as printed when a browser translates the page (#1797)."""
+    text = escape(origin)
+    for before, name in (("by ", first.get("Artist")), ("first in ", first.get("Set"))):
+        if name:
+            text = text.replace(before + escape(name), f'{before}<span translate="no">{escape(name)}</span>', 1)
+    return text
+
+
 def artwork_page(template: Template, group: str, items: list[dict], origin: str, facts: dict, shares: dict, tables: dict,
                  root: Path) -> str:
     name = items[0]["cardName"]
+    names = set().union(*(printed_names(item, facts[item["itemId"]]) for item in items))
+    first = facts[items[0]["itemId"]]
     tiles = printing_tiles(items, facts, shares, tables, root)
     days = "".join(f'<h3>{escape(day)}</h3><ul class="tiles">{"".join(tiles[item["itemId"]] for item in released)}</ul>'
                    for day, released in groupby(items, key=lambda item: facts[item["itemId"]]["Release"]))
     text = f"Every documented printing of this Pokémon card artwork, oldest first: {', '.join(coverage(items, tables))}."
-    content = (f'<div class="stage"><div id="card-content">{figure_html(pictured(items, shares, tables, root), name)}<div class="card-info">'
+    content = (f'<div class="stage"><div id="card-content">{figure_html(pictured(items, shares, tables, root), name, names)}<div class="card-info">'
                f'<p class="all-artworks">{link(UP + artwork_path(), "All artworks")}</p>'
-               f'<h1><span class="name">{escape(name)}</span> <span class="origin">{escape(origin.removeprefix(name).strip())}</span></h1>'
+               f'<h1><span class="name" translate="no">{escape(name)}</span> <span class="origin">{origin_html(origin.removeprefix(name).strip(), first)}</span></h1>'
                f'{fact_list(group, items, facts, tables)}</div></div></div>'
                '<div class="card-more"><section id="printings" class="dated"><h2>All printings with this artwork, oldest first</h2>'
                "<p>A language that is missing here has no evidence yet; that does not mean it does not exist.</p>"

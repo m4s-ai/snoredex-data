@@ -12,6 +12,7 @@ from build import ASSET_BASE_URL  # noqa: E402
 from check import load  # noqa: E402
 from discovery import language_path  # noqa: E402
 from language_pages import render_language_pages  # noqa: E402
+from page_rows import TranslatableText, read_rows  # noqa: E402
 from publish import rendered_pages  # noqa: E402
 
 
@@ -40,6 +41,15 @@ class LanguagePages(unittest.TestCase):
             self.assertTrue(summary.startswith(f"{len(items)} documented printing"), summary)
             finishes = re.search(r"Finishes: (.*?)\.", summary)[1]
             self.assertEqual(sum(map(int, re.findall(r" (\d+)(?:,|$)", finishes))), len(items), summary)
+
+    def test_a_translation_leaves_the_printed_names_alone(self):
+        rows = read_rows(ROOT)
+        for name in self.printings:
+            text = TranslatableText(self.pages[language_path(name) + "index.html"]).parts
+            names = {value for row in rows if row["languageLabel"] == name
+                     for value in (row["name"], row["setName"], row["artist"], *row["markings"])}
+            self.assertFalse(names & set(text), name)
+            self.assertIn("Other languages", text)
 
     def test_pages_are_distinct_canonical_and_reachable(self):
         self.assertEqual(len({re.search("<title>(.*?)</title>", page)[1] for page in self.pages.values()}), len(self.pages))

@@ -13,6 +13,7 @@ from build import ASSET_BASE_URL, UNDATED, release_sort  # noqa: E402
 from card_pages import dated_by, page_tables  # noqa: E402
 from check import documented, load  # noqa: E402
 from discovery import artwork_path  # noqa: E402
+from page_rows import TranslatableText, read_rows  # noqa: E402
 from page_titles import TITLE_LENGTH  # noqa: E402
 from publish import rendered_pages  # noqa: E402
 
@@ -65,6 +66,16 @@ class ArtworkPages(unittest.TestCase):
             page = self.pages.get(artwork_path(group) + "index.html")
             if page and image and image["exact"]:
                 self.assertIn('<figcaption id="image-caption"></figcaption>', page, group)
+
+    def test_a_translation_leaves_the_printed_names_alone(self):
+        rows = read_rows(ROOT)
+        names = {value for row in rows for value in (row["name"], row["setName"], row["artist"], *row["markings"]) if value}
+        for name, page in self.pages.items():
+            text = TranslatableText(page.partition('<main class="printing-detail">')[2]).parts
+            self.assertFalse(names & set(text) - {"Unknown"}, name)
+            self.assertNotIn('<span translate="no"></span>', page, name)
+        page = self.pages["artworks/jungle-snorlax/index.html"]
+        self.assertIn('by <span translate="no">Ken Sugimori</span>, first in <span translate="no">Pokémon Jungle</span>', page)
 
     def test_pages_are_distinct_canonical_and_reachable(self):
         titles = [unescape(re.search("<title>(.*?)</title>", page)[1]) for page in self.pages.values()]
