@@ -2087,6 +2087,16 @@ def main(part: str) -> int:
         check("the complete collection matrix fits a 2560px viewport",
               wide_layout["overflow"] <= 1,
               f"overflow={wide_layout['overflow']}")
+        spare = page.evaluate("""() => {
+          const cells = [...document.querySelectorAll('#rows .cell-clip')].filter((cell) => cell.clientWidth);
+          return {
+            short: ['edition', 'finish'].map((name) =>
+              Math.round(document.querySelector('#collection-table th.col-' + name).getBoundingClientRect().width)),
+            cut: cells.filter((cell) => cell.scrollWidth > cell.clientWidth + 1).length / cells.length,
+          };
+        }""")
+        check("a wide table gives its spare width to the columns that would cut their text",
+              max(spare["short"]) <= 130 and spare["cut"] < .01, str(spare))
 
         page.set_viewport_size({"width": 3072, "height": 1200})
         settle(page)
