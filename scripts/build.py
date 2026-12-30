@@ -690,6 +690,27 @@ def static_cards(rows: list) -> str:
     return "<ul>\n" + "\n".join(f'<li><a href="cards/{row["rowId"]}/">{words(row)}</a></li>' for row in rows) + "\n</ul>"
 
 
+# The collecting goals: a label and the collection filters it sets, one value each (#1791).
+GOALS = (("All printings", {}), ("Snorlax cards", {"cameo": "no"}), ("Cameos", {"cameo": "only"}),
+         ("1st Edition", {"edition": "1st Edition"}), ("Jumbo cards", {"size": "jumbo"}))
+# What a row holds for a goal's filter; the same reading as matchesFilters in site/app.js.
+GOAL_VALUES = {"cameo": lambda row: ["only" if row["cameo"] else "no"],
+               "edition": lambda row: ["Error" if row["errorClass"] else row["edition"]],
+               "size": lambda row: row["sizes"]}
+
+
+def goal_links(rows: list) -> str:
+    """The collecting goals above the filters (#1791), each with its number of printings. site/app.js reads a goal's
+    filters from its address, so this list is the only place that names them."""
+    links = []
+    for label, filters in GOALS:
+        count = sum(all(value in GOAL_VALUES[field](row) for field, value in filters.items()) for row in rows)
+        assert count, f"the collecting goal {label!r} matches no printing"
+        links.append(f'<a href="?{html.escape(urlencode(filters))}#collection">{html.escape(label)} '
+                     f'<span class="goal-count">{count}</span></a>')
+    return "\n      ".join(links)
+
+
 def language_links(rows: list) -> str:
     """The overview page of every language with a printing (#1760), in the owner's order."""
     names = dict.fromkeys(row["languageLabel"] for row in sorted(rows, key=lambda row: row["languageOrder"]))
@@ -847,7 +868,7 @@ def index_page(rows: list, parts: dict, meta: dict, counts: dict, owner_items: d
     research = [(len(rows), "confirmed printings")] + [(counts[key], label) for key, label in STAT_LABELS]
     return render(INDEX_TEMPLATE.read_text(encoding="utf-8"), {
         "header": INDEX_HEADER, "headline": stats_html(headline_stats(rows, owner_items, specimens)),
-        "latest": latest_photo_html(rows, owner_items),
+        "latest": latest_photo_html(rows, owner_items), "goals": goal_links(rows),
         "site_version": SITE_VERSION, "contract_version": CATALOGUE_META["schemaVersion"],
         "data_as_of": html.escape(meta["dataAsOf"]),
         "stats": stats_html(research),

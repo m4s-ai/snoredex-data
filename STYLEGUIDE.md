@@ -104,6 +104,7 @@ Reuse these classes from `site/app.css` before writing a new one.
 | Panel | `.controls`, `.callout` | grouped controls; a note with an accent edge |
 | Secondary button | `button.ghost` | actions beside the content |
 | View switch | `.view-switch` | one choice out of a few views; the selected one is petrol |
+| Collecting goals | `.goals` | one line of shortcuts that set filters, each with its count, and one that opens the language menu; the one that matches the filters is petrol. Scrolls sideways on a phone |
 | Filter | `.facet-menu`, `.chip` | a filter with counts; an active filter that can be removed |
 | Status | `.pill` with the status class | evidence status in words |
 | Finish | `.treatment` | finish and pattern labels |

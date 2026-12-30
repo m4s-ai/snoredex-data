@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from build import item_counts, page_counts, proxy_image, schema_sql, unindexed_foreign_keys, write_outputs
+from build import goal_links, item_counts, page_counts, proxy_image, schema_sql, unindexed_foreign_keys, write_outputs
 from collection import VIEW
 
 
@@ -65,6 +65,17 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual({key: counts[key] for key in
                           ("finishUnits", "confirmedFinishUnits", "activeItems")},
                          {"finishUnits": 3, "confirmedFinishUnits": 1, "activeItems": 2})
+
+    def test_collecting_goals_count_their_printings_and_refuse_an_empty_one(self):
+        rows = [{"cameo": cameo, "edition": edition, "errorClass": error, "sizes": [size]} for cameo, edition, error, size in (
+            (False, "1st Edition", None, "standard"), (False, "1st Edition", "misprint", "jumbo"), (True, "none", None, "standard"))]
+        counts = re.findall(r'href="([^"]+)">([^<]+) <span class="goal-count">(\d+)', goal_links(rows))
+        self.assertEqual(counts, [("?#collection", "All printings", "3"), ("?cameo=no#collection", "Snorlax cards", "2"),
+                                  ("?cameo=only#collection", "Cameos", "1"),
+                                  ("?edition=1st+Edition#collection", "1st Edition", "1"),
+                                  ("?size=jumbo#collection", "Jumbo cards", "1")])
+        with self.assertRaisesRegex(AssertionError, "'Jumbo cards' matches no printing"):
+            goal_links(rows[:1] + rows[2:])
 
     def test_documented_japanese_queries(self):
         text = (ROOT / "DATABASE.md").read_text(encoding="utf-8")
