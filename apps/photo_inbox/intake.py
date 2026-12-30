@@ -294,9 +294,12 @@ def old_post_state(folder, specimen):
 
 
 def already_posted(data, item_id, folder):
-    """Whether the inbox published the printing's post, by the photo its share row names."""
+    """Whether the inbox published the printing's post, by the photo its share row names. An order that photo
+    got for another printing, before it was moved to this one, is not this printing's post."""
     share = next((row for row in data["social"]["shares"] if row["itemId"] == item_id), None)
-    return bool(share) and old_post_state(folder, share["specimenId"]) in ("posted", "partial", "sending")
+    if not share or old_post_state(folder, share["specimenId"]) not in ("posted", "partial", "sending"):
+        return False
+    return posting.read_order(Path(folder).parent, share["specimenId"])["itemId"] == item_id
 
 
 def owner_photo_guard(job, kept, folder=None):
@@ -369,7 +372,8 @@ def imaging(data, specimen, item, facts, corners, archive, posted=False):
     if share is None:
         data["social"]["shares"].append({"itemId": item["itemId"], "specimenId": specimen, "instagramPosts": [],
                                "postCorners": corners, "toneTarget": list(target)})
-    elif not posted and not any(share.get(field) for field in posting.PLATFORMS.values()):  # a replaced photo not posted yet: the draft follows the new one
+    elif not posted and not any(share.get(field) for field in posting.PLATFORMS.values()):
+        # a replaced photo not posted yet: the draft follows the new one
         share.update(specimenId=specimen, postCorners=corners, toneTarget=list(target))
     files = {f"images/gallery/{sha256(d).hexdigest()}.webp": d for d in renditions.values()}
     files[f"images/previews/{specimen}.webp"] = preview

@@ -117,8 +117,12 @@ def replace_checks(temp, owned, kept):
     order.parent.mkdir(parents=True)
     states = {"published": True, "processing": True, "pending": False}
     for status, posted in states.items():
-        order.write_text(json.dumps({"targets": {"ig:1": {"status": status}}}), encoding="utf-8", newline="\n")
+        order.write_text(json.dumps({"itemId": owned, "targets": {"ig:1": {"status": status}}}), encoding="utf-8",
+                         newline="\n")
         assert intake.already_posted(unlinked, owned, folder) is posted, status
+    order.write_text(json.dumps({"itemId": "item-before", "targets": {"ig:1": {"status": "published"}}}),
+                     encoding="utf-8", newline="\n")
+    assert not intake.already_posted(unlinked, owned, folder), "posted for the printing the photo showed before"
     shutil.rmtree(temp / ".posts")
     facts = intake.printing_facts(unlinked, owned)
     files, _, _ = intake.changes(unlinked, "SPEC-9999", job_record, corners, facts, summary, archive, posted=True)
