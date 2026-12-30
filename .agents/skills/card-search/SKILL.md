@@ -106,7 +106,7 @@ integration is authorized, entry is by hand (there is no importer):
 |---|---|
 | Exact-card page or assertion | A scoped capture under `verification/evidence/<YYYY-MM-DD>-<topic>/`: source URL, actual retrieval date, capture method, relevant content, SHA-256 (excerpt and full-response hashes kept apart) and field limits. Applied through [claim evidence](../snoredex-claim-evidence/SKILL.md). |
 | Photograph or identity-legible image | [Specimen intake](../snoredex-specimen-intake/SKILL.md), with its [collision check](../snoredex-specimen-intake/SKILL.md#specimen-intake-collision-check): original bytes, SPEC id, hash, listing and image provenance, only supported observations; several views of one card use `sameCardAs`. |
-| Target not yet in the catalogue | The evidence, reported as a candidate. Admitting a printing adds a record to `data/printings.json` with a fresh `itemId` and needs explicit authorization. |
+| Target not yet in the catalogue | The evidence, reported as a candidate. Admitting a printing adds a record to `data/printings.json` with a fresh `itemId` and today as `addedAt` (rule AD1) and needs explicit authorization. |
 
 Accepted evidence belongs outside ignored caches. Keep original bytes apart from OCR, crops and
 conversions, labelled as derivatives. Never commit credentials, cookies or private retrieval

@@ -38,7 +38,8 @@ finish section of METHODOLOGY.md as well.
    check.py rule "application status follows verdict, granularity and inference" states. Retain a
    capture of the source under `verification/evidence/<YYYY-MM-DD>-<topic>/` (URL, retrieval date,
    relevant content, SHA-256). Never reuse a neighbour's evidence or invent a reference. A new
-   rarity or local-set reference needs its record in `data/sources.json` (rules SR1 to SR3).
+   rarity or local-set reference needs its record in `data/sources.json` (rules SR1 to SR3). A
+   printing that becomes a `verified-printing` here takes today as `addedAt` (rule AD1).
 6. Treat an explicit collection-owner absence decision as adjudication input: the owner records it
    in `data/owner_adjudications.json` (owner-only), and the claim then cites its
    `adjudicationId` with `applicationStatus: "not-printed"`. A scoped source may support the

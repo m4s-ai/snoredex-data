@@ -99,7 +99,7 @@ Reuse these classes from `site/app.css` before writing a new one.
 | Block | Class | Use |
 |---|---|---|
 | Masthead | `header.masthead`, `.brand`, `.mark`, `.wordmark` | the petrol band at the top of a page |
-| Compact masthead | `header.masthead.card-bar` | one line with mark, wordmark and links, on card and language pages |
+| Compact masthead | `header.masthead.card-bar` | one line with mark, wordmark and links, on card and language pages and "What's new" |
 | Page frame | `.wrap` | page width and side margins |
 | Panel | `.controls`, `.callout` | grouped controls; a note with an accent edge |
 | Secondary button | `button.ghost` | actions beside the content |
@@ -111,6 +111,7 @@ Reuse these classes from `site/app.css` before writing a new one.
 | Filter link | `a.label` | the language, finish or foil pattern under a card's name; opens the collection filtered to it (`site/card.css`) |
 | Finish label | `.label[data-finish]` | the finish in words, with a small card that shows where the foil sits (`site/card.css`) |
 | Related cards | `.tiles` | small card pictures that link to other printings (`site/card.css`) |
+| Folded tiles | `.more-tiles` | the rest of a long tile list, opened by its reader (`site/card.css`) |
 | Card tile | `.view-tile`, `.view-caption`, `.view-badge` | a card picture with its facts |
 | Missing picture | `.view-placeholder` | hatched area that says what is missing, or that a picture did not load and the page needs a reload |
 | Failed thumbnail | `.image-reload` | takes the place of a table thumbnail that did not load; reloads the page |
@@ -140,7 +141,7 @@ Reuse these classes from `site/app.css` before writing a new one.
 | Surface | Source | State |
 |---|---|---|
 | Collection and wanted list | `site/app.css`, `templates/` | the reference for this guide |
-| Card and language pages | `site/card.css`, `templates/card.html` | masthead, stage and tiles of this guide |
+| Card and language pages, "What's new" | `site/card.css`, `templates/card.html` | masthead, stage and tiles of this guide |
 | Photo inbox | `apps/photo_inbox/static/inbox.css` | the same colours, mark and petrol band; its own larger type and layout for thumbs |
 | Posts | [publishing rules](apps/photo_inbox/PUBLISHING.md), `verification/instagram_package.py` | the card photograph; where it does not fill the frame, on the one near-black `CANVAS` of the renderer |
 | CardCorpus comparison | `site/comparison.css` | local tool, not published; may keep its own look |

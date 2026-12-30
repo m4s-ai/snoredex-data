@@ -50,6 +50,7 @@ function arrangePage() {
         if (focused && focused !== document.activeElement && focused.isConnected) focused.focus();
         return;
       }
+      move($(".news-link"), $(".headline"));
       group($(".headline"), "Collection details", ".headline .stat:nth-child(n+3), .latest");
       move($("#count"), $("#collection"), controls);
       $(".view-switch").after(toolbar);

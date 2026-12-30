@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://m4s-ai.github.io/snoredex-data/data/schemas/undated-printings.schema.json",
+  "title": "Snoredex printings without a recorded day",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "note",
+    "trackedSince",
+    "printings"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "schemas/undated-printings.schema.json"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "note": {
+      "type": "string"
+    },
+    "trackedSince": {
+      "description": "The first day a printing can carry as addedAt.",
+      "$ref": "vocabularies.schema.json#/$defs/day"
+    },
+    "printings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "itemId"
+        ],
+        "properties": {
+          "itemId": {
+            "$ref": "vocabularies.schema.json#/$defs/item-id"
+          }
+        }
+      }
+    }
+  }
+}
