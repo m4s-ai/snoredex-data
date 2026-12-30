@@ -197,12 +197,16 @@ button.ghost {
   overflow-x: auto; border: 1px solid var(--line); border-radius: 8px;
   overscroll-behavior-x: contain;
 }
+/* A scroll area repaints everything near the viewport with each step of rows app.js adds, so the frame
+ * becomes one only when the table is whole. */
+.tablewrap:has(> [aria-busy]) { overflow: clip; }
 table { border-collapse: collapse; width: 100%; font-size: 13px; }
 th, td {
   padding: 4px 5px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top;
   white-space: nowrap;
 }
 thead th { position: sticky; top: 0; background: var(--panel); z-index: 2; white-space: nowrap; }
+.tablewrap:has(> [aria-busy]) th { position: static; }
 th button.sort {
   background: none; border: 0; color: inherit; font: inherit; font-weight: 650;
   cursor: pointer; padding: 0; display: inline-flex; gap: 4px; align-items: center;
@@ -260,8 +264,10 @@ tr.yearsep td {
   .col-set { width: 60px; min-width: 60px; }
   .col-number { width: 52px; min-width: 52px; }
 
-  th.img, td.img, .col-release, .col-card, .col-set, .col-number {
-    position: sticky; z-index: 3; background: var(--bg);
+  th.img, td.img, .col-release, .col-card, .col-set, .col-number { z-index: 3; background: var(--bg); }
+  /* Pinned once the table is whole (see .tablewrap): thousands of sticky cells slow each step. */
+  #collection-table:not([aria-busy]) :is(th.img, td.img, .col-release, .col-card, .col-set, .col-number) {
+    position: sticky;
   }
   thead th.img, thead .col-release, thead .col-card, thead .col-set, thead .col-number {
     z-index: 4; background: var(--panel);
@@ -634,6 +640,7 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   #rows .col-finish::before { content: "Finish "; color: var(--muted); font-size: 12px; }
   #rows .col-evidence::before { content: "Evidence"; }
   #rows .col-more { display: block; grid-area: more; width: auto; margin: 0; }
+  #rows .card-preview-trigger { min-height: 44px; }  /* a landscape picture is lower */
   #rows .card-preview-trigger img { width: 58px; max-height: 84px; }
   #rows .image-reload { width: 58px; max-width: none; }
   #rows .cell-clip { contain: none; overflow: visible; text-overflow: clip; white-space: normal; }

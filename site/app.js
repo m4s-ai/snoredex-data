@@ -556,7 +556,7 @@
       ? '<button type="button" class="card-preview-trigger" aria-expanded="false" ' +
         'data-preview-src="' + escapeHTML(row.imageRenditions?.at(-1)?.[0] || row.image) + '" ' +
         'aria-label="Enlarge card image: ' + escapeHTML(row.name) + '" title="Enlarge card image">' +
-        responsiveImageHTML(row, row.name, "(max-width: 480px) 58px, (max-width: 720px) 34px, 40px") +
+        thumbHTML(row) +
         "</button>"
       : "";
     const patternBadges = row.patterns.map((pattern) =>
@@ -783,6 +783,15 @@
     const srcset = row.imageRenditions?.slice(0, 2).map(([path, width]) => path + " " + width + "w").join(", ");
     const responsive = srcset ? ' srcset="' + escapeHTML(srcset) + '" sizes="' + sizes + '"' : "";
     return '<img loading="lazy" src="' + escapeHTML(row.image) + '"' + responsive + ' alt="' + escapeHTML(alt) + '">';
+  }
+
+  // The size attributes keep the row's height while the picture loads.
+  function thumbHTML(row) {
+    const [path, width, height] = row.thumb;
+    const larger = row.imageRenditions.slice(0, 2).map(([file, size]) => file + " " + size + "w");
+    return '<img loading="lazy" src="' + escapeHTML(path) + '" srcset="' + escapeHTML([path + " " + width + "w", ...larger].join(", ")) +
+      '" sizes="(max-width: 480px) 58px, (max-width: 720px) 34px, 40px" width="' + width + '" height="' + height +
+      '" alt="' + escapeHTML(row.name) + '">';
   }
 
   function pictureHTML(row) {

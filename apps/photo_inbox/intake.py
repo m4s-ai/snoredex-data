@@ -34,6 +34,8 @@ from card_pages import checked_corners  # noqa: E402
 from check import dump  # noqa: E402
 from derive import derive  # noqa: E402
 from gallery_prepare import extract, webp_preview, render_tone, tone, webp_renditions  # noqa: E402
+from table_images import thumb_path, thumb_sources  # noqa: E402
+from table_thumbs import webp_thumb  # noqa: E402
 
 PHOTO_DIR = "verification/specimens"
 ASSET_NAMESPACE = "https://github.com/m4s-ai/snoredex-data/asset/v1/"
@@ -324,7 +326,7 @@ def imaging(data, specimen, item, facts, corners, archive):
                                 "photograph is unchanged.")
     asset_id = f"asset-{uuid.uuid5(uuid.NAMESPACE_URL, ASSET_NAMESPACE + path)}"
     images = data["images"]
-    before = rendition_paths(images)
+    before = rendition_paths(images) | thumb_sources(data["printings"], images).keys()
     images["assets"] = sorted(images["assets"] + [{
         "assetId": asset_id, "path": path, "sha256": f"sha256:{sha256(archive).hexdigest()}",
         "imageScope": "exact-printing", "altTextBasis": f"{item['cardName']} — {facts['setName']}; exact-printing",
@@ -342,7 +344,10 @@ def imaging(data, specimen, item, facts, corners, archive):
         share.update(specimenId=specimen, postCorners=corners, toneTarget=list(target))
     files = {f"images/gallery/{sha256(d).hexdigest()}.webp": d for d in renditions.values()}
     files[f"images/previews/{specimen}.webp"] = preview
-    files.update(dict.fromkeys(before - rendition_paths(images)))  # no printing shows these any more
+    smallest, medium, *_ = renditions.values()
+    files[thumb_path(sha256(smallest).hexdigest())] = webp_thumb(medium)  # as verification/table_thumbs.py makes it
+    needed = rendition_paths(images) | thumb_sources(data["printings"], images).keys()
+    files.update(dict.fromkeys(before - needed))  # no printing shows these any more
     return {"data/images.json": dump(images), "data/printings.json": dump(data["printings"]),
             "data/social.json": dump(data["social"]), **files}
 
