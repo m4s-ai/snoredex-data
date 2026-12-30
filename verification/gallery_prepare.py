@@ -24,6 +24,11 @@ def coefficients(corners, size):
     return [row[-1] for row in rows]
 
 
+# 600 px is what a gallery face should have; one below it is for an item without a better picture (specimen
+# intake skill). This is the hard limit: the full size stays wider than the 480 px one and is never enlarged.
+MIN_FACE_WIDTH = 481
+
+
 def extract(image, corners):
     from PIL import Image
 
@@ -34,7 +39,7 @@ def extract(image, corners):
     top_left, top_right, bottom_right, bottom_left = corners
     width = math.floor(min(math.dist(top_left, top_right), math.dist(bottom_left, bottom_right)))
     height = math.floor(min(math.dist(top_left, bottom_left), math.dist(top_right, bottom_right)))
-    require(width >= 600 and height > width, "Insufficient or invalid native card dimensions.")
+    require(width >= MIN_FACE_WIDTH and height > width, "Insufficient or invalid native card dimensions.")
     options = coefficients(corners, (width, height))
     face = image.transform((width, height), Image.Transform.PERSPECTIVE, options, Image.Resampling.BICUBIC)
     return face, {"sourceCornersClockwiseTLTRBRBL": corners, "outputDimensions": [width, height],
@@ -115,7 +120,7 @@ def encode(image, fmt, **options):
 def webp_renditions(face):
     """The gallery's WebP renditions of an upright card face: 240 and 480 px wide and the face's own width
     up to 1200 px, each as (bytes, size)."""
-    require(face.width >= 600, "A gallery face must be at least 600 pixels wide.")
+    require(face.width >= MIN_FACE_WIDTH, f"A gallery face must be at least {MIN_FACE_WIDTH} pixels wide.")
     return [encode(resize(face, width), "WEBP", **WEBP_OPTIONS) for width in (240, 480, min(1200, face.width))]
 
 
@@ -173,7 +178,7 @@ def render(root, folder, candidate, specimen, photo, corners):
         icc = image.info.get("icc_profile")
         source = {"sha256": digest(data), "nativeDimensions": list(image.size),
                   "rgbPixelReconstructionSha256": digest(rgb.tobytes()), "imageUrl": row["sourceUrl"]}
-    require(face.width >= 600, "The native face must be at least 600 pixels wide.")
+    require(face.width >= MIN_FACE_WIDTH, f"The native face must be at least {MIN_FACE_WIDTH} pixels wide.")
     renders = [output(root, stage, None, data, size) for data, size in webp_renditions(face)]
     preview = preview_output(root, stage, row, face, icc)
     record = {"candidateId": candidate, "targetIds": row["itemIds"], "source": source, "scope": row["scope"],

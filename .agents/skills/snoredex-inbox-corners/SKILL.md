@@ -20,7 +20,7 @@ already be close. Approval stays the owner's: a suggestion never files, posts or
   `SNOREDEX_INBOX` is not set. Never write it into the repository, an issue or a PR.
 - The inbox must run a version with `POST /jobs/<id>/corners/agent`. If `submit` answers 404 or
   405, the inbox needs its update (owner or Hermes, `update.sh`). Do not run it yourself.
-- Run from the repository root with Python 3.11 and Pillow
+- Run from the repository root with Python 3.13 or later and Pillow
   (`apps/photo_inbox/requirements.txt`).
 
 ## Procedure

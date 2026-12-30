@@ -38,8 +38,9 @@ class GalleryWorkflowTests(unittest.TestCase):
         face = SimpleNamespace(width=300)
         with self.assertRaisesRegex(ValueError, "enlarge"):
             resize(face, 360)
-        with self.assertRaisesRegex(ValueError, "600"):
-            webp_renditions(face)
+        for width in (300, 480):
+            with self.assertRaisesRegex(ValueError, "at least 481"):
+                webp_renditions(SimpleNamespace(width=width))
 
     def test_apply_appends_specimens_without_reordering_or_changing_prior_records(self):
         with TemporaryDirectory() as directory:

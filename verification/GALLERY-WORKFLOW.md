@@ -17,7 +17,7 @@ For the dated decisions and source packets, see the [gallery research index](evi
 
 1. Use the next frozen round directory or create its target list with
    `python verification/gallery_workflow.py freeze --out DIR/targets.json --round N ID...`.
-   Select up to twenty active image gaps.
+   Select active image gaps; about twenty keep a round reviewable, more is fine when they belong together.
 2. Check registered owner and third-party originals first, then research alternatives. The owner's
    own photograph of the printing always wins when it shows the complete face at gallery size
    (owner decision, 2026-11-23). Review

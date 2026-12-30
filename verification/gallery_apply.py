@@ -83,7 +83,7 @@ def prepared_bytes(root, output, prefix, dimensions):
 def prepare_outputs(root, stage, specimen_id):
     width = face_width(stage)
     renders = stage["galleryRenders"]
-    require(width >= 600 and [r["width"] for r in renders] == [240, 480, min(1200, width)],
+    require(width > 480 and [r["width"] for r in renders] == [240, 480, min(1200, width)],
             f"Invalid native or responsive widths: {specimen_id}")
     files = []
     for output in renders:

@@ -73,12 +73,16 @@ fast-forward fixes, review requests, replies and resolution of addressed threads
 Run a PR's code locally (its scripts, builds, tests or gate) only when its head branch is in this
 repository. Review a fork's PR by reading and its hosted CI, and carry accepted changes over to an
 own branch: its scripts would run with the local user's credentials.
-Request an independent Codex review of each new head. A clean review must cover the current SHA.
-If Codex is unavailable, a complete review of that head following the
+Request one independent Codex review when the PR is ready to merge, and another only after a larger
+change: new behaviour, a changed rule, or a fix that goes beyond the finding (owner decision, 2026-12-30).
+Small follow-ups, such as a finding's direct fix, wording or a clean merge of `main`, need the local gate
+and green CI, no new review; name them when you report the merge.
+If Codex is unavailable, a complete review of the head following the
 [PR review skill](.agents/skills/snoredex-pr-review/SKILL.md), posted as a GitHub review on that
 SHA, takes its place (owner decision, 2026-12-13). If neither is available, report the pending review.
 Before merging a PR in this loop, verify merge authorization, passing required checks, a clean
-review of the current head by either route and zero unresolved threads. Bind the merge to the reviewed SHA.
+review by either route that covers all but such follow-ups, and zero unresolved threads. Bind the merge to
+the checked head SHA.
 
 ## Evidence and built files
 
@@ -123,7 +127,8 @@ history audit needs a full clone, lives in CONTRIBUTING.md.
 
 ## Conventions
 
-- **Python 3.11; a library or tool is welcome where it replaces code we would otherwise write and
+- **Python 3.15 in CI and the photo inbox**; keep the scripts running on 3.13 too, which agent
+  containers still have. **A library or tool is welcome where it replaces code we would otherwise write and
   maintain** (owner decision, 2026-12-30). Weigh the code saved against installing it in CI, locally
   and in the photo inbox, and say so in the PR. Pin exact versions: `requirements-check.txt` for the
   gate, `requirements.txt` for the browser suite, `apps/photo_inbox/requirements.lock` for the inbox,
@@ -133,7 +138,7 @@ history audit needs a full clone, lives in CONTRIBUTING.md.
   data came to be; never rerun or edit it.
 - **LF line endings** (every text writer passes `newline="\n"`; publication audit X7), **no UTF-8
   BOM**, and only paths a Windows checkout can represent (X6).
-- **Complexity ceiling 10 per function** (`ruff.toml`).
+- **Complexity ceiling 15 per function** (`ruff.toml`).
 - **Active instructions are one live truth.** When new research invalidates guidance, reconcile
   every contradictory active occurrence in the same change; appending a later correction does not
   repair an earlier instruction. Documents assert no counts: the page and the database compute
