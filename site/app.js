@@ -530,7 +530,7 @@
         const label = document.querySelector("#f-" + field + " legend").textContent;
         add(label + ": " + optionLabel(field, value),
           () => { state[field] = state[field].filter((v) => v !== value); },
-          escapeHTML(label + ": ") + optionHTML(field, value));
+          (field === "finish" ? nameHTML(label) : escapeHTML(label)) + ": " + optionHTML(field, value));
       });
     });
     if (state.yearFrom) add("from " + state.yearFrom, () => { state.yearFrom = ""; });
@@ -590,7 +590,7 @@
           '" target="_blank" rel="noopener">' +
           escapeHTML(row.dateSource.page || row.dateSource.provider || "Reviewed source") + "</a>" : "")],
       ["Expansion", nameHTML(row.setName || "—")],
-      ["Set code", row.printedSetCode ? nameHTML(row.printedSetCode) + " (printed)"
+      ["Expansion code", row.printedSetCode ? nameHTML(row.printedSetCode) + " (printed)"
         : nameHTML(row.setCode) + " (catalogue code; no printed code recorded)"],
       ["Base set code", nameHTML(row.baseSetCode || "—")],
       ["Cardmarket code", nameHTML((row.cardmarketSetCodes || []).join(", ") || "—")],

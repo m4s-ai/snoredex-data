@@ -406,7 +406,7 @@ def check_card_pages(browser, origin):
         plain.goto(f"{origin}/cards/{item}/")
         assert name in plain.title() and name in plain.locator("h1").inner_text()
         facts = shown_facts(plain)
-        assert {"Set", "Set code / number", "Language", "Finish", "Release", "Evidence status"} <= facts.keys()
+        assert {"Set", "Code / number", "Language", "Finish", "Release", "Evidence status"} <= facts.keys()
         assert plain.locator("#card-siblings a").count() > 0
         sources = plain.locator("#card-evidence a")
         assert sources.count() > 0 and not sources.evaluate_all(  # a source link names its site, not its URL
@@ -550,6 +550,13 @@ def check_translation(browser, origin):
       '.facet-menu summary', '#rows .col-language'].map((s) => document.querySelector(s + ' font') !== null)""")
     check("a translated collection translates its words and leaves the preview's card name",
           marked == [False, True, True, True, True], str(marked))
+    choose(page, "finish", ["holo"])
+    settle(page)
+    wrong = page.evaluate("""() => [...document.querySelectorAll('#collection font > font')].map((font) => font.textContent)
+      .filter((text) => /^‹(Finish|Set code)\\b(?! pending)/.test(text))""")
+    check("words a translation gets wrong stay as they are or read clearly",
+          not wrong and page.locator("#chips .chip").inner_text().startswith("Finish"), str(wrong))
+    choose(page, "finish", [])
     for view in ("grid", "binder", "matrix", "proxies"):
         page.click(f'button[data-view="{view}"]')
         look(view)
@@ -1944,7 +1951,7 @@ def main(part: str) -> int:
               card_view["title"].startswith("Snorlax · ") and card_view["title"].count("Snorlax") == 1
               and card_view["tab"] == "Snorlax 11/64 · Jungle · English · Unlimited · Holo", str(card_view["title"]))
         detail.close()
-        order = ["Set", "Set code / number", "Language", "Release", "Edition", "Finish", "Foil pattern",
+        order = ["Set", "Code / number", "Language", "Release", "Edition", "Finish", "Foil pattern",
                  "Rarity", "Artist", "Stamp / marking", "Distribution", "Card size", "Evidence status"]
         check("the table's card name opens the card page",
               (card_href or "").startswith("cards/item-"), str(card_href))

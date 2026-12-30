@@ -49,7 +49,7 @@ def card_entry(members: list[dict], facts: dict, tables: dict, root: Path) -> st
     pictured = next((item for item in members if card_image(item, None, tables, root)), members[0])
     artists = sorted({facts[item["itemId"]]["Artist"] for item in members if "Artist" in facts[item["itemId"]]})
     credit = " / ".join(artists)
-    details = joined(first.get("Set"), first["Set code / number"], first["Release"], credit)
+    details = joined(first.get("Set"), first["Code / number"], first["Release"], credit)
     names = {credit}.union(*(printed_names(item, facts[item["itemId"]]) for item in members))
     return (f'<li class="overview-card">{thumbnail(pictured, names, tables, root)}<div>'
             f'<h2 translate="no">{escape(joined(card_name(members[0]), printed_number(members[0]), by=" "))}</h2><p>{kept_names(details, names)}</p>'

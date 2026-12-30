@@ -251,7 +251,7 @@ def card_facts(item: dict, tables: dict) -> list[tuple[str, str]]:
     dated = dated_by(item, tables)
     verified = item["itemKind"] == "verified-printing"
     facts = [
-        ("Set", local_set["localSetName"]), ("Set code / number", joined(code, printed_number(item), by=" ")),
+        ("Set", local_set["localSetName"]), ("Code / number", joined(code, printed_number(item), by=" ")),
         ("Language", language_of(item, tables)["displayName"]),
         ("Release", display_date(dated.get("releaseDate"), dated.get("releaseDatePrecision"),
                                  bool(dated.get("releaseApproximate")))),
@@ -264,7 +264,7 @@ def card_facts(item: dict, tables: dict) -> list[tuple[str, str]]:
     return [(label, value) for label, value in facts if value and value != "unknown"]
 
 
-NAME_FACTS = ("Set", "Set code / number", "Artist", "Stamp / marking")
+NAME_FACTS = ("Set", "Code / number", "Artist", "Stamp / marking")
 
 
 def printed_names(item: dict, facts: dict) -> set[str]:
@@ -287,7 +287,7 @@ def distinct_titles(facts: dict, items: list[dict]) -> dict[str, str]:
 def told_apart(titles: dict[str, str], facts: dict) -> dict[str, str]:
     """The texts by printing. Where two read alike, both add the first detail that differs between them."""
     titles = dict(titles)
-    for label in ("Distribution", "Card size", "Set code / number", "Rarity", "Artist", "Release"):
+    for label in ("Distribution", "Card size", "Code / number", "Rarity", "Artist", "Release"):
         alike = {}
         for item_id, title in titles.items():
             alike.setdefault(title, []).append(item_id)
@@ -299,7 +299,7 @@ def told_apart(titles: dict[str, str], facts: dict) -> dict[str, str]:
 
 def title_parts(item: dict, facts: dict, title: str, own_code: str) -> dict[str, str | None]:
     """What a card page's title chooses from, with the English card name; the page itself names the local one too."""
-    printed_code = facts.get("Set code / number", "").split(" ")[0]
+    printed_code = facts.get("Code / number", "").split(" ")[0]
     return {
         "name": item["cardName"], "language": facts["Language"], "edition": item["edition"],
         **set_and_number(facts.get("Set"), printed_number(item) or "", printed_code, own_code),
@@ -448,7 +448,8 @@ def fact_html(label: str, value: str, names: set[str], extra: str = "") -> str:
     shown = link(UP + language_path(value), value) if label == "Language" else escape(value)
     status = f' data-status="{escape(value.lower())}"' if label == "Evidence status" else ""
     kept = ' translate="no"' if value in names else ""
-    return f"<div{status}><dt>{escape(label)}</dt><dd{kept}>{shown}</dd>{extra}</div>"
+    word = ' translate="no"' if label == "Finish" else ""  # a translation takes it for an ending (#1797)
+    return f"<div{status}><dt{word}>{escape(label)}</dt><dd{kept}>{shown}</dd>{extra}</div>"
 
 
 def collection_filters(item: dict, language: str) -> list[tuple[str, dict]]:
@@ -497,7 +498,7 @@ def sources_html(item: dict, tables: dict) -> str:
 
 def correction_message(item: dict, facts: dict) -> str:
     """What a reader without a GitHub account sends: which printing it is, then the open questions."""
-    place = joined(facts.get("Set"), facts["Set code / number"], by=" ")
+    place = joined(facts.get("Set"), facts["Code / number"], by=" ")
     return "\n".join(("Snoredex correction", joined(item["cardName"], place, facts["Language"], *printing_words(item)),
                       f"{ASSET_BASE_URL}cards/{item['itemId']}/", "What is wrong:", "Source or photo:",
                       "May Snoredex show your photo (yes/no):"))
@@ -533,7 +534,7 @@ def card_page(template: Template, item: dict, share: dict | None, preview: str, 
     content = "".join((
         '<div class="stage"><div id="card-content">', figure_html(card_image(item, share, tables, root), card_name(item), names),
         '<div class="card-info">', heading_html(item, facts["Language"]), '<dl id="card-facts">',
-        *(fact_html(label, value, names, copy if label == "Set code / number" else "") for label, value in facts.items()), "</dl>",
+        *(fact_html(label, value, names, copy if label == "Code / number" else "") for label, value in facts.items()), "</dl>",
         section("card-posts", "Published posts", post_items(share or {})), "</div></div></div>",
         '<div class="card-more">',
         section("card-siblings", "Other printings of this card", sibling_items(item, tables, root), "tiles"),
