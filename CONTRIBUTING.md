@@ -4,8 +4,12 @@
 ## Report a correction
 
 Open the affected printing in the [collection](https://www.snoredex.app/).
-Choose **Info → Report a correction** to prefill the record. For a missing printing, use the
-[printing correction form](https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml).
+Choose **Info → Report a correction**, or **Found a mistake?** on the card's own page, to prefill the record. For a
+missing printing, use the [printing correction form](https://github.com/m4s-ai/snoredex-data/issues/new?template=printing-correction.yml).
+
+Without a GitHub account, copy the card details from its page and send them with your photo to
+[@SnoreDex on Instagram](https://www.instagram.com/snoredex/). The facts you report may be recorded here in
+public; your name, profile and message are not, and your photo is published only if you agree.
 
 1. Identify the card by its printed set and number, language and edition. For Spanish, specify
    European or Latin-American Spanish. Code cards are outside the catalogue.

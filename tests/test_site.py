@@ -435,6 +435,39 @@ def check_card_pages(browser, origin):
     check("an unknown card address is a real 404 and a malformed old link says so", True)
 
 
+def check_correction_ways(browser, origin):
+    """#1792: a report without a GitHub account: one press copies the card's details, or selects them."""
+    path = f"{origin}/cards/item-b26a638d-ed89-538b-ab49-a5c879572f60/#card-correction"
+    plain = browser.new_page(java_script_enabled=False)
+    plain.goto(path)
+    details = plain.locator("#correction-text").text_content()
+    assert plain.locator("#correction-text").is_visible() and not plain.locator("[data-copy]").is_visible()
+    assert plain.get_by_role("link", name="Report on GitHub").is_visible()
+    assert plain.get_by_role("link", name="@SnoreDex on Instagram").is_visible()
+    plain.close()
+    stub = "Object.defineProperty(navigator, 'clipboard', {value: %s})"
+    for clipboard, said in (("{writeText: async (text) => { window.copied = text; }}", "Copied."),
+                            ("undefined", "The text is selected.")):
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.add_init_script(stub % clipboard)
+        page.goto(path)
+        page.get_by_role("button", name="Copy card details").press("Enter")
+        page.locator('#card-correction [role="status"]').filter(has_text=said).wait_for()
+        copied = page.evaluate("window.copied ?? getSelection().toString()")
+        assert copied.strip() == details.strip(), copied
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        page.close()
+    page = browser.new_page()
+    page.goto(f"{origin}/index.html")
+    page.locator("#rows .rowmore").first.click()
+    page.locator("#rows .rowdetail").get_by_role("link", name="Report without a GitHub account").click()
+    page.wait_for_url("**/cards/*/#card-correction")
+    page.goto(f"{origin}/index.html#contribute")
+    assert page.get_by_role("button", name="Copy text").is_visible()
+    page.close()
+    check("a correction can be reported without a GitHub account, by keyboard and without JavaScript", True)
+
+
 def check_card_labels(browser, origin):
     """The labels under a card's name open the collection filtered to that language, finish or pattern."""
     rows = {row["rowId"]: row for row in read_rows(ROOT)}
@@ -1499,6 +1532,7 @@ def check_features(browser, origin):
     print("[ok ] collection return navigation and legacy gallery redirect")
     check_card_pages(browser, origin)
     check_card_labels(browser, origin)
+    check_correction_ways(browser, origin)
     check_card_image_loading(browser, origin)
     check_tile_badges(browser, origin)
     check_image_load_failures(browser, origin)

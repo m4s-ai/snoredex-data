@@ -6,7 +6,8 @@ import json
 import re
 from urllib.parse import urlencode, urlsplit
 
-from build import ASSET_BASE_URL, FINISH_LABEL, SPECIMEN_DIR, mark_values, printed_number
+from build import (ASSET_BASE_URL, CATALOGUE_FAMILY, CORRECTION_CONTACT, FINISH_LABEL, SPECIMEN_DIR, completeness,
+                   correction_link, mark_values, printed_number)
 from check import dump, load
 from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, breadcrumbs, language_path
 from image_size import image_size
@@ -456,6 +457,34 @@ def sources_html(item: dict, tables: dict) -> str:
     return f'<section id="card-evidence"><h2>Sources</h2><div class="source-groups">{listed}</div></section>' if listed else ""
 
 
+def correction_message(item: dict, facts: dict) -> str:
+    """What a reader without a GitHub account sends: which printing it is, then the open questions."""
+    place = joined(facts.get("Set"), facts["Set code / number"], by=" ")
+    return "\n".join(("Snoredex correction", joined(item["cardName"], place, facts["Language"], *printing_words(item)),
+                      f"{ASSET_BASE_URL}cards/{item['itemId']}/", "What is wrong:", "Source or photo:",
+                      "May Snoredex show your photo (yes/no):"))
+
+
+def correction_html(item: dict, facts: dict, tables: dict) -> str:
+    """Both ways to report a mistake on this printing, with and without a GitHub account (#1792)."""
+    local_set = tables["localSets"][tables["editions"][item["setEditionId"]]["localSetId"]]
+    form = correction_link(dict(item, localSetCode=local_set["localSetCode"], localSetName=local_set["localSetName"],
+                                finishFamily=CATALOGUE_FAMILY.get(item["finish"]), completenessStatus=completeness(item)))
+    return ('<section id="card-correction"><h2>Found a mistake?</h2>'
+            "<p>A photo of the card or a link to a source helps most. Without either, a report is only a hint.</p>"
+            '<div class="report-ways"><div><h3>With a GitHub account</h3>'
+            f'<p><a class="correction-link" href="{escape(form)}">Report on GitHub</a>. The form already names this card.</p></div>'
+            "<div><h3>Without a GitHub account</h3>"
+            "<p>Copy these details and send them with your photo as a direct message to "
+            f'<a href="{CORRECTION_CONTACT}">@SnoreDex on Instagram</a>.</p>'
+            f'<pre id="correction-text" class="copy-text" translate="no">{escape(correction_message(item, facts))}</pre>'
+            '<p class="copy-line"><button type="button" class="ghost" data-copy="correction-text" hidden>Copy card details</button>'
+            ' <span role="status"></span></p>'
+            "<p>The facts you report may be recorded in our public GitHub repository. Your name, profile and message "
+            "are not, and your photo is published only if you agree.</p>"
+            "</div></div></section>")
+
+
 def card_page(template: Template, item: dict, share: dict | None, preview: str, titles: tuple[str, str], facts: dict,
               tables: dict, root: Path) -> str:
     title, tab_title = titles
@@ -470,14 +499,15 @@ def card_page(template: Template, item: dict, share: dict | None, preview: str, 
         '<div class="card-more">',
         section("card-siblings", "Other printings of this card", sibling_items(item, tables, root), "tiles"),
         section("card-artwork", "Same artwork on other cards", artwork_items(item, tables, root), "tiles"),
-        sources_html(item, tables), "</div>"))
+        sources_html(item, tables), correction_html(item, facts, tables), "</div>"))
     cameo = tables["artworks"][item["artworkGroupId"]]["cameo"]
     url = f"{ASSET_BASE_URL}cards/{item['itemId']}/"
     meta = preview_meta(preview, heading) + "\n" + breadcrumbs(
         [("Snoredex", ASSET_BASE_URL), (facts["Language"], ASSET_BASE_URL + language_path(facts["Language"])), (title, url)])
-    return template.substitute(
+    page = template.substitute(
         title=escape(title), tab_title=escape(tab_title), description=escape(page_description(item, facts, cameo)),
         url=url, meta=meta, content=content)
+    return page.replace(f'"{UP}#contribute"', '"#card-correction"')  # this page has the card's own ways to report
 
 
 def page_intro(heading: str, text: str) -> str:

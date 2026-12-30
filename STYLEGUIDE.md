@@ -115,6 +115,7 @@ Reuse these classes from `site/app.css` before writing a new one.
 | Folded tiles | `.more-tiles` | the rest of a long tile list, opened by its reader (`site/card.css`) |
 | Card tile | `.view-tile`, `.view-caption`, `.view-badge` | a card picture with its facts |
 | Missing picture | `.view-placeholder` | hatched area that says what is missing, or that a picture did not load and the page needs a reload |
+| Text to copy | `.copy-text`, `button[data-copy]` | text a reader takes along, such as a correction report; stays selectable without JavaScript, the button announces "Copied" |
 | Failed thumbnail | `.image-reload` | takes the place of a table thumbnail that did not load; reloads the page |
 | Stamp | `.stamped`, `.image-stamp` | what a representative picture does not show, such as "Reverse Holo" |
 

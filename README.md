@@ -52,8 +52,8 @@ site's footer names the deployment commit and time.
 
 ## Report a correction
 
-Open the printing's **Info → Report a correction**, or follow [reporting a correction](CONTRIBUTING.md#report-a-correction)
-for a missing printing. A correction needs the source or photograph that shows it.
+Open the printing's **Info → Report a correction**, or **Found a mistake?** on its card page, which also has a way
+without a GitHub account. For a missing printing, follow [reporting a correction](CONTRIBUTING.md#report-a-correction). A correction needs the source or photograph that shows it.
 
 ## Preview locally
 
