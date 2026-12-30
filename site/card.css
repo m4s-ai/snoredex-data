@@ -151,5 +151,5 @@ figure > #image-caption:first-child { grid-area: 1 / 1; display: grid; place-con
 @media (prefers-reduced-motion: reduce) { .tiles img { transition: none; } }
 @media print {
   .stage, .page-intro, .masthead.card-bar { --stage-soft: #4b5563; --stage-line: #c5ccd4; background: none; color: #14171a; }
-  .printing-detail figure::before { display: none; }
+  .printing-detail figure::before, #card-correction { display: none; }
 }

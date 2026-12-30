@@ -518,7 +518,8 @@ def card_page(template: Template, item: dict, share: dict | None, preview: str, 
     page = template.substitute(
         title=escape(title), tab_title=escape(tab_title), description=escape(page_description(item, facts, cameo)),
         url=url, meta=meta, content=content)
-    return page.replace(f'"{UP}#contribute"', '"#card-correction"')  # this page has the card's own ways to report
+    # The section right above the footer has this card's own ways to report.
+    return page.replace(f'<p>Found a mistake? <a href="{UP}#contribute">Help correct this page</a></p>\n', "")
 
 
 def page_intro(heading: str, text: str) -> str:
