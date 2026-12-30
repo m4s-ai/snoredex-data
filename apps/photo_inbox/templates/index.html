@@ -194,7 +194,7 @@
   <span>{{ checkout("Code", "snoredex-data", version.code if version.code.commit else none) }}{% if version.code.source == "checkout" and version.code.commit %} (Checkout){% endif %}</span>
   {% if version.codeChanged %}<strong class="stale">Anderer Eingangs-Code im Checkout: neu bauen</strong>
   {% elif sync_hangs and (sync.state == "silent" or sync.checkouts.data.state == "stuck") %}<strong class="stale">Code nicht prüfbar</strong>
-  {% elif version.codeChanged == false and not sync_hangs %}<span>Code aktuell</span>{% endif %}
+  {% elif version.codeChanged == false and not sync_hangs and not (sync and sync.state == "unknown") %}<span>Code aktuell</span>{% endif %}
   {% if version.tools and version.tools.matches %}<span>Werkzeuge wie abgenommen</span>
   {% elif version.tools %}<strong class="stale" title="{{ version.tools.drift | join('; ') }}">Werkzeuge weichen ab</strong>{% endif %}
   {% if sync_hangs %}<strong class="stale">Sync hängt</strong>

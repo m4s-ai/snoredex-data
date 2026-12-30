@@ -435,8 +435,8 @@ update it must name the merged commit and say `Code aktuell`. It shows:
 - **Neu bauen:** the line warns `Anderer Eingangs-Code im Checkout: neu bauen` when the synced
   checkout carries other inbox code (`scripts/`, `apps/photo_inbox/`, `verification/*.py`)
   than the running image. It says `Code aktuell` when it does not.
-- **Sync:** `Sync aktuell`, `Sync hängt`, or `Sync unbekannt` without a readable status. While it hangs,
-  the line never says `Code aktuell`, because that compares with the synced checkout; a hanging
+- **Sync:** `Sync aktuell`, `Sync hängt`, or `Sync unbekannt` without a readable status. While it hangs or
+  is unknown, the line never says `Code aktuell`, because that compares with the synced checkout; a hanging
   catalogue checkout makes it `Code nicht prüfbar`.
 - **Werkzeuge:** `Werkzeuge wie abgenommen` when Python, every locked package, Tesseract and its
   languages are the accepted ones; else `Werkzeuge weichen ab`, with the differences under `tools`

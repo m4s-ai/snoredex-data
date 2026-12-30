@@ -2494,7 +2494,7 @@ def sync_page_checks(temp):
         app = create_app(Path(temp) / "sync-inbox", repo, published, sync=status)
     client = app.test_client()
     page = client.get("/").get_data(as_text=True)
-    assert "Sync unbekannt" in page and "Sync aktuell" not in page, "no status yet is not in order"
+    assert "Sync unbekannt" in page and "Sync aktuell" not in page and "Code aktuell" not in page, "no status yet is not in order"
     write(fine)
     page = client.get("/").get_data(as_text=True)
     assert "Sync aktuell" in page and "Code aktuell" in page and "Sync unbekannt" not in page
@@ -2541,7 +2541,8 @@ def sync_page_views(page, url, write, now):
     write(fine)
     page.evaluate(returned)
     wait_until(alert, "alert => alert.childElementCount === 0", "the warning goes without a restart")
-    assert not alert.is_visible() and "Sync aktuell" in page.locator("#version").text_content()
+    assert alert.evaluate("alert => getComputedStyle(alert).display") == "block", "the empty live region stays known"
+    assert alert.bounding_box()["height"] == 0 and "Sync aktuell" in page.locator("#version").text_content()
     write(f"{now - 9000} {now - 9000} - 0 - 0")
     page.evaluate(returned)
     wait_until(alert, "alert => alert.childElementCount === 1", "a stopped sync is reported")

@@ -15,7 +15,7 @@ cause_of_failure() {  # why the pull of $1 failed, with $2 changed files; Git's 
   if [ "$(git -C "$1" symbolic-ref --short -q HEAD)" != main ] \
     || ! git -C "$1" rev-parse -q --verify '@{upstream}' >/dev/null 2>&1; then
     echo branch
-  elif [ ! -s "$folder/FETCH_HEAD" ]; then  # git empties it before it fetches
+  elif [ -e "$folder/FETCH_HEAD" ] && [ ! -s "$folder/FETCH_HEAD" ]; then  # git empties it before it fetches
     echo fetch
   elif ! git -C "$1" merge-base --is-ancestor HEAD '@{upstream}'; then
     echo branch
@@ -32,8 +32,8 @@ round() {
   echo "seconds $seconds"
   for checkout in "$@"; do
     name=$(basename "$checkout")
-    # what the last round knew, so that "since when" survives a restart
-    before=$(grep "^$name " "$status" 2>/dev/null) || before="$name - - - 0 - -"
+    # what the last round knew, so that "since when" survives a restart; a damaged line counts as none
+    before=$(grep -E "^$name [0-9]+ ([0-9]+|-) ([0-9]+|-) [0-9]+ [a-z-]+ ([0-9]+|-)\$" "$status" 2>/dev/null) || before="$name - - - 0 - -"
     read -r _ _ success since failures _ <<LINE
 $before
 LINE

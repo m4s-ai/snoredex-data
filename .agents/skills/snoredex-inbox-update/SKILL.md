@@ -95,7 +95,7 @@ Within two minutes:
 - `tools.matches` is `true`: the image has the accepted tools (#681), and the foot says `Werkzeuge wie
   abgenommen`. When it is `false`, send the owner the lines under `tools.drift`; the inbox keeps
   running, and the owner decides.
-- `sync.state` is `ok`; right after the start it can be `unknown` until the first round is done. Send the
+- `sync.state` is `ok` and no checkout under `sync.checkouts` has a `cause`; right after the start it can be `unknown` until the first round is done. Send the
   owner any other state with its cause. Clean up nothing in a checkout yourself.
 - `docker compose ps` shows `inbox` and `sync` running.
 - `curl -fsS "$INBOX/jobs"` answers, and no job newly reads "Unterbrochen durch einen Neustart".

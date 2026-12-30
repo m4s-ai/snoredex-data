@@ -94,6 +94,12 @@ def locked(lab):
     lab.push(DATA, "one.txt", "changed on main\n")
 
 
+def merging(lab):
+    """Stopped before Git fetches at all, in a clone that has never fetched."""
+    (lab.checkout() / ".git/FETCH_HEAD").unlink()
+    (lab.checkout() / ".git/MERGE_HEAD").write_text(git(lab.checkout(), "rev-parse", "HEAD"), encoding="utf-8")
+
+
 def unreachable(lab):
     shutil.move(lab.temp / "origin" / DATA, lab.temp / "origin" / "away")
 
@@ -109,7 +115,7 @@ def no_checkout(lab):
 
 FAILURES = ((dirty_same, "changed", 1), (dirty_same_content, "changed", 1), (untracked, "changed", 1),
             (branch_without_upstream, "branch", 0), (branch_that_pulls, "branch", 0), (detached, "branch", 0),
-            (own_commit, "branch", 0), (locked, "other", 0), (unreachable, "fetch", 0),
+            (own_commit, "branch", 0), (locked, "other", 0), (merging, "other", 0), (unreachable, "fetch", 0),
             (unreachable_and_dirty, "fetch", 1), (no_checkout, "other", None))
 
 
@@ -156,6 +162,8 @@ def recovery_checks():
         git(lab.checkout(), "checkout", "-q", "--", "one.txt")
         assert lab.sync()["since"] is None and lab.current()
         assert sync_status.report(lab.status)["state"] == "ok", "a good pull clears the warning"
+        lab.status.write_text(f"seconds 600\n{DATA} 5 5 5 x other 0\n{PHOTOS} 5\n", encoding="utf-8")
+        assert lab.sync()["failures"] == 0 and sync_status.report(lab.status)["state"] == "ok", "a damaged status heals"
         # a status folder that is gone must not stop the pulls
         lab.push(DATA, "one.txt", "again\n")
         done = subprocess.run(["sh", str(SCRIPT), str(Path(temp) / "gone" / "status"), "600", str(lab.checkout())],
