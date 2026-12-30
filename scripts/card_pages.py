@@ -367,13 +367,13 @@ def figure_html(image: dict | None, name: str, names: set[str]) -> str:
     largest, stamp = image["sizes"][-1], image["stamp"]
     srcset = ", ".join(f"{UP}{size['path']} {size['width']}w" for size in image["sizes"])
     label = f'<span id="image-stamp" class="image-stamp">{kept_names(stamp, names)}</span>' if stamp else ""
-    caption = "" if image["exact"] else "Representative card image" + (f", stamped: {stamp}" if stamp else "")
+    caption = "" if image["exact"] else "Representative card image" + (f", stamped: {kept_names(stamp, names)}" if stamp else "")
     full = f"{UP}{escape(largest['path'])}"
     return (f'<figure><a href="{full}" title="Open the full-size image"><span class="stamped">'
             f'<img id="card-photo" src="{full}" srcset="{escape(srcset)}" sizes="(max-width: 36rem) 12.5rem, (max-width: 56rem) 16rem, 22rem" '
             f'width="{largest["width"]}" height="{largest["height"]}" fetchpriority="high" '
             f'alt="{escape("Card front: " + name)}">{label}</span></a>'
-            f'<figcaption id="image-caption">{kept_names(caption, names)}</figcaption></figure>')
+            f'<figcaption id="image-caption">{caption}</figcaption></figure>')
 
 
 def tile_body(image: dict | None, first: str, rest: list[str], names: set[str]) -> str:

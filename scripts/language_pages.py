@@ -1,5 +1,6 @@
 """One overview page per language (#1760): every card documented in it, with its printings, images and evidence."""
 from collections import Counter
+from collections.abc import Callable
 from html import escape
 from pathlib import Path
 from string import Template
@@ -59,28 +60,34 @@ def card_entry(members: list[dict], facts: dict, tables: dict, root: Path) -> st
 def summary(name: str, items: list[dict], groups: list, facts: dict) -> str:
     """What the catalogue documents in this language, counted from the same printings the page lists."""
     dated = [facts[item["itemId"]]["Release"] for item in items if facts[item["itemId"]]["Release"] != "Undated"]
-    finishes = Counter(facts[item["itemId"]].get("Finish", "finish pending") for item in items).most_common()
     span = f" from {dated[0]} to {dated[-1]}" if len(set(dated)) > 1 else f" from {dated[0]}" if dated else ""
     sets = len({facts[item["itemId"]].get("Set") for item in items})
     return (f"{counted(len(items), 'documented printing', 'documented printings')} of "
             f"{counted(len(groups), 'card', 'cards')} in {counted(sets, 'set or promo series', 'sets and promo series')}, "
-            f"released{span}. Finishes: " + ", ".join(f"{finish} {number}" for finish, number in finishes) + ".")
+            f"released{span}. Finishes: ")
+
+
+def finish_counts(items: list[dict], facts: dict, show: Callable[[str], str] = str) -> str:
+    """How often each finish occurs, as "Holo 3, Non-Holo 1."; `show` writes the finish itself."""
+    known = Counter(facts[item["itemId"]].get("Finish") for item in items).most_common()
+    return ", ".join(f"{show(finish) if finish else 'finish pending'} {number}" for finish, number in known) + "."
 
 
 def language_page(template: Template, name: str, items: list[dict], facts: dict, tables: dict, root: Path,
                   names: list[str]) -> str:
     groups, url = grouped(items), ASSET_BASE_URL + language_path(name)
     text = summary(name, items, groups, facts)
+    finishes = finish_counts(items, facts, lambda finish: f'<span translate="no">{escape(finish)}</span>')
     title = f"{name} Snorlax cards: every documented printing"
     others = [f'<li aria-current="page">{escape(other)}</li>' if other == name
               else f"<li>{link(UP + language_path(other), other)}</li>" for other in names]
     content = "".join((
-        page_intro(title, f'<p id="overview-summary">{escape(text)} Cards that show Snorlax in their illustration are '
+        page_intro(title, f'<p id="overview-summary">{escape(text)}{finishes} Cards that show Snorlax in their illustration are '
                           "included. A printing that is missing here has no evidence yet; that does not mean it does not exist.</p>"
                           f'<p class="intro-link">{link(UP + NAMES_PATH, "Snorlax names in every language")}</p>'),
         '<div class="card-more"><ul class="overview">', *(card_entry(group, facts, tables, root) for group in groups), "</ul>",
         section("languages", "Other languages", others, "sibling-list"), "</div>"))
-    return template.substitute(title=escape(title), tab_title=escape(title), description=escape(f"{title}. {text}"),
+    return template.substitute(title=escape(title), tab_title=escape(title), description=escape(f"{title}. {text}{finish_counts(items, facts)}"),
                                url=url, content=content, meta=preview_meta("", title) + "\n"
                                + breadcrumbs([("Snoredex", ASSET_BASE_URL), (name, url)]))
 

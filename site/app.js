@@ -996,7 +996,7 @@
         }).join("") + "</tr>";
     }).join("");
     return '<div class="matrix-wrap" tabindex="0" role="region" aria-label="Language matrix"><table class="matrix"><thead>' + head + "</thead><tbody>" + body +
-      '</tbody></table></div><p class="matrix-legend">One row per card and category (1st Edition, Unlimited, Error). ' +
+      '</tbody></table></div><p class="matrix-legend">One row per card and category (<span translate="no">1st Edition</span>, <span translate="no">Unlimited</span>, Error). ' +
       "A number counts documented printings; select it to list them. · means no evidence yet, never that a " +
       "printing does not exist.</p>";
   }
@@ -1056,7 +1056,7 @@
   function proxyChoiceHTML(row) {
     const source = row.proxyImage?.source;
     const picture = source === "preview" ? "Own preview · low resolution"
-      : source === "render" ? ["Official render", row.proxyImage.stamp && `stamped: ${row.proxyImage.stamp}`].filter(Boolean).join(" · ")
+      : source === "render" ? ["Official render", row.proxyImage.stamp && `stamped: ${namesHTML(row.proxyImage.stamp, row)}`].filter(Boolean).join(" · ")
       : row.proxyImage ? "Own gallery image" : "No own image";
     const title = [codeAndNumber(row), row.name, row.languageLabel, category(row), ...printingWords(row)]
       .filter(Boolean).join(" · ");
@@ -1064,10 +1064,10 @@
     const format = size?.provisional ? `Jumbo · provisional ${proxyDimensions(size)}`
       : size?.measured ? `Jumbo · ${proxyDimensions(size)}, measured on a ${size.measured}`
       : size ? "" : "Print size unavailable";
-    const detail = [picture, format].filter(Boolean);
+    const detail = [picture, escapeHTML(format)].filter(Boolean).join(" · ");
     return `<label class="proxy-choice"><input type="checkbox" value="${escapeHTML(row.rowId)}"
       ${proxySelection.has(row.rowId) ? "checked" : ""}><span>${namesHTML(title, row)}
-      <small>${namesHTML(detail.join(" · "), row)}</small></span></label>`;
+      <small>${detail}</small></span></label>`;
   }
 
   function renderProxies(box) {

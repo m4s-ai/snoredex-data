@@ -102,6 +102,7 @@ class CardPages(unittest.TestCase):
             product = facts.get("Distribution")  # how a card was sold may be translated, even where it names Snorlax
             self.assertFalse([text for text in open_text - {product} if "Snorlax" in text], item_id)
             self.assertLessEqual({"Language", facts["Language"]}, open_text, item_id)
+            self.assertFalse([text for text in open_text if text.startswith("Representative") and "Holo" in text], item_id)
             # Words a translation takes for verbs or orders.
             self.assertFalse({text for text in open_text if text in ("Set", "Finish") or text.startswith("Set code")}, item_id)
 

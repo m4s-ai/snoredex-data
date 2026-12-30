@@ -562,6 +562,10 @@ def check_translation(browser, origin):
     for view in ("grid", "binder", "matrix", "proxies"):
         page.click(f'button[data-view="{view}"]')
         look(view)
+        if view in ("matrix", "proxies"):
+            terms = page.evaluate("""() => [...document.querySelectorAll('.matrix-legend font > font, .proxy-choice font > font')]
+              .map((font) => font.textContent).filter((text) => /Holo|1st Edition|Unlimited/.test(text))""")
+            check(f"the {view} view keeps finish and edition terms inside its sentences", not terms, str(terms[:5]))
     page.click('button[data-view="list"]')
     row = next(row for row in read_rows(ROOT) if row["markings"] and row["artist"])
     for field, value in (("setName", row["setName"]), ("artist", row["artist"]), ("marking", row["markings"][0]),
