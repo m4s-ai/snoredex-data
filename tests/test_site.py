@@ -495,6 +495,85 @@ def check_card_labels(browser, origin):
     check("each label on a card page opens the collection filtered to it", True)
 
 
+# What a browser's translation does to a page: every text outside translate="no" is replaced inside <font> elements,
+# also when a script adds it later. "‹…›" stands for the translated words.
+TRANSLATE = """() => {
+  const translate = (root) => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.filter((node) => node.data.trim() && !node.data.startsWith('‹')
+        && !node.parentElement?.closest('[translate="no"], script, style')).forEach((node) => {
+      const outer = document.createElement('font');
+      outer.append(document.createElement('font'));
+      outer.firstChild.textContent = '‹' + node.data + '›';
+      node.replaceWith(outer);
+    });
+  };
+  translate(document.body);
+  new MutationObserver((changes) => changes.forEach((change) => change.addedNodes.forEach((node) => {
+    if (node.isConnected) translate(node.nodeType === Node.TEXT_NODE ? node.parentElement : node);
+  }))).observe(document.body, {childList: true, subtree: true});
+}"""
+# Translated text parts that are a name of any printing, or hold a card name.
+TRANSLATED_NAMES = """(root) => {
+  const rows = Object.values(self.SNOREDEX_ROWS).flat();
+  const names = new Set(rows.flatMap((row) => [row.name, row.setName, row.artist, ...row.markings,
+    row.setName + ' ' + row.number, (row.printedSetCode || row.setCode) + ' ' + row.number]).filter(Boolean));
+  names.delete('Unknown');  // the missing set name; other fields use the word too
+  rows.forEach((row) => names.delete(displayValue(row.errorClass)));  // an error's kind, shown in words
+  return [...document.querySelectorAll(root)].flatMap((box) => [...box.querySelectorAll('font > font')])
+    .flatMap((font) => font.textContent.replace(/[‹›]/g, '').split(' · ').map((part) => part.trim()))
+    .filter((part) => names.has(part) || /snorlax/i.test(part));
+}"""
+
+
+def check_translation(browser, origin):
+    """#1797: a browser's translation reaches the words of the collection and none of its names, and the page
+    still filters, sorts and switches views afterwards."""
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(origin + "/index.html")
+    page.evaluate(TRANSLATE)
+    shown = "#rows, #collection-view, #chips, .facet-options, .card-preview, .latest"
+    found = {}
+
+    def look(state):
+        settle(page)
+        found[state] = page.evaluate(TRANSLATED_NAMES, shown)
+
+    page.locator("#rows .rowmore").first.click()
+    page.locator("#rows .card-preview-trigger").first.hover()
+    look("list")
+    marked = page.evaluate("""() => ['.card-preview figcaption', '#rows .rowdetail dd', '#collection-table thead button',
+      '.facet-menu summary', '#rows .col-language'].map((s) => document.querySelector(s + ' font') !== null)""")
+    check("a translated collection translates its words and leaves the preview's card name",
+          marked == [False, True, True, True, True], str(marked))
+    for view in ("grid", "binder", "matrix", "proxies"):
+        page.click(f'button[data-view="{view}"]')
+        look(view)
+    page.click('button[data-view="list"]')
+    row = next(row for row in read_rows(ROOT) if row["markings"] and row["artist"])
+    for field, value in (("setName", row["setName"]), ("artist", row["artist"]), ("marking", row["markings"][0]),
+                         ("setCode", row["setGroup"])):
+        choose(page, field, [value])
+        look(field)
+    check("filters work on a translated page",
+          0 < page.locator("#rows .rowmore").count() < EXPECTED_ROWS and page.locator("#chips .chip").count() == 4)
+    page.click('#collection-table button.sort[data-key="artist"]')
+    settle(page)
+    check("sorting works on a translated page",
+          page.locator('th[data-key="artist"]').get_attribute("aria-sort") == "ascending" and not errors, str(errors))
+    page.goto(origin + "/index.html?" + urlencode({"q": "Snorlax", "card": "|".join(
+        (row["setGroup"], row["number"], row["name"], row["edition"].replace("none", "")))}))
+    page.evaluate(TRANSLATE)
+    look("search and card chips")
+    page.close()
+    check("a translated collection keeps every card, set and artist name and stamp text", not any(found.values()),
+          str({state: names[:5] for state, names in found.items() if names}))
+
+
 def check_language_pages(browser, origin):
     """#1760: a language's overview works without JavaScript, fits a phone and leads to its cards."""
     page = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 844})
@@ -864,7 +943,7 @@ def check_release_dates(browser, origin):
             page.route(f"**/cards/{item_id}/", lambda route: route.fulfill(content_type="text/html", body=body))
         single = page_with_rows(index, [row])
         page.route("**/index.html?view=*", lambda route: route.fulfill(content_type="text/html", body=single))
-        for view, selector in (("list", "#rows .col-release"), ("grid", ".view-group-head span"),
+        for view, selector in (("list", "#rows .col-release"), ("grid", ".view-group-head > span"),
                                ("matrix", ".matrix tbody th small")):
             page.goto(f"{origin}/index.html?view={view}")
             # The views fill their headers after load; reading at once raced the grid's ('unknown', 'grid', '').
@@ -1547,6 +1626,7 @@ def check_features(browser, origin):
     check_wanted_list(browser, origin)
     check_deployment_footer(browser, origin)
     check_loading_hint(browser, origin)
+    check_translation(browser, origin)
     check_language_pages(browser, origin)
     check_news_page(browser, origin)
     check_stepped_start(browser, origin)

@@ -1531,6 +1531,37 @@ function early(path) {
   return reading;
 }
 
+/* "14:10", "gestern, 14:10" or "27. Dez., 14:10", in the reader's own time zone */
+function sinceWhen(iso) {
+  const at = new Date(iso);
+  const time = new Intl.DateTimeFormat("de-DE", {timeStyle: "short"}).format(at);
+  const midnight = new Date();
+  const days = Math.round((midnight.setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / 86400000);
+  if (days === 0) return time;
+  return `${days === 1 ? "gestern" : new Intl.DateTimeFormat("de-DE", {day: "numeric", month: "short"}).format(at)}, ${time}`;
+}
+
+/* The sync warnings a loaded page carries, moved into the live region (#1799). Unchanged ones stay, so that a
+   screen reader does not read them again. */
+function showSyncNews(page) {
+  const news = page.getElementById("sync-news").content.cloneNode(true);
+  for (const time of news.querySelectorAll("time")) time.textContent = sinceWhen(time.dateTime);
+  const lines = [...news.children], alert = field("sync-alert");
+  if (lines.map((line) => line.textContent).join() !== [...alert.children].map((line) => line.textContent).join()) {
+    alert.replaceChildren(...lines);
+  }
+}
+
+/* Back on a page left open: its warnings and its version line as they are now, from the page itself, so that only
+   the template words them. Without an answer the last known state stays. */
+async function refreshVersion() {
+  const answer = await fetch("/").catch(() => null);
+  if (!answer?.ok) return;
+  const page = new DOMParser().parseFromString(await answer.text(), "text/html");
+  showSyncNews(page);
+  field("version").replaceChildren(...page.getElementById("version").childNodes);
+}
+
 async function refresh() {
   const visible = tabName(TABS.find((tab) => tab.getAttribute("aria-selected") === "true") || TABS[0]);
   const first = TAB_LISTS[visible];
@@ -1562,6 +1593,8 @@ field("post-view").addEventListener("change", showPosts);
 field("post-prev").onclick = () => movePost(-1);
 field("post-next").onclick = () => movePost(1);
 document.addEventListener("keydown", onPostKey);
+showSyncNews(document);
+document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && refreshVersion());
 field("month-prev").onclick = () => movePostMonth(-1);
 field("month-next").onclick = () => movePostMonth(1);
 field("month-today").onclick = () => {

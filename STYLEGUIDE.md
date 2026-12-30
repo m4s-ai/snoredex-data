@@ -136,6 +136,8 @@ Reuse these classes from `site/app.css` before writing a new one.
   owner adjudication says that a printing does not exist.
 - Link text names the site and what the link is, such as "eBay listing", never the full URL.
 - Display words for catalogue values come from `scripts/labels.py`, so every page says the same.
+- Names stay as printed when a browser translates the page: card, set and artist names, set codes with numbers and
+  stamp texts carry `translate="no"`, only the name and not the whole line. Everything else stays translatable.
 - Dates read "5 Mar 1997", "Mar 1997" or "1997", as precise as the record.
 
 ## Where it applies

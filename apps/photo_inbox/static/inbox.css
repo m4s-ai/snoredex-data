@@ -65,6 +65,11 @@ h1 { display: flex; align-items: center; gap: .6rem; margin: 0; padding: .55rem 
 }
 
 main { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem calc(var(--bar) + 2rem + env(safe-area-inset-bottom)); }
+/* a hanging sync (#1799): above every tab's content, in the column it warns about */
+.sync-alert:not(:empty) {  /* empty it stays rendered: a screen reader must know the region before it is filled */
+  width: min(44rem, 100% - 2rem); margin: 1rem auto 0; padding: .6rem 1rem; border-left: 4px solid var(--open);
+  border-radius: .3rem; background: var(--panel); overflow-wrap: anywhere; }
+.sync-alert p + p { margin-top: .4rem; }
 [role="tabpanel"]:focus-visible { outline-offset: 6px; }
 p { margin: 0; }
 .lead { max-width: 65ch; margin-bottom: 1.25rem; }

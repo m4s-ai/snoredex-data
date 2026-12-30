@@ -379,7 +379,7 @@ tr.yearsep td {
 /* #1304 phase 7: off-screen card groups skip layout and paint (grid opens ~30% faster at 950 rows). */
 .view-group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding-bottom: 4px; margin-bottom: 10px; border-bottom: 2px solid var(--brand); }
 .view-group-head h3 { margin: 0; font-size: 17px; }
-.view-group-head span { color: var(--muted); font-size: 13px; }
+.view-group-head > span { color: var(--muted); font-size: 13px; }
 .view-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
 /* align-content keeps a tile stretched to its row from growing the picture box the badge sits on. */
 .view-tile { display: grid; align-content: start; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none; background: var(--bg); }
