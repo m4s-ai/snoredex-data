@@ -247,7 +247,6 @@ tr.yearsep td {
 /* A percentage takes effect once the window is wide enough: the space to spare goes to the columns that cut
  * their text, roughly by the length of their values, not to the short edition and finish. */
 .col-expansion { width: 15.5%; min-width: calc(10rem + 10px); }
-.col-edition, .col-finish { width: 1px; }
 .col-language {
   width: calc(8rem + 10px); min-width: calc(8rem + 10px);
   color: var(--confirmed); white-space: normal;
@@ -287,6 +286,7 @@ tr.yearsep td {
   .col-card { width: 158px; min-width: 158px; }
   .col-set { width: 72px; min-width: 72px; }
   .col-number { width: 86px; min-width: 86px; }
+  .col-edition, .col-finish { width: 1px; }  /* as wide as their content */
   td.col-release, td.col-card, td.col-set, td.col-number { white-space: normal; overflow-wrap: anywhere; }
 
   th.img, td.img, .col-release, .col-card, .col-set, .col-number { z-index: 3; background: var(--bg); }

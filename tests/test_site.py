@@ -2727,6 +2727,9 @@ def main(part: str) -> int:
         check("mobile cards keep only the core identity and evidence cells",
               all(narrow_columns["core"]) and narrow_columns["usualHidden"] and not any(narrow_columns["withdrawn"])
               and narrow_columns["more"], str(narrow_columns))
+        edition = page.evaluate("""() => Math.max(...[...document.querySelectorAll('#rows td.col-edition')]
+          .map((cell) => cell.clientHeight))""")
+        check("a mobile card keeps the edition on one line", 0 < edition <= 30, f"{edition}px high")
         # Built on demand: a panel per row would double the table's rows for every reader.
         check("row detail panels are not rendered until they are opened",
               narrow_columns["detailRows"] == 0,
