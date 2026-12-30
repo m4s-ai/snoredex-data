@@ -757,7 +757,7 @@ What each suite covers:
   and a stand-in uploader (orders, retries, deduplication, finished targets left alone, a broken
   order isolated; #676), two views editing one job and parallel writers (#1470), the Läufe tab (#685), the version line with its tools (#681), the archive
   copy, and in a phone-sized Chromium the tabs, labels in a wide font and no sideways scroll. It is
-  not part of `regen.py`, whose gate stays standard-library only.
+  not part of `regen.py`, whose gate needs neither a browser nor the inbox's packages beyond jsonschema.
 
 [Upload and import issue](https://github.com/m4s-ai/snoredex-data/issues/626) · [Bulk upload and
 dashboard](https://github.com/m4s-ai/snoredex-data/issues/639)
