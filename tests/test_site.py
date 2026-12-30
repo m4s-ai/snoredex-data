@@ -31,7 +31,7 @@ from datetime import date
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 from threading import Thread
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1077,6 +1077,72 @@ def check_deployment_footer(browser, origin):
     phone.close()
 
 
+def check_goals(browser, origin):
+    """#1791: a goal sets exactly its filters, shows as many printings as it says and keeps the rest of the view."""
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page.goto(origin + "/index.html")
+    goals = page.locator("#goals a")
+    shown = "() => document.querySelector('#count').textContent.split(' ')[1]"
+    current = "() => [...document.querySelectorAll('#goals [aria-current]')].map((goal) => goal.firstChild.data.trim())"
+    ids = "() => [...document.querySelectorAll('.view-tile[data-row-id], #rows [data-row-id]')].map((row) => row.dataset.rowId)"
+    check("the plain collection is the goal All printings", page.evaluate(current) == ["All printings"])
+    for index in range(goals.count()):
+        goal = goals.nth(index)
+        name, count = goal.evaluate("(goal) => [goal.firstChild.data.trim(), goal.querySelector('.goal-count').textContent]")
+        page.goto(origin + "/index.html?q=jungle&yearFrom=1999&language=German&sort=name:d&cols=artist")
+        check(f"other filters mark no goal before {name}", page.evaluate(current) == [])
+        goal.click()
+        clicked = page.evaluate(ids)
+        params = parse_qs(urlsplit(page.url).query)
+        view = {key: params.pop(key, None) for key in ("sort", "cols")}
+        address = goal.evaluate("(goal) => goal.href")
+        check(f"{name} replaces the filters and keeps sorting and columns",
+              params == parse_qs(urlsplit(address).query) and view == {"sort": ["name:d"], "cols": ["artist"]}
+              and page.locator("#f-q").input_value() == "", page.url)
+        check(f"{name} shows the {count} printings it names and is marked",
+              page.evaluate(shown) == count and page.evaluate(current) == [name], page.evaluate(shown))
+        page.goto(address)
+        check(f"the address of {name} opens the same printings",
+              sorted(page.evaluate(ids)) == sorted(clicked) and page.evaluate(current) == [name])
+    page.goto(origin + "/index.html?view=grid")
+    page.locator("#goals a", has_text="1st Edition").focus()
+    page.keyboard.press("Enter")
+    check("a goal works from the keyboard and keeps the view",
+          "view=grid" in page.url and page.evaluate(current) == ["1st Edition"], page.url)
+    page.select_option("#f-cameo", "no")
+    check("one more filter unmarks the goal", page.evaluate(current) == [])
+    page.locator("#chips button", has_text="×").last.click()
+    check("removing it marks the goal again", page.evaluate(current) == ["1st Edition"])
+    page.locator("#chips button").click()
+    check("without the goal's filter all printings are current", page.evaluate(current) == ["All printings"])
+    page.close()
+    check_goal_row(browser, origin)
+
+
+def check_goal_row(browser, origin):
+    """The language goal opens the language menu, and on a phone the goals keep to one line that scrolls (#1791)."""
+    for width in (1440, 390, 320):
+        page = browser.new_page(viewport={"width": width, "height": 844})
+        page.goto(origin + "/index.html")
+        page.locator("#goal-language").click()
+        language = page.locator("#f-language")
+        check(f"One language opens the language menu at {width}px", language.is_visible()
+              and page.evaluate("() => document.activeElement === document.querySelector('.facet-menu[open] > summary')"))
+        language.locator("input[value=German]").check()
+        check(f"a single language marks its goal at {width}px",
+              page.locator("#goals [aria-current]").get_attribute("id") == "goal-language")
+        page.goto(origin + "/index.html?size=jumbo")
+        row = page.evaluate("""() => {
+          const box = (node) => node.getBoundingClientRect();
+          const row = document.querySelector("#goals"), current = row.querySelector("[aria-current]");
+          return {lines: new Set([...row.children].map((goal) => box(goal).top)).size, height: box(row).height,
+                  inView: box(current).left >= 0 && box(current).right <= innerWidth, scrolled: scrollY};
+        }""")
+        check(f"the goals take one line at {width}px and show the marked one",
+              row["lines"] == 1 and row["height"] <= 60 and row["inView"] and row["scrolled"] == 0, str(row))
+        page.close()
+
+
 def table_complete(page):
     """The first render adds the table's rows in steps (#1757); aria-busy marks the time until all are there."""
     page.wait_for_function("() => !document.querySelector('#collection-table[aria-busy]')")
@@ -1329,7 +1395,7 @@ def check_wanted_phone(page, total):
 
 
 
-PHONE_CONTROLS = ("button:not(.lang-evidence-trigger), summary, select, .facet-option, .kinds label, "
+PHONE_CONTROLS = (".goals a, button:not(.lang-evidence-trigger), summary, select, .facet-option, .kinds label, "
                   "input:not([type=checkbox], [type=radio])")
 
 
@@ -1423,6 +1489,7 @@ def check_features(browser, origin):
     check_set_number_search(browser, origin)
     check_retained_search_rows(browser, origin)
     check_cameo_filter(browser, origin)
+    check_goals(browser, origin)
     check_wanted_list(browser, origin)
     check_deployment_footer(browser, origin)
     check_loading_hint(browser, origin)
@@ -2446,6 +2513,7 @@ def main(part: str) -> int:
         }""")
         tap_target = page.evaluate("""() => {
           const card = document.querySelector('#rows tr:not(.yearsep):not(.rowdetail)');
+          card.scrollIntoView({block: 'center'});  // only a point on the screen can be hit
           const box = card.getBoundingClientRect();
           const hit = document.elementFromPoint(box.right - 12, box.top + box.height / 2);
           return hit && hit.closest('a.card-link') ? hit.closest('a.card-link').getAttribute('href') : null;

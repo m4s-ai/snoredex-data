@@ -363,11 +363,58 @@
     $$("#column-choices input").forEach((input) => { input.checked = state.cols.includes(input.value); });
   }
 
+  function clearFilters() {
+    MULTI.forEach((field) => { state[field] = []; });
+    ["q", "yearFrom", "yearTo", "cameo", "card"].forEach((field) => { state[field] = ""; });
+  }
+
+  // --- Collecting goals (#1791): links whose address holds the filters they stand for (GOALS in scripts/build.py). ---
+  const goalFilters = (link) => [...new URL(link.href).searchParams];
+
+  function initGoals() {
+    $("#goals").addEventListener("click", (event) => {
+      const link = event.target.closest("a");
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;  // a new tab or window
+      event.preventDefault();
+      clearFilters();
+      goalFilters(link).forEach(([field, value]) => { state[field] = MULTI.includes(field) ? [value] : value; });
+      syncControls();
+      render();
+    });
+    $("#goal-language").addEventListener("click", (event) => {
+      event.stopPropagation();  // a click outside a menu closes it
+      const menu = $("#f-language").closest(".facet-menu");
+      const panel = menu.closest(".phone-panel");
+      if (panel) panel.open = true;
+      menu.open = true;
+      $("summary", menu).focus();
+    });
+  }
+
+  // A goal is current while the filters are exactly its own; "One language" while one language is all that is set.
+  function markGoal() {
+    const active = [...MULTI.flatMap((field) => state[field].map((value) => [field, value])),
+      ...["q", "yearFrom", "yearTo", "cameo", "card"].filter((field) => state[field]).map((field) => [field, state[field]])];
+    const isCurrent = (goal) => goal.id === "goal-language"
+      ? active.length === 1 && active[0][0] === "language"
+      : String(goalFilters(goal)) === String(active);
+    const row = $("#goals");
+    $$("a, button", row).forEach((goal) => {
+      const current = isCurrent(goal);
+      if (current === goal.hasAttribute("aria-current")) return;
+      if (!current) { goal.removeAttribute("aria-current"); return; }
+      goal.setAttribute("aria-current", "true");
+      // On a phone the row scrolls sideways; bring the marked goal into it without moving the page.
+      row.scrollLeft = goal.offsetLeft - (row.clientWidth - goal.offsetWidth) / 2;
+    });
+  }
+
   function buildControls() {
     setGroupNames = groupNames();
     MULTI.forEach(buildFacet);
     buildColumnMenu();
     initMenus();
+    initGoals();
 
     $("#mobile-sort-key").addEventListener("change", (event) => {
       sortKey = event.target.value;
@@ -391,13 +438,11 @@
       $("#f-" + field).addEventListener("input", (event) => { state[field] = event.target.value; render(); });
     });
     $("#reset").addEventListener("click", () => {
-      MULTI.forEach((f) => { state[f] = []; });
+      clearFilters();
       state.cols = DEFAULT_COLUMNS.slice();
       state.view = "list";
-      state.card = "";
       proxyPaper = "a4";
       proxySelection.clear();
-      state.q = ""; state.yearFrom = ""; state.yearTo = ""; state.cameo = "";
       sortKey = "release"; sortDir = 1;
       syncControls();
       render();
@@ -706,6 +751,7 @@
 
     $("#count").textContent = "Showing " + visibleRows.length + " of " + ROWS.length + " rows";
     renderChips();
+    markGoal();
     facetSearchRows = searchRows;
     $$(".facet-menu[open] .facet").forEach(refreshFacet);
     refreshMenuSummaries();
