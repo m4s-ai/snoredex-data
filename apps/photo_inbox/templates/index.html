@@ -43,6 +43,8 @@
       <span>Papier&shy;korb</span><span class="count" id="count-papierkorb" hidden></span></button>
   </nav>
 </header>
+<!-- a hanging sync or changed files in a checkout, on every tab (#1799); inbox.js fills it from #sync-news -->
+<div id="sync-alert" class="sync-alert" role="status"></div>
 
 <main>
 <section id="panel-hochladen" role="tabpanel" aria-labelledby="tab-hochladen" tabindex="0">
@@ -172,13 +174,32 @@
   {{ name }}: {% if at %}<a href="https://github.com/m4s-ai/{{ repo }}/commit/{{ at.commit }}" target="_blank"
     rel="noreferrer">{{ at.commit[:7] }}</a>{% if at.date %} vom {{ at.date[:16] | replace("T", " ") }}{% endif %}{% else %}unbekannt{% endif %}
 {%- endmacro %}
+{# "seit" and a time that inbox.js writes in the reader's own time zone #}
+{% macro since(at) -%}seit <time datetime="{{ at }}">{{ at[:16] | replace("T", " ") }} UTC</time>{%- endmacro %}
+{% set sync = version.sync %}
+{% set sync_hangs = sync and sync.state in ("silent", "stuck") %}
+{% set causes = {"changed": "veränderte Dateien im Checkout", "fetch": "Abruf von GitHub schlägt fehl",
+                 "branch": "der Checkout steht nicht auf main oder hat eigene Commits",
+                 "other": "Git meldet einen Fehler, Näheres steht im Log von sync"} %}
+<template id="sync-news">
+{% if sync and sync.state == "silent" %}<p>Der Sync meldet sich {{ since(sync.checkedAt) }} nicht.</p>
+{% elif sync %}{% for key, name in (("data", "Katalog"), ("photos", "Foto-Archiv")) if key in sync.checkouts %}
+{% set checkout_sync = sync.checkouts[key] %}
+{% if checkout_sync.state == "stuck" %}<p>{{ name }} wird {{ since(checkout_sync.failingSince) }} nicht aktualisiert: {{ causes[checkout_sync.cause] }}.</p>
+{% elif checkout_sync.state == "changed" %}<p>{{ name }}-Checkout enthält {{ checkout_sync.changedFiles }} veränderte {{ "Datei" if checkout_sync.changedFiles == 1 else "Dateien" }}. Der Sync kann daran scheitern.</p>
+{% endif %}{% endfor %}{% endif %}
+</template>
 <!-- which version runs (#666): after an update the code commit must be the one just built -->
 <footer class="version" id="version">
   <span>{{ checkout("Code", "snoredex-data", version.code if version.code.commit else none) }}{% if version.code.source == "checkout" and version.code.commit %} (Checkout){% endif %}</span>
   {% if version.codeChanged %}<strong class="stale">Anderer Eingangs-Code im Checkout: neu bauen</strong>
-  {% elif version.codeChanged == false %}<span>Code aktuell</span>{% endif %}
+  {% elif sync_hangs and (sync.state == "silent" or sync.checkouts.data.state == "stuck") %}<strong class="stale">Code nicht prüfbar</strong>
+  {% elif version.codeChanged == false and not sync_hangs %}<span>Code aktuell</span>{% endif %}
   {% if version.tools and version.tools.matches %}<span>Werkzeuge wie abgenommen</span>
   {% elif version.tools %}<strong class="stale" title="{{ version.tools.drift | join('; ') }}">Werkzeuge weichen ab</strong>{% endif %}
+  {% if sync_hangs %}<strong class="stale">Sync hängt</strong>
+  {% elif sync and sync.state == "unknown" %}<strong class="stale">Sync unbekannt</strong>
+  {% elif sync %}<span>Sync aktuell</span>{% endif %}
   <span>{{ checkout("Katalog", "snoredex-data", version.data) }}</span>
   <span>{{ checkout("Fotos", "snoredex-photos", version.photos) }}</span>
 </footer>

@@ -13,6 +13,7 @@ from io import BytesIO
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import struct
 import subprocess
@@ -2478,10 +2479,80 @@ def version_checks(temp):
     assert create_app(Path(temp) / "version-inbox").test_client().get("/version").get_json()["code"]["source"] == "checkout"
 
 
+def sync_page_checks(temp):
+    """#1799: a hanging sync shows on every tab and in the version line; /version names no path or address."""
+    repo = catalogue_repo(Path(temp) / "sync-repo", "sha256:none")
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    built = commit_file(repo, "apps/photo_inbox/app.py", "one\n")
+    status, now = Path(temp) / "sync-status", int(time.time())
+    fine = f"{now} {now} - 0 - 0"
+
+    def write(data, photos=fine):
+        status.write_text(f"seconds 600\nsnoredex-data {data}\nsnoredex-photos {photos}\n", encoding="utf-8")
+
+    with patch.dict(os.environ, INBOX_COMMIT=built):
+        app = create_app(Path(temp) / "sync-inbox", repo, published, sync=status)
+    client = app.test_client()
+    page = client.get("/").get_data(as_text=True)
+    assert "Sync unbekannt" in page and "Sync aktuell" not in page, "no status yet is not in order"
+    write(fine)
+    page = client.get("/").get_data(as_text=True)
+    assert "Sync aktuell" in page and "Code aktuell" in page and "Sync unbekannt" not in page
+    write(f"{now} 1 {now - 700} 2 changed 1")
+    page = client.get("/").get_data(as_text=True)
+    assert "Sync hängt" in page and "Code nicht prüfbar" in page and "Code aktuell" not in page, page
+    write(fine, f"{now} 1 {now - 700} 2 changed 1")
+    page = client.get("/").get_data(as_text=True)
+    assert "Sync hängt" in page and "Code aktuell" not in page and "Code nicht prüfbar" not in page, \
+        "a hanging photo archive says nothing about the code"
+    write(f"{now} 1 {now - 700} 2 changed 1")
+    answer = client.get("/version").get_data(as_text=True)
+    assert str(temp) not in answer and json.loads(answer)["sync"]["state"] == "stuck", answer
+    assert client.get("/health").status_code == 200, "a hanging sync leaves the inbox usable"
+    server = create_server(app, host="127.0.0.1", port=0)
+    threading.Thread(target=server.run, daemon=True).start()
+    try:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(viewport={"width": 390, "height": 844}, timezone_id="Europe/Berlin")
+            sync_page_views(page, f"http://127.0.0.1:{server.effective_port}/", write, now)
+            browser.close()
+    finally:
+        server.close()
+
+
+def sync_page_views(page, url, write, now):
+    fine, alert = f"{now} {now} - 0 - 0", page.locator("#sync-alert")
+    returned = "document.dispatchEvent(new Event('visibilitychange'))"
+    page.goto(url)
+    text = alert.text_content()
+    assert re.fullmatch(r"Katalog wird seit (gestern, )?\d\d:\d\d nicht aktualisiert: veränderte Dateien im Checkout\.", text), text
+    assert alert.get_attribute("role") == "status"
+    for tab in page.locator('[role="tab"]').all():
+        tab.click()
+        assert alert.is_visible(), tab.get_attribute("id")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), tab.get_attribute("id")
+    write(f"{now} 1 {now - 3 * 86400} 9 branch 0", f"{now} {now} - 0 - 3")
+    page.evaluate(returned)
+    wait_until(alert, "alert => alert.childElementCount === 2", "both checkouts warn")
+    lines = alert.locator("p").all_text_contents()
+    assert re.match(r"Katalog wird seit \d+\. \S+, \d\d:\d\d nicht", lines[0]), lines
+    assert lines[1] == "Foto-Archiv-Checkout enthält 3 veränderte Dateien. Der Sync kann daran scheitern.", lines
+    write(fine)
+    page.evaluate(returned)
+    wait_until(alert, "alert => alert.childElementCount === 0", "the warning goes without a restart")
+    assert not alert.is_visible() and "Sync aktuell" in page.locator("#version").text_content()
+    write(f"{now - 9000} {now - 9000} - 0 - 0")
+    page.evaluate(returned)
+    wait_until(alert, "alert => alert.childElementCount === 1", "a stopped sync is reported")
+    assert re.match(r"Der Sync meldet sich seit .+ nicht\.", alert.text_content()), alert.text_content()
+
+
 def main():
     refuses_checkout()
     with TemporaryDirectory() as temp:
         version_checks(temp)
+        sync_page_checks(temp)
     with TemporaryDirectory() as temp:
         derive_checks(temp)
         dng_claim_checks()

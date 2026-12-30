@@ -42,6 +42,7 @@ import posting
 from posting import write_json  # one atomic JSON writer for jobs and orders (#676)
 import runner as intake_runner
 import swaps
+import sync_status
 import toolchain
 
 # an iPhone ProRAW DNG at 48 megapixels is often 75-100 MB
@@ -687,13 +688,15 @@ def code_version():
     return dict(head(Path(__file__).resolve().parents[2]) or {"commit": None, "date": None}, source="checkout")
 
 
-def running_version(code, repo, photos, tools=None):
-    """The running code, its tools against the accepted ones (#681) and the mounted checkouts now (#666)."""
+def running_version(code, repo, photos, tools=None, sync=None):
+    """The running code, its tools against the accepted ones (#681), the mounted checkouts now (#666) and
+    whether `sync` keeps them current (#1799)."""
     changed = None  # whether the synced catalogue checkout carries other inbox code than is running
     if repo and code["commit"]:
         done = git_output(repo, "diff", "--quiet", code["commit"], "HEAD", "--", *CODE_PATHS)
         changed = {0: False, 1: True}.get(done[0]) if done else None
-    return {"code": code, "codeChanged": changed, "tools": tools, "data": head(repo), "photos": head(photos)}
+    return {"code": code, "codeChanged": changed, "tools": tools, "data": head(repo), "photos": head(photos),
+            "sync": sync_status.report(sync)}
 
 
 def intake_blocked(folder, job):
@@ -779,7 +782,7 @@ def ready_jobs(root, catalogue):
 
 
 def create_app(directory, repo=None, fetch=None, photos=None, command=None, uploader=None, schedule=True,  # noqa: C901  (ruff counts the routes defined inside)
-               runner=None, hosts=()):
+               runner=None, hosts=(), sync=None):
     root = private_directory(directory)
     (root / posting.POSTS).mkdir(mode=0o700, exist_ok=True)
     queue = threading.Lock()  # the scheduler and the order routes never change an order at once
@@ -814,7 +817,7 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
 
     @app.get("/")
     def index():
-        return render_template("index.html", version=running_version(code, repo, photos, tools))
+        return render_template("index.html", version=running_version(code, repo, photos, tools, sync))
 
     @app.get("/health")
     def health():
@@ -824,7 +827,7 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
 
     @app.get("/version")
     def version():
-        return jsonify(running_version(code, repo, photos, tools))
+        return jsonify(running_version(code, repo, photos, tools, sync))
 
     @app.errorhandler(413)
     def upload_limit(_error):
@@ -1268,6 +1271,7 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--repo", type=Path, help="checkout of snoredex-data main for the overview and the trash")
     parser.add_argument("--photos", type=Path, help="checkout of snoredex-photos for the Instagram drafts")
+    parser.add_argument("--sync-status", type=Path, help="the status file of the sync service (docker/sync.sh)")
     parser.add_argument("--uploader", help="base URL of the owner's uploader; its key comes from UPLOADER_KEY")
     args = parser.parse_args()
     key = os.environ.get("UPLOADER_KEY")
@@ -1282,7 +1286,7 @@ def main():
                          runner=intake_runner.Runner(args.data_dir, intake_runner.GitHub(token), deploy_key,
                                                      photos_reference=args.photos)
                          if token and deploy_key else None,
-                         hosts=os.environ.get("INBOX_HOSTS", "").lower().split())
+                         hosts=os.environ.get("INBOX_HOSTS", "").lower().split(), sync=args.sync_status)
     except (ValueError, OSError) as error:
         parser.error(str(error))
     # waitress spools a large body into the temporary folder: on the data volume, as the container's

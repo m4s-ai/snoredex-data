@@ -27,7 +27,9 @@ case "$RUNNING" in ''|*[!0-9a-f]*) echo "kein Commit" ;; *) git -C "$CHECKOUT" d
   scripts apps/photo_inbox ':(glob)verification/*.py'; echo $? ;; esac
 ```
 
-`$RUNNING` is `code.commit` from `/version`.
+`$RUNNING` is `code.commit` from `/version`. If `sync.state` there is `stuck`, `silent` or `changed`, name it
+to the owner with `sync.checkouts.*.cause` and `changedFiles`: `update.sh` pulls the same checkout and may
+fail on it. `unknown`, or no `sync` at all, is normal before the first update that brings it (#1799).
 
 - **Exit code 0:** the running image already has the newest inbox code. Tell the owner "Eingang ist
   aktuell" with the short commit and stop. A merge that changed only data needs no update; the inbox
@@ -93,6 +95,8 @@ Within two minutes:
 - `tools.matches` is `true`: the image has the accepted tools (#681), and the foot says `Werkzeuge wie
   abgenommen`. When it is `false`, send the owner the lines under `tools.drift`; the inbox keeps
   running, and the owner decides.
+- `sync.state` is `ok`; right after the start it can be `unknown` until the first round is done. Send the
+  owner any other state with its cause. Clean up nothing in a checkout yourself.
 - `docker compose ps` shows `inbox` and `sync` running.
 - `curl -fsS "$INBOX/jobs"` answers, and no job newly reads "Unterbrochen durch einen Neustart".
 
