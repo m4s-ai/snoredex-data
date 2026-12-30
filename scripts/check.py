@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import copy
 import hashlib
+import io
 import json
 import re
 import sys
@@ -432,46 +433,46 @@ def pairs(model: dict, name: str, field: str):
     return ((row[COLLECTIONS[name]], row.get(field)) for row in rows(model, name))
 
 
-# (source collection, field, target collection, target field or None for its id, negative case or None)
+# (source collection, field, target collection, negative case or None)
 SIMPLE_REFS = (
-    (P, "workId", "sets.works", None, lambda: break_ref(P, "workId", lone_release)),
-    (P, "setEditionId", "sets.setEditions", None, lambda: break_ref(P, "setEditionId", without_specimen)),
-    (P, "imageAssetId", "images.assets", None, lambda: break_ref(P, "imageAssetId", inexact_image)),
-    (P, "finishUnitId", FU, None, None),
-    (P, "sourcePrintingId", FP, None, lambda: break_ref(P, "sourcePrintingId", without_specimen)),
-    ("sets.setEditions", "localSetId", "sets.localSets", None, lambda: add_row(  # a copy: break_ref would leave a set
+    (P, "workId", "sets.works", lambda: break_ref(P, "workId", lone_release)),
+    (P, "setEditionId", "sets.setEditions", lambda: break_ref(P, "setEditionId", without_specimen)),
+    (P, "imageAssetId", "images.assets", lambda: break_ref(P, "imageAssetId", inexact_image)),
+    (P, "finishUnitId", FU, None),
+    (P, "sourcePrintingId", FP, lambda: break_ref(P, "sourcePrintingId", without_specimen)),
+    ("sets.setEditions", "localSetId", "sets.localSets", lambda: add_row(  # a copy: break_ref would leave a set
         ED, lambda m: edition_of(m, "LOCALSET:~none"))),  # without its edition (LS2)
-    ("sets.setEditions", "localizationId", "sets.localizations", None,
+    ("sets.setEditions", "localizationId", "sets.localizations",
      lambda: add_row(ED, unlocalized_edition)),
-    (C, "productId", "claims.legacyProducts", None, lambda: add_claim(productId=-1)),
-    (C, "languageCode", "sets.languages", None, lambda: add_claim(languageCode="xx")),
-    (FU, "languageCode", "sets.languages", None, lambda: break_ref(FU, "languageCode", undecided)),
-    (FP, "productId", "claims.legacyProducts", None, None),
-    (FP, "finishUnitId", FU, None, None),
-    (FP, "samePrintingAs", FP, None, None),
-    (P, "artworkGroupId", "images.artworks", None, lambda: break_ref(P, "artworkGroupId", lone_release)),
-    ("claims.releaseRows", "productId", "claims.legacyProducts", None, None),
-    ("images.galleryImages", "itemId", P, None, None),
-    ("images.placeholders", "baseItemId", P, None, lambda: add_row(  # a new row: the data may hold no hypothesis
+    (C, "productId", "claims.legacyProducts", lambda: add_claim(productId=-1)),
+    (C, "languageCode", "sets.languages", lambda: add_claim(languageCode="xx")),
+    (FU, "languageCode", "sets.languages", lambda: break_ref(FU, "languageCode", undecided)),
+    (FP, "productId", "claims.legacyProducts", None),
+    (FP, "finishUnitId", FU, None),
+    (FP, "samePrintingAs", FP, None),
+    (P, "artworkGroupId", "images.artworks", lambda: break_ref(P, "artworkGroupId", lone_release)),
+    ("claims.releaseRows", "productId", "claims.legacyProducts", None),
+    ("images.galleryImages", "itemId", P, None),
+    ("images.placeholders", "baseItemId", P, lambda: add_row(  # a new row: the data may hold no hypothesis
         "images.placeholders", lambda m: [{
             "id": "research-~", "baseItemId": "item-~none", "finish": "holo", "foilPattern": None,
             "distribution": None, "status": "needs-evidence", "note": None, "sources": []}])),
-    (REL, "fromLocalSetId", LS, None, lambda: add_row(REL, lambda m: [relation(m, fromLocalSetId="LOCALSET:~none")])),
-    (REL, "toLocalSetId", LS, None, lambda: add_row(REL, lambda m: [relation(m, toLocalSetId="LOCALSET:~none")])),
-    (REL, "relationType", RTYPE, None, lambda: add_row(REL, lambda m: [relation(m, relationType="~none")])),
-    (ED, "releaseEventId", EV, None, lambda: add_row(ED, lambda m: dated_edition(m, releaseEventId="EVENT:~none"))),
-    (CODE, "setEditionId", ED, None, lambda: add_row(  # a copy: break_ref would strip a set of its carrier (PC6)
+    (REL, "fromLocalSetId", LS, lambda: add_row(REL, lambda m: [relation(m, fromLocalSetId="LOCALSET:~none")])),
+    (REL, "toLocalSetId", LS, lambda: add_row(REL, lambda m: [relation(m, toLocalSetId="LOCALSET:~none")])),
+    (REL, "relationType", RTYPE, lambda: add_row(REL, lambda m: [relation(m, relationType="~none")])),
+    (ED, "releaseEventId", EV, lambda: add_row(ED, lambda m: dated_edition(m, releaseEventId="EVENT:~none"))),
+    (CODE, "setEditionId", ED, lambda: add_row(  # a copy: break_ref would strip a set of its carrier (PC6)
         CODE, lambda m: [dict(rows(m, CODE)[0], setEditionId="EDITION:~none")])),
-    (VAR, "variantOfLocalSetId", LS, None, None),
-    (PROF, "localSetId", LS, None, lambda: add_row(PROF, lambda m: [dict(
+    (VAR, "variantOfLocalSetId", LS, None),
+    (PROF, "localSetId", LS, lambda: add_row(PROF, lambda m: [dict(
         rows(m, PROF)[0], profileId="FINPROF-~", localSetId="LOCALSET:~none", expects=[], excludes=[], itemIds=[])])),
-    (MARK, "localizationId", "sets.localizations", None, lambda: add_row(
+    (MARK, "localizationId", "sets.localizations", lambda: add_row(
         MARK, lambda m: [dict(rows(m, MARK)[0], localizationId="LOCALIZATION:~none")])),
 )
 
 
-def simple_ref(source: str, field: str, target: str, key: str | None):
-    return lambda m: missing(pairs(m, source, field), ids(m, target, key))
+def simple_ref(source: str, field: str, target: str):
+    return lambda m: missing(pairs(m, source, field), ids(m, target))
 
 
 def provider_refs(model: dict) -> tuple[int, list]:
@@ -760,8 +761,8 @@ def unique(values) -> tuple[int, list]:
 
 
 REFERENCES = {
-    **{f"{s}.{f} -> {t}" + (f".{k}" if k else ""): (simple_ref(s, f, t, k), (case or (lambda: break_ref(s, f)))())
-       for s, f, t, k, case in SIMPLE_REFS},
+    **{f"{s}.{f} -> {t}": (simple_ref(s, f, t), (case or (lambda: break_ref(s, f)))())
+       for s, f, t, case in SIMPLE_REFS},
     "evidence.printingEvidence 1:1 printings.printings": (
         lambda m: (len(rows(m, "evidence.printingEvidence")), sorted(ids(m, P) ^ ids(m, "evidence.printingEvidence"))),
         replace("evidence", printingEvidence=lambda records: records[1:])),
@@ -1970,7 +1971,8 @@ def check_photos(photos: Path | None, model: dict) -> int:
 
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(encoding="utf-8", errors="replace")
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--selftest", action="store_true", help="mutate the fixture model, expect each rule to fire")
     parser.add_argument("--photos", type=Path, metavar="DIR", help="a checkout of the photo repository to verify")

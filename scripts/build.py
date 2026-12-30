@@ -284,7 +284,7 @@ def catalogue_asset(row: dict) -> dict:
 
 def catalogue_item(printing: dict, edition: dict, local_set: dict, assets: dict, links: list) -> dict:
     finish, asset = printing["finish"], assets.get(printing["imageAssetId"]) or {}
-    derived = {
+    derived: dict = {
         "localSetId": edition["localSetId"], "localizationId": edition["localizationId"],
         "localSetCode": local_set["localSetCode"], "localSetName": local_set["localSetName"],
         "collectorNumberSortKey": natural_key(printing["collectorNumber"]),
@@ -339,8 +339,8 @@ def catalogue(printings_doc: dict, sets: dict, images: dict, evidence: dict, cla
         "localizations": sorted(sets["localizations"], key=lambda row: (row["displayOrder"], row["localizationId"])),
         "localSets": sorted(local_sets.values(), key=lambda row: row["sortKey"]),
         "setEditions": sorted(editions.values(), key=lambda row: row["sortKey"]),
-        "works": sorted((dict(row, displayName=names.get(row["workId"])) for row in sets["works"]),
-                        key=lambda row: row["workId"]),
+        "works": [dict(row, displayName=names.get(row["workId"]))
+                  for row in sorted(sets["works"], key=lambda row: row["workId"])],
         "artworks": images["artworks"],
         "setRelationTypes": sorted(sets["setRelationTypes"], key=lambda row: row["relationTypeId"]),
         "setRelations": sorted(sets["setRelations"], key=lambda row: row["relationId"]),
@@ -509,7 +509,7 @@ def with_stamps(images: dict, rows: list[dict]) -> list[dict]:
     faces = {row["itemId"]: row for row in images["galleryImages"]}
     for row in rows:
         face = faces.get(row["rowId"])
-        if shows_face(row["image"], face):
+        if face and shows_face(row["image"], face):
             row["image"] = face["images"][1]["path"]
             row["imageRenditions"] = [[size["path"], size["width"]] for size in face["images"]]
             if face["scope"] != "exact-printing":

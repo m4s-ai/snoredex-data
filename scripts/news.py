@@ -26,7 +26,7 @@ GROUPS = (("printings", "New printings", "new printing"), ("photos", "New owner 
 def shown_specimen(item: dict, share: dict | None, tables: dict) -> str:
     """The specimen whose photograph the card page shows, or the name of another image."""
     prepared = tables["gallery"].get(item["itemId"], {})
-    if shared_photo(share, prepared, tables):
+    if share and shared_photo(share, prepared, tables):
         return share["specimenId"]
     return PurePosixPath(prepared.get("source") or tables["assets"].get(item["imageAssetId"], {}).get("path", "")).stem
 

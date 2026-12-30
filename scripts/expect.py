@@ -11,6 +11,7 @@ nothing: only evidence makes a printing (METHODOLOGY, "The owner's rarity patter
     python scripts/expect.py TWM 187 "Illustration Rare" --date 2024-05-24   # a set not catalogued yet
 """
 import argparse
+import io
 import json
 import re
 import sys
@@ -230,8 +231,10 @@ def units_of(model: dict, edition_id: str, number: str) -> list[str]:
 def card_decision(model: dict, edition_id: str, number: str) -> dict | None:
     """The owner's finish decision on this card, joined where the card has several finish units."""
     found = [model["decisions"][unit] for unit in units_of(model, edition_id, number) if unit in model["decisions"]]
-    return found and {"adjudicationId": ", ".join(row["adjudicationId"] for row in found),
-                      "availableFinishes": sorted({f for row in found for f in row["availableFinishes"]})} or None
+    if not found:
+        return None
+    return {"adjudicationId": ", ".join(row["adjudicationId"] for row in found),
+            "availableFinishes": sorted({f for row in found for f in row["availableFinishes"]})}
 
 
 def edition_row(model: dict, edition: dict, local_set: dict, how: tuple, number: str, rarity: str) -> dict:
@@ -504,7 +507,8 @@ def baseline() -> int:
 
 
 def main() -> int:
-    sys.stdout.reconfigure(encoding="utf-8")
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("set", nargs="?", help="set code, base set code or set name")
     parser.add_argument("number", nargs="?", help="collector number as printed")
