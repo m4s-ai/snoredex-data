@@ -102,8 +102,7 @@ def upload_checks(root, app, client):
     photo = jpeg(gps=True)
     digest = sha256(photo).hexdigest()
     first = post(client, photo)
-    assert first.status_code == 201 and first.json == {
-        "id": digest, "status": "received", "file": "photo.jpg", "existing": False}
+    assert first.status_code == 201 and first.json == {"id": digest, "status": "received", "existing": False}
     stored = root / digest
     assert (stored / "photo.jpg").read_bytes() == photo, "raw bytes kept unchanged"
     with Image.open(stored / "photo.jpg") as kept:
@@ -116,7 +115,6 @@ def upload_checks(root, app, client):
 
     raw = dng(b"MM")
     taken = post(client, raw)
-    assert taken.json["file"] == "photo.dng", "the answer names the stored format"
     assert taken.status_code == 201 and (root / taken.json["id"] / "photo.dng").read_bytes() == raw, "a DNG is kept"
     assert post(client, dng(b"II")).status_code == 201, "little-endian DNG"
     kept = jobs(root)
@@ -1300,6 +1298,9 @@ def browser_checks(root, files, repo, command, photos):
             page.goto(url)
             page.set_input_files("#photos", [str(path) for path in files])
             assert page.locator("#chosen").text_content() == "4 Fotos gewählt."
+            page.evaluate("""() => { window.shown = []; new MutationObserver(() => window.shown.push(
+                ...[...document.querySelectorAll('#transfers li')].map(line => line.textContent)))
+                .observe(document.getElementById('transfers'), {childList: true, subtree: true}); }""")
             page.click("#upload button")
             # every file has its line once the last one has answered
             page.locator("#transfers li.ok, #transfers li.error").nth(len(files) - 1).wait_for()
@@ -1307,7 +1308,10 @@ def browser_checks(root, files, repo, command, photos):
             assert sum("neu im Eingang" in line for line in lines) == 2, lines
             assert sum("JPEG- oder DNG-Foto" in line for line in lines) == 1, lines
             assert lines[0] == "again.jpg: schon vorhanden", lines
-            assert lines[1] == "new.dng: neu im Eingang", "the line names the stored format, not the phone's ending"
+            assert lines[1] == "new.dng: neu im Eingang", "the line names the real format, not the phone's ending"
+            shown = page.evaluate("window.shown")  # every text a line ever had, progress included
+            assert "new.dng: wird hochgeladen …" in shown and "new.dng: 100 %" in shown, shown
+            assert not any(line.startswith(("new.jpeg", "again.dng")) for line in shown), shown
             assert lines[2].startswith("notes.txt: ") and lines[3] == "new.jpg: neu im Eingang", lines
 
             new = sha256(files[1].read_bytes()).hexdigest()
@@ -1369,8 +1373,10 @@ def lost_connection(browser, url):
     page = browser.new_page(viewport={"width": 375, "height": 812})
     page.clock.install()
     page.goto(url)
-    photos = [{"name": f"{name}.jpg", "mimeType": "image/jpeg", "buffer": body}
-              for name, body in (("a", jpeg((91, 0, 0))), ("b", jpeg((0, 91, 0))), ("bad", b"not a photo"))]
+    photos = [{"name": name, "mimeType": "image/jpeg", "buffer": body}
+              for name, body in (("a.jpeg", dng_with_preview(jpeg((91, 0, 0)))), ("b.jpg", jpeg((0, 91, 0))),
+                                 ("bad.jpg", b"not a photo"), ("cut.dng", jpeg((1, 2, 3))[:300]),
+                                 ("scan.jpg", dng(b"MM", tag=305)), ("big.jpg", dng(b"MM")))]
     button, lines = page.locator("#upload button"), page.locator("#transfers li")
     selected = lambda: page.evaluate("[...document.getElementById('photos').files].map(file => file.name)")
     held = []  # the second upload is never answered: the connection hangs
@@ -1386,7 +1392,8 @@ def lost_connection(browser, url):
     page.locator("#upload button:enabled").wait_for()
     said = lines.all_text_contents()
     assert "Keine Verbindung" in said[0] and "Verbindung hängt" in said[1] and "JPEG- oder DNG-Foto" in said[2], said
-    assert selected() == ["a.jpg", "b.jpg"], "only what did not arrive stays selected"
+    assert [line.split(":")[0] for line in said] == ["a.dng", "b.jpg", "bad.jpg", "cut.jpg", "scan.jpg", "big.dng"], said
+    assert selected() == ["a.jpeg", "b.jpg"], "only what did not arrive stays selected"
     assert button.text_content() == "Erneut versuchen"
     assert page.locator("#chosen").text_content() == "2 Fotos gewählt."
     button.click()

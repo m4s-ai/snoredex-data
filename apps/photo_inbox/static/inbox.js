@@ -76,9 +76,24 @@ function send(file, onProgress) {
   });
 }
 
-// iPhones can hand a DNG over named .jpeg, so the line shows the ending of the format the inbox stored
-function storedName(name, stored) {
-  const ending = stored?.split(".").pop();
+// The photo's format by its first bytes, as the service tells it (photo_kind, is_dng in app.py)
+async function photoKind(file) {
+  const read = async (from, size) => new DataView(await file.slice(from, from + size).arrayBuffer());
+  try {
+    const head = await read(0, 8);
+    if (head.getUint16(0) === 0xffd8 && head.getUint8(2) === 0xff) return "jpg";
+    const little = head.getUint32(0) === 0x49492a00;
+    if (!little && head.getUint32(0) !== 0x4d4d002a) return null;
+    const ifd = head.getUint32(4, little);
+    const count = (await read(ifd, 2)).getUint16(0, little);
+    const entries = await read(ifd + 2, 12 * count);
+    for (let i = 0; i < count; i += 1) if (entries.getUint16(12 * i, little) === 50706) return "dng";  // DNGVersion
+  } catch { /* too short or unreadable: the service says what is wrong */ }
+  return null;
+}
+
+// iPhones can hand a DNG over named .jpeg, so every upload line shows the ending of the real format
+function nameAs(name, ending) {
   const fits = {dng: /\.dng$/i, jpg: /\.jpe?g$/i}[ending];
   return !fits || fits.test(name) ? name : `${name.replace(/\.[^.]*$/, "")}.${ending}`;
 }
@@ -95,15 +110,16 @@ async function upload(event) {
   field("transfers").replaceChildren();
   const unsent = new DataTransfer();  // what a lost connection kept from arriving stays selected (#1738)
   for (const file of files) {
-    const line = field("transfers").appendChild(message(`${file.name}: wird hochgeladen …`));
-    const result = await send(file, (part) => { line.textContent = `${file.name}: ${Math.round(part * 100)} %`; });
+    const name = nameAs(file.name, await photoKind(file));
+    const line = field("transfers").appendChild(message(`${name}: wird hochgeladen …`));
+    const result = await send(file, (part) => { line.textContent = `${name}: ${Math.round(part * 100)} %`; });
     if (!result.ok) {
       if (result.lost) unsent.items.add(file);
       line.className = "error";
-      line.textContent = `${file.name}: ${result.reply.error || `Fehler (HTTP ${result.status})`}`;
+      line.textContent = `${name}: ${result.reply.error || `Fehler (HTTP ${result.status})`}`;
     } else {
       line.className = "ok";
-      line.textContent = `${storedName(file.name, result.reply.file)}: ${result.reply.existing ? "schon vorhanden" : "neu im Eingang"}`;
+      line.textContent = `${name}: ${result.reply.existing ? "schon vorhanden" : "neu im Eingang"}`;
     }
   }
   button.disabled = field("photos").disabled = false;
