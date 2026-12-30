@@ -369,8 +369,31 @@ def job_folders(root):
     return (path for path in root.iterdir() if JOB_ID.fullmatch(path.name) and (path / "job.json").is_file())
 
 
+def record_problem(folder):
+    """Why this job cannot be listed (the error's class), or None: one broken record hides no other job."""
+    try:
+        job = read_job(folder)
+        if job["id"] != folder.name or not isinstance(job["file"], str) or not isinstance(received_at(folder, job), str):
+            raise ValueError("Invalid job identity or receipt date")
+        for name in ("corners-agent.json", "item-agent.json", intake_runner.STATE):
+            if (folder / name).is_file() and not isinstance(json.loads((folder / name).read_text(encoding="utf-8")), dict):
+                raise ValueError(f"{name} is no record")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        return type(error).__name__
+    return None
+
+
+def sound_jobs(root):
+    return (folder for folder in job_folders(root) if record_problem(folder) is None)
+
+
+def unreadable_jobs(root):
+    """The jobs the lists leave out, for the page to name; their files stay as they are."""
+    return sorted(folder.name for folder in job_folders(root) if record_problem(folder))
+
+
 def all_jobs(root, catalogue=None):
-    jobs = (job_summary(folder, catalogue) for folder in job_folders(root))
+    jobs = (job_summary(folder, catalogue) for folder in sound_jobs(root))
     return sorted(jobs, key=lambda job: job["receivedAt"], reverse=True)
 
 
@@ -386,8 +409,15 @@ def keep_filed(folder, catalogue):
 def empty_trash(trash, catalogue):
     """Delete for good what has lain in the trash for longer than 30 days, except a filed job."""
     limit = datetime.now(timezone.utc) - KEEP_DELETED
+    for job_id in unreadable_jobs(trash):
+        print(f"Papierkorb: Auftrag {job_id[:12]} nicht lesbar, er bleibt liegen.", flush=True)
     for job in all_jobs(trash):
-        if datetime.fromisoformat(job.get("deletedAt") or job["receivedAt"]) < limit:
+        try:
+            expired = datetime.fromisoformat(job.get("deletedAt") or job["receivedAt"]) < limit
+        except (ValueError, TypeError):  # no usable date: nothing is deleted on a guess
+            print(f"Papierkorb: Auftrag {job['id'][:12]} hat kein lesbares Datum, er bleibt liegen.", flush=True)
+            continue
+        if expired:
             try:
                 keep_filed(trash / job["id"], catalogue)
             except PermissionError:
@@ -753,7 +783,8 @@ def run_view(job, run):
 def all_runs(root, catalogue):
     """Every job's run, the newest first (#685); a job that never ran has none, and is not read (#1477)."""
     runs = [run_view(job_summary(folder, catalogue), run) for folder in job_folders(root)
-            if (run := intake_runner.read_state(folder)).get("status")]
+            if (folder / intake_runner.STATE).is_file() and record_problem(folder) is None
+            and (run := intake_runner.read_state(folder)).get("status")]
     return sorted(runs, key=lambda run: run["updatedAt"] or "", reverse=True)
 
 
@@ -854,7 +885,8 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
     @app.get("/jobs")
     def jobs():
         listed = [with_intake(job, root / job["id"], runner) for job in all_jobs(root, catalogue)]
-        return jsonify(jobs=listed, catalogue=catalogue is not None, intake=runner is not None)
+        return jsonify(jobs=listed, unreadable=unreadable_jobs(root), catalogue=catalogue is not None,
+                       intake=runner is not None)
 
     @app.get("/runs")
     def runs():
@@ -1072,7 +1104,7 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
 
     @app.get("/trash")
     def trashed():
-        return jsonify(jobs=all_jobs(trash, catalogue), keepDays=KEEP_DELETED.days)
+        return jsonify(jobs=all_jobs(trash, catalogue), unreadable=unreadable_jobs(trash), keepDays=KEEP_DELETED.days)
 
     @app.post("/trash/<job_id>/restore")
     def restore_job(job_id):
