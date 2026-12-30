@@ -86,8 +86,8 @@ This applies to every review, visible change or not.
 4. Do another full pass over the whole diff and every capture, not only over its points. Then finalize.
 
 One critique per review is enough. A reviewer that is itself a subagent and cannot start one returns
-its draft and says so; the session that started it then runs steps 1 to 4. Without subagents in the
-runtime, reread the diff from the start in the critic's role.
+its draft with the capture paths and says so; the session that started it then runs steps 1 to 4.
+Without subagents in the runtime, reread the diff from the start in the critic's role.
 
 ## Author's loop for visible changes
 
@@ -190,4 +190,4 @@ no independent critique.
 When asked to post, submit one GitHub review on the reviewed head SHA: one inline comment per
 finding (`**title**` then body) and the verdict plus explanation as the review body. Use
 `COMMENT`, never `APPROVE`. End every body with the repository's Claude Code attribution footer.
-If no finding qualifies, post only the verdict. Report the review URL and the SHA it covers.
+If no finding qualifies, post only the verdict plus explanation. Report the review URL and the SHA it covers.
