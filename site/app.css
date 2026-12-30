@@ -244,17 +244,20 @@ tr.yearsep td {
   contain: inline-size;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.col-expansion { width: calc(10rem + 10px); min-width: calc(10rem + 10px); }
+/* A percentage takes effect once the window is wide enough: the space to spare goes to the columns that cut
+ * their text, roughly by the length of their values, not to the short edition and finish. */
+.col-expansion { width: 15.5%; min-width: calc(10rem + 10px); }
 .col-language {
   width: calc(8rem + 10px); min-width: calc(8rem + 10px);
   color: var(--confirmed); white-space: normal;
 }
-.col-rarity { width: calc(6.5rem + 10px); min-width: calc(6.5rem + 10px); }
-.col-artist { width: calc(7rem + 10px); min-width: calc(7rem + 10px); }
-.col-pattern { width: calc(4.75rem + 10px); min-width: calc(4.75rem + 10px); }
+.col-rarity { width: 8.5%; min-width: calc(6.5rem + 10px); }
+.col-artist { width: 7%; min-width: calc(7rem + 10px); }
+.col-pattern { width: 8.5%; min-width: calc(4.75rem + 10px); }
 .col-marking, .col-marking-role, .col-distribution {
   width: calc(6.75rem + 10px); min-width: calc(6.75rem + 10px);
 }
+.col-marking { width: 15%; }
 .col-size { width: calc(4.5rem + 10px); min-width: calc(4.5rem + 10px); }
 .col-evidence { width: calc(10rem + 10px); min-width: calc(10rem + 10px); }
 .cell-clip[data-clipped="true"] { cursor: zoom-in; }
@@ -283,6 +286,7 @@ tr.yearsep td {
   .col-card { width: 158px; min-width: 158px; }
   .col-set { width: 72px; min-width: 72px; }
   .col-number { width: 86px; min-width: 86px; }
+  .col-edition, .col-finish { width: 1px; }  /* as wide as their content */
   td.col-release, td.col-card, td.col-set, td.col-number { white-space: normal; overflow-wrap: anywhere; }
 
   th.img, td.img, .col-release, .col-card, .col-set, .col-number { z-index: 3; background: var(--bg); }
@@ -315,15 +319,13 @@ tr.yearsep td {
    * above stay anchored to that scrollport's left edge, and the two would separate. */
   #collection-table { max-width: 2400px; }
 
-  .col-expansion { width: calc(13rem + 10px); min-width: calc(13rem + 10px); }
+  .col-expansion { min-width: calc(13rem + 10px); }
   .col-language { width: calc(11rem + 10px); min-width: calc(11rem + 10px); }
   /* Wide enough for "no printed rarity symbol", the most frequent long rarity value. */
-  .col-rarity { width: calc(9rem + 10px); min-width: calc(9rem + 10px); }
-  .col-artist { width: calc(9rem + 10px); min-width: calc(9rem + 10px); }
-  .col-pattern { width: calc(7rem + 10px); min-width: calc(7rem + 10px); }
-  .col-marking, .col-marking-role, .col-distribution {
-    width: calc(9rem + 10px); min-width: calc(9rem + 10px);
-  }
+  .col-rarity { min-width: calc(9rem + 10px); }
+  .col-artist { min-width: calc(9rem + 10px); }
+  .col-pattern { min-width: calc(7rem + 10px); }
+  .col-marking, .col-marking-role, .col-distribution { min-width: calc(9rem + 10px); }
   .col-size { width: calc(6rem + 10px); min-width: calc(6rem + 10px); }
   .col-evidence { width: calc(16rem + 10px); min-width: calc(16rem + 10px); }
 }
