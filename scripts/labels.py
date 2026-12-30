@@ -80,7 +80,7 @@ def display_value(value: str | None) -> str | None:
 def kept_names(line: str, names) -> str:
     """The line as HTML; those of its " · " parts that are names stay as printed when a browser translates the page
     (#1797). namesHTML() in site/app.js does the same."""
-    return " · ".join(f'<span translate="no">{escape(part)}</span>' if part in names else escape(part)
+    return " · ".join(f'<span translate="no">{escape(part)}</span>' if part and part in names else escape(part)
                       for part in line.split(" · "))
 
 

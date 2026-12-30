@@ -77,6 +77,7 @@ class CardPages(unittest.TestCase):
     def test_a_translation_leaves_the_printed_names_alone(self):
         for item_id, item in self.active.items():
             page = self.page(item_id)
+            self.assertNotIn('<span translate="no"></span>', page, item_id)  # an empty image caption stays hidden
             facts, open_text = page_facts(page), set(TranslatableText(page.partition('<section id="card-evidence">')[0]).parts)
             number = "/".join(filter(None, (item["collectorNumber"], item["collectorNumberDenominator"])))
             names = {item["cardName"], item["localCardName"], item["localSetName"], facts["Set code / number"], number,
