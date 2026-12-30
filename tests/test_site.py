@@ -1866,6 +1866,12 @@ def main(part: str) -> int:
         page.wait_for_function("() => document.querySelector('#collection-table-scroll').scrollLeft > 0", timeout=2000)
         check("native table overflow is keyboard-scrollable",
               scroller.evaluate("element => element.scrollLeft") > 0)
+        gaps = scroller.evaluate("""element => {
+          element.scrollLeft = element.scrollWidth;
+          const cells = [...element.querySelector("#rows tr:not(.yearsep)").cells].slice(0, 5).map(cell => cell.getBoundingClientRect());
+          return cells.slice(1).map((cell, index) => Math.round(cell.left - cells[index].right));
+        }""")
+        check("pinned columns stand side by side when the table is scrolled sideways", gaps == [0, 0, 0, 0], str(gaps))
         scroller.evaluate("element => { element.scrollLeft = 0; }")
 
         # A responsive thumbnail uses a smaller rendition without reducing the enlarged preview.

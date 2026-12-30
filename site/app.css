@@ -250,19 +250,21 @@ tr.yearsep td {
  *
  * They need explicit widths because each `left` is the sum of the widths before it — that is also
  * why they have to be the first five columns, and why the page template moved "No." up beside "Set".
- * The widths are declared once here and consumed by the offsets directly below.
+ * The widths are declared once here and consumed by the offsets directly below. Each fits the longest
+ * value in the catalogue; a longer one wraps, because a column that grew would slide under the next.
  *
- * From 1024px only: the pane costs 392px, which is affordable on a laptop and absurd on a phone,
+ * From 1024px only: the pane costs 480px, which is affordable on a laptop and absurd on a phone,
  * where the narrow-breakpoint work carries the layout instead. The edge and shadow show where
  * the scrolling columns pass underneath. */
 @media (min-width: 1024px) {
   /* The pane has to stay within what the table has to spare: the suite asserts the whole table
-   * still fits a 2560px viewport, and a first attempt at 458px broke that by 49px. */
-  th.img, td.img { width: 48px; min-width: 48px; }
-  .col-release { width: 80px; min-width: 80px; }
-  .col-card { width: 152px; min-width: 152px; }
-  .col-set { width: 60px; min-width: 60px; }
-  .col-number { width: 52px; min-width: 52px; }
+   * still fits a 2560px viewport. */
+  th.img, td.img { width: 50px; min-width: 50px; }
+  .col-release { width: 114px; min-width: 114px; }
+  .col-card { width: 158px; min-width: 158px; }
+  .col-set { width: 72px; min-width: 72px; }
+  .col-number { width: 86px; min-width: 86px; }
+  td.col-release, td.col-card, td.col-set, td.col-number { white-space: normal; overflow-wrap: anywhere; }
 
   th.img, td.img, .col-release, .col-card, .col-set, .col-number { z-index: 3; background: var(--bg); }
   /* Pinned once the table is whole (see .tablewrap): thousands of sticky cells slow each step. */
@@ -276,10 +278,10 @@ tr.yearsep td {
   tbody tr:hover .col-set, tbody tr:hover .col-number { background: var(--panel); }
 
   th.img, td.img { left: 0; }
-  .col-release { left: 48px; }
-  .col-card { left: 128px; }
-  .col-set { left: 280px; }
-  .col-number { left: 340px; }
+  .col-release { left: 50px; }
+  .col-card { left: 164px; }
+  .col-set { left: 322px; }
+  .col-number { left: 394px; }
 
   .col-number { border-right: 1px solid var(--control-line); box-shadow: 7px 0 8px -7px rgba(0, 0, 0, .3); }
 
