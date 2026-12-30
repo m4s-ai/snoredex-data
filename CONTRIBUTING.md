@@ -61,6 +61,7 @@ python -m playwright install chromium            # for the browser suite
 python scripts/regen.py                          # build outputs; every code selftest and publication-tree check
 python scripts/regen.py --base origin/main         # data/docs-only diffs skip unchanged-code tests
 python scripts/regen.py --photos DIR             # the gate with the photo checkout's originals
+python -m ty check                               # the types in scripts/ (part of regen.py; its own step in CI)
 python scripts/check.py                          # validate data/ (format, schema, references, rules)
 python scripts/check.py --selftest               # each rule fires on exactly its own mutation of tests/fixtures/model
 python scripts/check.py --photos DIR             # also: registered photographs exist with their bytes

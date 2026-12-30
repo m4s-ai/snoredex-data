@@ -13,9 +13,9 @@ def row_image(asset: dict):
     return asset.get("preview") if str(asset.get("path")).startswith(SPECIMEN_DIR) else asset.get("path")
 
 
-def shows_face(image: str | None, face: dict | None) -> bool:
+def shows_face(image: str | None, face: dict) -> bool:
     """A prepared gallery face from the same original replaces the uncropped preview (2026-12-10)."""
-    return bool(image and face and Path(face["source"]).stem == Path(image).stem)
+    return bool(image and Path(face["source"]).stem == Path(image).stem)
 
 
 def thumb_path(source: str) -> str:
@@ -31,7 +31,7 @@ def thumb_sources(printings: dict, images: dict) -> dict[str, str]:
         if not item["active"] or item["itemKind"] != "verified-printing":
             continue
         image, face = row_image(assets.get(item["imageAssetId"]) or {}), faces.get(item["itemId"])
-        if shows_face(image, face):
+        if face and shows_face(image, face):
             sources[thumb_path(face["images"][0]["path"])] = face["images"][1]["path"]
         elif image:
             sources[thumb_path(image)] = image

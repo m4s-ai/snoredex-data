@@ -102,6 +102,10 @@ jobs:
               sys.exit("\n".join(bad))
           PY
 
+      # Its own step: regen.py skips the type check where ty is missing, and for a data-only change.
+      - name: Type check scripts/
+        run: python -m ty check
+
       - name: Model check, build and publication audit
         shell: bash
         env:

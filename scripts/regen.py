@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import importlib.util
 import os
 import subprocess
 import sys
@@ -38,6 +39,7 @@ STEPS = (
     ("tests/test_news.py",),
     ("tests/test_yourls.py",),
     ("-m", "ruff", "check", "--no-cache", "."),
+    ("-m", "ty", "check"),  # ty.toml: scripts/ only; skipped with a note where ty is not installed
     ("tests/test_gallery_workflow.py",),
     ("tests/test_sensitive_scan.py",),
     ("tests/test_gate_handoff.py",),
@@ -83,6 +85,11 @@ def step_command(step: tuple, photos: Path | None) -> list[str]:
     return list(step)
 
 
+def not_installed(step: tuple) -> bool:
+    """Only the type check may be missing: building and checking the data work without it, and CI runs it itself."""
+    return step[:2] == ("-m", "ty") and importlib.util.find_spec("ty") is None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--photos", type=Path, metavar="DIR", help="also verify the originals in a photo checkout")
@@ -96,6 +103,9 @@ def main() -> int:
         return 1
     print(f"gate: {len(steps)}/{len(STEPS)} steps; history is checked once after commit", flush=True)
     for step in steps:
+        if not_installed(step):
+            print("=== SKIPPED type check: ty is not installed (pip install -r requirements-check.txt)", flush=True)
+            continue
         command = step_command(step, args.photos)
         print(f"=== {' '.join(command)}", flush=True)
         if subprocess.run([sys.executable, *command], cwd=ROOT, env=env).returncode:
