@@ -71,7 +71,7 @@ and report the run. Publishing cannot be undone.
 
 Every PR of an owner-assigned task goes through review, fixes and merge without a separate request
 (owner decision, 2026-12-30). For any other PR, enabling Auto-fix or requesting its review-fix loop
-starts it. The loop authorizes in-scope fast-forward fixes, review requests, replies and resolution of
+starts review and fixes only; its merge still needs an explicit instruction. The loop authorizes in-scope fast-forward fixes, review requests, replies and resolution of
 addressed threads on that PR.
 Run a PR's code locally (its scripts, builds, tests or gate) only when its head branch is in this
 repository. Review a fork's PR by reading and its hosted CI, and carry accepted changes over to an
