@@ -238,10 +238,10 @@ def receive(root, stream):
         except OSError:
             if not (root / digest).is_dir():
                 raise
-            return {"id": digest, "status": "received", "existing": True}
+            return {"id": digest, "status": "received", "file": name, "existing": True}
     # the photo is back, so its deleted copy is no longer needed
     shutil.rmtree(root / TRASH / digest, ignore_errors=True)
-    return {"id": digest, "status": "received", "existing": False}
+    return {"id": digest, "status": "received", "file": name, "existing": False}
 
 
 def job_folder(root, job_id):
