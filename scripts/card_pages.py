@@ -264,14 +264,16 @@ def card_facts(item: dict, tables: dict) -> list[tuple[str, str]]:
     return [(label, value) for label, value in facts if value and value != "unknown"]
 
 
-NAME_FACTS = ("Set", "Code / number", "Artist", "Stamp / marking")
+NAME_FACTS = ("Set", "Code / number", "Artist", "Stamp / marking", "Rarity", "Edition", "Finish", "Foil pattern")
+NO_SYMBOL = "no printed rarity symbol"  # says something in words instead of naming a rarity
 
 
 def printed_names(item: dict, facts: dict) -> set[str]:
-    """Every name a line about this printing can hold; a browser's translation leaves them as printed (#1797)."""
+    """Every name and collectors' term a line about this printing can hold; a browser's translation leaves them alone (#1797)."""
     marks = mark_values(item, "text")
     return {joined(card_name(item), printed_number(item), by=" "), item["cardName"], printed_number(item),
-            *(facts[label] for label in NAME_FACTS if label in facts), *marks, *(f"{mark} stamp" for mark in marks)}
+            *(facts[label] for label in NAME_FACTS if facts.get(label, NO_SYMBOL) != NO_SYMBOL), *marks,
+            *(f"{mark} stamp" for mark in marks)}
 
 
 def page_title(item: dict, facts: dict, extra: str | None = None) -> str:
@@ -448,7 +450,7 @@ def fact_html(label: str, value: str, names: set[str], extra: str = "") -> str:
     shown = link(UP + language_path(value), value) if label == "Language" else escape(value)
     status = f' data-status="{escape(value.lower())}"' if label == "Evidence status" else ""
     kept = ' translate="no"' if value in names else ""
-    word = ' translate="no"' if label == "Finish" else ""  # a translation takes it for an ending (#1797)
+    word = ' translate="no"' if label in ("Set", "Finish") else ""  # translations take both for verbs (#1797)
     return f"<div{status}><dt{word}>{escape(label)}</dt><dd{kept}>{shown}</dd>{extra}</div>"
 
 
@@ -469,7 +471,7 @@ def heading_html(item: dict, language: str) -> str:
     named = f'{escape(local)} <span class="english-name">({escape(item["cardName"])})</span>' if local != item["cardName"] else escape(local)
     labels = "".join(f'<span class="sep"> · </span><a class="label" href="{UP}?{escape(urlencode(query))}#collection"'
                      + (f' data-finish="{escape(item["finish"])}"' if query.keys() & {"finish", "q"} else "")
-                     + f">{escape(text)}</a>" for text, query in collection_filters(item, language))
+                     + ("" if "language" in query else ' translate="no"') + f">{escape(text)}</a>" for text, query in collection_filters(item, language))
     return f'<h1><span class="name" translate="no">{named}</span>{labels}</h1>'
 
 

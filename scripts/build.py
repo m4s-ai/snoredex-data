@@ -688,7 +688,8 @@ def static_cards(rows: list) -> str:
         parts = [card, row["setName"], row["languageLabel"],
                  "" if row["edition"] == "none" else row["edition"],
                  " / ".join(finish["label"] for finish in row["finishDisplay"]), *row["patterns"], *row["markings"]]
-        return kept_names(" · ".join(filter(None, parts)), {card, row["setName"], *row["markings"]})
+        return kept_names(" · ".join(filter(None, parts)), {card, row["setName"], *row["markings"], row["edition"], *row["patterns"],
+                                                               " / ".join(finish["label"] for finish in row["finishDisplay"])})
     return "<ul>\n" + "\n".join(f'<li><a href="cards/{row["rowId"]}/">{words(row)}</a></li>' for row in rows) + "\n</ul>"
 
 
@@ -708,7 +709,8 @@ def goal_links(rows: list) -> str:
     for label, filters in GOALS:
         count = sum(all(value in GOAL_VALUES[field](row) for field, value in filters.items()) for row in rows)
         assert count, f"the collecting goal {label!r} matches no printing"
-        links.append(f'<a href="?{html.escape(urlencode(filters))}#collection">{html.escape(label)} '
+        term = ' translate="no"' if "edition" in filters else ""  # as in the filter it sets (#1797)
+        links.append(f'<a{term} href="?{html.escape(urlencode(filters))}#collection">{html.escape(label)} '
                      f'<span class="goal-count">{count}</span></a>')
     return "\n      ".join(links)
 

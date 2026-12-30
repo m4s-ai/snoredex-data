@@ -45,15 +45,24 @@
   }
 
   // A browser that translates the page leaves names as printed on the card (#1797): translate="no" marks card, set
-  // and artist names, set codes with numbers and stamp texts. Everything else stays translatable.
+  // and artist names, set codes with numbers, stamp texts and the collectors' terms for rarity, edition, finish and foil
+  // pattern, which a translation gets wrong. Everything else stays translatable.
   const nameHTML = (text) => '<span translate="no">' + escapeHTML(text) + "</span>";
+
+  // A translation rewrites some ISO dates and leaves others, so a column would mix two formats.
+  const dateHTML = (text) => escapeHTML(text).replace(/\b\d{4}-\d\d(?:-\d\d)?\b/g, nameHTML);
+
+  // Values that say something in words instead of naming it.
+  const PLAIN_WORDS = new Set(["—", "none", "unknown", "unresolved", "Error", "no printed rarity symbol"]);
+  const termHTML = (value, text = value) => (PLAIN_WORDS.has(value) ? escapeHTML : nameHTML)(text);
 
   // A line of parts joined by " · " with only the row's own names marked.
   function namesHTML(line, row) {
     const names = new Set([row.name, row.setName, [row.setName, row.number].filter(Boolean).join(" "),
-      codeAndNumber(row), row.artist, ...row.markings]);
+      codeAndNumber(row), row.artist, ...row.markings, row.rarity, row.edition, row.finishes.map(finishLabel).join(" / "),
+      ...row.technicalFinishes.map(finishLabel), ...row.patterns.map(patternLabel)].filter((value) => !PLAIN_WORDS.has(value)));
     const isName = (part) => names.has(part) || row.markings.some((text) => part === text + " stamp");
-    return line.split(" · ").map((part) => isName(part) ? nameHTML(part) : escapeHTML(part)).join(" · ");
+    return line.split(" · ").map((part) => isName(part) ? nameHTML(part) : dateHTML(part)).join(" · ");
   }
 
   const finishLabel = (value) => LABELS.finishes[value] || value;
@@ -132,7 +141,7 @@
     ["size", "col-size", "Size"], ["distribution", "col-distribution", "Distribution"],
     ["evidence", "col-evidence", "Evidence"]];
   const DEFAULT_COLUMNS = ["setName", "rarity", "artist", "pattern", "marking"];
-  // Show cameo: "" shows every card, "no" hides cameo cards, "only" shows only them (owner, #1452).
+  // Cameo cards: "" shows every card, "no" hides cameo cards, "only" shows only them (owner, #1452).
   const CAMEO = ["", "no", "only"];
   const state = { q: "", yearFrom: "", yearTo: "", cameo: "", cols: DEFAULT_COLUMNS.slice(), view: "list", card: "",
     ...Object.fromEntries(MULTI.map((field) => [field, []])) };
@@ -244,10 +253,10 @@
   // group its most common expansion name beside the code. Values themselves stay raw.
   let setGroupNames = new Map();
 
-  // The facets whose options are names; "None recorded" is a word in each of them.
-  const NAME_FIELDS = new Set(["setCode", "setName", "artist", "marking"]);
+  // The facets whose options are names or collectors' terms.
+  const NAME_FIELDS = new Set(["setCode", "setName", "artist", "marking", "rarity", "edition", "finish", "pattern"]);
   const optionHTML = (field, value) =>
-    (NAME_FIELDS.has(field) && value !== "—" ? nameHTML : escapeHTML)(optionLabel(field, value));
+    NAME_FIELDS.has(field) ? termHTML(value, optionLabel(field, value)) : escapeHTML(optionLabel(field, value));
 
   function optionLabel(field, value) {
     if (value === "—") return "None recorded";
@@ -530,7 +539,7 @@
         const label = document.querySelector("#f-" + field + " legend").textContent;
         add(label + ": " + optionLabel(field, value),
           () => { state[field] = state[field].filter((v) => v !== value); },
-          (field === "finish" ? nameHTML(label) : escapeHTML(label)) + ": " + optionHTML(field, value));
+          (["setCode", "finish"].includes(field) ? nameHTML : escapeHTML)(label) + ": " + optionHTML(field, value));
       });
     });
     if (state.yearFrom) add("from " + state.yearFrom, () => { state.yearFrom = ""; });
@@ -585,7 +594,7 @@
   function rowDetailHTML(row) {
     const entries = [
       ["Card", '<a href="' + escapeHTML(cardDetailURL(row.rowId)) + '">Card detail page</a>'],
-      ["Release", escapeHTML(row.dateDisplay) + (row.dateSource && row.dateSource.url
+      ["Release", dateHTML(row.dateDisplay) + (row.dateSource && row.dateSource.url
         ? ' · <a class="release-source" href="' + escapeHTML(row.dateSource.url) +
           '" target="_blank" rel="noopener">' +
           escapeHTML(row.dateSource.page || row.dateSource.provider || "Reviewed source") + "</a>" : "")],
@@ -596,10 +605,10 @@
       ["Cardmarket code", nameHTML((row.cardmarketSetCodes || []).join(", ") || "—")],
       ["Related sets", (row.relatedSets || []).map(([relation, set]) => escapeHTML(relation) + " " + nameHTML(set)).join("<br>") || "—"],
       ["Language", escapeHTML(row.languageLabel)],
-      ["Rarity", escapeHTML(row.rarity || "—")],
+      ["Rarity", termHTML(row.rarity || "—")],
       ["Artist", nameHTML(row.artist || "—")],
-      ["Edition", escapeHTML(row.edition === "none" ? "No edition mark" : row.edition)],
-      ["Pattern", escapeHTML(row.patterns.join(", ") || "—")],
+      ["Edition", termHTML(row.edition, row.edition === "none" ? "No edition mark" : row.edition)],
+      ["Pattern", termHTML(row.patterns.join(", ") || "—")],
       ["Stamp / marking", nameHTML(row.markings.join(", ") || "—")],
       ["Marking role", escapeHTML(words(row.markingRoles) || "—")],
       ["Size", escapeHTML(words(row.sizes) || "—")],
@@ -627,7 +636,7 @@
         escapeHTML(label + " — " + note.text) + '" data-label="' + escapeHTML(label) +
         '" data-evidence="' + escapeHTML(note.text) + '"><span>' + escapeHTML(row.languageLabel) +
         '</span></button>' : escapeHTML(row.languageLabel)) + '</td>';
-    const finishPills = row.finishDisplay.map((f) => pill(f.label, f.status)).join("");
+    const finishPills = row.finishDisplay.map((f) => pill(f.label, f.status).replace("<span ", '<span translate="no" ')).join("");
     const departures = evidenceDepartures(row);
     const image = row.image
       ? '<button type="button" class="card-preview-trigger" aria-expanded="false" ' +
@@ -637,8 +646,8 @@
         "</button>"
       : "";
     const patternBadges = row.patterns.map((pattern) =>
-      '<span class="treatment">' + escapeHTML(patternLabel(pattern)) + "</span>").join("");
-    const release = escapeHTML(row.dateDisplay);
+      '<span class="treatment" translate="no">' + escapeHTML(patternLabel(pattern)) + "</span>").join("");
+    const release = dateHTML(row.dateDisplay);
     return (
       "<tr>" +
       // Identity block, in the order and with the classes templates/index.html declares for the header —
@@ -651,10 +660,10 @@
       '<td class="col-number" translate="no">' + escapeHTML(row.number || "—") + "</td>" +
       languageCell +
       nameCell(row.setName, "col-expansion") +
-      clippedCell(row.rarity || "—", "col-rarity") +
+      clippedCell(row.rarity || "—", "col-rarity", termHTML(row.rarity || "—")) +
       nameCell(row.artist, "col-artist") +
       '<td class="col-edition"' + (row.edition === "none" ? ' title="No edition mark">—' : ">" +
-        escapeHTML(row.edition)) + "</td>" +
+        termHTML(row.edition)) + "</td>" +
       '<td class="col-finish">' + (finishPills || '<span class="pill pending">no evidence</span>') + "</td>" +
       clippedCell(row.patterns.join(", ") || "—", "col-pattern", patternBadges || "—") +
       nameCell(row.markings.join(", "), "col-marking") +
@@ -977,7 +986,7 @@
       escapeHTML(row.langCodes[0] || row.languageLabel) + "</th>").join("") + "</tr>";
     const body = cardGroups(rows).map((members) => {
       const row = members[0];
-      return '<tr><th scope="row"><span class="matrix-card-title">' + namesHTML(groupTitle(row), row) + "</span><small>" + escapeHTML(groupRelease(members)) +
+      return '<tr><th scope="row"><span class="matrix-card-title">' + namesHTML(groupTitle(row), row) + "</span><small>" + dateHTML(groupRelease(members)) +
         "</small></th>" + languages.map((language) => {
           const hits = members.filter((member) => member.languageLabel === language.languageLabel);
           return hits.length ? '<td><button type="button" class="matrix-hit" data-row="' + escapeHTML(row.rowId) +
@@ -1090,7 +1099,7 @@
       <rect width="42" height="13"/><text x="21" y="9.5" text-anchor="middle">PROXY</text></svg>
       ${row.proxyImage?.source === "preview" ? "<strong>LOW RES</strong>" : ""}
       <strong translate="no">${escapeHTML(codeAndNumber(row))}</strong></div>
-      <div>${escapeHTML(meta.join(" · "))}</div>
+      <div>${namesHTML(meta.join(" · "), row)}</div>
       <small>${proxyStamp(row) ? `<b>${namesHTML(proxyStamp(row), row)}</b> ` : ""}${namesHTML(row.markings.join(" · "), row)}</small></div>`;
   }
 

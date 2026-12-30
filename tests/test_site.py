@@ -518,9 +518,11 @@ TRANSLATE = """() => {
 # Translated text parts that are a name of any printing, or hold a card name.
 TRANSLATED_NAMES = """(root) => {
   const rows = Object.values(self.SNOREDEX_ROWS).flat();
-  const names = new Set(rows.flatMap((row) => [row.name, row.setName, row.artist, ...row.markings,
+  const names = new Set(rows.flatMap((row) => [row.name, row.setName, row.artist, ...row.markings, row.rarity,
+    row.edition, ...row.finishDisplay.map((finish) => finish.label), ...row.patterns.map((value) => LABELS.patterns[value]),
     row.setName + ' ' + row.number, (row.printedSetCode || row.setCode) + ' ' + row.number]).filter(Boolean));
   names.delete('Unknown');  // the missing set name; other fields use the word too
+  ['none', 'unknown', 'no printed rarity symbol'].forEach((word) => names.delete(word));  // words, not terms
   rows.forEach((row) => names.delete(displayValue(row.errorClass)));  // an error's kind, shown in words
   return [...document.querySelectorAll(root)].flatMap((box) => [...box.querySelectorAll('font > font')])
     .flatMap((font) => font.textContent.replace(/[‹›]/g, '').split(' · ').map((part) => part.trim()))
@@ -553,7 +555,7 @@ def check_translation(browser, origin):
     choose(page, "finish", ["holo"])
     settle(page)
     wrong = page.evaluate("""() => [...document.querySelectorAll('#collection font > font')].map((font) => font.textContent)
-      .filter((text) => /^‹(Finish|Set code)\\b(?! pending)/.test(text))""")
+      .filter((text) => /^‹(Finish›|Set›|Set code|[~]?\\d{4}-)/.test(text))""")
     check("words a translation gets wrong stay as they are or read clearly",
           not wrong and page.locator("#chips .chip").inner_text().startswith("Finish"), str(wrong))
     choose(page, "finish", [])
@@ -1171,7 +1173,7 @@ def check_retained_search_rows(browser, origin):
 
 
 def check_cameo_filter(browser, origin):
-    """Show cameo: No hides and Only keeps exactly the cameo rows, in every view and its count (#1452)."""
+    """Cameo cards: No hides and Only keeps exactly the cameo rows, in every view and its count (#1452)."""
     page = browser.new_page()
     page.goto(origin + "/index.html")
     rows = page.evaluate("() => Object.values(self.SNOREDEX_ROWS).flat()")

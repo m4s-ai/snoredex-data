@@ -96,13 +96,14 @@ class CardPages(unittest.TestCase):
             facts, open_text = page_facts(page), set(TranslatableText(page.partition('<section id="card-evidence">')[0]).parts)
             number = "/".join(filter(None, (item["collectorNumber"], item["collectorNumberDenominator"])))
             names = {item["cardName"], item["localCardName"], item["localSetName"], facts["Code / number"], number,
-                     facts.get("Artist"), facts.get("Stamp / marking"), *(mark.get("text") for mark in item["markings"])}
+                     facts.get("Artist"), facts.get("Stamp / marking"), *(mark.get("text") for mark in item["markings"]),
+                     *({facts.get(label) for label in ("Rarity", "Edition", "Finish", "Foil pattern")} - {"no printed rarity symbol"})}
             self.assertFalse(names & open_text, item_id)
             product = facts.get("Distribution")  # how a card was sold may be translated, even where it names Snorlax
             self.assertFalse([text for text in open_text - {product} if "Snorlax" in text], item_id)
             self.assertLessEqual({"Language", facts["Language"]}, open_text, item_id)
-            # Words a translation gets wrong: "Finish" as an ending, "Set code" as an order to set one.
-            self.assertFalse({text for text in open_text if text == "Finish" or text.startswith("Set code")}, item_id)
+            # Words a translation takes for verbs or orders.
+            self.assertFalse({text for text in open_text if text in ("Set", "Finish") or text.startswith("Set code")}, item_id)
 
     def test_active_pages_are_canonical_and_indexable(self):
         for item_id in self.active:
