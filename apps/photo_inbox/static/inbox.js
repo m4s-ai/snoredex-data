@@ -842,6 +842,10 @@ const JOB_VIEWS = {
 const forOwner = (job) => JOB_VIEWS.open(job) || JOB_VIEWS.agent(job) || JOB_VIEWS["item-agent"](job) ||
   JOB_VIEWS.duplicate(job) || JOB_VIEWS.blocked(job);
 
+// a job whose record is damaged is left out of the list, never silently (audit, 2026-12-30)
+const unreadableNote = (ids) => ids.length ? `${ids.length === 1 ? "Ein Auftrag ist" : `${ids.length} Aufträge sind`} nicht lesbar ` +
+  `(${ids.map((id) => id.slice(0, 8)).join(", ")}). Die Dateien liegen unverändert im Datenordner.` : "";
+
 async function showJobs(reading = call("/jobs")) {
   try {
     const reply = await reading;
@@ -849,7 +853,7 @@ async function showJobs(reading = call("/jobs")) {
     showCount("count-fotos", reply.jobs.filter(forOwner).length);
     const jobs = reply.jobs.filter(JOB_VIEWS[field("job-view").value]);
     field("jobs").replaceChildren(...jobs.map(jobItem));
-    field("jobs-status").textContent = jobs.length ? "" : "Keine Fotos.";
+    field("jobs-status").textContent = unreadableNote(reply.unreadable) || (jobs.length ? "" : "Keine Fotos.");
     framesChanged();
   } catch {
     field("jobs-status").textContent = "Die Liste konnte nicht geladen werden.";
@@ -969,7 +973,7 @@ async function showTrash(reading = call("/trash")) {
     const reply = await reading;
     showCount("count-papierkorb", reply.jobs.length);
     field("trash").replaceChildren(...reply.jobs.map((job) => trashItem(job, reply.keepDays)));
-    field("trash-status").textContent = reply.jobs.length ? "" : "Der Papierkorb ist leer.";
+    field("trash-status").textContent = unreadableNote(reply.unreadable) || (reply.jobs.length ? "" : "Der Papierkorb ist leer.");
   } catch {
     field("trash-status").textContent = "Der Papierkorb konnte nicht geladen werden.";
   }

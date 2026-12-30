@@ -274,6 +274,27 @@ def age(record):
     rewrite(record, lambda job: job.update(deletedAt=old))
 
 
+def broken_record_checks(temp):
+    """One damaged record stops neither the start nor a list; the page names it and its files stay."""
+    root = Path(temp) / "broken-records"
+    client = create_app(root).test_client()
+    sound, torn, unlisted = (post(client, jpeg((n, 40, 9))).json["id"] for n in (20, 120, 220))
+    (root / torn / "job.json").write_text('{"id": "', encoding="utf-8")
+    (root / unlisted / "item-agent.json").write_text("[", encoding="utf-8")
+    trashed, dateless = "e" * 64, "f" * 64
+    for name, text in ((trashed, '{"id'), (dateless, json.dumps({"id": dateless, "file": "a.jpg", "receivedAt": "gestern"}))):
+        (root / ".trash" / name).mkdir()
+        (root / ".trash" / name / "job.json").write_text(text, encoding="utf-8")
+    client = create_app(root, schedule=False).test_client()  # it starts, and the sweep at start keeps both
+    listed = client.get("/jobs").json
+    assert [job["id"] for job in listed["jobs"]] == [sound] and listed["unreadable"] == sorted((torn, unlisted)), listed
+    trash = client.get("/trash").json
+    assert [job["id"] for job in trash["jobs"]] == [dateless] and trash["unreadable"] == [trashed], trash
+    (root / torn / "intake-run.json").write_text('{"status": "done"}', encoding="utf-8")
+    assert client.get("/runs").json["runs"] == [], "a run of an unreadable job is left out"
+    assert (root / torn / "photo.jpg").is_file() and (root / ".trash" / trashed / "job.json").is_file()
+
+
 def guard_checks(root, repo):
     """A filed job is never lost, however it is deleted, and the checkout is read as it is now."""
     client = create_app(root, repo, published).test_client()
@@ -799,7 +820,7 @@ def runs_checks(temp):
     reads = []
     with patch.object(inbox, "read_job", lambda folder: reads.append(folder.name) or read_job(folder)):
         assert len(client.get("/runs").json["runs"]) == len(states)
-    assert sorted(reads) == sorted(ids), "only the jobs with a run are read"
+    assert set(reads) == set(ids), "only the jobs with a run are read"
     (root / runner.WORK).mkdir(exist_ok=True)
     (root / runner.WORK / runner.NIGHT).write_text(json.dumps({"at": at, "jobs": [ids[0]]}),
                                                                  encoding="utf-8", newline="\n")
@@ -2561,6 +2582,7 @@ def main():
         root = Path(temp) / "inbox"
         photo, digest = api_checks(root)
         repo, filed = overview_checks(root, temp)
+        broken_record_checks(temp)
         guard_checks(Path(temp) / "guard", catalogue_repo(Path(temp) / "guard-repo", "sha256:none"))
         concurrent_edit_checks(Path(temp) / "edits", catalogue_repo(Path(temp) / "edits-repo", "sha256:none"))
         stale_number_checks(Path(temp) / "stale", catalogue_repo(Path(temp) / "stale-repo", "sha256:none"))

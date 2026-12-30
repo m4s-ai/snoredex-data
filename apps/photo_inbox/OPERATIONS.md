@@ -7,7 +7,8 @@ Run commands from the data repository root. Start with [local startup](#run) or
 [intake runs](#intake-run-on-the-homelab-659) and [verification](#check).
 
 A nightly run skips unreadable job records and writes the short job identifier and error class to
-the service log. The files are left in place for operator inspection. If the round itself aborts,
+the service log. The page's lists leave such a record out and name it above the list, in the trash too, and the
+inbox still starts. The files are left in place for operator inspection. If the round itself aborts,
 the next scheduled round still runs. For interruption while queuing a batch, the inbox's normal
 restart recovery makes persisted queued/running jobs retryable with their saved approvals and
 checkpoints. Avoid editing approvals or replaying external steps by hand.

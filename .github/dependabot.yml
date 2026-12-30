@@ -7,3 +7,26 @@ updates:
     groups:
       inbox-bases:
         patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  # The gate's and the browser suite's packages. The inbox's lock is renewed by hand with toolchain.json
+  # (apps/photo_inbox/OPERATIONS.md), and the jsonschema lines must stay at the versions it pins.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      checks:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: jsonschema
+      - dependency-name: jsonschema-specifications
+      - dependency-name: attrs
+      - dependency-name: referencing
+      - dependency-name: rpds-py
+      - dependency-name: typing_extensions

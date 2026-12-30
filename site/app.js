@@ -358,14 +358,26 @@
     });
   }
 
+  // An open menu near the window's edge moves sideways until all of it shows.
+  function fitMenu(menu) {
+    const panel = /** @type {HTMLElement} */ ($(".facets, fieldset", menu));
+    panel.style.translate = "none";
+    const { left, right } = panel.getBoundingClientRect();
+    const margin = 8;
+    const shift = Math.max(margin - left, Math.min(0, document.documentElement.clientWidth - margin - right));
+    if (getComputedStyle(panel).position === "absolute" && shift) panel.style.translate = Math.round(shift) + "px";
+  }
+
   // One open menu at a time; a click outside closes it.
   function initMenus() {
     const menus = $$(".facet-menu, .columns-menu");
+    window.addEventListener("resize", () => menus.filter((menu) => menu.open).forEach(fitMenu));
     menus.forEach((menu) => menu.addEventListener("toggle", () => {
       if (!menu.open) return;
       menus.forEach((other) => { if (other !== menu) other.open = false; });
       // More filters holds several fieldsets; refresh every one it contains.
       $$(".facet", menu).forEach(refreshFacet);
+      fitMenu(menu);
     }));
     document.addEventListener("click", (event) => {
       menus.forEach((menu) => { if (menu.open && !menu.contains(event.target)) menu.open = false; });
@@ -799,6 +811,7 @@
     facetSearchRows = searchRows;
     $$(".facet-menu[open] .facet").forEach(refreshFacet);
     refreshMenuSummaries();
+    $$(":is(.facet-menu, .columns-menu)[open]").forEach(fitMenu);  // a longer label can move its button to the next line
     applyColumns();
     renderView();
     starting = false;

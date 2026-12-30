@@ -29,8 +29,16 @@ class LanguagePages(unittest.TestCase):
                 cls.printings.setdefault(editions[row["setEditionId"]], []).append(row["itemId"])
 
     def test_every_language_has_one_page(self):
-        self.assertEqual(self.pages.keys(), {language_path(name) + "index.html" for name in self.printings})
-        self.assertEqual(len(self.pages), len(self.printings), "two languages share an address")
+        self.assertEqual(self.pages.keys(), {"languages/index.html"} | {language_path(name) + "index.html" for name in self.printings})
+        self.assertEqual(len(self.pages), len(self.printings) + 1, "two languages share an address")
+
+    def test_the_index_links_every_language_with_its_count(self):
+        listed = re.findall(r'<li><a href="\.\./(languages/[a-z-]+/)">(.*?)</a> (\d+)</li>', self.pages["languages/index.html"])
+        self.assertEqual({(path, unescape(name), int(number)) for path, name, number in listed},
+                         {(language_path(name), name, len(items)) for name, items in self.printings.items()})
+        self.assertIn(f"<loc>{ASSET_BASE_URL}languages/</loc>", rendered_pages()["sitemap.xml"])
+        for name in self.printings:
+            self.assertIn('<a href="../../languages/">', self.pages[language_path(name) + "index.html"])
 
     def test_a_page_lists_exactly_its_languages_printings(self):
         for name, items in self.printings.items():

@@ -1028,6 +1028,20 @@ def recovers_and_queues_once():
         assert runner.read_state(root / JOB)["status"] == "queued"
 
 
+def starts_with_damaged_run():
+    """One unreadable run record neither stops the start nor keeps another job's run from being marked."""
+    for damaged in ('{"status": "run', "[]"):
+        with TemporaryDirectory() as temp:
+            root, data, photos = setup(temp)
+            runner.write_state(root / JOB, {"status": "running", "step": "merge", "done": ["intake"]})
+            broken = root / ("0" * 64) / runner.STATE
+            broken.parent.mkdir()
+            broken.write_text(damaged, encoding="utf-8", newline="\n")
+            make(root, StandIn(data), data, photos).recover()
+            assert runner.read_state(root / JOB)["status"] == "failed", "the readable run is marked"
+            assert broken.read_text(encoding="utf-8") == damaged, "the damaged record stays as it is"
+
+
 def page_button():
     with TemporaryDirectory() as temp:
         root, data, photos = setup(temp)
@@ -1166,6 +1180,7 @@ def main():
     github_client()
     required_checks()
     recovers_and_queues_once()
+    starts_with_damaged_run()
     run_record()
     page_button()
     print("intake runner: all checks passed")
