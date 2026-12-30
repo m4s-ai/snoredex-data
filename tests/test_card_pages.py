@@ -25,7 +25,7 @@ def found(pattern: str, page: str) -> str:
 
 def page_facts(page: str) -> dict:
     return {unescape(label): unescape(value) 
-            for label, value in re.findall(r"<dt>(.*?)</dt><dd[^>]*>(?:<a [^>]*>)?(.*?)(?:</a>)?</dd>", page)}
+            for label, value in re.findall(r"<dt[^>]*>(.*?)</dt><dd[^>]*>(?:<a [^>]*>)?(.*?)(?:</a>)?</dd>", page)}
 
 
 class CardPages(unittest.TestCase):
@@ -70,7 +70,7 @@ class CardPages(unittest.TestCase):
                 "Stamp / marking": ", ".join(mark["text"] for mark in item["markings"] if mark.get("text"))}
             for label, value in expected.items():
                 self.assertEqual(facts.get(label), value if value and value != "unknown" else None, (item_id, label))
-            self.assertTrue(facts["Set code / number"].endswith(number), item_id)
+            self.assertTrue(facts["Code / number"].endswith(number), item_id)
             for url in filter(lambda url: url.startswith("http"), item["sourceLinks"]):
                 self.assertIn(f'href="{url.replace("&", "&amp;")}"', self.page(item_id).replace("&#x27;", "'"))
 
@@ -81,7 +81,7 @@ class CardPages(unittest.TestCase):
             self.assertEqual(found(r'class="correction-link" href="(.*?)"', page), rows[item_id]["correctionUrl"])
             message = found(r'<pre id="correction-text"[^>]*>(.*?)</pre>', page)
             facts = page_facts(page)
-            for part in (item["cardName"], facts["Set code / number"], facts["Language"], facts.get("Set", ""),
+            for part in (item["cardName"], facts["Code / number"], facts["Language"], facts.get("Set", ""),
                          facts.get("Finish", ""), facts.get("Foil pattern", ""), f"{ASSET_BASE_URL}cards/{item_id}/"):
                 self.assertIn(part, message, item_id)
             self.assertIn(f'href="{CORRECTION_CONTACT}"', page)
@@ -95,12 +95,16 @@ class CardPages(unittest.TestCase):
             self.assertNotIn('<span translate="no"></span>', page, item_id)  # an empty image caption stays hidden
             facts, open_text = page_facts(page), set(TranslatableText(page.partition('<section id="card-evidence">')[0]).parts)
             number = "/".join(filter(None, (item["collectorNumber"], item["collectorNumberDenominator"])))
-            names = {item["cardName"], item["localCardName"], item["localSetName"], facts["Set code / number"], number,
-                     facts.get("Artist"), facts.get("Stamp / marking"), *(mark.get("text") for mark in item["markings"])}
+            names = {item["cardName"], item["localCardName"], item["localSetName"], facts["Code / number"], number,
+                     facts.get("Artist"), facts.get("Stamp / marking"), *(mark.get("text") for mark in item["markings"]),
+                     *({facts.get(label) for label in ("Rarity", "Edition", "Finish", "Foil pattern")} - {"no printed rarity symbol"})}
             self.assertFalse(names & open_text, item_id)
             product = facts.get("Distribution")  # how a card was sold may be translated, even where it names Snorlax
             self.assertFalse([text for text in open_text - {product} if "Snorlax" in text], item_id)
             self.assertLessEqual({"Language", facts["Language"]}, open_text, item_id)
+            self.assertFalse([text for text in open_text if text.startswith("Representative") and "Holo" in text], item_id)
+            # Words a translation takes for verbs or orders.
+            self.assertFalse({text for text in open_text if text in ("Set", "Finish") or text.startswith("Set code")}, item_id)
 
     def test_active_pages_are_canonical_and_indexable(self):
         for item_id in self.active:

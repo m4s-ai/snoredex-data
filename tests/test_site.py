@@ -406,7 +406,7 @@ def check_card_pages(browser, origin):
         plain.goto(f"{origin}/cards/{item}/")
         assert name in plain.title() and name in plain.locator("h1").inner_text()
         facts = shown_facts(plain)
-        assert {"Set", "Set code / number", "Language", "Finish", "Release", "Evidence status"} <= facts.keys()
+        assert {"Set", "Code / number", "Language", "Finish", "Release", "Evidence status"} <= facts.keys()
         assert plain.locator("#card-siblings a").count() > 0
         sources = plain.locator("#card-evidence a")
         assert sources.count() > 0 and not sources.evaluate_all(  # a source link names its site, not its URL
@@ -518,9 +518,11 @@ TRANSLATE = """() => {
 # Translated text parts that are a name of any printing, or hold a card name.
 TRANSLATED_NAMES = """(root) => {
   const rows = Object.values(self.SNOREDEX_ROWS).flat();
-  const names = new Set(rows.flatMap((row) => [row.name, row.setName, row.artist, ...row.markings,
+  const names = new Set(rows.flatMap((row) => [row.name, row.setName, row.artist, ...row.markings, row.rarity,
+    row.edition, ...row.finishDisplay.map((finish) => finish.label), ...row.patterns.map((value) => LABELS.patterns[value]),
     row.setName + ' ' + row.number, (row.printedSetCode || row.setCode) + ' ' + row.number]).filter(Boolean));
   names.delete('Unknown');  // the missing set name; other fields use the word too
+  ['none', 'unknown', 'no printed rarity symbol'].forEach((word) => names.delete(word));  // words, not terms
   rows.forEach((row) => names.delete(displayValue(row.errorClass)));  // an error's kind, shown in words
   return [...document.querySelectorAll(root)].flatMap((box) => [...box.querySelectorAll('font > font')])
     .flatMap((font) => font.textContent.replace(/[‹›]/g, '').split(' · ').map((part) => part.trim()))
@@ -550,9 +552,20 @@ def check_translation(browser, origin):
       '.facet-menu summary', '#rows .col-language'].map((s) => document.querySelector(s + ' font') !== null)""")
     check("a translated collection translates its words and leaves the preview's card name",
           marked == [False, True, True, True, True], str(marked))
+    choose(page, "finish", ["holo"])
+    settle(page)
+    wrong = page.evaluate("""() => [...document.querySelectorAll('#collection font > font')].map((font) => font.textContent)
+      .filter((text) => /^‹(Finish›|Set›|Set code|[~]?\\d{4}-)/.test(text))""")
+    check("words a translation gets wrong stay as they are or read clearly",
+          not wrong and page.locator("#chips .chip").inner_text().startswith("Finish"), str(wrong))
+    choose(page, "finish", [])
     for view in ("grid", "binder", "matrix", "proxies"):
         page.click(f'button[data-view="{view}"]')
         look(view)
+        if view in ("matrix", "proxies"):
+            terms = page.evaluate("""() => [...document.querySelectorAll('.matrix-legend font > font, .proxy-choice font > font')]
+              .map((font) => font.textContent).filter((text) => /Holo|1st Edition|Unlimited/.test(text))""")
+            check(f"the {view} view keeps finish and edition terms inside its sentences", not terms, str(terms[:5]))
     page.click('button[data-view="list"]')
     row = next(row for row in read_rows(ROOT) if row["markings"] and row["artist"])
     for field, value in (("setName", row["setName"]), ("artist", row["artist"]), ("marking", row["markings"][0]),
@@ -1164,7 +1177,7 @@ def check_retained_search_rows(browser, origin):
 
 
 def check_cameo_filter(browser, origin):
-    """Show cameo: No hides and Only keeps exactly the cameo rows, in every view and its count (#1452)."""
+    """Cameo cards: No hides and Only keeps exactly the cameo rows, in every view and its count (#1452)."""
     page = browser.new_page()
     page.goto(origin + "/index.html")
     rows = page.evaluate("() => Object.values(self.SNOREDEX_ROWS).flat()")
@@ -1944,7 +1957,7 @@ def main(part: str) -> int:
               card_view["title"].startswith("Snorlax · ") and card_view["title"].count("Snorlax") == 1
               and card_view["tab"] == "Snorlax 11/64 · Jungle · English · Unlimited · Holo", str(card_view["title"]))
         detail.close()
-        order = ["Set", "Set code / number", "Language", "Release", "Edition", "Finish", "Foil pattern",
+        order = ["Set", "Code / number", "Language", "Release", "Edition", "Finish", "Foil pattern",
                  "Rarity", "Artist", "Stamp / marking", "Distribution", "Card size", "Evidence status"]
         check("the table's card name opens the card page",
               (card_href or "").startswith("cards/item-"), str(card_href))

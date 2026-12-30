@@ -138,7 +138,11 @@ Reuse these classes from `site/app.css` before writing a new one.
 - Link text names the site and what the link is, such as "eBay listing", never the full URL.
 - Display words for catalogue values come from `scripts/labels.py`, so every page says the same.
 - Names stay as printed when a browser translates the page: card, set and artist names, set codes with numbers and
-  stamp texts carry `translate="no"`, only the name and not the whole line. Everything else stays translatable.
+  stamp texts carry `translate="no"`, only the name and not the whole line. So do the collectors' terms for rarity,
+  edition, finish and foil pattern, the labels "Set" and "Finish", and dates such as 1997-03-05 in the table, which
+  translations get wrong ("Common" as shared).
+  Everything else stays translatable. Labels avoid "Set …" where it reads as an order:
+  "Code / number" or "Expansion code", not "Set code".
 - Dates read "5 Mar 1997", "Mar 1997" or "1997", as precise as the record.
 
 ## Where it applies

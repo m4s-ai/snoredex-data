@@ -49,6 +49,7 @@ class LanguagePages(unittest.TestCase):
             names = {value for row in rows if row["languageLabel"] == name
                      for value in (row["name"], row["setName"], row["artist"], *row["markings"])}
             self.assertFalse(names & set(text), name)
+            self.assertFalse([part for part in text if "Holo" in part], name)  # finishes, the counts in the introduction included
             self.assertIn("Other languages", text)
 
     def test_pages_are_distinct_canonical_and_reachable(self):
