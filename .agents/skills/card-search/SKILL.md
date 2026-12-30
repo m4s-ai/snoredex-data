@@ -124,4 +124,4 @@ Report each target's supported fields, source and image links, SPEC and referenc
 gaps, validation and actual commit or PR state. Search success, retained evidence, integrated
 claims and merged changes are separate outcomes; report only those reached, and one resolved field
 does not finish a card's research. Once the task is finished, document it in its connected issues
-(AGENTS.md authority table); merge and publication need their own authorization.
+(AGENTS.md authority table); the same table says when it may be merged. Publication needs its own authorization.

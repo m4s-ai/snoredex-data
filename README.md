@@ -57,7 +57,7 @@ for a missing printing. A correction needs the source or photograph that shows i
 
 ## Preview locally
 
-With Python 3.11, from the repository root:
+With Python 3.15 (3.13 works too), from the repository root:
 
 ```console
 python scripts/publish.py --out _site

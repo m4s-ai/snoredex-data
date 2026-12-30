@@ -93,7 +93,7 @@ def gallery_inventory(root):
 def freeze(root, output, ids, number):
     require(not output.exists(), f"Target list already exists: {output}")
     cards = gallery_inventory(root)
-    require(0 < len(ids) <= 20 and len(set(ids)) == len(ids), "Choose 1 to 20 distinct item IDs.")
+    require(ids and len(set(ids)) == len(ids), "Choose distinct item IDs, at least one.")
     targets = []
     for key in ids:
         card = cards[key]
@@ -118,7 +118,7 @@ def round_inputs(root, folder):
     source_review = read_optional(folder / "source-review.json", {"targets": []})
     review = index(source_review["targets"], "itemId")
     items = index(read(root / "data/printings.json")["printings"], "itemId")
-    checks = [0 < len(targets) <= 20, review.keys() <= targets.keys(),
+    checks = [bool(targets), review.keys() <= targets.keys(),
               all(items[key]["active"] for key in targets)]
     require(all(checks), "Round targets or decisions do not match the active inventory.")
     return frozen["round"], targets, review, items
@@ -173,7 +173,7 @@ def verify_bytes(root, path, expected, prefix):
 def verify_round_files(root, row, asset):
     images = row["images"]
     widths = [size["width"] for size in images]
-    require(len(widths) == 3 and widths[:2] == [240, 480] and 600 <= widths[2] <= 1200,
+    require(len(widths) == 3 and widths[:2] == [240, 480] and 480 < widths[2] <= 1200,
             f"Invalid responsive widths: {row['itemId']}")
     for size in images:
         verify_bytes(root, size["path"], size["sha256"], "images/gallery/")

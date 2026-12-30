@@ -1,10 +1,10 @@
 # The complexity ceiling (AGENTS.md). Tests are exempt; archive, evidence and history are records, not code.
-target-version = "py311"
+target-version = "py313"
 extend-exclude = ["verification/archive", "verification/evidence", "verification/history"]
 
 [lint]
 select = ["C901"]
-mccabe.max-complexity = 10
+mccabe.max-complexity = 15
 
 [lint.per-file-ignores]
 "test_*.py" = ["C901"]

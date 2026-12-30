@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.15"
       - name: Verify and provision aliases
         env:
           ITEM_IDS: ${{ inputs.item_ids }}

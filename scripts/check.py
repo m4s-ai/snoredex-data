@@ -972,13 +972,13 @@ def finish_decisions(model: dict) -> tuple[int, list]:
 
 
 def gallery_sizes_error(row: dict) -> bool:
-    """Three sizes, 240, 480 and a full size of 600-1200 px, each named by its own SHA-256."""
+    """Three sizes, 240, 480 and a full size above 480 and up to 1200 px, each named by its own SHA-256."""
     sizes = row["images"]
     if any(not isinstance(s, dict) or type(s.get("width")) is not int or not isinstance(s.get("sha256"), str)
            or s.get("path") != f"images/gallery/{s['sha256'].removeprefix('sha256:')}.webp" for s in sizes):
         return True  # a malformed size rejects its row, as marking_error does
     widths = [size["width"] for size in sizes]
-    return len(widths) != 3 or widths[:2] != [240, 480] or not 600 <= widths[2] <= 1200
+    return len(widths) != 3 or widths[:2] != [240, 480] or not 480 < widths[2] <= 1200
 
 
 def unstamped_previews(model: dict) -> dict:
@@ -1698,9 +1698,9 @@ DOMAIN = {
         P, markings=[{"kind": "retailer", "role": "distribution-promo", "text": "GameStop logo in the artwork"}])),
     "not-applicable finish units carry nothing": (not_applicable_units, change(
         FU, lambda u: u["applicabilityStatus"] == "not-applicable", unresolved=["x"])),
-    "gallery sizes are 240, 480 and a full size of 600-1200 px, content-addressed": (
+    "gallery sizes are 240, 480 and a full size above 480 and up to 1200 px, content-addressed": (
         records("images.galleryImages", gallery_sizes_error),
-        lambda m: edit(m, "images.galleryImages")["images"][2].update(width=599)),
+        lambda m: edit(m, "images.galleryImages")["images"][2].update(width=480)),
     "a stamp marks only a representative image, with visible text": (
         records("images.galleryImages", lambda r: "stamp" in r and (r["scope"] != "representative"
                                                                     or not r["stamp"].strip())),

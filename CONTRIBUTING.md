@@ -37,7 +37,7 @@ assets, see the [gallery workflow](verification/GALLERY-WORKFLOW.md).
 
 ## Build and check
 
-From the repository root with Python 3.11:
+From the repository root with Python 3.15 (3.13 works too):
 
 ```console
 pip install -r requirements-check.txt

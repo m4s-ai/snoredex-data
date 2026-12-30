@@ -187,8 +187,10 @@ standard site build does not need it. SPEC-0742 is the worked example.
   pixel box in the original. Perspective-correct a visibly skewed card to the face's own
   proportions. Never retouch or remove marks. Glare, blur, a watermark over the card or an
   incomplete face means no gallery image; the specimen is still evidence.
-- **Size:** a cropped face narrower than 600 px gets no gallery image, only the table preview. Never
-  enlarge. The full size is the crop width, downscaled to 1200 px when wider.
+- **Size:** a cropped face should be at least 600 px wide. A narrower one, above 480 px, becomes the
+  gallery image when the item has no better picture (owner decision, 2026-12-30): a face of 600 px or
+  more comes before any narrower one, the owner's included, and within each group the ranking above
+  decides. At 480 px or less it gets the table preview only. Never enlarge. The full size is the crop width, downscaled to 1200 px when wider.
 - **Outputs:** `images/previews/SPEC-nnnn.webp`, the crop at 360 px width (narrower when the crop is
   narrower) at WebP quality 85; and `images/gallery/<sha256>.webp` at 240 px, 480 px and the full
   size, WebP quality 90 with a Lanczos downscale, each named by the SHA-256 of its own bytes.

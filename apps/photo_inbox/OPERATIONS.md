@@ -73,7 +73,7 @@ loupe beside the corner under the thumb, or moves them with the arrow keys (Shif
 and sees the post's title image those corners make. "Ecken freigeben" writes `corners` (four `[x,
 y]` pairs, clockwise from top left in the upright full-size photo, the coordinates intake uses) and
 `cornersApprovedAt` into `job.json`. The corners must lie inside the photo, run clockwise and frame
-a card at least 600 px wide, as the gallery needs. Another printing drops the approval; a filed job
+a card at least 600 px wide: the gallery takes narrower faces only from pictures nobody can retake. Another printing drops the approval; a filed job
 keeps its corners in the catalogue. Without OpenCV the inbox suggests nothing and the owner drags
 from the middle.
 

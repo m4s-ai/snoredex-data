@@ -1,4 +1,4 @@
-# What scripts/regen.py needs beyond Python 3.11: jsonschema validates data/ against data/schemas/,
+# What scripts/regen.py needs beyond Python: jsonschema validates data/ against data/schemas/,
 # ruff holds the complexity ceiling. The photo inbox runs the data checks too, so the jsonschema lines
 # stand at the same versions in apps/photo_inbox/requirements.lock.
 jsonschema==4.26.0
