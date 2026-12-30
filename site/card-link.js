@@ -6,6 +6,6 @@ const item = query.get("item") || "";
 const collection = collectionReturnURL(query.get("return"), new URL("./", location.href).href);
 
 rememberCollection(collection);
-if (collection) document.querySelector("#back-to-collection").href = collection;
+if (collection) /** @type {HTMLAnchorElement} */ (document.querySelector("#back-to-collection")).href = collection;
 if (/^item-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(item)) location.replace(cardDetailURL(item));
 else document.querySelector("#card-status").textContent = "Printing not found.";

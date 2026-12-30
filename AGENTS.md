@@ -146,6 +146,8 @@ history audit needs a full clone, lives in CONTRIBUTING.md.
 - **Complexity ceiling 15 per function** (`ruff.toml`).
 - **Type annotations in `scripts/` hold**: `python -m ty check` reports nothing (`ty.toml`). Correct the
   annotation or the code; an exception (`# ty: ignore[rule]`) states its reason beside it.
+- **The JavaScript in `site/` type checks too**: `python scripts/check_site_types.py` reports nothing
+  (`jsconfig.json`). Types are JSDoc comments; the site serves the files as written, with no build step.
 - **Standing rules belong in this file** or the document it names, not in a runtime's project
   instructions (owner decision, 2026-12-30).
 - **Active instructions are one live truth.** When new research invalidates guidance, reconcile

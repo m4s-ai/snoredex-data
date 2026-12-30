@@ -68,10 +68,13 @@
     });
   }
 
-  document.getElementById("w-q").addEventListener("input", (e) => { state.q = e.target.value; render(); });
-  statusBox.addEventListener("change", (e) => { state.status = e.target.value; render(); });
+  // The search field, status menu or checkbox an event comes from.
+  const control = (e) => /** @type {HTMLInputElement} */ (e.target);
+  document.getElementById("w-q").addEventListener("input", (e) => { state.q = control(e).value; render(); });
+  statusBox.addEventListener("change", (e) => { state.status = control(e).value; render(); });
   box.addEventListener("change", (e) => {
-    if (e.target.checked) state.kinds.add(e.target.value); else state.kinds.delete(e.target.value);
+    const { checked, value } = control(e);
+    if (checked) state.kinds.add(value); else state.kinds.delete(value);
     render();
   });
   const setAll = (on) => {
@@ -82,7 +85,7 @@
   document.getElementById("w-all").addEventListener("click", () => setAll(true));
   document.getElementById("w-none").addEventListener("click", () => setAll(false));
   document.querySelector("thead").addEventListener("click", (e) => {
-    const button = e.target.closest("button.sort");
+    const button = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest("button.sort"));
     if (!button) return;
     if (state.key === button.dataset.key) state.dir = -state.dir;
     else { state.key = button.dataset.key; state.dir = 1; }

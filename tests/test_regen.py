@@ -26,11 +26,12 @@ def selection_checks():
 
 
 def type_check_checks():
-    typed = ("-m", "ty", "check")
-    assert typed in regen.STEPS
-    with patch.object(regen.importlib.util, "find_spec", return_value=None):
-        assert [step for step in regen.STEPS if regen.not_installed(step)] == [typed], "only ty may be missing"
-    with patch.object(regen.importlib.util, "find_spec", return_value=object()):
+    python, site = ("-m", "ty", "check"), ("scripts/check_site_types.py",)
+    assert {python, site} <= set(regen.STEPS)
+    for spec, npx, skipped in ((None, "npx", [python]), (object(), None, [site]), (None, None, [python, site])):
+        with patch.object(regen.importlib.util, "find_spec", return_value=spec), patch.object(regen.shutil, "which", return_value=npx):
+            assert [step for step in regen.STEPS if regen.not_installed(step)] == skipped, "only the type checks may be missing"
+    with patch.object(regen.importlib.util, "find_spec", return_value=object()), patch.object(regen.shutil, "which", return_value="npx"):
         assert not any(regen.not_installed(step) for step in regen.STEPS)
 
 

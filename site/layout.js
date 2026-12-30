@@ -34,9 +34,10 @@ function arrangePage() {
       // Escape closes the innermost open disclosure (a facet menu before its Filters panel).
       panel.addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
-        const inner = event.target.closest("details[open]") || panel;
+        const inner = /** @type {HTMLDetailsElement} */ (
+          /** @type {HTMLElement} */ (event.target).closest("details[open]") || panel);
         inner.open = false;
-        inner.querySelector(":scope > summary").focus();
+        /** @type {HTMLElement} */ (inner.querySelector(":scope > summary")).focus();
         event.stopPropagation();
       });
       restore.push(() => panel.remove());
@@ -44,7 +45,7 @@ function arrangePage() {
 
     function sync() {
       if (!phone.matches) {
-        const focused = document.activeElement;
+        const focused = /** @type {HTMLElement | null} */ (document.activeElement);
         while (restore.length) restore.pop()();
         toolbar.remove();
         if (focused && focused !== document.activeElement && focused.isConnected) focused.focus();

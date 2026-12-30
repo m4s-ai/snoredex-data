@@ -102,9 +102,14 @@ jobs:
               sys.exit("\n".join(bad))
           PY
 
-      # Its own step: regen.py skips the type check where ty is missing, and for a data-only change.
+      # Their own steps: regen.py skips a type check where its tool is missing, and for a data-only change.
       - name: Type check scripts/
         run: python -m ty check
+
+      # The hosted runners bring Node.js. The result does not depend on the platform.
+      - name: Type check site/
+        if: runner.os == 'Linux'
+        run: python scripts/check_site_types.py
 
       - name: Model check, build and publication audit
         shell: bash
