@@ -61,6 +61,8 @@ jobs:
         run: docker run --rm --entrypoint python snoredex-inbox apps/photo_inbox/test_runner.py
       - name: Shared nightly batch and recovery tests (#679)
         run: docker run --rm --entrypoint python snoredex-inbox apps/photo_inbox/test_night_batch.py
+      - name: Sync status against the image's Git (#1799)
+        run: docker run --rm --entrypoint python snoredex-inbox apps/photo_inbox/test_sync.py
       - name: Start the inbox against this checkout
         run: |
           mkdir -p "$RUNNER_TEMP/inbox" "$RUNNER_TEMP/photos"
@@ -69,9 +71,38 @@ jobs:
             -v "$RUNNER_TEMP/inbox:/data" \
             -v "$PWD:/checkouts/snoredex-data:ro" \
             -v "$RUNNER_TEMP/photos:/checkouts/snoredex-photos:ro" \
+            -v sync-status:/sync:ro \
             snoredex-inbox
       - name: Smoke test inside the running container
         run: docker exec inbox python apps/photo_inbox/docker/smoke.py http://127.0.0.1:8765
+      # As compose.yaml runs them: the inbox mounts the new volume first and read-only, sync then writes it.
+      - name: The sync service reports to the running inbox (#1799)
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/sync"
+          for name in snoredex-data snoredex-photos; do
+            git init -q --bare -b main "$lab/origin/$name"
+            git clone -q "$lab/origin/$name" "$lab/checkouts/$name"
+            git -C "$lab/checkouts/$name" switch -q -C main
+            git -C "$lab/checkouts/$name" -c user.name=t -c user.email=test commit -q --allow-empty -m one
+            git -C "$lab/checkouts/$name" push -q -u origin main
+          done
+          chmod -R a+rwX "$lab"
+          docker run -d --name sync --read-only --tmpfs /tmp --cap-drop ALL -e SYNC_SECONDS=2 \
+            -v sync-status:/sync -v "$lab/origin:$lab/origin:ro" -v "$lab/checkouts:/checkouts" snoredex-inbox-sync
+          expect() {
+            for _ in $(seq 30); do
+              state=$(curl -fsS http://127.0.0.1:8765/version | jq -r .sync.state)
+              if [ "$state" = "$1" ]; then echo "sync: $1"; return; fi
+              sleep 1
+            done
+            docker logs sync; echo "expected $1, got $state"; exit 1
+          }
+          expect ok
+          touch "$lab/checkouts/snoredex-data/left-behind"
+          expect changed
+          docker stop -t 1 sync
+          expect silent
       - name: Reject new HIGH or CRITICAL CVEs in automated base updates
         if: github.event.pull_request.user.login == 'dependabot[bot]'
         env:
@@ -126,6 +157,9 @@ jobs:
 
       - name: Inbox page, upload, trash, overview and corners (test_app.py)
         run: python apps/photo_inbox/test_app.py
+
+      - name: Sync status on throwaway clones (test_sync.py)
+        run: python apps/photo_inbox/test_sync.py
 
       # Workers and sockets disabled: a synthetic inbox restored from a tar snapshot (#1477).
       - name: Backup restore drill (test_backup_restore.py)
