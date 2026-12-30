@@ -619,6 +619,26 @@ def check_copy_buttons(browser, origin):
           fits and all(copied), str(copied))
 
 
+def check_artwork_pages(browser, origin):
+    """#1795: the artworks open from the menu without JavaScript, fit a phone and lead to their cards and back."""
+    page = browser.new_page(java_script_enabled=False, viewport={"width": 390, "height": 844})
+    page.goto(f"{origin}/index.html")
+    page.locator("#section-nav-list a[href='artworks/']").click()
+    fits = [page.evaluate("document.documentElement.scrollWidth === innerWidth")]
+    columns = page.locator(".tiles").first.evaluate("(list) => getComputedStyle(list).gridTemplateColumns.split(' ').length")
+    addresses = page.locator(".tiles a[href*='/artworks/']").evaluate_all("(links) => links.map((link) => link.href)")
+    page.locator(".tiles a[href*='/artworks/']").first.click()
+    page.set_viewport_size({"width": 320, "height": 844})
+    fits.append(page.evaluate("document.documentElement.scrollWidth === innerWidth"))
+    page.locator("#printings .tiles a").first.click()
+    assert page.locator("#card-photo").count() == 1 and "/cards/" in page.url
+    page.locator("#card-artwork .artwork-link a").click()
+    returned = page.url
+    page.close()
+    check("the artworks open from the menu, stand side by side on a phone and link their cards both ways",
+          all(fits) and columns >= 2 and returned == addresses[0], f"{fits}, {columns} columns, {returned}")
+
+
 def check_news_page(browser, origin):
     """#1790: what's new works without JavaScript, fits a phone, unfolds a long day and leads to its cards."""
     page = browser.new_page(java_script_enabled=False, viewport={"width": 390, "height": 844})
@@ -1654,6 +1674,7 @@ def check_features(browser, origin):
     check_translation(browser, origin)
     check_language_pages(browser, origin)
     check_copy_buttons(browser, origin)
+    check_artwork_pages(browser, origin)
     check_news_page(browser, origin)
     check_stepped_start(browser, origin)
     check_foreign_rows(browser, origin)
@@ -2787,7 +2808,7 @@ def main(part: str) -> int:
         })""")
         check("a wide viewport restores the full section navigation",
               not nav_wide["toggleShown"] and nav_wide["listShown"] and nav_wide["open"]
-              and nav_wide["links"] == 6,
+              and nav_wide["links"] == 7,
               str(nav_wide))
 
         page.locator('#section-nav-list a[href="#about"]').click()

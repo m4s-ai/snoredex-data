@@ -19,6 +19,11 @@ def language_path(name: str) -> str:
     return f"languages/{re.sub(r'[^a-z]+', '-', name.lower()).strip('-')}/"
 
 
+def artwork_path(group: str = "") -> str:
+    """The overview by artwork (#1795), or one artwork's own page. A renamed group needs a redirect page."""
+    return f"artworks/{group}/" if group else "artworks/"
+
+
 def feed_link(up: str = "") -> str:
     """The head link by which a browser or feed reader finds the feed; `up` leads from the page to the site root."""
     return f'<link rel="alternate" type="application/atom+xml" title="Snoredex: what\'s new" href="{up}{FEED_PATH}">'
