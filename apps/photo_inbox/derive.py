@@ -20,7 +20,7 @@ from PIL import Image, ImageChops
 from dng import dng_preview, first_ifd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from check import carries_location  # noqa: E402  (stdlib-only gate module)
+from check import carries_location  # noqa: E402  (importing it needs no package)
 
 
 def orientation(app1_body):

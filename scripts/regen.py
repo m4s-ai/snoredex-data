@@ -36,7 +36,7 @@ STEPS = (
     ("tests/test_discovery.py",),
     ("tests/test_language_pages.py",),
     ("tests/test_yourls.py",),
-    ("tests/test_complexity.py",),
+    ("-m", "ruff", "check", "--no-cache", "."),
     ("tests/test_gallery_workflow.py",),
     ("tests/test_sensitive_scan.py",),
     ("tests/test_gate_handoff.py",),

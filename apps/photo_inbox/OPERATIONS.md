@@ -370,7 +370,7 @@ Homelab) makes it reachable in the home network on port 8765 (`--port`). Uploads
     OCR and sync checks pass. On failure stop the rollout, capture logs and restore the previous
     reviewed revision through a revert and the normal update procedure. Never remove the data
     or checkout volumes. Before the split both services used the same image.
-  - **Contents:** Python 3.15, the inbox's packages (OpenCV and NumPy for the corners), Tesseract
+  - **Contents:** Python 3.15, the inbox's packages (OpenCV and NumPy for the corners, jsonschema for the data checks), Tesseract
     with the collection's languages for the number check, and git.
   - **Fixed tools** (#681, owner decision D04): the base image is named by its digest, and
     `requirements.lock` pins every Python package, dependencies included; `requirements.txt` keeps
@@ -774,7 +774,7 @@ What each suite covers:
   and a stand-in uploader (orders, retries, deduplication, finished targets left alone, a broken
   order isolated; #676), two views editing one job and parallel writers (#1470), the Läufe tab (#685), the version line with its tools (#681), the archive
   copy, and in a phone-sized Chromium the tabs, labels in a wide font and no sideways scroll. It is
-  not part of `regen.py`, whose gate stays standard-library only.
+  not part of `regen.py`, whose gate needs neither a browser nor the inbox's packages beyond jsonschema.
 
 [Upload and import issue](https://github.com/m4s-ai/snoredex-data/issues/626) · [Bulk upload and
 dashboard](https://github.com/m4s-ai/snoredex-data/issues/639)

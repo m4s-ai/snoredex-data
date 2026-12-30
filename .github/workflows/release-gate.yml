@@ -69,6 +69,9 @@ jobs:
           key: snoredex-memo-${{ steps.scanner.outputs.key }}-Linux-${{ github.run_id }}
           restore-keys: snoredex-memo-${{ steps.scanner.outputs.key }}-Linux-
 
+      - name: Install the gate's packages
+        run: python -m pip install -r requirements-check.txt
+
       - name: Install browser test dependencies
         if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'
         run: python -m pip install -r requirements.txt

@@ -43,7 +43,7 @@ class CollectorFixtureTests(unittest.TestCase):
         changed = copy.deepcopy(self.document)
         del changed["meta"]["dataAsOf"]
         changed["meta"]["catalogueFingerprint"] = fingerprint(changed)
-        with self.assertRaisesRegex(ValueError, "missing dataAsOf"):
+        with self.assertRaisesRegex(ValueError, "'dataAsOf' is a required property"):
             verify_catalogue(changed, self.schema)
 
 
