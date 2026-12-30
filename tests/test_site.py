@@ -1123,14 +1123,26 @@ def check_goal_row(browser, origin):
     """The language goal opens the language menu, and on a phone the goals keep to one line that scrolls (#1791)."""
     for width in (1440, 390, 320):
         page = browser.new_page(viewport={"width": width, "height": 844})
-        page.goto(origin + "/index.html")
+        page.goto(origin + "/index.html?size=jumbo&language=French")
         page.locator("#goal-language").click()
         language = page.locator("#f-language")
         check(f"One language opens the language menu at {width}px", language.is_visible()
               and page.evaluate("() => document.activeElement === document.querySelector('.facet-menu[open] > summary')"))
+        check(f"the languages are on the screen at {width}px", language.locator(".facet-option").first.evaluate(
+            "(option) => option.getBoundingClientRect().top >= 0 && option.getBoundingClientRect().bottom <= innerHeight"))
         language.locator("input[value=German]").check()
         check(f"a single language marks its goal at {width}px",
-              page.locator("#goals [aria-current]").get_attribute("id") == "goal-language")
+              page.locator("#goals [aria-current]").get_attribute("id") == "goal-language"
+              and parse_qs(urlsplit(page.url).query) == {"language": ["German"]}, page.url)
+        page.locator("#goals a", has_text="Cameos").click()
+        check(f"another goal closes the filters it no longer needs at {width}px", not language.is_visible())
+        page.locator("#goals a").first.focus()
+        cut = []
+        for _ in range(page.locator("#goals > *").count()):
+            cut += page.evaluate("""() => { const box = document.activeElement.getBoundingClientRect();
+              return box.left < 0 || box.right > innerWidth ? [document.activeElement.textContent] : []; }""")
+            page.keyboard.press("Tab")
+        check(f"a goal reached by keyboard is never cut off at {width}px", cut == [], str(cut))
         page.goto(origin + "/index.html?size=jumbo")
         row = page.evaluate("""() => {
           const box = (node) => node.getBoundingClientRect();

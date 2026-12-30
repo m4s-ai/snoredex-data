@@ -372,22 +372,31 @@
   const goalFilters = (link) => [...new URL(link.href).searchParams];
 
   function initGoals() {
+    const menu = $("#f-language").closest(".facet-menu");
+    const filterPanel = () => menu.closest(".phone-panel");  // only on a phone (site/layout.js)
+    const replaceFilters = (filters) => {
+      clearFilters();
+      filters.forEach(([field, value]) => { state[field] = MULTI.includes(field) ? [value] : value; });
+      syncControls();
+      render();
+    };
     $("#goals").addEventListener("click", (event) => {
       const link = event.target.closest("a");
       if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;  // a new tab or window
       event.preventDefault();
-      clearFilters();
-      goalFilters(link).forEach(([field, value]) => { state[field] = MULTI.includes(field) ? [value] : value; });
-      syncControls();
-      render();
+      if (filterPanel()) filterPanel().open = false;  // it would cover the results
+      replaceFilters(goalFilters(link));
+    });
+    $("#goals").addEventListener("focusin", (event) => {  // a goal reached by keyboard is never cut off
+      if (event.target.matches(":focus-visible")) event.target.scrollIntoView({ block: "nearest", inline: "nearest" });
     });
     $("#goal-language").addEventListener("click", (event) => {
       event.stopPropagation();  // a click outside a menu closes it
-      const menu = $("#f-language").closest(".facet-menu");
-      const panel = menu.closest(".phone-panel");
-      if (panel) panel.open = true;
+      replaceFilters([]);
+      if (filterPanel()) filterPanel().open = true;
       menu.open = true;
       $("summary", menu).focus();
+      if (filterPanel()) menu.scrollIntoView();  // the languages start below the other filters
     });
   }
 

@@ -152,7 +152,7 @@ p { max-width: 78ch; }
 /* Checkbox facets (UI audit, #1304): one click per value, a count per option, a search box on
  * long lists. A fieldset per field keeps the group name for assistive technology. */
 .facet-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.facet-menu, .columns-menu { position: relative; }
+.facet-menu, .columns-menu { position: relative; scroll-margin-top: 10px; }
 .facet-menu > summary, .columns-menu > summary {
   list-style: none; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; cursor: pointer;
   padding: 5px 11px; border: 1px solid var(--control-line); border-radius: 999px; background: var(--bg);
@@ -572,7 +572,7 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   #collection .field-search label { position: absolute; clip-path: inset(100%); }
   #f-q { font-size: 16px; height: 44px; background: var(--panel); }
   /* The negative margins let the row run to the screen's edges, so that a cut goal shows there is more. */
-  .goals { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -10px 4px; padding: 4px 10px; }
+  .goals { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-padding: 10px; margin: 0 -10px 4px; padding: 4px 10px; }
   .goals > * { min-height: 44px; }
   .view-switch { width: 100%; font-size: 14px; }
   .view-switch button { padding: 9px 5px; }
