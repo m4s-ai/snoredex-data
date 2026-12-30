@@ -31,7 +31,9 @@ from derived import DATE_FIELDS, available_finishes, completeness, dated_edition
 from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, dataset, language_path  # noqa: E402
 from json_schema import vocabulary  # noqa: E402
 from labels import PAGE_LABELS  # noqa: E402
+from image_size import image_size  # noqa: E402
 from owner_photo import owner_specimen  # noqa: E402
+from table_images import SPECIMEN_DIR, row_image, shows_face, thumb_path  # noqa: E402
 from wanted import wanted_points  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,7 +44,6 @@ ASSET_BASE_URL = "https://www.snoredex.app/"
 # Specimen originals live in the photo repository under the same path (verification/specimens/...).
 SPECIMEN_ASSET_BASE_URL = "https://raw.githubusercontent.com/m4s-ai/snoredex-photos/main/"
 SPECIMEN_BLOB = "https://github.com/m4s-ai/snoredex-photos/blob/main/"
-SPECIMEN_DIR = "verification/specimens/"
 RESOLVED = ("confirmed", "contradicted")
 UNDATED = "9999-99-99"
 MIME = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp"}
@@ -386,11 +387,6 @@ def edition_label(item: dict) -> str:
     return item["edition"] or {"not-applicable": "none"}.get(item["editionAssignmentStatus"], "unknown")
 
 
-def row_image(asset: dict):
-    """A specimen original is published as its preview derivative."""
-    return asset.get("preview") if str(asset.get("path")).startswith(SPECIMEN_DIR) else asset.get("path")
-
-
 def language_evidence(grade: dict, provider: dict) -> dict:
     return {"tier": provider["authorityTier"], "provider": provider["displayName"],
             "corroborated": grade["corroborated"], "checkable": grade["checkable"]}
@@ -513,7 +509,7 @@ def with_stamps(images: dict, rows: list[dict]) -> list[dict]:
     faces = {row["itemId"]: row for row in images["galleryImages"]}
     for row in rows:
         face = faces.get(row["rowId"])
-        if row["image"] and face and Path(face["source"]).stem == Path(row["image"]).stem:
+        if shows_face(row["image"], face):
             row["image"] = face["images"][1]["path"]
             row["imageRenditions"] = [[size["path"], size["width"]] for size in face["images"]]
             if face["scope"] != "exact-printing":
@@ -521,6 +517,15 @@ def with_stamps(images: dict, rows: list[dict]) -> list[dict]:
         if row["rowId"] in stamps:
             row["imageStamp"] = stamps[row["rowId"]]
     return rows
+
+
+def add_thumbs(rows: list[dict]) -> None:
+    """The table's own small picture with its size, so a row keeps its height while the picture loads."""
+    for row in rows:
+        if row["image"]:
+            renditions = row.setdefault("imageRenditions", [[row["image"], image_size(ROOT / row["image"])[0]]])
+            thumb = thumb_path(renditions[0][0])
+            row["thumb"] = [thumb, *image_size(ROOT / thumb)]
 
 
 def proxy_image(gallery: dict, asset: dict) -> dict | None:
@@ -1117,6 +1122,7 @@ def build_into(out: Path) -> str:
     cards, ranks = card_records(document, images)
     rows = table_rows(document, images, evidence, ranks)
     add_proxy_images(rows, printings, images)
+    add_thumbs(rows)
     specimens = {row["specimenId"]: row for row in json.loads(SPECIMENS.read_text(encoding="utf-8"))["specimens"]}
     owner_items = owner_photo_items(rows, printings_doc, images, specimens)
     rows = owner_marked(rows, owner_items)

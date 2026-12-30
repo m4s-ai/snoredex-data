@@ -55,7 +55,8 @@ For the dated decisions and source packets, see the [gallery research index](evi
    Preparation writes only under `verification/cache/`; apply copies the reviewed files without
    cleaning existing image directories. Use the established specimen/evidence process for any
    primary image or claim change.
-6. Regenerate with `python scripts/regen.py`. Then run
+6. Run `python verification/table_thumbs.py` for the table's small pictures and regenerate with
+   `python scripts/regen.py`. Then run
    `python verification/gallery_workflow.py verify DIR --photos PHOTO_CHECKOUT --report REPORT`.
    This checks the current release gate, originals, local artifact and all round targets
    on desktop and mobile in the collection grid, card details and eight binder layouts. A contact

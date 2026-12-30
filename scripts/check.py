@@ -31,6 +31,7 @@ from derived import available_finishes, completeness, dated_editions
 from expect import FAMILY, RARITY_CLASSES, assigned_profiles, rarity_class, rule_holds
 from json_schema import errors as schema_errors, read_schema, vocabulary
 from owner_photo import photographer_problem
+from table_images import THUMB_DIR, thumb_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -108,7 +109,7 @@ def load_evidence(root: Path) -> dict:
 
 
 def derivative_files(root: Path) -> set:
-    return {path.relative_to(root).as_posix() for folder in ("images/gallery", "images/previews")
+    return {path.relative_to(root).as_posix() for folder in ("images/gallery", "images/previews", THUMB_DIR)
             for path in (root / folder).glob("*")}
 
 
@@ -518,7 +519,8 @@ def unused_derivatives(model: dict) -> tuple[int, list]:
     """images/gallery and images/previews hold what data/images.json names and nothing else; a preview is WebP
     and carries its specimen's number."""
     files, assets = model["derivatives"], [a for a in rows(model, "images.assets") if "preview" in a]
-    errors = [f"{path}: data/images.json names it nowhere" for path in sorted(files - set(image_paths(model)))]
+    errors = [f"{path}: data/images.json names it nowhere" for path in sorted(files - set(image_paths(model)))
+              if not path.startswith(THUMB_DIR)]
     errors += [f"{a['assetId']}: preview {a['preview']}" for a in assets
                if not re.fullmatch(rf"images/previews/{Path(a['path']).stem}(-[a-z]+)?\.webp", a["preview"])]
     return len(files) + len(assets), errors
@@ -526,6 +528,20 @@ def unused_derivatives(model: dict) -> tuple[int, list]:
 
 def add_derivative(model: dict) -> None:
     model["derivatives"] = model["derivatives"] | {"images/gallery/unused.webp"}
+
+
+THUMBS = "images/thumbs holds exactly the small pictures the table shows"  # follows every image reference
+
+
+def table_thumbs(model: dict) -> tuple[int, list]:
+    """images/thumbs holds one small picture for each image the table shows and nothing else."""
+    files = {path for path in model["derivatives"] if path.startswith(THUMB_DIR)}
+    needed = thumb_sources(model["printings"], model["images"]).keys()
+    return len(needed), [f"{path}: run python verification/table_thumbs.py" for path in sorted(files ^ needed)]
+
+
+def add_thumb(model: dict) -> None:
+    model["derivatives"] = model["derivatives"] | {THUMB_DIR + "unused.webp"}
 
 
 def specimen_originals(model: dict) -> tuple[int, list]:
@@ -757,6 +773,7 @@ REFERENCES = {
     "image files exist in the repository (originals excepted)": (repository_files, change(
         "images.assets", lambda a: "preview" not in a, path="images/none.png")),
     "images/gallery and images/previews hold only what data/images.json names": (unused_derivatives, add_derivative),
+    THUMBS: (table_thumbs, add_thumb),
     "specimen original path -> a photograph data/specimens.json names, same SHA-256": (
         specimen_originals, change("images.galleryImages", lambda r: r["source"].startswith(PHOTO_DIR),
                                    source=PHOTO_DIR + "SPEC-9999.png")),
@@ -1801,7 +1818,8 @@ def fixture_model() -> dict:
     images = set(image_paths(model))
     return dict(model, files=images | evidence, evidence_paths=evidence,
                 evidence_files={path: "{}" for path in evidence if path.endswith(".json")},
-                derivatives={path for path in images if path.startswith(("images/gallery/", "images/previews/"))})
+                derivatives={path for path in images if path.startswith(("images/gallery/", "images/previews/"))}
+                | thumb_sources(model["printings"], model["images"]).keys())
 
 
 def selftest(base: dict) -> int:
@@ -1813,7 +1831,7 @@ def selftest(base: dict) -> int:
             model["raw"] = {f: base["raw"][f] if model[f] is base[f] else dump(model[f]).encode("utf-8")
                             for f in FILES}
         seen = fired(model)  # the schema may see the same broken field and ID1 a made-up set id; no other rule may
-        assert name in seen and seen <= {name, "schema", SET_IDS}, (name, seen)
+        assert name in seen and seen <= {name, "schema", SET_IDS, THUMBS}, (name, seen)
     bom = dict(base, raw=dict(base["raw"], sets=b"\xef\xbb\xbf" + base["raw"]["sets"]))  # load() tolerates it
     assert fired(bom) == {"format: canonical serialization"}, fired(bom)
     decision_scope_selftest()
