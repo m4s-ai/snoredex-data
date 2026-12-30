@@ -9,8 +9,11 @@ from build import ASSET_BASE_URL, UNDATED, natural_key, printed_number, release_
 from card_pages import (UP, card_facts, card_image, card_name, dated_by, joined, language_of, link, page_intro, page_tables,
                         preview_meta, printed_names, printing_words, section, told_apart)
 from check import load
-from discovery import NAMES_PATH, breadcrumbs, language_path
+from discovery import LANGUAGES_PATH, NAMES_PATH, breadcrumbs, language_path
 from labels import kept_names
+
+INDEX_TITLE = "Snorlax cards by language"
+NAMES_LINK = f'<p class="intro-link">{link(UP + NAMES_PATH, "Snorlax names in every language")}</p>'
 
 
 def counted(number: int, one: str, many: str) -> str:
@@ -84,12 +87,26 @@ def language_page(template: Template, name: str, items: list[dict], facts: dict,
     content = "".join((
         page_intro(title, f'<p id="overview-summary">{escape(text)}{finishes} Cards that show Snorlax in their illustration are '
                           "included. A printing that is missing here has no evidence yet; that does not mean it does not exist.</p>"
-                          f'<p class="intro-link">{link(UP + NAMES_PATH, "Snorlax names in every language")}</p>'),
+                          + NAMES_LINK),
         '<div class="card-more"><ul class="overview">', *(card_entry(group, facts, tables, root) for group in groups), "</ul>",
-        section("languages", "Other languages", others, "sibling-list"), "</div>"))
+        section("languages", "Other languages", others, "sibling-list"),
+        f'<p>{link(UP + LANGUAGES_PATH, "All languages")}</p></div>'))
     return template.substitute(title=escape(title), tab_title=escape(title), description=escape(f"{title}. {text}{finish_counts(items, facts)}"),
                                url=url, content=content, meta=preview_meta("", title) + "\n"
-                               + breadcrumbs([("Snoredex", ASSET_BASE_URL), (name, url)]))
+                               + breadcrumbs([("Snoredex", ASSET_BASE_URL), ("Languages", ASSET_BASE_URL + LANGUAGES_PATH), (name, url)]))
+
+
+def language_index(template: Template, languages: dict[str, list[dict]], names: list[str]) -> str:
+    """languages/ itself: every language with its number of printings, in the owner's order."""
+    text = "Every language with a documented Snorlax printing. Each page lists all of its printings."
+    entries = [f"<li>{link(UP + language_path(name), name)} {len(languages[name])}</li>" for name in names]
+    url = ASSET_BASE_URL + LANGUAGES_PATH
+    page = template.substitute(
+        title=INDEX_TITLE, tab_title=f"{INDEX_TITLE} · Snoredex", description=escape(text), url=url,
+        meta=preview_meta("", INDEX_TITLE) + "\n" + breadcrumbs([("Snoredex", ASSET_BASE_URL), ("Languages", url)]),
+        content=page_intro(INDEX_TITLE, f"<p>{text}</p>{NAMES_LINK}") + '<div class="card-more">'
+        + section("languages", "Printings per language", entries, "sibling-list") + "</div>")
+    return page.replace(UP, "../")  # the template serves pages two levels deep
 
 
 def chronological_key(item: dict, tables: dict) -> tuple:
@@ -99,7 +116,7 @@ def chronological_key(item: dict, tables: dict) -> tuple:
 
 
 def render_language_pages(root: Path, model: dict | None = None) -> dict[str, str]:
-    """A static page for every language with a verified printing, in the owner's language order."""
+    """A static page for every language with a verified printing, in the owner's language order, and their index."""
     model = model or load()
     tables, languages = page_tables(model), {}
     items = [row for row in model["printings"]["printings"] if row["active"] and row["itemKind"] == "verified-printing"]
@@ -109,4 +126,4 @@ def render_language_pages(root: Path, model: dict | None = None) -> dict[str, st
     names = sorted(languages, key=lambda name: language_of(languages[name][0], tables)["displayOrder"])
     template = Template((root / "templates/card.html").read_text(encoding="utf-8"))
     return {f"{language_path(name)}index.html": language_page(template, name, languages[name], facts, tables, root, names)
-            for name in names}
+            for name in names} | {LANGUAGES_PATH + "index.html": language_index(template, languages, names)}

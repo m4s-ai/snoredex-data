@@ -71,7 +71,7 @@ class NamePage(unittest.TestCase):
         self.assertIn('<a href="names/">', (ROOT / "index.html").read_text(encoding="utf-8"))
         for path, page in published.items():
             if path.startswith("languages/"):
-                self.assertIn('<a href="../../names/">', page, path)
+                self.assertIn(f'<a href="{"../" * path.count("/")}names/">', page, path)
             if path.startswith("cards/") and 'content="noindex"' not in page:
                 self.assertEqual(page.count("data-copy-text="), 1, path)
 

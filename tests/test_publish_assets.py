@@ -45,6 +45,23 @@ class PublishedBytesTests(unittest.TestCase):
                     (out / name).write_bytes(kept)
 
 
+class MissingFileTests(unittest.TestCase):
+    def test_a_missing_file_or_folder_stops_the_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "site").mkdir()
+            write(root / "index.html", "")
+            with patch.multiple(publish, ROOT=root, FILES=["index.html"], TREES=[("site", {".css"})],
+                                filter_previews=lambda paths, pages: paths, filter_gallery_outputs=lambda paths: paths):
+                self.assertEqual(publish.collect({}), ["index.html"])
+                (root / "site").rmdir()
+                with self.assertRaisesRegex(SystemExit, "site/"):
+                    publish.collect({})
+                (root / "index.html").unlink()
+                with self.assertRaisesRegex(SystemExit, "index.html, site/"):
+                    publish.collect({})
+
+
 class SymbolicLinkTests(unittest.TestCase):
     def test_a_link_is_refused_and_a_plain_file_is_not(self):
         with tempfile.TemporaryDirectory() as tmp:

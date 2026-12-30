@@ -152,16 +152,13 @@ def forbidden(relative: str) -> str | None:
 
 def collect(pages: dict[str, str]) -> list[str]:
     """Every path the artifact should contain, relative to the repository root."""
-    wanted: list[str] = []
-    for name in FILES:
-        if (ROOT / name).exists():
-            wanted.append(name)
-        else:
-            print(f"warning: allowlisted file missing, skipping: {name}", file=sys.stderr)
+    missing = [name for name in FILES if not (ROOT / name).is_file()] + [
+        f"{directory}/" for directory, _ in TREES if not (ROOT / directory).is_dir()]
+    if missing:  # a silent gap would take a published address down
+        raise SystemExit(f"publish: allowlisted files are missing: {', '.join(missing)}")
+    wanted = list(FILES)
     for directory, extensions in TREES:
         base = ROOT / directory
-        if not base.is_dir():
-            continue
         for path in sorted(base.rglob("*")):
             relative = str(path.relative_to(ROOT)).replace("\\", "/")
             if path.is_file() and path.suffix.lower() in extensions and relative not in UNPUBLISHED_FILES:
