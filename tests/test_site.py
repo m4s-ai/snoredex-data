@@ -1197,7 +1197,19 @@ def check_menus_fit(browser, origin):
           return found;
         }""")
         check(f"every open menu fits the window at {width}px", not beyond, str(beyond))
+    moved = []
+    for width in range(740, 821, 4):  # ticking a filter widens the button, which can wrap to the next line
+        page.goto(f"{origin}/index.html")
+        page.set_viewport_size({"width": width, "height": 900})
+        page.locator(".morefilters > summary").click()
+        page.locator(".morefilters input[type=checkbox]").first.check()
+        settle(page)
+        box = page.locator(".morefilters > .facets").bounding_box()
+        if box["x"] < 0 or box["x"] + box["width"] > width:
+            moved.append((width, box["x"]))
+    check("an open menu stays in the window when a filter is ticked", not moved, str(moved))
     page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(f"{origin}/index.html")
     page.locator(".morefilters > summary").click()
     page.set_viewport_size({"width": 1024, "height": 900})
     page.wait_for_timeout(200)

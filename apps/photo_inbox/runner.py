@@ -343,8 +343,13 @@ class Runner:
     def recover(self):
         """A run a restart cut off stops where it was; the button or the night starts it again."""
         for path in self.root.glob(f"*/{STATE}"):
-            state = read_state(path.parent)
-            if state.get("status") in ("queued", "running"):
+            try:
+                state = read_state(path.parent)
+                interrupted = state.get("status") in ("queued", "running")
+            except (OSError, ValueError, AttributeError) as error:  # one damaged record must not stop the start
+                print(f"Neustart: Lauf von {path.parent.name[:12]} nicht lesbar ({type(error).__name__}).", flush=True)
+                continue
+            if interrupted:
                 write_state(path.parent, dict(state, status="failed", error="Unterbrochen durch einen Neustart.",
                                               finishedAt=now()))
 

@@ -811,6 +811,7 @@
     facetSearchRows = searchRows;
     $$(".facet-menu[open] .facet").forEach(refreshFacet);
     refreshMenuSummaries();
+    $$(":is(.facet-menu, .columns-menu)[open]").forEach(fitMenu);  // a longer label can move its button to the next line
     applyColumns();
     renderView();
     starting = false;
