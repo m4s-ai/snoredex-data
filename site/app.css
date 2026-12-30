@@ -75,13 +75,16 @@ header.masthead .stat .k { color: inherit; opacity: .85; }
 .brand { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; vertical-align: top; }
 .mark { display: inline-grid; place-items: center; width: 2.12em; height: 2.12em; border-radius: 9px; flex: none;
   background: var(--cream); color: #1d5a65; font-size: 18px; letter-spacing: 0; text-transform: none; }
-.latest { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center; flex: 0 1 320px;
+.latest { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center;
   padding: 10px 14px 10px 10px; border-radius: 12px; background: rgba(0, 0, 0, .18); text-decoration: none; }
+.news { flex: 0 1 320px; display: grid; justify-items: start; }
+.news .latest { width: 100%; box-sizing: border-box; }
+.news-link { display: inline-flex; align-items: center; min-height: 32px; margin-top: 4px; font-weight: 600; text-underline-offset: .2em; }
 .latest img { width: 84px; border-radius: 6px; display: block; }
 .latest small { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
 .latest strong { display: block; }
 .latest:hover strong { text-decoration: underline; }
-@media (max-width: 720px) { .masthead-row { flex-direction: column; align-items: stretch; } .latest { flex-basis: auto; } }
+@media (max-width: 720px) { .masthead-row { flex-direction: column; align-items: stretch; } .news { flex-basis: auto; } }
 .masthead-copy { min-width: 0; }
 h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
 .tagline { color: var(--muted); margin: 0 0 14px; max-width: 68ch; }
@@ -550,6 +553,8 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   .headline .phone-panel[open] { width: 100%; }
   .headline .latest { margin-top: 8px; grid-template-columns: 35% minmax(0, 1fr); overflow-wrap: anywhere; }
   .headline .latest img { max-width: 100%; }
+  .headline .news-link { min-height: 44px; margin: 0; font-size: 14px; }
+  .news:empty { display: none; }
   #collection { padding-top: 14px; }
   #collection h2 { display: inline-block; margin: 0; }
   #collection > .count { float: right; margin: 6px 0; }

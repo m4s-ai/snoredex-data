@@ -482,6 +482,25 @@ def check_language_pages(browser, origin):
           and first_card == "../../" + urlsplit(addresses[0]).path.lstrip("/"), f"{len(addresses)} pages, {fits.count(False)} too wide")
 
 
+def check_news_page(browser, origin):
+    """#1790: what's new works without JavaScript, fits a phone, unfolds a long day and leads to its cards."""
+    page = browser.new_page(java_script_enabled=False, viewport={"width": 390, "height": 844})
+    page.goto(f"{origin}/index.html")
+    page.locator(".news-link").click()
+    fits = page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    folded = page.locator(".more-tiles").first
+    if folded.count():
+        folded.locator("summary").click()
+        assert folded.locator(".tiles a").first.is_visible()
+        fits = fits and page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    address = page.url
+    if page.locator(".news-day .tiles a").count():
+        page.locator(".news-day .tiles a").first.click()
+        assert page.locator("#card-facts").count() == 1
+    page.close()
+    check("what's new opens from the masthead, fits a phone and links its cards", address == f"{origin}/new/" and fits, address)
+
+
 def check_card_image_loading(browser, origin):
     """#1756: a phone loads a small rendition, and the facts keep their place while the picture arrives."""
     gallery = json.loads((ROOT / "data/images.json").read_text(encoding="utf-8"))["galleryImages"]
@@ -1408,6 +1427,7 @@ def check_features(browser, origin):
     check_deployment_footer(browser, origin)
     check_loading_hint(browser, origin)
     check_language_pages(browser, origin)
+    check_news_page(browser, origin)
     check_stepped_start(browser, origin)
     check_foreign_rows(browser, origin)
     check_enlarged_text(browser, origin)
@@ -1661,7 +1681,7 @@ def main(part: str) -> int:
           terms: [...document.querySelectorAll('#card-facts dt')].map((dt) => dt.textContent),
           siblings: [...document.querySelectorAll('#card-siblings li')].map((li) => li.textContent),
           current: document.querySelector('#card-siblings li[aria-current="page"]')?.textContent,
-          links: document.querySelectorAll('#card-siblings a[href^="../item-"]').length,
+          links: document.querySelectorAll('#card-siblings a[href^="../../cards/item-"]').length,
         })""")
         # #1517: a local name that differs from the English one carries the English name with it.
         detail.goto(detail.url.replace("item-b1542cca-9f6c-5862-be65-b18d4e791919",

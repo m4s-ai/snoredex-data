@@ -123,7 +123,7 @@ starts with `$schema`, which names that schema, so an editor can check the file 
 `schemaVersion`, which changes with the shape of the file. The closed lists stand in
 [`vocabularies.schema.json`](data/schemas/vocabularies.schema.json); a new value is added there in
 the change that first uses it. A missing value is `null` or its field is absent, never an empty
-string or a dash. A date of checking or recording is a day and is called `checkedAt` or `recordedAt`.
+string or a dash. A date of checking or recording is a day and is called `checkedAt` or `recordedAt`; the day a record was added is `addedAt`.
 A language is named by its BCP 47 `languageCode` or through a set edition; its name is the
 `displayName` in `languages`, which `localizations` repeats unchanged (rule LN1). A SHA-256 carries the prefix `sha256:`.
 
@@ -133,7 +133,7 @@ and database are built from these files and add only derived fields.
 ### data/printings.json
 
 `printings`: one record per catalogue item.
-`itemId` (stable), `legacyChecklistIds` (old tracker keys, unique), `active`, `itemKind`,
+`itemId` (stable), `addedAt` (see [the recorded day](#the-day-a-printing-was-added)), `legacyChecklistIds` (old tracker keys, unique), `active`, `itemKind`,
 `progressClass`, `workId` and `workMappingState`, `artworkGroupId` (the illustration it shows; compared by
 image, never inferred from name, attacks or work), `setEditionId` (the set edition the item belongs
 to), `sourcePrintingId` and `finishUnitId` (its finish-store printing), `sourceClaimRefs` (the claims behind it: `CLAIM:legacy:` names a
@@ -162,6 +162,16 @@ a placeholder day or none, `approximate` is a flagged estimate,
 change. The pages state no build time: the published
 site reads its publication time and commit from `collector_deployment.json`, and a local preview
 says it has none.
+
+#### The day a printing was added
+
+`addedAt` is the day the record became a documented printing here (`active` and `verified-printing`), never
+the card's release. Set it to today when you add a printing, confirm a `finish-candidate` or bring a retired
+printing back. A re-keyed printing keeps its `addedAt`, so it is not shown as new. The printings documented before 30 Dec 2026
+have no day and never get an estimated one: `data/undated_printings.json` lists them. That list is closed;
+change an entry only when its printing is re-keyed, and drop it when the printing is removed. Rule AD1
+requires one or the other and holds the day between `trackedSince` and `dataAsOf`. The page `new/` and `feed.xml` read
+`addedAt` here and `recordedAt` in the specimen register; the catalogue and the database do not carry it.
 
 ### data/sets.json
 
@@ -351,7 +361,8 @@ the same change; a source nothing cites is removed.
 
 `shares`: one row per printing shared on social media, keyed by `itemId`, with the
 owner photograph its posts show (`specimenId`). `shortAlias` is the printing's verified YOURLS
-keyword: recorded only from a verified result, kept on the same item, never reused for another.
+keyword: recorded only from a verified result, kept on the same item, never reused for another. A row
+has none between the intake of its first photograph and that result.
 `postCorners` holds the approved cover's card corners (four `[x, y]` pairs, clockwise from top left
 in the upright photo), so every machine builds the same draft. `carousel` lists further own photos
 of the same printing in post order, one to nineteen, each with its `specimenId`, an `altText` and,
@@ -369,7 +380,7 @@ Keep the stored `itemId` and `legacyChecklistIds` stable.
 Code treats every id as an opaque key: read a set code, locality or language from its own field, never from a part of
 an id. One printed rarity keeps one `rarity.normalizedId` (RA1).
 The ids `sr`, `hr`, `ur` and `n` stand for the printed mark alone and equate it with no named rarity.
-A new printing receives a fresh ID. If evidence requires removing or re-keying a record, describe
+A new printing receives a fresh ID and [`addedAt`](#the-day-a-printing-was-added). If evidence requires removing or re-keying a record, describe
 the change in the commit. Compare all compatible candidates before refining an unknown field.
 Refine it only when one value remains. Reordering candidates must preserve identity, provenance
 and the catalogue. Apply established set rules to all items of the set, regardless of origin.

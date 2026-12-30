@@ -155,7 +155,7 @@ class CardPages(unittest.TestCase):
         self.assertIn("Team Rocket", shown)
         for item_id in self.active:
             tiles = found('<section id="card-artwork">(.*?)</section>', self.page(item_id))
-            linked = re.findall(r'href="../(item-[^/]+)/"', tiles)
+            linked = re.findall(r'href="../../cards/(item-[^/]+)/"', tiles)
             siblings = found('<section id="card-siblings">(.*?)</section>', self.page(item_id))
             self.assertEqual([key for key in linked if key == item_id or key in siblings], [], item_id)
             self.assertTrue(self.active.keys() >= set(linked), item_id)

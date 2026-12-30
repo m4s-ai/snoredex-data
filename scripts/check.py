@@ -36,7 +36,8 @@ from table_images import THUMB_DIR, thumb_sources
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 FILES = ("printings", "sets", "images", "evidence", "claims", "sources")
-SIDE_FILES = {"owner": "owner_adjudications", "register": "specimens", "social": "social", "wanted_log": "wanted_log"}
+SIDE_FILES = {"owner": "owner_adjudications", "register": "specimens", "social": "social", "wanted_log": "wanted_log",
+              "undated": "undated_printings"}
 FIXTURE = ROOT / "tests" / "fixtures" / "model"  # what --selftest breaks: fixed, so new cards never disturb it
 OWNER = ROOT / "data" / "owner_adjudications.json"
 SPECIMENS = ROOT / "data" / "specimens.json"
@@ -185,7 +186,8 @@ def documents(model: dict) -> dict:
     """Every file a schema describes, by the schema's name."""
     register = dict(model["register"], specimens=list(model["specimens"].values()))
     return {**{name: model[name] for name in FILES}, "specimens": register, "owner-adjudications": model["owner"],
-            "social": model["social"], "wanted-log": model["wanted_log"]}
+            "social": model["social"], "wanted-log": model["wanted_log"],
+            "undated-printings": model["undated"]}
 
 
 VALIDATED = {}  # id(record) -> (record, rule, errors): the selftest revisits the same thousands of records
@@ -1595,6 +1597,40 @@ def release_artworks(model: dict) -> tuple[int, list]:
     return failing(active, lambda r: not r["artworkGroupId"] or len(shown[card_release(r)]) > 1, lambda r: r["itemId"])
 
 
+def documented(item: dict) -> bool:
+    return item["active"] and item["itemKind"] == "verified-printing"
+
+
+def printing_days(model: dict) -> tuple[int, list]:
+    """AD1: every documented printing says since when, unless it is on the closed list of those from before (#1790)."""
+    undated, printings = ids(model, "undated.printings", "itemId"), rows(model, P)
+    first, last = model["undated"]["trackedSince"], model["printings"]["meta"]["dataAsOf"]
+    lacking = [f"{r['itemId']} has no addedAt" for r in printings
+               if documented(r) and "addedAt" not in r and r["itemId"] not in undated]
+    outside = [f"{r['itemId']}: addedAt {r['addedAt']} is not within {first} and dataAsOf {last}" for r in printings
+               if "addedAt" in r and not first <= r["addedAt"] <= last]
+    stale = undated - {r["itemId"] for r in printings if "addedAt" not in r}
+    return len(printings), lacking + outside + [f"undated_printings.json lists {item}, which is dated or gone" for item in sorted(stale)]
+
+
+def new_printing(m: dict) -> None:
+    """A documented printing the closed list does not name."""
+    m["undated"] = dict(m["undated"], printings=m["undated"]["printings"][1:])
+
+
+def printing_days_selftest(base: dict) -> None:
+    def verdict(day: str, listed: bool) -> list:
+        staged = dict(base)
+        item = edit(staged, P, documented)
+        item["addedAt"] = day
+        kept = [row for row in base["undated"]["printings"] if listed or row["itemId"] != item["itemId"]]
+        staged["undated"] = dict(base["undated"], trackedSince="2026-12-01", printings=kept)
+        staged["printings"]["meta"] = {"dataAsOf": "2026-12-31"}
+        return printing_days(staged)[1]
+    assert not verdict("2026-12-01", False) and not verdict("2026-12-31", False)
+    assert verdict("2026-11-30", False) and verdict("2027-01-01", False) and verdict("2026-12-05", True)
+
+
 def set_spelling(model: dict) -> dict:
     """Locality and set code of each local set, as its id spells them."""
     return {r["localSetId"]: (r["locality"], re.sub(r"[^A-Za-z0-9.-]+", "-", r["localSetCode"] or "")) for r in rows(model, LS)}
@@ -1684,6 +1720,8 @@ DOMAIN = {
     "A2: every artwork is shown by a printing": (
         lambda m: missing(((a["artworkGroupId"],) * 2 for a in rows(m, "images.artworks")), ids(m, P, "artworkGroupId")),
         add_row("images.artworks", lambda m: [{"artworkGroupId": "~unused", "artist": "x", "cameo": False}])),
+    "AD1: every documented printing carries addedAt or was documented before days were recorded": (
+        printing_days, new_printing),
     SET_IDS: (set_ids, add_row(ED, dated_edition)),
     "R1: a set relation joins two different local sets once, under a SETREL id": (
         relation_identity, add_row(REL, lambda m: [relation(m, toLocalSetId=plain_sets(m)[0])])),
@@ -1838,6 +1876,7 @@ def selftest(base: dict) -> int:
     standalone_assignment_selftest(base)
     unused_finish_rules_selftest(base)
     link_scheme_selftest(base)
+    printing_days_selftest(base)
     print(f"selftest ok: each of {len(RULES)} rules fires on its own mutation, with nothing but the schema or ID1 beside it")
     return 0
 

@@ -91,6 +91,12 @@ figure > #image-caption:first-child { grid-area: 1 / 1; display: grid; place-con
 .tile-text span:last-child { color: var(--muted); }
 .tiles [aria-current="page"] img { outline: 3px solid var(--accent); outline-offset: 3px; }
 .tiles [aria-current="page"] strong { color: var(--accent); }
+.news-day h3 { margin: 1.25rem 0 .75rem; font-size: 1rem; }
+.more-tiles summary { display: inline-flex; align-items: center; min-height: 44px; margin-top: .75rem; color: var(--accent); font-weight: 600; cursor: pointer; }
+.more-tiles summary::before { content: "▸" / ""; margin-right: .4rem; }
+.more-tiles[open] summary::before { content: "▾" / ""; }
+.more-tiles .tiles { margin-top: .75rem; }
+.page-intro .feed-link { margin-top: .75rem; }
 .source-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.5rem 2rem; }
 .source-groups h3 { margin: 0 0 .35rem; font-size: 15px; font-weight: 500; color: var(--muted); }
 .source-groups ul { margin: 0; padding: 0; list-style: none; }
