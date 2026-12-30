@@ -28,7 +28,7 @@ from urllib.parse import quote, urlencode
 sys.dont_write_bytecode = True  # the build leaves no __pycache__ in the checkout
 import collection  # noqa: E402
 from derived import DATE_FIELDS, available_finishes, completeness, dated_editions  # noqa: E402
-from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, dataset, language_path  # noqa: E402
+from discovery import NEWS_PATH, SHARE_IMAGE, SHARE_IMAGE_ALT, dataset, feed_link, language_path  # noqa: E402
 from json_schema import vocabulary  # noqa: E402
 from labels import PAGE_LABELS  # noqa: E402
 from image_size import image_size  # noqa: E402
@@ -785,18 +785,19 @@ def credited_photo(model: dict, specimen: dict | None, asset: dict, item_id: str
 
 
 def latest_photo_html(rows: list, owner_items: dict) -> str:
-    """The newest owner photograph among the table's printings, linked to its card page."""
+    """The newest owner photograph among the table's printings, linked to its card page, and the way to all that is new."""
+    news = f'<a class="news-link" href="{NEWS_PATH}">What\'s new</a>'
     photographed = [row for row in rows if row["rowId"] in owner_items and row.get("image")]
     if not photographed:
-        return ""
+        return f'<div class="news">{news}</div>'
     row = max(photographed, key=lambda row: owner_items[row["rowId"]])
     where = " · ".join(filter(None, (row["setName"], row["number"], row["languageLabel"])))
     renditions = ", ".join(f"{path} {width}w" for path, width in row.get("imageRenditions", ())[:2])
     responsive = f' srcset="{html.escape(renditions)}" sizes="84px"' if renditions else ""
-    return (f'<a class="latest" href="cards/{html.escape(row["rowId"])}/">'
+    return (f'<div class="news"><a class="latest" href="cards/{html.escape(row["rowId"])}/">'
             f'<img src="{html.escape(row["image"])}"{responsive} alt="{html.escape("Owner photo: " + row["name"] + ", " + where)}">'
             f'<span><small>Latest owner photo</small><strong>{html.escape(row["name"])}</strong>'
-            f'{html.escape(where)}</span></a>')
+            f'{html.escape(where)}</span></a>{news}</div>')
 
 
 def headline_stats(rows: list, owner_items: dict, specimens: dict) -> list:
@@ -830,7 +831,7 @@ def open_claims_note(count: int) -> str:
 def discovery_slots(as_of: str) -> dict:
     """The homepage's head for search engines and shared links (#1754, #1755)."""
     licensor = str(json.loads(DECISIONS.read_text(encoding="utf-8")).get("licensor") or "undecided")
-    return {"description": html.escape(SITE_DESCRIPTION), "site_url": ASSET_BASE_URL,
+    return {"description": html.escape(SITE_DESCRIPTION), "site_url": ASSET_BASE_URL, "feed_link": feed_link(),
             "share_image": ASSET_BASE_URL + SHARE_IMAGE, "share_image_alt": html.escape(SHARE_IMAGE_ALT),
             "dataset": dataset(ASSET_BASE_URL, REPOSITORY, SITE_DESCRIPTION, as_of, licensor,
                                licensor_contact(licensor))}

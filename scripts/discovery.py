@@ -8,6 +8,7 @@ SHARE_IMAGE_ALT = "Snoredex: documented Snorlax TCG printings"
 DATA_LICENCE = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
 DOWNLOADS = (("collector_catalogue.json", "application/json", "Catalogue as JSON"),
              ("snoredex.sqlite", "application/vnd.sqlite3", "Catalogue as an SQLite database"))
+NEWS_PATH, FEED_PATH = "new/", "feed.xml"  # what's new (#1790), as a page and as an Atom feed
 CANONICAL = re.compile(r'<link rel="canonical" href="([^"]+)">')
 NOINDEX = '<meta name="robots" content="noindex">'
 
@@ -15,6 +16,11 @@ NOINDEX = '<meta name="robots" content="noindex">'
 def language_path(name: str) -> str:
     """A language's overview page (#1760): "Spanish (Latin America)" is languages/spanish-latin-america/."""
     return f"languages/{re.sub(r'[^a-z]+', '-', name.lower()).strip('-')}/"
+
+
+def feed_link(up: str = "") -> str:
+    """The head link by which a browser or feed reader finds the feed; `up` leads from the page to the site root."""
+    return f'<link rel="alternate" type="application/atom+xml" title="Snoredex: what\'s new" href="{up}{FEED_PATH}">'
 
 
 def json_ld(record: dict) -> str:

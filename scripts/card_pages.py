@@ -363,9 +363,10 @@ def figure_html(image: dict | None, name: str) -> str:
             f'<figcaption id="image-caption">{escape(caption)}</figcaption></figure>')
 
 
-def tile(row: dict, first: str, rest: str, tables: dict, root: Path, current: bool = False) -> str:
+def tile(row: dict, first: str, rest: str, tables: dict, root: Path, current: bool = False,
+         share: dict | None = None) -> str:
     """Another printing as its small picture with two lines of text; the page's own one is marked, not linked."""
-    image = card_image(row, None, tables, root)
+    image = card_image(row, share, tables, root)
     picture = '<span class="no-picture">No image yet</span>'
     if image:
         small = image["sizes"][0]
@@ -374,7 +375,7 @@ def tile(row: dict, first: str, rest: str, tables: dict, root: Path, current: bo
                    f'height="{small["height"]}" alt="">{stamp}</span>')
     text = f"<strong>{escape(first)}</strong>" + (f'<span class="sep"> · </span><span>{escape(rest)}</span>' if rest else "")
     body = f'<span class="picture">{picture}</span><span class="tile-text">{text}</span>'
-    return (f'<li aria-current="page">{body}</li>' if current else f'<li><a href="../{row["itemId"]}/">{body}</a></li>')
+    return (f'<li aria-current="page">{body}</li>' if current else f'<li><a href="{UP}cards/{row["itemId"]}/">{body}</a></li>')
 
 
 def sibling_items(item: dict, tables: dict, root: Path) -> list[str]:

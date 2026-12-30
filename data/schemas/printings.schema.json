@@ -74,6 +74,10 @@
             },
             "uniqueItems": true
           },
+          "addedAt": {
+            "description": "The day this became a documented printing of the catalogue; absent on those data/undated_printings.json lists.",
+            "$ref": "vocabularies.schema.json#/$defs/day"
+          },
           "active": {
             "type": "boolean"
           },
