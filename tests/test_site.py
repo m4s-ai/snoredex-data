@@ -1121,6 +1121,14 @@ def check_goals(browser, origin):
 
 def check_goal_row(browser, origin):
     """The language goal opens the language menu, and on a phone the goals keep to one line that scrolls (#1791)."""
+    page = browser.new_page()
+    for width, height in ((1366, 600), (844, 390)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.goto(origin + "/index.html")
+        page.locator("#goal-language").click()
+        check(f"the whole language menu is on a low screen of {width}x{height}", page.locator("#f-language").evaluate(
+            "(menu) => menu.getBoundingClientRect().top >= 0 && menu.getBoundingClientRect().bottom <= innerHeight + 1"))
+    page.close()
     for width in (1440, 390, 320):
         page = browser.new_page(viewport={"width": width, "height": 844})
         page.goto(origin + "/index.html?size=jumbo&language=French")

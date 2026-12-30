@@ -396,7 +396,9 @@
       if (filterPanel()) filterPanel().open = true;
       menu.open = true;
       $("summary", menu).focus();
-      if (filterPanel()) menu.scrollIntoView();  // the languages start below the other filters
+      // The languages can open below the screen: under the phone's other filters, or in a low window.
+      if (filterPanel()) menu.scrollIntoView();
+      else $("#f-language").scrollIntoView({ block: "nearest" });
     });
   }
 
