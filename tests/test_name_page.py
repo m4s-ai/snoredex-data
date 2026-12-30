@@ -15,7 +15,7 @@ from name_page import documented_names, render_name_page, without_level  # noqa:
 from publish import rendered_pages  # noqa: E402
 
 ROW = re.compile(r'<tr><th scope="row"><a href="\.\./languages/[a-z-]+/">(.*?)</a></th><td>(.*?)</td></tr>')
-NAME = re.compile(r'<span lang="([\w-]+)" translate="no">(.*?)</span><button [^>]*data-copy="(.*?)"')
+NAME = re.compile(r'<span lang="([\w-]+)" translate="no">(.*?)</span><button [^>]*data-copy-text="(.*?)"')
 
 
 class NamePage(unittest.TestCase):
@@ -44,7 +44,7 @@ class NamePage(unittest.TestCase):
 
     def test_every_name_is_printed_on_a_documented_card_of_its_language(self):
         shown = self.shown()
-        self.assertEqual(len(shown), self.page.count("data-copy="))
+        self.assertEqual(len(shown), self.page.count("data-copy-text="))
         for card, language, code, name in shown:
             self.assertIn((card, name), self.printed[language, code], (card, language))
 
@@ -73,7 +73,7 @@ class NamePage(unittest.TestCase):
             if path.startswith("languages/"):
                 self.assertIn('<a href="../../names/">', page, path)
             if path.startswith("cards/") and 'content="noindex"' not in page:
-                self.assertEqual(page.count("data-copy="), 1, path)
+                self.assertEqual(page.count("data-copy-text="), 1, path)
 
 
 if __name__ == "__main__":

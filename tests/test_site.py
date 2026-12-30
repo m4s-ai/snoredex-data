@@ -613,7 +613,7 @@ def check_copy_buttons(browser, origin):
         button.press("Enter")
         page.locator("[role=status]", has_text="Copied: ").wait_for(state="attached")
         assert button.inner_text() == "Copied"
-        copied.append(page.evaluate("navigator.clipboard.readText()") == button.get_attribute("data-copy"))
+        copied.append(page.evaluate("navigator.clipboard.readText()") == button.get_attribute("data-copy-text"))
     context.close()
     check("names and search terms copy by keyboard and say so, and the names page works without JavaScript",
           fits and all(copied), str(copied))

@@ -418,9 +418,9 @@ def preview_meta(preview: str, name: str) -> str:
 
 
 def copy_button(text: str, label: str, name: str = "") -> str:
-    """A button that copies `text` (#1794). It works by script only, so site/card.js shows it."""
+    """A button that copies `text` (#1794). It works by script only, so site/copy.js shows it."""
     named = f' aria-label="{escape(name)}"' if name else ""
-    return f'<button type="button" class="copy" data-copy="{escape(text)}" title="{escape(text)}"{named} hidden>{escape(label)}</button>'
+    return f'<button type="button" class="copy" data-copy-text="{escape(text)}" title="{escape(text)}"{named} hidden>{escape(label)}</button>'
 
 
 def search_term(item: dict, facts: dict) -> str:
