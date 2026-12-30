@@ -85,8 +85,9 @@ This applies to every review, visible change or not.
 3. Check each of its points as in step 5 of the workflow. It supplies candidates, not verdicts.
 4. Do another full pass over the whole diff and every capture, not only over its points. Then finalize.
 
-One critique per review is enough. Without subagents in the runtime, reread the diff from the start
-in the critic's role.
+One critique per review is enough. A reviewer that is itself a subagent and cannot start one returns
+its draft and says so; the session that started it then runs steps 1 to 4. Without subagents in the
+runtime, reread the diff from the start in the critic's role.
 
 ## Author's loop for visible changes
 
