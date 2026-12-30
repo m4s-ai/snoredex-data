@@ -111,6 +111,7 @@ review of the current head by either route and zero unresolved threads. Bind the
 Run from the repository root. Before each push of a task branch:
 
 ```console
+pip install -r requirements-check.txt           # once per environment
 python scripts/regen.py --base origin/main      # the local gate
 python tests/test_site.py                       # when the diff touches page code (see Git and publication)
 python verification/publication_audit.py         # once on the final commit, before pushing
@@ -122,14 +123,17 @@ history audit needs a full clone, lives in CONTRIBUTING.md.
 
 ## Conventions
 
-- **Python 3.11, standard library only** for everything that builds or checks; `requirements.txt`
-  (Playwright) is for the browser suite only. Use Python on every platform.
+- **Python 3.11; a library or tool is welcome where it replaces code we would otherwise write and
+  maintain** (owner decision, 2026-12-30). Weigh the code saved against installing it in CI, locally
+  and in the photo inbox, and say so in the PR. Pin exact versions: `requirements-check.txt` for the
+  gate, `requirements.txt` for the browser suite, `apps/photo_inbox/requirements.lock` for the inbox,
+  which runs the data checks too. Building and publishing the site need no package.
 - **All scripts derive paths from their own location** (`Path(__file__)`).
 - **The archive is immutable.** `verification/archive/` is the one-shot record of how the committed
   data came to be; never rerun or edit it.
 - **LF line endings** (every text writer passes `newline="\n"`; publication audit X7), **no UTF-8
   BOM**, and only paths a Windows checkout can represent (X6).
-- **Complexity ceiling 10 per function** (`tests/test_complexity.py`).
+- **Complexity ceiling 10 per function** (`ruff.toml`).
 - **Active instructions are one live truth.** When new research invalidates guidance, reconcile
   every contradictory active occurrence in the same change; appending a later correction does not
   repair an earlier instruction. Documents assert no counts: the page and the database compute

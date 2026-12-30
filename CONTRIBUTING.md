@@ -40,6 +40,7 @@ assets, see the [gallery workflow](verification/GALLERY-WORKFLOW.md).
 From the repository root with Python 3.11:
 
 ```console
+pip install -r requirements-check.txt
 python scripts/regen.py --base origin/main
 python scripts/publish.py --out _site
 python -m http.server 8000 --directory _site
@@ -53,7 +54,8 @@ and validate the outputs.
 Run from the repository root.
 
 ```console
-pip install -r requirements.txt
+pip install -r requirements-check.txt            # what regen.py and check.py need
+pip install -r requirements.txt                  # for the browser suite
 python -m playwright install chromium            # for the browser suite
 
 python scripts/regen.py                          # build outputs; every code selftest and publication-tree check

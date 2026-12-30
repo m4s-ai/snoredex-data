@@ -749,7 +749,7 @@ def ready_jobs(root, catalogue):
     return [job_id for _, job_id in ready]
 
 
-def create_app(directory, repo=None, fetch=None, photos=None, command=None, uploader=None, schedule=True,
+def create_app(directory, repo=None, fetch=None, photos=None, command=None, uploader=None, schedule=True,  # noqa: C901  (ruff counts the routes defined inside)
                runner=None, hosts=()):
     root = private_directory(directory)
     (root / posting.POSTS).mkdir(mode=0o700, exist_ok=True)

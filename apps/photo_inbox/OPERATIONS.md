@@ -353,7 +353,7 @@ Homelab) makes it reachable in the home network on port 8765 (`--port`). Uploads
     OCR and sync checks pass. On failure stop the rollout, capture logs and restore the previous
     reviewed revision through a revert and the normal update procedure. Never remove the data
     or checkout volumes. Before the split both services used the same image.
-  - **Contents:** Python 3.15, the inbox's packages (OpenCV and NumPy for the corners), Tesseract
+  - **Contents:** Python 3.15, the inbox's packages (OpenCV and NumPy for the corners, jsonschema for the data checks), Tesseract
     with the collection's languages for the number check, and git.
   - **Fixed tools** (#681, owner decision D04): the base image is named by its digest, and
     `requirements.lock` pins every Python package, dependencies included; `requirements.txt` keeps
