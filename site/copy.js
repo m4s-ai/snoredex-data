@@ -1,7 +1,7 @@
 "use strict";
 
 // "Copy card details" (#1792): the text stands on the page and can be selected by hand; this only saves the work.
-for (const button of document.querySelectorAll("[data-copy]")) {
+for (const button of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll("[data-copy]"))) {
   const text = document.getElementById(button.dataset.copy);
   const status = button.parentElement.querySelector("[role=status]");
   button.hidden = false;

@@ -18,10 +18,13 @@
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  // The nearest match around an event's target; the document itself is a target without closest().
+  const closestTo = (event, sel) => /** @type {HTMLElement | null | undefined} */ (event.target.closest?.(sel));
 
   // Each part is registered under the name of its content. A part that is missing or from another deploy
   // leaves the plain list of card pages in place of a table with wrong or missing rows.
-  const PARTS = readJSON("data-meta").rowParts.map((name) => self.SNOREDEX_ROWS?.[name]);
+  const PAGE = /** @type {typeof self & {SNOREDEX_ROWS?: Record<string, any[]>}} */ (self);
+  const PARTS = readJSON("data-meta").rowParts.map((name) => PAGE.SNOREDEX_ROWS?.[name]);
   if (!PARTS.every(Boolean)) {
     showPlainList();
     return;
@@ -144,7 +147,7 @@
   // Cameo cards: "" shows every card, "no" hides cameo cards, "only" shows only them (owner, #1452).
   const CAMEO = ["", "no", "only"];
   const state = { q: "", yearFrom: "", yearTo: "", cameo: "", cols: DEFAULT_COLUMNS.slice(), view: "list", card: "",
-    ...Object.fromEntries(MULTI.map((field) => [field, []])) };
+    .../** @type {{language: string[]}} */ (Object.fromEntries(MULTI.map((field) => [field, []]))) };
 
   const valuesOrNone = (values) => values && values.length ? values : ["—"];
 
@@ -217,7 +220,7 @@
         return parts.length !== 2 || !Object.hasOwn(SORTERS, parts[0]) || !["a", "d"].includes(parts[1]);
       }
       if (key === "yearFrom" || key === "yearTo") {
-        const input = document.getElementById("f-" + key);
+        const input = $("#f-" + key);
         return !/^\d{4}$/.test(value) || Number(value) < Number(input.min) || Number(value) > Number(input.max);
       }
       return false;
@@ -321,7 +324,7 @@
     values.forEach((value) => list.appendChild(facetOption(field, value)));
     fieldset.appendChild(list);
     fieldset.addEventListener("change", (event) => {
-      if (!event.target.matches('input[type="checkbox"]')) return;
+      if (!closestTo(event, 'input[type="checkbox"]')) return;
       state[field] = $$('input[type="checkbox"]:checked', fieldset).map((box) => box.value);
       render();
     });
@@ -407,7 +410,7 @@
       render();
     };
     $("#goals").addEventListener("click", (event) => {
-      const link = event.target.closest("a");
+      const link = closestTo(event, "a");
       if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;  // a new tab or window
       event.preventDefault();
       if (filterPanel()) filterPanel().open = false;  // it would cover the results
@@ -486,7 +489,7 @@
     });
 
     document.addEventListener("click", (event) => {
-      const button = event.target.closest && event.target.closest("button.sort");
+      const button = closestTo(event, "button.sort");
       if (!button) return;
       activateSort(button.dataset.key);
     });
@@ -719,7 +722,7 @@
       if (event.key === "End" || ((event.ctrlKey || event.metaKey) && ["f", "g", "p"].includes(event.key.toLowerCase()))) finishList();
     }, { capture: true });
     document.addEventListener("click", (event) => {
-      if (event.target.closest?.('a[href^="#"]')) finishList();
+      if (closestTo(event, 'a[href^="#"]')) finishList();
     }, { capture: true });
   }
 
@@ -772,7 +775,7 @@
   // The first render may build the list in steps. A start that lands further down (a link into the page, a
   // reload or a step back in the history) needs the full height at once.
   let starting = ["", "#collection"].includes(location.hash) &&
-    performance.getEntriesByType("navigation")[0]?.type === "navigate";
+    /** @type {PerformanceNavigationTiming[]} */ (performance.getEntriesByType("navigation"))[0]?.type === "navigate";
 
   function render() {
     writeURL();
@@ -1264,7 +1267,7 @@
 
   function initViews() {
     $(".view-switch").addEventListener("click", (event) => {
-      const button = event.target.closest("button[data-view]");
+      const button = closestTo(event, "button[data-view]");
       if (!button) return;
       state.view = button.dataset.view;
       render();
@@ -1272,7 +1275,7 @@
     const box = $("#collection-view");
     initProxyControls(box);
     box.addEventListener("click", (event) => {
-      const target = event.target.closest("button[data-preset], button[data-spread], button.matrix-hit");
+      const target = closestTo(event, "button[data-preset], button[data-spread], button.matrix-hit");
       if (!target) return;
       if (target.dataset.preset) Object.assign(binder, { rows: Number(target.dataset.preset), cols: Number(target.dataset.preset), spread: 0 });
       else if (target.dataset.spread) binder.spread = Math.max(0, binder.spread + Number(target.dataset.spread));
@@ -1280,7 +1283,7 @@
       render();
     });
     box.addEventListener("change", (event) => {
-      if (!event.target.closest(".binder-bar")) return;
+      if (!closestTo(event, ".binder-bar")) return;
       const clamp = (value) => Math.min(8, Math.max(1, Math.round(Number(value)) || 1));
       Object.assign(binder, { rows: clamp($("#binder-rows").value), cols: clamp($("#binder-cols").value),
         fill: $("#binder-fill").value, spread: 0 });
@@ -1288,7 +1291,7 @@
     });
   }
 
-  let refreshClippedCells = () => {};
+  let refreshClippedCells = (_from = 0) => {};
 
   function initClippedCells() {
     // Runs after every render — including every keystroke in the search field — over roughly two
@@ -1337,11 +1340,11 @@
     };
 
     document.addEventListener("click", (event) => {
-      const cell = event.target.closest && event.target.closest(".cell-clip");
+      const cell = closestTo(event, ".cell-clip");
       if (cell) toggle(cell);
     });
     document.addEventListener("keydown", (event) => {
-      const cell = event.target.closest && event.target.closest(".cell-clip");
+      const cell = closestTo(event, ".cell-clip");
       if (!cell) return;
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
@@ -1423,7 +1426,7 @@
     };
 
     document.addEventListener("click", (event) => {
-      const trigger = event.target.closest && event.target.closest(".lang-evidence-trigger");
+      const trigger = closestTo(event, ".lang-evidence-trigger");
       if (trigger) {
         if (active === trigger) hide();
         else show(trigger);
@@ -1432,7 +1435,7 @@
       if (active) hide();
     });
     document.addEventListener("focusout", (event) => {
-      const trigger = event.target.closest && event.target.closest(".lang-evidence-trigger");
+      const trigger = closestTo(event, ".lang-evidence-trigger");
       if (!trigger) return;
       window.setTimeout(() => {
         if (active === trigger && document.activeElement !== trigger) hide();
@@ -1458,7 +1461,7 @@
    * of the browser's broken-image icon. Error events do not bubble, so listen while capturing. */
   function initImageErrors() {
     document.addEventListener("error", (event) => {
-      const image = event.target;
+      const image = /** @type {HTMLElement} */ (event.target);
       if (image.tagName !== "IMG") return;
       const trigger = image.closest(".card-preview-trigger");
       if (trigger) {
@@ -1472,7 +1475,7 @@
         "<strong>Image did not load</strong><span>Reload the page</span></span>";
     }, true);
     document.addEventListener("click", (event) => {
-      if (event.target.closest(".image-reload")) window.location.reload();
+      if (closestTo(event, ".image-reload")) window.location.reload();
     });
   }
 
@@ -1538,25 +1541,25 @@
     };
 
     document.addEventListener("pointerover", (event) => {
-      const trigger = event.target.closest && event.target.closest(".card-preview-trigger");
-      if (!trigger || trigger.contains(event.relatedTarget) || event.pointerType === "touch") return;
+      const trigger = closestTo(event, ".card-preview-trigger");
+      if (!trigger || trigger.contains(/** @type {Node | null} */ (event.relatedTarget)) || event.pointerType === "touch") return;
       show(trigger, false);
     });
     document.addEventListener("pointerout", (event) => {
-      const trigger = event.target.closest && event.target.closest(".card-preview-trigger");
-      if (!trigger || trigger.contains(event.relatedTarget) || pinned) return;
+      const trigger = closestTo(event, ".card-preview-trigger");
+      if (!trigger || trigger.contains(/** @type {Node | null} */ (event.relatedTarget)) || pinned) return;
       hide();
     });
     document.addEventListener("focusin", (event) => {
-      const trigger = event.target.closest && event.target.closest(".card-preview-trigger");
+      const trigger = closestTo(event, ".card-preview-trigger");
       if (trigger) show(trigger, false);
     });
     document.addEventListener("focusout", (event) => {
-      const trigger = event.target.closest && event.target.closest(".card-preview-trigger");
+      const trigger = closestTo(event, ".card-preview-trigger");
       if (trigger && !pinned) hide();
     });
     document.addEventListener("click", (event) => {
-      const trigger = event.target.closest && event.target.closest(".card-preview-trigger");
+      const trigger = closestTo(event, ".card-preview-trigger");
       if (trigger) {
         if (active === trigger && pinned) hide();
         else show(trigger, true);
@@ -1590,7 +1593,7 @@
     const byRowId = new Map(ROWS.map((row) => [row.rowId, row]));
 
     body.addEventListener("click", (event) => {
-      const button = event.target.closest(".rowmore");
+      const button = closestTo(event, ".rowmore");
       if (!button) return;
       const detailId = button.dataset.detailId;
       let panel = document.getElementById(detailId);
@@ -1693,7 +1696,7 @@
 
   // A card page's back link returns to this exact view (#1751).
   document.addEventListener("click", (event) => {
-    if (event.target.closest?.('a[href^="cards/"]')) rememberCollection(location.href);
+    if (closestTo(event, 'a[href^="cards/"]')) rememberCollection(location.href);
   }, { capture: true });
 
   initImageErrors();
