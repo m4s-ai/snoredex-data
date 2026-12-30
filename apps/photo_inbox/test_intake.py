@@ -54,10 +54,12 @@ def make_job(folder, item_id, corners=CORNERS, photo=None):
 
 
 def items(data):
-    """An active verified printing whose image is not an owner photo, and one whose image is."""
+    """An active verified printing never shared, so without a short link, whose image is not an owner photo,
+    and one whose image is."""
+    shared = {row["itemId"] for row in data["social"]["shares"]}
     active = [p for p in data["printings"]["printings"] if p["active"] and p["itemKind"] == "verified-printing"]
     plain = next(p for p in active if not intake.owner_image(data, p) and p.get("imageAssetId")
-                 and p.get("sourcePrintingId"))
+                 and p.get("sourcePrintingId") and p["itemId"] not in shared)
     owned = next(p for p in active if intake.owner_image(data, p))
     return plain["itemId"], owned["itemId"]
 
@@ -70,6 +72,11 @@ def checked(files):
         if path in files:
             model[name] = json.loads(files[path])
             model["raw"][name] = files[path].encode("utf-8")
+    for key, name in check.SIDE_FILES.items():
+        path = f"data/{name}.json"
+        if path in files:
+            model[key] = model["side"][key] = json.loads(files[path])
+            model["side_raw"][name] = files[path].encode("utf-8")
     assert b"private words" not in files["data/specimens.json"].encode(), "the inbox note stays private"
     specimens = json.loads(files["data/specimens.json"])["specimens"]
     model["specimens"] = {row["specimenId"]: row for row in specimens}
