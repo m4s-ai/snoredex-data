@@ -2668,7 +2668,7 @@ def main(part: str) -> int:
         })""")
         check("a wide viewport restores the full section navigation",
               not nav_wide["toggleShown"] and nav_wide["listShown"] and nav_wide["open"]
-              and nav_wide["links"] == 6,
+              and nav_wide["links"] == 7,
               str(nav_wide))
 
         page.locator('#section-nav-list a[href="#about"]').click()
