@@ -135,13 +135,30 @@ the present photo from the checkout (`GET /jobs/<id>/owner-photo`) beside the ne
 toned as the gallery would show it (`GET /jobs/<id>/face`, kept as `face-*.webp` beside the job). A tap
 magnifies both at the same spot. Intake waits until the owner chooses "Neues nehmen" (`replace`) or "Altes
 behalten" (`keep`); "Neues nehmen" stays closed while one of the photos cannot be shown. A saved choice always moves on to the next duplicate;
-what still stops the intake of a chosen photo, such as a planned post, is listed above the photos. The choice is stored as `ownerPhoto` (`decision`,
+what still stops the intake of a chosen photo, such as a post being sent, is listed above the photos with a link to that post (`#post-SPEC-nnnn`). The choice is stored as `ownerPhoto` (`decision`,
 `specimen`, `decidedAt`) in `job.json`. It holds only against the photo it was made for, and another
 printing drops it. "Übernehmen" freezes the choice with the approval. "Neues nehmen" makes the new photo
 the printing's image. While the old photo is not posted yet, the new photo also replaces it in the
-Instagram draft. The short link stays the printing's. A post of the old photo that is planned or under way blocks the
-replacement until it is cancelled in the Posts tab, so the card is not posted twice. "Altes behalten" files the new photo as a further
+Instagram draft. The short link stays the printing's. "Altes behalten" files the new photo as a further
 piece of evidence, as before (D03). Each printing still has exactly one post.
+
+**The old photo's post (owner decision, 2026-12-30; `swaps.py`).** The card is never posted twice, once with
+each photo. The comparison says before the tap what happens to the post:
+
+| Post of the old photo | "Neues nehmen" |
+|---|---|
+| planned | taken off the queue and planned again with the new photo, same time and accounts |
+| failed on every account | taken off the queue; the post waits for the owner with the new photo |
+| being sent, partly published | intake waits until every account has published |
+| published | changes nothing: the post and its share row keep the old photo, the new one becomes the printing's image |
+
+A planned order is held as `.posts/.swap-SPEC-nnnn` with a `swap.json` naming the new photo's job; the queue
+reads `SPEC-*` only, so the old photo cannot go out. Every 30 seconds a round looks at the held orders. Once the
+synced catalogue shows the new photo as filed from that job, the round builds its draft and orders it for the
+held time and accounts: this order carries the owner's choice in the comparison, not a further click. A failure is
+shown at the post and tried again after ten minutes. If the time passes first, nothing is sent and the post says
+that it needs a new time. "Altes behalten", another printing or deleting the new photo puts the order back while
+its time is still ahead. While a waiting photo replaces a picture, its old draft cannot be ordered.
 
 **Keys (2026-12-24).** On a computer each button of the corner review and the comparison shows its key
 (`data-key`, `static/hotkeys.js`). Photos tab: P opens the review, V the comparison. Review: Enter
@@ -225,7 +242,7 @@ log), each draft offers the SnoreDex accounts on Instagram, Facebook and Threads
 and a time; the uploader's other accounts never appear and cannot be posted to (owner decision
 2026-11-25). The list shows at once; an opened draft's send form follows when the uploader names the
 accounts. Only the owner's click posts: "Jetzt posten" at once after a confirmation, "Einplanen"
-at the chosen time without an extra confirmation. The order freezes the draft the owner saw in
+at the chosen time without an extra confirmation, and "Neues nehmen" for a post already planned (see above). The order freezes the draft the owner saw in
 `.posts/<SPEC>/` inside the data folder, so a later catalogue change never alters it; a draft that changed since the page loaded is
 refused. A queue thread sends every due order: it uploads the images to the uploader, which serves
 them to Meta under an unguessable URL, and starts one job per account. Orders live on disk, so a
@@ -749,7 +766,7 @@ What each suite covers:
 - `test_number_check.py`: the misreadings seen in #655 as verdicts, and when the guard stops intake.
 - `test_posting.py`: the uploader client's error messages (#741), and that a photo moved to another printing,
   or an unreadable catalogue, sends no account the old caption: mixed targets, a retry, a restart (#1469);
-  it runs in `regen.py`.
+  how far an order has come and which one a new photo takes along; it runs in `regen.py`.
 - `test_app.py`: uploads (JPEG with GPS kept privately, DNGs in both byte orders, refused files,
   limits, repeats), the dashboard, the trash, the overview for every stage, restart, the card
   corners and the number read (with Tesseract installed, else it says so), the Posts tab with a

@@ -645,6 +645,130 @@ def posting_checks(root, repo, temp, command):
     return uploader
 
 
+def swap_page(app, root, job):
+    """The page tells the owner where the post went, and links the photo and its post both ways."""
+    server = create_server(app, host="127.0.0.1", port=0)
+    threading.Thread(target=server.run, daemon=True).start()
+    try:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(viewport={"width": 375, "height": 812})
+            page.goto(f"http://127.0.0.1:{server.effective_port}/#post-SPEC-0904")
+            shown = page.locator("#posts li.post", has_text="SPEC-0904")
+            shown.locator(".sent", has_text="mit dem neuen Foto").wait_for()
+            assert shown.locator(".badge").text_content() == "eingeplant" and shown.locator(".cancel").is_visible()
+            assert shown.locator(".send").is_hidden() and shown.locator(".open-draft").is_hidden()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "no sideways scroll"
+            shown.get_by_text("Zum neuen Foto").click()
+            photo = page.locator(f'li.job[data-job="{job}"]')
+            photo.locator(".duplicate-status", has_text="geht mit dem neuen Foto raus").wait_for()
+            order = root / ".posts/SPEC-0904/order.json"  # as another view sees it: being sent
+            order.parent.mkdir()
+            order.write_text(json.dumps({"dueAt": "2026-01-01T00:00:00+00:00", "itemId": ITEMS["ready"], "draft": "d",
+                                         "caption": "c", "images": [{"file": "post.jpg", "alt": "a"}], "createdAt": None,
+                                         "targets": {"ig:snoredex": {"status": "processing"}}}), encoding="utf-8", newline="\n")
+            assert app.test_client().get("/jobs").json["jobs"][0]["oldPost"]["state"] == "sending"
+            shutil.rmtree(order.parent)
+            browser.close()
+    finally:
+        server.close()
+
+
+def swap_checks(temp):
+    """"Neues nehmen" takes a planned post along (owner, 2026-12-30): the old photo's order is held, the new
+    photo's is placed for the same time and accounts once the catalogue shows it, and a passed time sends nothing."""
+    temp = Path(temp) / "swap"
+    temp.mkdir()
+    root, repo = temp / "inbox", catalogue_repo(temp / "repo", "sha256:none")
+    command, _log = fake_exporter(temp)
+    uploader = FakeUploader()
+    client = create_app(root, repo, published, photos=temp, command=command, uploader=uploader,
+                        schedule=False).test_client()
+    settle = client.application.extensions["swap_round"]
+    social = repo / "data/social.json"
+    share = lambda spec: (rewrite(social, lambda data: data["shares"][0].update(specimenId=spec)), pull_change(repo, temp))
+    mine = lambda: next(row for row in client.get("/posts").json["posts"] if row["itemId"] == ITEMS["ready"])
+    due = (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat(timespec="seconds")
+    accounts = FakeUploader.SNOREDEX[:2]
+
+    def plan(spec, at=due):
+        draft = client.get(f"/posts/{spec}").json["draft"]
+        return client.post(f"/posts/{spec}/order", json={"draft": draft, "accounts": accounts, "at": at})
+
+    def photo(colour):
+        job = post(client, jpeg(colour)).json["id"]
+        client.post(f"/jobs/{job}", json={"itemId": ITEMS["ready"]})
+        return job
+
+    decide = lambda job, decision: client.post(f"/jobs/{job}/owner-photo", json={
+        "decision": decision, "itemId": ITEMS["ready"], "specimen": "SPEC-0904"})
+    job = photo((90, 10, 10))
+    assert plan("SPEC-0904").status_code == 201 and decide(job, "replace").status_code == 200
+    posting.tick(root, uploader, datetime.now(timezone.utc) + timedelta(hours=3))
+    assert not uploader.uploads, "the old photo never goes out"
+    shown = mine()
+    assert shown["order"]["dueAt"] == due and shown["swap"]["job"] == shown["replacedBy"] == job, shown
+    assert shown["opened"] is False, "the old draft is not shown as what goes out"
+    settle()
+    assert mine()["order"] and not (root / ".posts/SPEC-0904").exists(), "it waits while the photo is not filed"
+
+    swap_page(client.application, root, job)
+
+    # deleted: the plan is back; restored, the choice holds but asks for the swap again
+    client.delete(f"/jobs/{job}")
+    settle()
+    assert (root / ".posts/SPEC-0904/order.json").is_file() and mine()["swap"] is None, "taken back with its photo"
+    client.post(f"/trash/{job}/restore")
+    assert decide(job, "replace").status_code == 200 and mine()["swap"]
+
+    # filed: the new photo's draft goes out at the same time to the same accounts
+    mark_filed(repo, root / job, "SPEC-0970")
+    share("SPEC-0970")
+    uploader.failing_account_lists = 1
+    waits = {}
+    settle(waits)
+    assert "erreichbar" in mine()["swap"]["problem"] and "SPEC-0904" in waits, "a failure is shown and retried later"
+    settle(waits)
+    assert mine()["swap"], "not every round"
+    settle()
+    order = posting.read_order(root, "SPEC-0970")
+    assert (order["dueAt"], list(order["targets"]), order["caption"]) == (due, accounts, "Caption SPEC-0970"), order
+    assert mine()["swap"] is None and not list((root / ".posts").glob(".swap-*"))
+    settle()
+    posting.tick(root, uploader, datetime.now(timezone.utc) + timedelta(hours=3),
+                 lambda: {"SPEC-0970": ITEMS["ready"]})
+    assert [body["accountId"] for body in uploader.uploads] == accounts, "sent once per account"
+    assert {body["caption"] for body in uploader.uploads} == {"Caption SPEC-0970"}
+    shutil.rmtree(root / ".posts/SPEC-0970")
+
+    # its time passes before the photo is filed: nothing is sent, the post waits for the owner
+    share("SPEC-0904")
+    late = photo((10, 90, 10))
+    assert plan("SPEC-0904").status_code == 201 and decide(late, "replace").status_code == 200
+    rewrite(root / ".posts/.swap-SPEC-0904/order.json", lambda order: order.update(dueAt="2026-01-01T00:00:00+00:00"))
+    settle()
+    missed = mine()
+    assert missed["order"] is None and missed["swap"] and missed["replacedBy"] == late
+    assert "neues Foto" in plan("SPEC-0904").json["error"], "the old photo is not planned again meanwhile"
+    mark_filed(repo, root / late, "SPEC-0971")
+    share("SPEC-0971")
+    settle()
+    uploads = len(uploader.uploads)
+    posting.tick(root, uploader)
+    assert mine()["order"] is None and mine()["swap"] and len(uploader.uploads) == uploads, "a passed time sends nothing"
+    assert plan("SPEC-0971").status_code == 201 and mine()["swap"] is None, "planned anew by the owner"
+    client.delete("/posts/SPEC-0971/order")
+
+    # taken back in the Posts tab while it waits
+    share("SPEC-0904")
+    third = photo((10, 10, 90))
+    assert plan("SPEC-0904").status_code == 201 and decide(third, "replace").status_code == 200
+    assert client.delete("/posts/SPEC-0904/order").status_code == 200 and mine()["order"] is None
+    assert client.delete("/posts/SPEC-0904/order").status_code == 404
+    decide(third, "keep")
+    assert plan("SPEC-0904").status_code == 201, "with the old photo kept, its post is planned as before"
+
+
 def runs_checks(temp):
     """#685: the Läufe tab shows every run in its group with its links, retries a failed one exactly once,
     names the last nightly round, and says so when no runner is set up; no sideways scroll on a phone."""
@@ -918,10 +1042,38 @@ def owner_photo_checks(client, root):
     assert inbox.intake_blocked(root / job, summary()) is None, "decided: intake may file it"
     order = root / ".posts" / "SPEC-0902" / "order.json"
     order.parent.mkdir(parents=True)
-    order.write_text("{}", encoding="utf-8", newline="\n")
-    assert "Post geplant" in inbox.intake_blocked(root / job, summary()), "a planned post of the old photo stops it"
+    targets = lambda *states: order.write_text(json.dumps(
+        {"itemId": ITEMS["filed"], "dueAt": "2099-01-01T19:00:00+00:00",
+         "targets": {f"ig:{number}": state for number, state in enumerate(states)}}), encoding="utf-8", newline="\n")
+    blocked = lambda: inbox.intake_blocked(root / job, summary()) or ""
+    live, gone, open_, tried = ({"status": "published"}, {"status": "failed", "tried": True}, {"status": "pending"},
+                                {"status": "pending", "tried": True})
+    for states, reason in (((open_, open_), "mit dem alten Foto geplant"), ((gone, gone), "gescheitert"),
+                           ((tried, open_), "wird gerade gesendet"), ((live, {"status": "processing"}), "wird gerade gesendet"),
+                           ((live, gone), "erst teilweise veröffentlicht")):
+        targets(*states)
+        assert reason in blocked(), (states, blocked())
+        assert "Storniere" not in blocked()
+    order.write_text("{not json", encoding="utf-8", newline="\n")
+    assert "nicht lesbar" in blocked() and summary()["oldPost"]["state"] == "unreadable"
+    targets(live, live)
+    assert not blocked() and summary()["oldPost"]["state"] == "posted", "a published post stops nothing (SPEC-1266)"
+    decide("replace")
+    assert order.is_file(), "a published post stays as it is"
+    targets(tried)
+    decide("replace")
+    assert order.is_file(), "a post being sent is never taken off the queue"
     decide("keep")
-    assert inbox.intake_blocked(root / job, summary()) is None, "as evidence the planned post is no matter"
+    assert not blocked(), "as evidence the post is no matter"
+    targets(open_)
+    decide("replace")
+    held = root / ".posts" / ".swap-SPEC-0902"
+    assert not order.exists() and held.is_dir() and not blocked(), "a planned one waits for the new photo"
+    assert summary()["oldPost"] == {"specimen": "SPEC-0902", "state": "held", "dueAt": "2099-01-01T19:00:00+00:00"}
+    decide("replace")
+    assert held.is_dir(), "choosing it again changes nothing"
+    decide("keep")
+    assert order.is_file() and not held.exists() and not (order.parent / "swap.json").exists(), "taken back: as planned"
     shutil.rmtree(order.parent)
     client.post(f"/jobs/{job}", json={"itemId": ITEMS["online"]})
     assert "ownerPhoto" not in read_job(root / job), "a choice holds for the printing it was made for"
@@ -1684,6 +1836,8 @@ def comparison_view(page, root, repo):
     pictures.nth(1).wait_for()
     old, new = (picture.bounding_box() for picture in pictures.all())
     assert abs(old["width"] - new["width"]) < 2 and old["x"] + old["width"] <= new["x"], ("side by side, one size", old, new)
+    page.evaluate("""field("compare-replace-hint").textContent +=
+        swapText({state: "planned", dueAt: "2026-12-30T19:00:00Z"})""")  # the longest line, for a planned post
     for part in ("#compare-old", "#compare-new", "#compare-keep", "#compare-replace", "#compare-later"):
         box = page.locator(part).bounding_box()
         assert box["y"] >= 0 and box["y"] + box["height"] <= 812 and box["height"] >= 44, ("no scrolling", part, box)
@@ -1703,7 +1857,8 @@ def comparison_view(page, root, repo):
     first = page.evaluate("compare.job.id")
     order = root / ".posts" / page.evaluate("compare.job.ownerPhotoOf.specimen") / "order.json"
     order.parent.mkdir(parents=True, exist_ok=True)
-    order.write_text("{}", encoding="utf-8", newline="\n")  # a planned post of the old photo stops the intake
+    order.write_text(json.dumps({"targets": {"ig": {"status": "processing"}}, "dueAt": "2026-01-01T00:00:00+00:00"}),
+                     encoding="utf-8", newline="\n")  # a post of the old photo being sent stops the intake
     page.keyboard.press("n")
     page.locator("#compare-title", has_text="Alt und neu vergleichen").wait_for()
     assert read_job(root / first)["ownerPhoto"]["decision"] == "replace"
@@ -1717,7 +1872,8 @@ def comparison_view(page, root, repo):
     assert decided.locator(".state").text_content() == "beschrieben"
     assert page.locator("#compare-start").is_hidden()
     notes = page.locator("#compare-notes li")
-    assert notes.count() == 1 and "Post geplant" in notes.first.text_content(), "it moved on, and says what is left to do"
+    assert notes.count() == 1 and "wird gerade gesendet" in notes.first.text_content(), "it moved on, and says what is left to do"
+    assert notes.first.get_by_text("Zum Post").get_attribute("href") == f"#post-{order.parent.name}", "and leads to that post"
     shutil.rmtree(order.parent)
     missing = lambda url: "/owner-photo?" in url
     page.route(missing, lambda route: route.abort())
@@ -2351,6 +2507,7 @@ def main():
             create_app(Path(started) / "data", repo, published, uploader=FakeUploader())
         queue_checks(temp)
         batch_retry_endpoint(temp)
+        swap_checks(temp)
         runs_checks(temp)
         permalink_checks(temp)
     print("photo inbox: all checks passed")

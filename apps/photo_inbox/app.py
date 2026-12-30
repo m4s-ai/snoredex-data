@@ -27,6 +27,7 @@ import threading
 import time
 import tempfile
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 from flask import Flask, abort, jsonify, render_template, request, send_file
@@ -40,6 +41,7 @@ from overview import ITEM_ID, SHORT_BASE, Catalogue
 import posting
 from posting import write_json  # one atomic JSON writer for jobs and orders (#676)
 import runner as intake_runner
+import swaps
 import toolchain
 
 # an iPhone ProRAW DNG at 48 megapixels is often 75-100 MB
@@ -313,8 +315,35 @@ def job_summary(folder, catalogue=None):
     by = frame.get("by")
     printing = folder / "item-agent.json"
     suggestion = json.loads(printing.read_text(encoding="utf-8")) if printing.is_file() else None
+    shown = None if filed else catalogue and catalogue.owner_photo(job.get("itemId"))
     return dict(job, receivedAt=received, described=described, filedAs=filed, cornersBy=by, cornersAgent=frame.get("corners"), itemSuggestion=suggestion,
-                ownerPhotoOf=None if filed else catalogue and catalogue.owner_photo(job.get("itemId")))
+                ownerPhotoOf=shown, oldPost=shown and swaps.old_post(folder.parent, shown["specimen"]))
+
+
+def swap_rounds(root, queue, catalogue, place, scheduled):
+    """One round over the planned posts that wait for a new photo (swaps.py), as a call, and with `scheduled`
+    its thread; `place` orders one."""
+    inbox = SimpleNamespace(
+        drafts=lambda: {row["itemId"]: row["draftSpecimen"] for row in catalogue.shares()},
+        replaced=lambda: replaced_photos(root, catalogue), place=place,
+        filed=lambda job: (root / job / "job.json").is_file() and catalogue.filed_as(root / job))
+    one_round = lambda waits=None: swaps.settle(root, queue, inbox, waits)
+    if scheduled:
+        swaps.run(one_round)
+    return one_round
+
+
+def replaced_photos(root, catalogue):
+    """SPEC -> the waiting job whose photo the owner chose to replace it with; its post waits for that photo."""
+    found = {}
+    for folder in job_folders(root):
+        try:
+            choice = read_job(folder).get("ownerPhoto") or {}
+            if choice.get("decision") == "replace" and not catalogue.filed_as(folder):
+                found[choice["specimen"]] = folder.name
+        except (OSError, ValueError, KeyError, AttributeError) as error:  # one broken job hides no post
+            print(f"Bildtausch: Auftrag {folder.name[:12]} nicht lesbar ({type(error).__name__}).", flush=True)
+    return found
 
 
 def adopt_filing(folder, specimen, item_id):
@@ -762,7 +791,8 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
     empty_trash(trash, catalogue)
     if schedule:
         sweep_trash(trash, catalogue)
-    if uploader and schedule:  # after the catalogue: the queue checks each order against it
+    posting_runs = uploader and schedule
+    if posting_runs:  # after the catalogue: the queue checks each order against it
         posting.run_scheduler(root, uploader, queue, assignments=catalogue.assignments if catalogue else lambda: None)
     # catalogue thumbnails come from the published site; the page loads nothing else from outside
     image_origin = "/".join(catalogue.base.split("/")[:3]) if catalogue else ""
@@ -965,7 +995,8 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
     @app.post("/jobs/<job_id>/owner-photo")
     def decide_owner_photo(job_id):
         """The owner's choice for a printing that already shows their own photo: "replace" makes this photo
-        its image, "keep" files it as further evidence only. It holds for that very photo."""
+        its image and takes a post along that has not gone out (swaps.py), "keep" files it as further
+        evidence only. It holds for that very photo."""
         folder = job_folder(root, job_id)
         refuse_if_locked(folder)
         seen = request.get_json(silent=True) or {}
@@ -983,7 +1014,12 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
                 raise PermissionError(STALE_VIEW)
             job["ownerPhoto"] = {"decision": decision, "specimen": shown["specimen"], "decidedAt": now()}
 
-        update_job(folder, decide)
+        with queue:  # the queue sends nothing of the old photo between the choice and the swap
+            update_job(folder, decide)
+            if decision == "replace":
+                swaps.hold(root, shown["specimen"], job_id)
+            elif shown["specimen"] not in replaced_photos(root, catalogue):
+                swaps.release(root, shown["specimen"])
         return jsonify(with_intake(job_summary(folder, catalogue), folder, runner))
 
     @app.get("/jobs/<job_id>/owner-photo")
@@ -1097,14 +1133,16 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
             return jsonify(error="Die Posts brauchen einen Katalog (--repo)."), 404
         if photos is None:
             return jsonify(error="Für die Entwürfe fehlt das Fotoarchiv (--photos)."), 404
-        views = []
+        views, held, replaced = [], swaps.by_item(root), replaced_photos(root, catalogue)
         for row in catalogue.shares():
             order = None
             try:  # an order.json that cannot be read shows at its own post and blocks no other (#676)
                 order = posting.read_order(root, row["draftSpecimen"])
                 # the list starts no exporter: a draft is built when it is opened (#678)
-                view = draft_view(row, order, None if order else built_draft(row["draftSpecimen"]))
-                views.append(dict(view, order=posting.order_view(order)))
+                swap = held.get(row["itemId"])
+                built = None if order or swaps.waiting(order, swap) else built_draft(row["draftSpecimen"])
+                views.append(swaps.post_fields(draft_view(row, order, built), order, swap,
+                                               replaced.get(row["draftSpecimen"])))
             except (ValueError, OSError, KeyError) as error:
                 views.append(dict(row, error=str(error), order=posting.order_view(order)))
         return jsonify(posts=views, canPost=uploader is not None)
@@ -1116,16 +1154,19 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
         order = None
         try:
             order = posting.read_order(root, specimen)
-            view = draft_view(row, order, None if order else current_draft(specimen))
-            return jsonify(dict(view, order=posting.order_view(order)))
+            swap = swaps.by_item(root).get(row["itemId"])
+            built = None if order or swaps.waiting(order, swap) else current_draft(specimen)
+            return jsonify(swaps.post_fields(draft_view(row, order, built), order, swap,
+                                             replaced_photos(root, catalogue).get(specimen)))
         except (ValueError, OSError, KeyError) as error:
             return jsonify(dict(row, error=str(error), order=posting.order_view(order)))
 
+    def shared_row(specimen):
+        rows = catalogue.shares() if catalogue and photos else []
+        return next((row for row in rows if row["draftSpecimen"] == specimen), None)
+
     def shared_specimen(specimen):
-        rows = [row for row in catalogue.shares() if row["draftSpecimen"] == specimen] if catalogue and photos else []
-        if not rows:
-            abort(404)
-        return rows[0]
+        return shared_row(specimen) or abort(404)
 
     @app.get("/posts/<specimen>/image")
     def post_image(specimen):
@@ -1173,7 +1214,12 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
                 raise PermissionError("Der Entwurf hat sich geändert. Bitte die neue Fassung prüfen.")
             known = {account["id"] for account in snoredex_accounts()}
             with queue:
+                if specimen in replaced_photos(root, catalogue):
+                    raise PermissionError("Ein neues Foto ersetzt dieses Bild. Sobald es übernommen ist, lässt sich "
+                                          "der Post einplanen.")
                 order = posting.place_order(root, specimen, row, folder, body.get("accounts"), known, body.get("at"))
+                if held := swaps.by_item(root).get(row["itemId"]):
+                    swaps.drop(root, held["specimen"])  # planned anew by the owner
         except (ValueError, posting.UploaderError) as error:
             return jsonify(error=str(error)), 400
         return jsonify(order=posting.order_view(order)), 201
@@ -1184,7 +1230,10 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
             try:
                 posting.cancel_order(root, specimen)
             except LookupError:
-                abort(404)
+                held = swaps.by_item(root).get(shared_specimen(specimen)["itemId"])
+                if held is None:
+                    abort(404)
+                swaps.drop(root, held["specimen"])
         return jsonify(status="cancelled")
 
     @app.post("/posts/<specimen>/retry")
@@ -1196,6 +1245,19 @@ def create_app(directory, repo=None, fetch=None, photos=None, command=None, uplo
                 abort(404)
         return jsonify(order=posting.order_view(order))
 
+    def place_swapped(specimen, held):
+        """The new photo's post for the time and accounts the owner planned the old one for (2026-12-30)."""
+        folder = current_draft(specimen)
+        known = {account["id"] for account in snoredex_accounts()}
+        with queue:
+            if swaps.read_held(root, held["specimen"]) is None or not swaps.ahead(held):
+                return  # taken back or passed meanwhile
+            if posting.read_order(root, specimen) is None:
+                posting.place_order(root, specimen, shared_row(specimen), folder, held["order"]["targets"], known,
+                                    held["order"]["dueAt"])
+            swaps.drop(root, held["specimen"])
+
+    app.extensions["swap_round"] = swap_rounds(root, queue, catalogue, place_swapped, posting_runs)
     return app
 
 

@@ -33,6 +33,7 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "verification")]
 from card_pages import checked_corners  # noqa: E402
 from check import dump  # noqa: E402
 from derive import derive  # noqa: E402
+import posting  # noqa: E402
 from gallery_prepare import extract, webp_preview, render_tone, tone, webp_renditions  # noqa: E402
 from table_images import thumb_path, thumb_sources  # noqa: E402
 from table_thumbs import webp_thumb  # noqa: E402
@@ -269,28 +270,59 @@ def owner_image(data, item):
     return owners.get(asset.get("path"))
 
 
+# why a post of the photo to be replaced stops the filing; "Neues nehmen" takes a planned one along (swaps.py)
+POST_STOPS = {
+    "planned": "Der Post von {} ist noch mit dem alten Foto geplant. Wähle noch einmal „Neues nehmen“, dann geht "
+               "er mit dem neuen Foto raus, Zeit und Konten bleiben.",
+    "failed": "Der Post von {} ist gescheitert und hat noch das alte Foto. Wähle noch einmal „Neues nehmen“, "
+              "dann wartet er mit dem neuen Foto auf dich.",
+    "sending": "Der Post von {} wird gerade gesendet. Sobald er veröffentlicht ist, geht es hier weiter.",
+    "partial": "Der Post von {} ist erst teilweise veröffentlicht. Sende die gescheiterten Konten im Post erneut, "
+               "dann geht es hier weiter.",
+    "unreadable": "Der Post-Auftrag von {} ist nicht lesbar.",
+}
+
+
+def old_post_state(folder, specimen):
+    """How far the inbox's post of a photo has come, for a job in the inbox's data folder; None without one."""
+    if not folder or not specimen:
+        return None
+    try:
+        return posting.order_state(posting.read_order(Path(folder).parent, specimen))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return "unreadable"
+
+
+def already_posted(data, item_id, folder):
+    """Whether the inbox published the printing's post, by the photo its share row names. An order that photo
+    got for another printing, before it was moved to this one, is not this printing's post."""
+    share = next((row for row in data["social"]["shares"] if row["itemId"] == item_id), None)
+    if not share or old_post_state(folder, share["specimenId"]) not in ("posted", "partial", "sending"):
+        return False
+    return posting.read_order(Path(folder).parent, share["specimenId"])["itemId"] == item_id
+
+
 def owner_photo_guard(job, kept, folder=None):
     """A printing that already shows the owner's own photo `kept` takes another one only by the owner's
     decision in the inbox, made against that very photo: "replace" makes the new photo its image, "keep"
     files it as further evidence (D03). Returns the decision, None for a printing without an owner photo.
-    With the job's folder in the inbox, a post planned or under way for `kept` stops a replacement: the
-    printing would be posted twice, once with each photo."""
+    With the job's folder in the inbox, a post of `kept` that may still go out stops a replacement: the
+    printing would be posted twice, once with each photo. A published one stops nothing."""
     if not kept:
         return None
     decision = job.get("ownerPhoto") or {}
     if decision.get("specimen") != kept or decision.get("decision") not in ("replace", "keep"):
         raise Refused(f"Der Druck zeigt schon dein Foto {kept}. Bitte im Eingang entscheiden: "
                       "ersetzen oder nur als Beleg ablegen.")
-    ordered = folder and (Path(folder).parent / ".posts" / kept / "order.json").is_file()
-    if decision["decision"] == "replace" and ordered:
-        raise Refused(f"Für {kept} ist ein Post geplant oder unterwegs. Storniere ihn im Posts-Tab oder lege "
-                      "das neue Foto nur als Beleg ab.")
+    if decision["decision"] == "replace" and (reason := POST_STOPS.get(old_post_state(folder, kept))):
+        raise Refused(reason.format(kept))
     return decision["decision"]
 
 
-def changes(data, specimen, job, corners, facts, summary, archive):
+def changes(data, specimen, job, corners, facts, summary, archive, posted=False):
     """Every file the filing writes, by repository path; an item with an owner photo keeps it unless the
-    owner chose to replace it. Returns the files, the SPEC kept and the SPEC replaced."""
+    owner chose to replace it. Returns the files, the SPEC kept and the SPEC replaced. `posted` says that the
+    inbox published the replaced photo, whose permalinks may not have reached the data yet."""
     item, attested = facts["item"], (job.get("describedAt") or job["receivedAt"])[:10]
     data["specimens"]["specimens"].append(specimen_record(specimen, job, facts, summary))
     out = {}
@@ -306,7 +338,7 @@ def changes(data, specimen, job, corners, facts, summary, archive):
     if replaced:
         kept = None
     if not kept:
-        out.update(imaging(data, specimen, item, facts, corners, archive))  # notes the toning in the record
+        out.update(imaging(data, specimen, item, facts, corners, archive, posted))  # notes the toning in the record
     out["data/specimens.json"] = dump(data["specimens"])
     return out, kept, replaced
 
@@ -315,7 +347,7 @@ def rendition_paths(images):
     return {size["path"] for row in images["galleryImages"] for size in row["images"]}
 
 
-def imaging(data, specimen, item, facts, corners, archive):
+def imaging(data, specimen, item, facts, corners, archive, posted=False):
     path = f"{PHOTO_DIR}/{specimen}.jpg"
     target, towards = render_tone(data["images"]["galleryImages"], item["itemId"], ROOT)
     target = tuple(round(value, 4) for value in target)  # as data/social.json keeps it for the cover
@@ -340,7 +372,8 @@ def imaging(data, specimen, item, facts, corners, archive):
     if share is None:
         data["social"]["shares"].append({"itemId": item["itemId"], "specimenId": specimen, "instagramPosts": [],
                                "postCorners": corners, "toneTarget": list(target)})
-    elif not share["instagramPosts"]:  # a replaced photo not posted yet: the draft follows the new one
+    elif not posted and not any(share.get(field) for field in posting.PLATFORMS.values()):
+        # a replaced photo not posted yet: the draft follows the new one
         share.update(specimenId=specimen, postCorners=corners, toneTarget=list(target))
     files = {f"images/gallery/{sha256(d).hexdigest()}.webp": d for d in renditions.values()}
     files[f"images/previews/{specimen}.webp"] = preview
@@ -434,7 +467,8 @@ def file_job(root, args, planned):
         git(root, "switch", "-q", "-c", f"intake/{specimen}", "origin/main")
         data = model(root)
         facts = printing_facts(data, job["itemId"])
-    files, kept, replaced = changes(data, specimen, job, corners, facts, summary, archive)
+    posted = already_posted(data, job["itemId"], args.job)
+    files, kept, replaced = changes(data, specimen, job, corners, facts, summary, archive, posted)
     write_files(root, files)
     if branch is None:
         gate(root, args.photos)
@@ -470,7 +504,8 @@ def main(argv=None):
         planned = plan(ROOT, args.job, args.photos, corners)
         if args.dry_run:
             job, corners, data, facts, archive, summary = planned
-            files, kept, replaced = changes(data, "SPEC-DRYRUN", job, corners, facts, summary, archive)
+            posted = already_posted(data, job["itemId"], args.job)
+            files, kept, replaced = changes(data, "SPEC-DRYRUN", job, corners, facts, summary, archive, posted)
             print(json.dumps({"item": job["itemId"], "archiveSha256": summary["sha256"], "keeps": kept,
                               "replaces": replaced,
                               "files": sorted(files)}, indent=1))

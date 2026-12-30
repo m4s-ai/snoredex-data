@@ -55,6 +55,7 @@ async function showCompare() {
   const {specimen, recordedAt} = job.ownerPhotoOf;
   field("compare-old-facts").textContent = specimen + (recordedAt ? `, ${DAY.format(new Date(recordedAt))}` : "");
   field("compare-new-facts").textContent = `Hochgeladen ${DAY.format(new Date(job.receivedAt))}`;
+  field("compare-replace-hint").textContent = "Das neue Foto wird das Bild des Drucks." + swapText(job.oldPost);
   field("compare-hint").textContent = "Fotos werden geladen …";
   for (const id of ["compare-old", "compare-new"]) field(id).replaceChildren();
   const images = await (compare.next && compare.next.job === job ? compare.next.loading : loadPair(job));
@@ -145,11 +146,23 @@ function nextCompare() {
   showCompare();
 }
 
-// a saved choice always moves on (owner, 2026-12-25); what still stops its intake, such as a planned post of the
-// old photo, waits above the photo list
+// what "Neues nehmen" does to the old photo's post (owner, 2026-12-30), said before the tap
+function swapText(post) {
+  const texts = {
+    planned: () => ` Der Post am ${POST_DATE.format(new Date(post.dueAt))} Uhr geht damit raus, Konten bleiben.`,
+    failed: () => " Der gescheiterte Post wartet dann mit dem neuen Foto auf dich.",
+    posted: () => " Der veröffentlichte Post behält das alte.",
+  };
+  texts.held = texts.planned;
+  return post && texts[post.state] ? texts[post.state]() : "";
+}
+
+// a saved choice always moves on (owner, 2026-12-25); what still stops its intake, such as a post of the old photo
+// being sent, waits above the photo list
 function noteBlocked(item, job) {
   const note = message(`${itemLabel(job.itemId)}: Neues Foto gewählt, aber noch nicht bereit. ${job.intake.blocked} `, "open");
   note.append(link(`#${item.id}`, "Zum Foto"));
+  if (job.oldPost) note.append(" · ", postLink(job.oldPost));
   field("compare-notes").append(note);
 }
 
