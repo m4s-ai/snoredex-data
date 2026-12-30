@@ -53,6 +53,7 @@ def check_version(base):
     built = os.environ.get("INBOX_COMMIT")
     assert built and version["code"]["commit"] == built and version["code"]["source"] == "image", version
     assert version["data"]["commit"] == built and version["codeChanged"] is False, version
+    assert version["sync"]["state"] == "unknown", version["sync"]  # #1799: no sync service has written yet
     assert version["tools"] == {"matches": True, "drift": []}, version["tools"]  # #681: the accepted tools
 
 

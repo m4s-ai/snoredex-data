@@ -606,7 +606,8 @@
       ["Distribution", escapeHTML(words(row.distributions) || "—")],
       ["Evidence", escapeHTML(words(row.evidence) || "—")],
       ["Correction", '<a class="correction-link" href="' + escapeHTML(row.correctionUrl) +
-        '" target="_blank" rel="noopener">Report a correction</a>'],
+        '" target="_blank" rel="noopener">Report a correction</a> · <a href="' + escapeHTML(cardDetailURL(row.rowId)) +
+        '#card-correction">Report without a GitHub account</a>'],
       ["Sources", siteLinks(row.sourceLinks || []).map(([label, url]) => '<a href="' + escapeHTML(url) +
         '" target="_blank" rel="noopener">' + escapeHTML(label) + '</a>').join('<br>') || "—"],
     ];

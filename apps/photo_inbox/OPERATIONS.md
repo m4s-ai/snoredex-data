@@ -298,7 +298,7 @@ A JPEG is decoded completely. A DNG is checked at header level only (a TIFF whos
 | Request | Does |
 |---|---|
 | `GET /health` | 200 `{"ok": true}` while the data folder and the trash exist and the data folder is writable, else 503; the container's health check, which neither renders the page nor reads Git (#1477) |
-| `GET /version` | the running code, the mounted checkouts and the tools (#666, #681) |
+| `GET /version` | the running code, the mounted checkouts, the tools and, under `sync`, whether the checkouts are kept current (#666, #681, #1799) |
 | `POST /uploads` | one photo as `application/octet-stream`; 201 new, 200 already there |
 | `GET /jobs` | every job, newest first |
 | `GET /runs` | every intake run the jobs record, newest first, and the last nightly round (#685) |
@@ -388,6 +388,8 @@ Homelab) makes it reachable in the home network on port 8765 (`--port`). Uploads
     snoredex-photos (branch `main`) read-only under `/checkouts`.
   - The inbox notices a changed catalogue by itself.
   - A change to the inbox's own code or requirements needs a rebuild.
+  - After each round `sync` writes a status into the small volume `sync-status`, which the inbox reads
+    ([hanging sync](#a-hanging-sync-1799)). The volume holds nothing private.
 - `env.example` lists the settings. Copy it to `.env` beside `compose.yaml`; Git ignores that file.
   It holds the three host paths, `PUID`/`PGID`, the port, the sync interval, `INBOX_HOSTS` (needed
   when the inbox is opened under a public domain name, a reverse proxy's for example), for posting
@@ -433,6 +435,9 @@ update it must name the merged commit and say `Code aktuell`. It shows:
 - **Neu bauen:** the line warns `Anderer Eingangs-Code im Checkout: neu bauen` when the synced
   checkout carries other inbox code (`scripts/`, `apps/photo_inbox/`, `verification/*.py`)
   than the running image. It says `Code aktuell` when it does not.
+- **Sync:** `Sync aktuell`, `Sync hängt`, or `Sync unbekannt` without a readable status. While it hangs or
+  is unknown, the line never says `Code aktuell`, because that compares with the synced checkout; a hanging
+  catalogue checkout makes it `Code nicht prüfbar`.
 - **Werkzeuge:** `Werkzeuge wie abgenommen` when Python, every locked package, Tesseract and its
   languages are the accepted ones; else `Werkzeuge weichen ab`, with the differences under `tools`
   in `/version`. In the container, `docker compose exec inbox python
@@ -447,7 +452,23 @@ The workflow `Inbox image` builds the image on every pull request that touches t
 `toolchain.py --check` verifies the accepted tools and required OCR languages. The workflow runs
 the number guard's tests, starts the inbox against the repository and runs `docker/smoke.py` inside it. The
 smoke test covers the page, the catalogue, suggested corners, a printed number read, and a version
-line naming the commit just built with the accepted tools.
+line naming the commit just built with the accepted tools. It then runs both services against throwaway
+clones and waits for the inbox to report the sync's state.
+
+### A hanging sync (#1799)
+
+The page warns above every tab, and reads the state again when its tab comes back to the front:
+
+| Warning | When |
+|---|---|
+| a checkout has changed files | at once, while the pull still works: it fails as soon as `main` changes one of them |
+| a checkout is not updated: changed files, another branch or own commits, another Git error | after two failed pulls in a row |
+| a checkout is not updated: fetching from GitHub fails | after 60 minutes |
+| the sync does not report | after three intervals (`SYNC_SECONDS`): the service has stopped or hangs in a pull |
+
+Git's own message is in `docker compose logs sync`. Nothing repairs a checkout by itself, because changed
+files may be somebody's work: look at `git status` there, keep what is needed and clean up by hand. The
+intake run is not blocked; it uses its own clones.
 
 ## Private data backup and isolated restore
 

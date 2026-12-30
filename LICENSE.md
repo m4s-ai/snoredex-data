@@ -78,7 +78,7 @@ independently before purchase, grading, insurance, or valuation decisions.
 Commercial-use enquiries and licensing questions: [@M4S.Collection on
 Instagram](https://www.instagram.com/m4s.collection/).
 
-Data corrections belong in the issue tracker. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+For data corrections, see [reporting a correction](CONTRIBUTING.md#report-a-correction).
 
 ## Verifying the licence texts
 

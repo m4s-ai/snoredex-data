@@ -20,7 +20,7 @@ that owns it. Read [AGENTS.md](../../../AGENTS.md) and the
   `cards/<itemId>/` is static (#1748): `scripts/publish.py` renders it from `templates/card.html` via
   `scripts/card_pages.py`, so a local preview serves the built `_site`. `card.html` only forwards old links.
   Display words shared by table and card pages live in `scripts/labels.py`. Styles and scripts: `site/app.css`,
-  `site/app.js`, `site/card.css`, `site/card.js`, `site/card-link.js`, `site/navigation.js`, `site/labels.js`. Never edit a built page.
+  `site/app.js`, `site/card.css`, `site/card.js`, `site/card-link.js`, `site/copy.js`, `site/navigation.js`, `site/labels.js`. Never edit a built page.
 - **Photo inbox.** `apps/photo_inbox/templates/index.html`, `static/inbox.js` and
   `static/inbox.css`, served by `app.py` on the owner's LAN and used mostly on a phone. Its routes
   and JSON fields belong to `app.py`; a UI fix keeps them.
