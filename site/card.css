@@ -103,6 +103,9 @@ figure > #image-caption:first-child { grid-area: 1 / 1; display: grid; place-con
 .source-groups li { padding: .5rem 0; border-top: 1px solid var(--line); }
 .source-groups a { font-weight: 600; text-underline-offset: .2em; }
 .source-groups small { display: block; color: var(--muted); font-size: 14px; }
+.report-ways { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1.5rem 2rem; }
+.report-ways h3 { margin: 0 0 .35rem; font-size: 1rem; }
+.report-ways p { margin: 0 0 .75rem; }
 .card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; padding: 1.25rem var(--gutter) 2rem;
   border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 .card-foot p { margin: 0; }
@@ -131,7 +134,7 @@ figure > #image-caption:first-child { grid-area: 1 / 1; display: grid; place-con
 /* Keep the card widths in step with `sizes` in card_pages.py: a phone loads the small picture (#1756). */
 @media (max-width: 56rem) {
   .card-page { --card: 16rem; }
-  #card-content { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  #card-content, .report-ways { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 }
 @media (max-width: 36rem) {
   .card-page { --card: min(12.5rem, calc((100vw - 2rem) / 1.84)); }
@@ -167,5 +170,5 @@ figure > #image-caption:first-child { grid-area: 1 / 1; display: grid; place-con
 @media print {
   .copy { display: none; }
   .stage, .page-intro, .masthead.card-bar { --stage-soft: #4b5563; --stage-line: #c5ccd4; background: none; color: #14171a; }
-  .printing-detail figure::before { display: none; }
+  .printing-detail figure::before, #card-correction { display: none; }
 }

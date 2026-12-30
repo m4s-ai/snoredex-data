@@ -205,6 +205,12 @@ button.ghost {
   border-radius: 6px; padding: 7px 12px; font: inherit; cursor: pointer;
 }
 .count { color: var(--muted); font-size: 13px; margin-top: 8px; }
+/* Text a reader takes along, such as a correction report: one tap selects all of it. */
+.copy-text {
+  max-width: 78ch; margin: 10px 0; padding: 10px 12px; border: 1px solid var(--control-line); border-radius: 6px;
+  background: var(--panel); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all;
+}
+.copy-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 .tablewrap {
   overflow-x: auto; border: 1px solid var(--line); border-radius: 8px;

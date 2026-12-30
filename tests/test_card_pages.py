@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from build import ASSET_BASE_URL, catalogue_text  # noqa: E402
+from build import ASSET_BASE_URL, CORRECTION_CONTACT, catalogue_text  # noqa: E402
 from card_pages import distinct_titles, provider_categories, render_pages, source_group  # noqa: E402
 from image_size import image_size  # noqa: E402
 from labels import display_date, display_value, site_links  # noqa: E402
@@ -73,6 +73,21 @@ class CardPages(unittest.TestCase):
             self.assertTrue(facts["Set code / number"].endswith(number), item_id)
             for url in filter(lambda url: url.startswith("http"), item["sourceLinks"]):
                 self.assertIn(f'href="{url.replace("&", "&amp;")}"', self.page(item_id).replace("&#x27;", "'"))
+
+    def test_every_card_can_be_reported_with_and_without_a_github_account(self):
+        rows = {row["rowId"]: row for row in read_rows(ROOT)}
+        for item_id, item in self.active.items():
+            page = self.page(item_id)
+            self.assertEqual(found(r'class="correction-link" href="(.*?)"', page), rows[item_id]["correctionUrl"])
+            message = found(r'<pre id="correction-text"[^>]*>(.*?)</pre>', page)
+            facts = page_facts(page)
+            for part in (item["cardName"], facts["Set code / number"], facts["Language"], facts.get("Set", ""),
+                         facts.get("Finish", ""), facts.get("Foil pattern", ""), f"{ASSET_BASE_URL}cards/{item_id}/"):
+                self.assertIn(part, message, item_id)
+            self.assertIn(f'href="{CORRECTION_CONTACT}"', page)
+            self.assertNotIn("#contribute", page)
+        for text in ("index.html", "CONTRIBUTING.md"):  # every place names the same profile
+            self.assertIn(CORRECTION_CONTACT, (ROOT / text).read_text(encoding="utf-8"))
 
     def test_a_translation_leaves_the_printed_names_alone(self):
         for item_id, item in self.active.items():
