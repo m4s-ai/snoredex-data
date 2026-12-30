@@ -30,7 +30,7 @@ import collection  # noqa: E402
 from derived import DATE_FIELDS, available_finishes, completeness, dated_editions  # noqa: E402
 from discovery import NEWS_PATH, SHARE_IMAGE, SHARE_IMAGE_ALT, dataset, feed_link, language_path  # noqa: E402
 from json_schema import vocabulary  # noqa: E402
-from labels import PAGE_LABELS  # noqa: E402
+from labels import PAGE_LABELS, kept_names  # noqa: E402
 from image_size import image_size  # noqa: E402
 from owner_photo import owner_specimen  # noqa: E402
 from table_images import SPECIMEN_DIR, row_image, shows_face, thumb_path  # noqa: E402
@@ -393,7 +393,7 @@ def language_evidence(grade: dict, provider: dict) -> dict:
 
 
 def related_sets(document: dict) -> dict:
-    """Per local set, one line for each set relation it takes part in, naming the other set."""
+    """Per local set, one pair for each set relation it takes part in: the relation in words, and the other set."""
     labels = {row["relationTypeId"]: row["label"] for row in document["setRelationTypes"]}
     local_sets = {row["localSetId"]: row for row in document["localSets"]}
     related = {}
@@ -401,9 +401,9 @@ def related_sets(document: dict) -> dict:
         ends = (relation["fromLocalSetId"], relation["toLocalSetId"])
         for own, other in (ends, ends[::-1]):
             other = local_sets[other]
-            related.setdefault(own, []).append(" ".join(filter(None, (
-                labels[relation["relationType"]] + ":", other["locality"], other["localSetCode"],
-                other["localSetName"]))))
+            related.setdefault(own, []).append([" ".join(filter(None, parts)) for parts in (
+                (labels[relation["relationType"]] + ":", other["locality"]),
+                (other["localSetCode"], other["localSetName"]))])
     return related
 
 
@@ -683,10 +683,11 @@ def row_scripts(names) -> str:
 def static_cards(rows: list) -> str:
     """Every printing's page as a plain link, for readers and crawlers without JavaScript (#1749)."""
     def words(row):
-        parts = [" ".join(filter(None, (row["name"], row["number"]))), row["setName"], row["languageLabel"],
+        card = " ".join(filter(None, (row["name"], row["number"])))
+        parts = [card, row["setName"], row["languageLabel"],
                  "" if row["edition"] == "none" else row["edition"],
                  " / ".join(finish["label"] for finish in row["finishDisplay"]), *row["patterns"], *row["markings"]]
-        return html.escape(" · ".join(filter(None, parts)))
+        return kept_names(" · ".join(filter(None, parts)), {card, row["setName"], *row["markings"]})
     return "<ul>\n" + "\n".join(f'<li><a href="cards/{row["rowId"]}/">{words(row)}</a></li>' for row in rows) + "\n</ul>"
 
 
@@ -817,8 +818,8 @@ def latest_photo_html(rows: list, owner_items: dict) -> str:
     responsive = f' srcset="{html.escape(renditions)}" sizes="84px"' if renditions else ""
     return (f'<div class="news"><a class="latest" href="cards/{html.escape(row["rowId"])}/">'
             f'<img src="{html.escape(row["image"])}"{responsive} alt="{html.escape("Owner photo: " + row["name"] + ", " + where)}">'
-            f'<span><small>Latest owner photo</small><strong>{html.escape(row["name"])}</strong>'
-            f'{html.escape(where)}</span></a>{news}</div>')
+            f'<span><small>Latest owner photo</small><strong translate="no">{html.escape(row["name"])}</strong>'
+            f'{kept_names(where, {row["setName"], row["number"]})}</span></a>{news}</div>')
 
 
 def headline_stats(rows: list, owner_items: dict, specimens: dict) -> list:
