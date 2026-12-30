@@ -406,10 +406,21 @@ def preview_meta(preview: str, name: str) -> str:
             '<meta name="twitter:card" content="summary_large_image">')
 
 
-def fact_html(label: str, value: str) -> str:
+def copy_button(text: str, label: str, name: str = "") -> str:
+    """A button that copies `text` (#1794). It works by script only, so site/card.js shows it."""
+    named = f' aria-label="{escape(name)}"' if name else ""
+    return f'<button type="button" class="copy" data-copy="{escape(text)}" title="{escape(text)}"{named} hidden>{escape(label)}</button>'
+
+
+def search_term(item: dict, facts: dict) -> str:
+    """What finds this card in a shop or marketplace: the printed name with the number, else with the set."""
+    return joined(item["localCardName"] or item["cardName"], printed_number(item) or facts.get("Set"), by=" ")
+
+
+def fact_html(label: str, value: str, extra: str = "") -> str:
     shown = link(UP + language_path(value), value) if label == "Language" else escape(value)
     status = f' data-status="{escape(value.lower())}"' if label == "Evidence status" else ""
-    return f"<div{status}><dt>{escape(label)}</dt><dd>{shown}</dd></div>"
+    return f"<div{status}><dt>{escape(label)}</dt><dd>{shown}</dd>{extra}</div>"
 
 
 def collection_filters(item: dict, language: str) -> list[tuple[str, dict]]:
@@ -462,10 +473,11 @@ def card_page(template: Template, item: dict, share: dict | None, preview: str, 
     details = [text for text in (printed_number(item), facts["Language"], display_value(item["finish"]),
                                  display_value(item["foilPattern"])) if text]
     heading = joined(card_name(item), *details)
+    copy = f'<dd>{copy_button(search_term(item, facts), "Copy search term")}</dd>'
     content = "".join((
         '<div class="stage"><div id="card-content">', figure_html(card_image(item, share, tables, root), card_name(item)),
         '<div class="card-info">', heading_html(item, facts["Language"]), '<dl id="card-facts">',
-        *(fact_html(label, value) for label, value in facts.items()), "</dl>",
+        *(fact_html(label, value, copy if label == "Set code / number" else "") for label, value in facts.items()), "</dl>",
         section("card-posts", "Published posts", post_items(share or {})), "</div></div></div>",
         '<div class="card-more">',
         section("card-siblings", "Other printings of this card", sibling_items(item, tables, root), "tiles"),

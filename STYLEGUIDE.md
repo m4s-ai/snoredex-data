@@ -113,6 +113,7 @@ Reuse these classes from `site/app.css` before writing a new one.
 | Finish label | `.label[data-finish]` | the finish in words, with a small card that shows where the foil sits (`site/card.css`) |
 | Related cards | `.tiles` | small card pictures that link to other printings (`site/card.css`) |
 | Folded tiles | `.more-tiles` | the rest of a long tile list, opened by its reader (`site/card.css`) |
+| Copy button | `button.copy` | copies the text in `data-copy`, says "Copied" for two seconds and announces it; hidden without JavaScript (`site/card.css`) |
 | Card tile | `.view-tile`, `.view-caption`, `.view-badge` | a card picture with its facts |
 | Missing picture | `.view-placeholder` | hatched area that says what is missing, or that a picture did not load and the page needs a reload |
 | Failed thumbnail | `.image-reload` | takes the place of a table thumbnail that did not load; reloads the page |
@@ -142,7 +143,7 @@ Reuse these classes from `site/app.css` before writing a new one.
 | Surface | Source | State |
 |---|---|---|
 | Collection and wanted list | `site/app.css`, `templates/` | the reference for this guide |
-| Card and language pages, "What's new" | `site/card.css`, `templates/card.html` | masthead, stage and tiles of this guide |
+| Card, language and names pages, "What's new" | `site/card.css`, `templates/card.html` | masthead, stage and tiles of this guide |
 | Photo inbox | `apps/photo_inbox/static/inbox.css` | the same colours, mark and petrol band; its own larger type and layout for thumbs |
 | Posts | [publishing rules](apps/photo_inbox/PUBLISHING.md), `verification/instagram_package.py` | the card photograph; where it does not fill the frame, on the one near-black `CANVAS` of the renderer |
 | CardCorpus comparison | `site/comparison.css` | local tool, not published; may keep its own look |

@@ -96,7 +96,7 @@ figure > #image-caption:first-child { grid-area: 1 / 1; display: grid; place-con
 .more-tiles summary::before { content: "▸" / ""; margin-right: .4rem; }
 .more-tiles[open] summary::before { content: "▾" / ""; }
 .more-tiles .tiles { margin-top: .75rem; }
-.page-intro .feed-link { margin-top: .75rem; }
+.page-intro :is(.feed-link, .intro-link) { margin-top: .75rem; }
 .source-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.5rem 2rem; }
 .source-groups h3 { margin: 0 0 .35rem; font-size: 15px; font-weight: 500; color: var(--muted); }
 .source-groups ul { margin: 0; padding: 0; list-style: none; }
@@ -144,9 +144,28 @@ figure > #image-caption:first-child { grid-area: 1 / 1; display: grid; place-con
   .card-bar nav { font-size: 15px; white-space: nowrap; }
   .tiles { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 1.25rem 1rem; }
 }
+/* Copy buttons (#1794): on the stage in cream, on a plain page as a quiet button. */
+.copy { display: inline-block; padding: .3rem .8rem; border: 1px solid var(--control-line); border-radius: 6px; background: var(--bg); color: var(--accent);
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.copy[hidden] { display: none; }
+.copy:hover { border-color: var(--accent); }
+.stage .copy { display: block; margin-top: .4rem; border-color: var(--stage-soft); background: none; color: inherit; }
+.stage .copy[hidden] { display: none; }
+.stage .copy:hover { border-color: var(--cream); }
+.name-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: 0 4rem; align-items: start; }
+.names { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 1rem; }
+.names :is(th, td) { padding: .4rem 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; vertical-align: baseline; white-space: normal; }
+.names thead th { border: 0; color: var(--muted); font-size: 14px; font-weight: 400; }
+.names thead th:first-child { width: 41%; }
+.names tbody th { padding-right: .75rem; font-weight: 400; }
+.names .copyable { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; font-weight: 600; }
+.names .copy { flex: none; min-width: 5rem; padding-inline: .5rem; }
+.names .copyable + .copyable { margin-top: .4rem; }
+@media (max-width: 36rem) { .copy { min-height: 44px; } }
 @media (max-width: 22rem) { .masthead.card-bar { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { .tiles img { transition: none; } }
 @media print {
+  .copy { display: none; }
   .stage, .page-intro, .masthead.card-bar { --stage-soft: #4b5563; --stage-line: #c5ccd4; background: none; color: #14171a; }
   .printing-detail figure::before { display: none; }
 }
