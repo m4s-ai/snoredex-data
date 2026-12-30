@@ -23,6 +23,7 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
+from artwork_pages import render_artwork_pages
 from build import ASSET_BASE_URL, ROW_FILES, write_outputs
 from card_pages import SOCIAL_FILE, render_pages
 from collection import read_only
@@ -251,7 +252,7 @@ def published_bytes(relative: str, pages: dict[str, str], published: set[str]) -
 
 def rendered_pages() -> dict[str, str]:
     """The files that exist only in the artifact: the static pages, the feed, the sitemap, robots.txt."""
-    pages = render_pages(ROOT) | render_language_pages(ROOT) | render_news(ROOT)
+    pages = render_pages(ROOT) | render_language_pages(ROOT) | render_artwork_pages(ROOT) | render_news(ROOT)
     texts = [(ROOT / "index.html").read_text(encoding="utf-8"), *pages.values()]
     return pages | {"sitemap.xml": sitemap(texts), "robots.txt": robots(ASSET_BASE_URL)}
 

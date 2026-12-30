@@ -8,7 +8,7 @@ from urllib.parse import urlencode, urlsplit
 
 from build import ASSET_BASE_URL, FINISH_LABEL, SPECIMEN_DIR, mark_values, printed_number
 from check import dump, load
-from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, breadcrumbs, language_path
+from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, artwork_path, breadcrumbs, language_path
 from image_size import image_size
 from labels import SOCIAL_ICONS, display_date, display_value, site_keys, site_kind, site_links
 from owner_photo import owner_specimen
@@ -124,10 +124,10 @@ def link(href: str, label: str) -> str:
     return f'<a href="{escape(href)}">{escape(label)}</a>'
 
 
-def section(anchor: str, title: str, items: list[str], classes: str = "") -> str:
-    """A titled list of ready HTML items, or nothing at all when there are none."""
+def section(anchor: str, title: str, items: list[str], classes: str = "", after: str = "") -> str:
+    """A titled list of ready HTML items and what follows it, or nothing at all when there are none."""
     listed = f' class="{classes}"' if classes else ""
-    return (f'<section id="{anchor}"><h2>{title}</h2><ul{listed}>' + "".join(items) + "</ul></section>") if items else ""
+    return (f'<section id="{anchor}"><h2>{title}</h2><ul{listed}>' + "".join(items) + f"</ul>{after}</section>") if items else ""
 
 
 def post_items(row: dict) -> list[str]:
@@ -363,18 +363,23 @@ def figure_html(image: dict | None, name: str) -> str:
             f'<figcaption id="image-caption">{escape(caption)}</figcaption></figure>')
 
 
-def tile(row: dict, first: str, rest: str, tables: dict, root: Path, current: bool = False,
-         share: dict | None = None) -> str:
-    """Another printing as its small picture with two lines of text; the page's own one is marked, not linked."""
-    image = card_image(row, share, tables, root)
+def tile_body(image: dict | None, first: str, rest: list[str]) -> str:
+    """A small picture with its lines of text, the first one in bold."""
     picture = '<span class="no-picture">No image yet</span>'
     if image:
         small = image["sizes"][0]
         stamp = f'<span class="image-stamp" aria-hidden="true">{escape(image["stamp"])}</span>' if image["stamp"] else ""
         picture = (f'<span class="stamped"><img loading="lazy" src="{UP}{escape(small["path"])}" width="{small["width"]}" '
                    f'height="{small["height"]}" alt="">{stamp}</span>')
-    text = f"<strong>{escape(first)}</strong>" + (f'<span class="sep"> · </span><span>{escape(rest)}</span>' if rest else "")
-    body = f'<span class="picture">{picture}</span><span class="tile-text">{text}</span>'
+    text = f"<strong>{escape(first)}</strong>" + "".join(
+        f'<span class="sep"> · </span><span>{escape(line)}</span>' for line in rest if line)
+    return f'<span class="picture">{picture}</span><span class="tile-text">{text}</span>'
+
+
+def tile(row: dict, first: str, rest: str, tables: dict, root: Path, current: bool = False,
+         share: dict | None = None) -> str:
+    """Another printing as its small picture with two lines of text; the page's own one is marked, not linked."""
+    body = tile_body(card_image(row, share, tables, root), first, [rest])
     return (f'<li aria-current="page">{body}</li>' if current else f'<li><a href="{UP}cards/{row["itemId"]}/">{body}</a></li>')
 
 
@@ -395,6 +400,13 @@ def artwork_items(item: dict, tables: dict, root: Path) -> list[str]:
         facts = dict(card_facts(row, tables))
         items.append(tile(row, facts.get("Set") or row["cardName"], joined(printed_number(row), facts["Language"]), tables, root))
     return items
+
+
+def artwork_link(item: dict, tables: dict) -> str:
+    """The way from a card to the page of its artwork (#1795)."""
+    group = item["artworkGroupId"]
+    number = sum(map(len, tables["sameArtwork"].get(group, [])))
+    return f'<p class="artwork-link">{link(UP + artwork_path(group), f"All {number} printings with this artwork, oldest first")}</p>'
 
 
 def preview_meta(preview: str, name: str) -> str:
@@ -469,7 +481,8 @@ def card_page(template: Template, item: dict, share: dict | None, preview: str, 
         section("card-posts", "Published posts", post_items(share or {})), "</div></div></div>",
         '<div class="card-more">',
         section("card-siblings", "Other printings of this card", sibling_items(item, tables, root), "tiles"),
-        section("card-artwork", "Same artwork on other cards", artwork_items(item, tables, root), "tiles"),
+        section("card-artwork", "Same artwork on other cards", artwork_items(item, tables, root), "tiles",
+                artwork_link(item, tables)),
         sources_html(item, tables), "</div>"))
     cameo = tables["artworks"][item["artworkGroupId"]]["cameo"]
     url = f"{ASSET_BASE_URL}cards/{item['itemId']}/"
