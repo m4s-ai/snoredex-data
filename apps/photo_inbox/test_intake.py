@@ -134,6 +134,7 @@ def filing_checks(temp):
     assert not carries_location(archive), "the archive copy carries no GPS"
     files, kept, _ = intake.changes(data, "SPEC-9999", job_record, corners, facts, summary, archive)
     assert kept is None and {"data/images.json", "data/social.json", "images/previews/SPEC-9999.webp"} <= set(files)
+    assert sum(name.startswith("images/thumbs/") and data is not None for name, data in files.items()) == 1
     record = json.loads(files["data/specimens.json"])["specimens"][-1]
     observation = record["physicalObservation"]
     assert observation["ownerAttestedFields"] == ["identity"] and set(observation) == {

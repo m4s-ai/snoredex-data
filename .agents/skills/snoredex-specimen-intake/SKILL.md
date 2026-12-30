@@ -192,6 +192,8 @@ standard site build does not need it. SPEC-0742 is the worked example.
 - **Outputs:** `images/previews/SPEC-nnnn.webp`, the crop at 360 px width (narrower when the crop is
   narrower) at WebP quality 85; and `images/gallery/<sha256>.webp` at 240 px, 480 px and the full
   size, WebP quality 90 with a Lanczos downscale, each named by the SHA-256 of its own bytes.
+  Once the data rows are in place, `python verification/table_thumbs.py` makes the table's small
+  copies in `images/thumbs/` and removes unused ones; `check.py` fails until it has run.
   Use `verification/gallery_prepare.py`: `extract` bounds perspective correction by native edge
   lengths; `webp_renditions` and `webp_preview` are the shared encoders (#680); `output` writes
   derivatives only into a cache staging directory. Record the original hash, corner coordinates,

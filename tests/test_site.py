@@ -1088,6 +1088,15 @@ def check_stepped_start(browser, origin):
     check("the first render shows only the start of the table and says it is busy",
           0 < first < 100 and page.locator("#collection-table").get_attribute("aria-busy") == "true"
           and page.locator("#count").inner_text() == f"Showing {EXPECTED_ROWS} of {EXPECTED_ROWS} rows", str(first))
+    page.set_viewport_size({"width": 1280, "height": 900})
+    start()
+    frame = """() => [getComputedStyle(document.querySelector('#collection-table-scroll')).overflowX,
+        getComputedStyle(document.querySelector('#rows td.img')).position]"""
+    busy = page.evaluate(frame)
+    page.evaluate("() => window.dispatchEvent(new Event('beforeprint'))")
+    check("the frame scrolls and pins its first columns only once the table is whole",
+          busy == ["clip", "static"] and page.evaluate(frame) == ["auto", "sticky"], str(busy))
+    page.set_viewport_size({"width": 390, "height": 844})
     for name, act in {
             "printing": "() => window.dispatchEvent(new Event('beforeprint'))",
             "the browser's find": "() => document.body.dispatchEvent(new KeyboardEvent('keydown', {key: 'f', ctrlKey: true, bubbles: true}))",
@@ -1878,6 +1887,9 @@ def main(part: str) -> int:
               image_sizes["thumbnail"] == image_sizes["first"]
               and image_sizes["preview"] == image_sizes["full"]
               and image_sizes["thumbnail"] != image_sizes["preview"], str(image_sizes))
+        reserved = page.locator("#rows td.img img").evaluate_all(
+            "images => images.every(image => image.getAttribute('width') > 0 && image.getAttribute('height') > 0)")
+        check("table thumbnails reserve their space before they load", reserved)
         settle(page)
         preview_geometry = page.evaluate("""() => {
           const trigger = document.querySelector('.card-preview-trigger[aria-expanded="true"]').getBoundingClientRect();

@@ -308,7 +308,8 @@ namespace; a specimen original, kept in the photo repository `m4s-ai/snoredex-ph
 image of an item: recipe, scope, source and the responsive sizes, content-addressed WebP at 240,
 480 and a full size of 600 to 1200 px; a representative image may carry a `stamp`, the text the
 page writes onto it for what it does not show, such as `"Reverse Holo"` on the regular card's
-render), `artworks` (each illustration once, with its `artist` and `cameo`: Snorlax appears on a card that does not name it, such as a plush, a picture or a
+render; `images/thumbs/` holds the table's 120 px copy of each picture it shows, named after the smallest
+size or the preview and made by `python verification/table_thumbs.py`), `artworks` (each illustration once, with its `artist` and `cameo`: Snorlax appears on a card that does not name it, such as a plush, a picture or a
 cookie; rule A1: every active printing names one, the same for all printings of one edition, number and
 work; rule A2: every artwork is shown by a printing) and `placeholders` (open gallery research hypotheses beside the
 printing they vary).
