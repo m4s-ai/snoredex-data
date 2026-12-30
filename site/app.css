@@ -164,6 +164,8 @@ p { max-width: 78ch; }
 .facet-menu > .facet, .facet-menu > .facets, .columns-menu > fieldset {
   position: absolute; left: 0; z-index: 6; margin-top: 4px; box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
 }
+/* A closed menu's panel takes no room, or it widens the page while the page loads. */
+:is(.facet-menu, .columns-menu):not([open]) > :not(summary) { display: none; }
 .facet-menu > .facet { width: 280px; }
 .facet-menu > .facets {
   width: min(760px, calc(100vw - 40px)); padding: 10px; margin-top: 4px;

@@ -1176,6 +1176,36 @@ def check_retained_search_rows(browser, origin):
     page.close()
 
 
+def check_menus_fit(browser, origin):
+    """Every filter menu and the Columns menu show all of themselves, however far right or left their button stands."""
+    page = browser.new_page()
+    page.goto(f"{origin}/index.html")
+    for width in (500, 768, 1024, 1280, 1366, 1440):
+        page.set_viewport_size({"width": width, "height": 900})
+        beyond = page.evaluate("""async () => {
+          const found = [];
+          for (const menu of document.querySelectorAll('.facet-menu, .columns-menu')) {
+            if (!menu.checkVisibility()) continue;
+            menu.open = true;
+            await new Promise((done) => setTimeout(done, 60));
+            const box = menu.querySelector(':scope > :not(summary)').getBoundingClientRect();
+            const page = document.documentElement;
+            if (box.left < 0 || box.right > page.clientWidth || page.scrollWidth > page.clientWidth)
+              found.push([menu.querySelector('summary').textContent, Math.round(box.left), Math.round(box.right)]);
+            menu.open = false;
+          }
+          return found;
+        }""")
+        check(f"every open menu fits the window at {width}px", not beyond, str(beyond))
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.locator(".morefilters > summary").click()
+    page.set_viewport_size({"width": 1024, "height": 900})
+    page.wait_for_timeout(200)
+    check("an open menu follows a narrower window", page.locator(".morefilters > .facets").evaluate(
+        "panel => panel.getBoundingClientRect().right <= document.documentElement.clientWidth"))
+    page.close()
+
+
 def check_cameo_filter(browser, origin):
     """Cameo cards: No hides and Only keeps exactly the cameo rows, in every view and its count (#1452)."""
     page = browser.new_page()
@@ -1679,6 +1709,7 @@ def check_features(browser, origin):
     check_localized_search(browser, origin)
     check_set_number_search(browser, origin)
     check_retained_search_rows(browser, origin)
+    check_menus_fit(browser, origin)
     check_cameo_filter(browser, origin)
     check_goals(browser, origin)
     check_wanted_list(browser, origin)
