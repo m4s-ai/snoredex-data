@@ -4,7 +4,7 @@ from itertools import groupby
 from pathlib import Path
 from string import Template
 
-from build import ASSET_BASE_URL, UNDATED, natural_key, printed_number, release_sort, variant_order
+from build import ASSET_BASE_URL, UNDATED, natural_key, printed_number, variant_order
 from card_pages import (UP, card_facts, card_image, dated_by, figure_html, joined, language_of, link, page_intro,
                         page_tables, preview_meta, printed_names, printing_words, read_social, section, tile_body, told_apart)
 from check import load
@@ -17,10 +17,15 @@ HEADING = "Snorlax card artworks, oldest first"
 ONE_LANGUAGE = "documented in one language so far"
 
 
+def latest_day(date: str | None) -> str:
+    """The end of the recorded day, month or year. These pages say what came first, so "2006" must not stand before
+    an exact day of 2006."""
+    return f"{date}-12-31"[:10] if date and len(date) == 4 else f"{date}-31"[:10] if date else UNDATED
+
+
 def release_key(item: dict, facts: dict, tables: dict) -> tuple:
     """Oldest first and undated last. One release day stays together, in the owner's language order."""
-    date = dated_by(item, tables).get("releaseDate")
-    return (release_sort(date) if date else UNDATED, facts[item["itemId"]]["Release"], language_of(item, tables)["displayOrder"],
+    return (latest_day(dated_by(item, tables).get("releaseDate")), facts[item["itemId"]]["Release"], language_of(item, tables)["displayOrder"],
             natural_key(item["collectorNumber"]), variant_order(item), item["itemId"])
 
 
@@ -42,10 +47,17 @@ def origins(groups: dict, facts: dict, tables: dict) -> dict[str, str]:
     return told_apart(texts, firsts)
 
 
+def card_shaped(image: dict) -> bool:
+    """A picture near the 63:88 of a card; a cropped photograph does not stand for an artwork while another exists."""
+    size = image["sizes"][-1]
+    return 1.25 <= size["height"] / size["width"] <= 1.55
+
+
 def pictured(items: list[dict], shares: dict, tables: dict, root: Path) -> dict | None:
     """The oldest printing's own picture, else the oldest representative one."""
     images = [image for item in items if (image := card_image(item, shares.get(item["itemId"]), tables, root))]
-    return next((image for image in images if image["exact"]), images[0] if images else None)
+    images.sort(key=lambda image: (not image["exact"], not card_shaped(image)))
+    return images[0] if images else None
 
 
 def picture_note(image: dict | None) -> str:
@@ -91,9 +103,10 @@ def printing_tiles(items: list[dict], facts: dict, shares: dict, tables: dict, r
 
 
 def fact_list(group: str, items: list[dict], facts: dict, tables: dict) -> str:
-    first, last = (facts[item["itemId"]] for item in (items[0], items[-1]))
+    first = facts[items[0]["itemId"]]
+    released = [facts[item["itemId"]]["Release"] for item in items if facts[item["itemId"]]["Release"] != "Undated"]
     rows = [("First printing", link(f"{UP}cards/{items[0]['itemId']}/", joined(first["Release"], first["Language"]))),
-            ("Latest release", escape(last["Release"]) if last["Release"] not in (first["Release"], "Undated") else ""),
+            ("Latest release", escape(released[-1]) if len(set(released)) > 1 else ""),
             ("Printings", str(len(items))),
             ("Cameo", "Snorlax appears in the illustration" if tables["artworks"][group]["cameo"] else ""),
             ("Languages", escape(", ".join(languages(items, tables))))]

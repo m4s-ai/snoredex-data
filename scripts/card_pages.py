@@ -413,11 +413,15 @@ def artwork_items(item: dict, tables: dict, root: Path) -> list[str]:
     return items
 
 
-def artwork_link(item: dict, tables: dict) -> str:
-    """The way from a card to the page of its artwork (#1795)."""
-    group = item["artworkGroupId"]
+def artwork_section(item: dict, tables: dict, root: Path) -> str:
+    """The other cards with this artwork and the way to its page (#1795), which exists from two printings on."""
+    group, tiles = item["artworkGroupId"], artwork_items(item, tables, root)
     number = sum(map(len, tables["sameArtwork"].get(group, [])))
-    return f'<p class="artwork-link">{link(UP + artwork_path(group), f"All {number} printings with this artwork, oldest first")}</p>'
+    if number < 2:
+        return ""
+    way = f'<p class="artwork-link">{link(UP + artwork_path(group), f"All {number} printings with this artwork, oldest first")}</p>'
+    return (section("card-artwork", "Same artwork on other cards", tiles, "tiles", way)
+            or f'<section id="card-artwork"><h2>Artwork</h2>{way}</section>')
 
 
 def preview_meta(preview: str, name: str) -> str:
@@ -521,8 +525,7 @@ def card_page(template: Template, item: dict, share: dict | None, preview: str, 
         section("card-posts", "Published posts", post_items(share or {})), "</div></div></div>",
         '<div class="card-more">',
         section("card-siblings", "Other printings of this card", sibling_items(item, tables, root), "tiles"),
-        section("card-artwork", "Same artwork on other cards", artwork_items(item, tables, root), "tiles",
-                artwork_link(item, tables)),
+        artwork_section(item, tables, root),
         sources_html(item, tables), correction_html(item, facts, tables), "</div>"))
     cameo = tables["artworks"][item["artworkGroupId"]]["cameo"]
     url = f"{ASSET_BASE_URL}cards/{item['itemId']}/"
