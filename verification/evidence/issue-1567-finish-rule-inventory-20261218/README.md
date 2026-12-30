@@ -28,7 +28,7 @@ The same definition can have different evidence by set. In FR-16, Bulbapedia des
 | FR-11 | Special no mirror | special: expects ∅ / excludes mirror-holo | Owner decisions | `WEST/CRE`, `WEST/SCR`, `WEST/TEF` |
 | FR-12 | Special exclude every alternative to holo / unknown holo only | special: expects ∅ / excludes mirror-holo, non-holo, reverse-holo<br>unknown: expects holo / excludes mirror-holo, non-holo, reverse-holo | Owner decisions + catalogued items | `JP/M6a`, `KR/M6a`, `TW/M6a F` |
 | FR-13 | Special no mirror or reverse | special: expects ∅ / excludes mirror-holo, reverse-holo | Retained source | `ID/sc1b I`, `TH/sc1b T`, `TW/sc1b F` |
-| FR-14 | Unknown exclude every alternative to mirror | unknown: expects ∅ / excludes holo, non-holo, reverse-holo | Retained source | `JP/sN`, `KR/sN`, `TW/SN F` |
+| FR-14 | Unknown exclude every alternative to mirror | unknown: expects ∅ / excludes holo, non-holo, reverse-holo | Retained source | `JP/sN`, `KR/sN` (`TW/SN F` withdrawn 2026-12-30: owner-confirmed Non-Holo) |
 | FR-15 | Unknown holo expected, no non-holo | unknown: expects holo / excludes non-holo | Retained source + catalogued items | `JP/CLF`, `KR/CLF`, `TW/CLF` |
 | FR-16 | Unknown non-holo expected, no holo or reverse | unknown: expects non-holo / excludes holo, reverse-holo | Retained source + catalogued items | `KR/FXY`, `TH/AS5D`, `TW/AS5D` |
 | FR-17 | Low holo expected | low: expects holo / excludes ∅ | catalogued items | `ID/AC3a`, `TW/AS5a` |
