@@ -53,7 +53,8 @@ as part of the workflow so CI and review can run. If the owner asks to keep it i
 | Free once the owner has posted from the photo inbox (owner decision, 2026-11-24, #646) | the data PR recording those posts' permalinks with `apps/photo_inbox/permalinks.py` (opened, and merged on green CI). Posting itself is never an agent's action: only the owner's click in the inbox posts |
 | Free for a photo-inbox job the owner assigned to a printing with approved card corners (owner decision, 2026-11-24, #654) | filing it with `apps/photo_inbox/intake.py`, whose intake PR is opened and merged on green CI |
 | Free once a task is finished (owner decision, 2026-11-26) | documenting it in its connected issues without asking: a result comment naming the PR and merge commit, what was checked and what is not verified; ticking the acceptance boxes the change verifiably meets; closing the issue when its criteria are met; updating tracking and roadmap rows (#622); and extending the issue with follow-ups found on the way |
-| Only on explicit instruction | first pushes and PR openings outside the draft workflow and the exceptions above, force pushes (including `--force-with-lease` after a rebase), merging a PR (one instruction may name a series), issue/PR comments outside the authorized PR workflow or issue handoff, new issues, live source refreshes (Cardmarket quota), running the `Publish site` workflow outside a merged specimen intake |
+| Free for a PR of an owner-assigned task (owner decision, 2026-12-30) | reviewing it as described [below](#pull-request-review), fixing the findings and merging it once the checks named there hold, unless the owner asked to wait or a question to the owner is open |
+| Only on explicit instruction | first pushes and PR openings outside the draft workflow and the exceptions above, force pushes (including `--force-with-lease` after a rebase), merging any other PR (one instruction may name a series), issue/PR comments outside the authorized PR workflow or issue handoff, new issues, live source refreshes (Cardmarket quota), running the `Publish site` workflow outside a merged specimen intake |
 | Homelab (owner or Hermes) | updating the photo inbox with `apps/photo_inbox/docker/update.sh` after a merge that changes it, Hermes by the skill `snoredex-inbox-update`; an agent does not run it (owner decision, 2026-11-25, #669). The inbox's intake run (`apps/photo_inbox/runner.py`, #659), started by the owner's "Übernehmen" or the nightly round, acts there without an agent and with its own rights: a token for snoredex-data only (pull requests, merges and workflow runs) and a deploy key for snoredex-photos only, both only in the Homelab's environment; filing with `intake.py`, the automatic merge on green CI, `Publish site`, `Provision Snoredex short links`, the alias PR merged on green CI, and the PR recording published posts' permalinks (#646), merged the same way |
 | Owner only | `data/owner_adjudications.json` entries (including `rejectedFinishes`), `publication-decisions.json` |
 | Never | push to this repository's `main`, edit `verification/archive/`, bypass or weaken the publication gate |
@@ -68,8 +69,10 @@ and report the run. Publishing cannot be undone.
 
 ### Pull request review
 
-Enabling Auto-fix for a PR or requesting its review-fix loop authorizes in-scope
-fast-forward fixes, review requests, replies and resolution of addressed threads on that PR.
+Every PR of an owner-assigned task goes through review, fixes and merge without a separate request
+(owner decision, 2026-12-30). For any other PR, enabling Auto-fix or requesting its review-fix loop
+starts it. The loop authorizes in-scope fast-forward fixes, review requests, replies and resolution of
+addressed threads on that PR.
 Run a PR's code locally (its scripts, builds, tests or gate) only when its head branch is in this
 repository. Review a fork's PR by reading and its hosted CI, and carry accepted changes over to an
 own branch: its scripts would run with the local user's credentials.
@@ -77,9 +80,9 @@ Request one independent Codex review when the PR is ready to merge, and another 
 change: new behaviour, a changed rule, or a fix that goes beyond the finding (owner decision, 2026-12-30).
 Small follow-ups, such as a finding's direct fix, wording or a clean merge of `main`, need the local gate
 and green CI, no new review; name them when you report the merge.
-If Codex is unavailable, a complete review of the head following the
+While Codex is unavailable, always use the review skill instead: a complete review of the head following the
 [PR review skill](.agents/skills/snoredex-pr-review/SKILL.md), posted as a GitHub review on that
-SHA, takes its place (owner decision, 2026-12-13). If neither is available, report the pending review.
+SHA, takes its place (owner decisions, 2026-12-13 and 2026-12-30). If neither is available, report the pending review.
 Before merging a PR in this loop, verify merge authorization, passing required checks, a clean
 review by either route that covers all but such follow-ups, and zero unresolved threads. Bind the merge to
 the checked head SHA.
@@ -139,6 +142,8 @@ history audit needs a full clone, lives in CONTRIBUTING.md.
 - **LF line endings** (every text writer passes `newline="\n"`; publication audit X7), **no UTF-8
   BOM**, and only paths a Windows checkout can represent (X6).
 - **Complexity ceiling 15 per function** (`ruff.toml`).
+- **Standing rules belong in this file** or the document it names, not in a runtime's project
+  instructions (owner decision, 2026-12-30).
 - **Active instructions are one live truth.** When new research invalidates guidance, reconcile
   every contradictory active occurrence in the same change; appending a later correction does not
   repair an earlier instruction. Documents assert no counts: the page and the database compute
