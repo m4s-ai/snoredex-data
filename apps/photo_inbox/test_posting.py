@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import BytesIO
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import threading
 import unittest
@@ -12,6 +13,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 
 import posting
+import swaps
 from posting import Uploader, UploaderError
 
 
@@ -139,6 +141,22 @@ class StaleAssignment(unittest.TestCase):
         self.assertEqual(targets["ig"]["status"], "published", "a running job is still followed")
         self.assertIn("Katalog", targets["fb"]["problem"])
         self.assertTrue(path.is_file(), "an unreadable catalogue withdraws nothing")
+
+    def test_a_new_photo_takes_only_an_unsent_post_along(self):
+        done, gone, plain = {"status": "published"}, {"status": "failed", "tried": True}, {"status": "pending"}
+        cases = (("planned", (plain, plain)), ("sending", (plain, dict(plain, tried=True))), ("sending", (done, plain)),
+                 ("sending", (gone, {"status": "queued"})), ("failed", (gone, gone)), ("partial", (done, gone)),
+                 ("posted", (done, done)))
+        for state, targets in cases:
+            with self.subTest(state=state, targets=targets):
+                path = self.order(**{f"a{number}": target for number, target in enumerate(targets)})
+                self.assertEqual(posting.order_state(posting.read_order(self.root, "SPEC-0100")), state)
+                swaps.hold(self.root, "SPEC-0100", "job")
+                self.assertEqual(path.exists(), state not in ("planned", "failed"))
+                swaps.release(self.root, "SPEC-0100")
+                self.assertFalse(swaps.held_orders(self.root), "a passed time is dropped, never sent late")
+                self.assertEqual(path.exists(), state not in ("planned", "failed"))
+                shutil.rmtree(path.parent, ignore_errors=True)
 
     def test_restart_between_accounts_reconciles_and_holds(self):
         ref = "snoredex:SPEC-0100:abc:fb:1"

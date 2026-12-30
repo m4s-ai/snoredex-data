@@ -10,6 +10,7 @@ in dimensions and ICC profile.
 from io import BytesIO
 import json
 from pathlib import Path
+import shutil
 import sys
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -108,6 +109,21 @@ def replace_checks(temp, owned, kept):
         assert row.get("shortAlias") == (before or {}).get("shortAlias"), "the short link stays the printing's"
     assert intake.outcome("b", "SPEC-9999", owned, still, replaced)["replaces"] == kept
     checked(files)
+    unlinked = intake.model(intake.ROOT)  # published by the inbox, its permalinks not yet in the data
+    shares = unlinked["social"]["shares"]
+    shares[:] = [r for r in shares if r["itemId"] != owned] + [
+        {"itemId": owned, "specimenId": kept, "instagramPosts": [], "shortAlias": "sd"}]
+    order = temp / ".posts" / kept / "order.json"
+    order.parent.mkdir(parents=True)
+    states = {"published": True, "processing": True, "pending": False}
+    for status, posted in states.items():
+        order.write_text(json.dumps({"targets": {"ig:1": {"status": status}}}), encoding="utf-8", newline="\n")
+        assert intake.already_posted(unlinked, owned, folder) is posted, status
+    shutil.rmtree(temp / ".posts")
+    facts = intake.printing_facts(unlinked, owned)
+    files, _, _ = intake.changes(unlinked, "SPEC-9999", job_record, corners, facts, summary, archive, posted=True)
+    assert next(r for r in json.loads(files["data/social.json"])["shares"] if r["itemId"] == owned)["specimenId"] == kept, \
+        "a published post is never offered again with the new photo"
 
 
 def filing_checks(temp):
@@ -323,7 +339,7 @@ def batch_mode(temp):
     facts = {"item": {"sourcePrintingId": None}, "cites": "source-first-key", "language": "English",
              "setCode": "SSH", "number": "140"}
     with (patch.object(intake, "ROOT", repo), patch.object(intake, "gate") as gate,
-          patch.object(intake, "plan", return_value=(job, [], {}, facts, b"image", {"sha256": "hash"})),
+          patch.object(intake, "plan", return_value=(job, [], {"social": {"shares": []}}, facts, b"image", {"sha256": "hash"})),
           patch.object(intake, "reserve", side_effect=["SPEC-0001", "SPEC-0002"]) as reserve,
           patch.object(intake, "changes", side_effect=[({"one.txt": "one"}, None, None), ({"two.txt": "two"}, None, None)])):
         for n in (1, 2):

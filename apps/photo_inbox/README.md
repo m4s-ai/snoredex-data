@@ -55,7 +55,7 @@ After approval the inbox reads the collector number from the card:
 |---|---|---|
 | a number that contradicts the printing | the printing may be wrong | correct the printing, or tap **Zuordnung stimmt trotzdem** |
 | unreadable, or no number check available | nothing is known | nothing; intake goes on |
-| **Doppelt** with an earlier photo | the printing already shows one of your photos | open **Alt und neu vergleichen** and choose **Altes behalten** or **Neues nehmen** |
+| **Doppelt** with an earlier photo | the printing already shows one of your photos | open **Alt und neu vergleichen** and choose **Altes behalten** or **Neues nehmen**; a planned post then goes out with the new photo at the same time |
 
 The number check is a guard, never evidence. Replacing an old photo waits while that photo's post is
 planned or under way; cancel the post in **Posts** first.
@@ -85,7 +85,8 @@ unknown, not as missing, until a refresh succeeds.
    schedules on its own.
 3. **Jetzt posten** posts after a confirmation; **Einplanen** posts at the chosen time.
 
-Only your click posts. The order freezes the draft you saw; a draft that changed since the page
+Only your click posts. **Neues nehmen** in the comparison carries a planned post over to the new photo; if its
+time passes before that photo is filed, the post waits for you. The order freezes the draft you saw; a draft that changed since the page
 loaded is refused, so reload and check it again.
 
 | State | Meaning |

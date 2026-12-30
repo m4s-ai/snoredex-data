@@ -163,6 +163,7 @@ function follow() {
     if (job) job.scrollIntoView({block: "start"});
     return;
   }
+  if (target.startsWith("post-SPEC-")) return showPost(target.replace("post-", ""));
   activate(target || "hochladen");
   window.scrollTo(0, 0);
 }
@@ -378,6 +379,7 @@ function showIntake(item, job) {
   const status = (job.intake.run || {}).status;
   const line = box.querySelector(".intake-status");
   line.textContent = intakeText(job.intake);
+  if (job.intake.blocked && !status && ownerDecision(job) === "replace" && job.oldPost) line.append(" ", postLink(job.oldPost));
   line.className = `intake-status ${status === "failed" ? "error" : status === "done" ? "ok" : ""}`;
   const start = box.querySelector(".intake-start");
   start.hidden = Boolean(job.intake.blocked) || ["queued", "running", "done"].includes(status);
@@ -419,14 +421,23 @@ async function startIntake(item) {
 
 // --- a printing that already shows the owner's own photo: decided in the comparison (photo-compare.js) ---
 
-const ownerDecision = (job) => job.ownerPhoto && job.ownerPhoto.specimen === job.ownerPhotoOf.specimen ? job.ownerPhoto.decision : null;
+const ownerDecision = (job) => job.ownerPhotoOf && job.ownerPhoto && job.ownerPhoto.specimen === job.ownerPhotoOf.specimen ? job.ownerPhoto.decision : null;
 const pendingDuplicate = (job) => Boolean(job.ownerPhotoOf) && !ownerDecision(job) && !(job.intake && job.intake.locked);
 // only approved corners make the card face that is compared with the present photo
 const comparable = (job) => pendingDuplicate(job) && Boolean(job.corners);
 
+// a planned post waiting for the photo that replaces its picture (owner, 2026-12-30)
+function heldText(post) {
+  if (!post) return "";
+  if (post.state === "held") return ` Der Post am ${POST_DATE.format(new Date(post.dueAt))} Uhr geht mit dem neuen Foto raus, wenn es bis dahin übernommen ist.`;
+  return post.state === "missed" ? " Der Termin des Posts ist vorbei. Nach der Übernahme planst du ihn neu ein." : "";
+}
+
+const postLink = (post) => link(`#post-${post.specimen}`, "Zum Post");
+
 function duplicateText(job, decision) {
   const shown = job.ownerPhotoOf.specimen;
-  if (decision === "replace") return `Dieses Foto ersetzt dein bisheriges Foto ${shown}.`;
+  if (decision === "replace") return `Dieses Foto ersetzt dein bisheriges Foto ${shown}.${heldText(job.oldPost)}`;
   if (decision === "keep") return `Dein Foto ${shown} bleibt. Dieses wird nur als Beleg abgelegt.`;
   return `Dieser Druck zeigt schon dein Foto ${shown}.` +
     (job.corners ? "" : " Gib zuerst die Ecken frei, dann lassen sich beide vergleichen.");
@@ -464,6 +475,7 @@ async function sendOwnerPhoto(item, seen, decision) {
                           body: JSON.stringify({decision, itemId: seen.itemId, specimen: seen.ownerPhotoOf.specimen})});
   showJob(item, job);
   framesChanged();
+  if (seen.oldPost) showPosts();  // the choice may have taken its post along or put it back
   return job;
 }
 
@@ -1109,7 +1121,7 @@ function postItem(post) {
   }
   if (post.opened === false) {  // not built yet (#678): the list starts no exporter, opening builds it
     const open = item.querySelector(".open-draft");
-    open.hidden = false;
+    open.hidden = Boolean(post.swap && post.order);  // it goes out with the new photo, not with this draft
     open.querySelector("button").onclick = () => openDraft(item, post, open.querySelector("button"));
   } else if (post.error) {
     item.querySelector(".todo").className = "todo error";
@@ -1199,8 +1211,11 @@ function showOrder(item, post) {
       cancel.hidden = false;
       cancel.addEventListener("click", () => cancelOrder(post, sent));
     }
+    if (post.swap) showSwap(sent, post);
     return;
   }
+  if (post.swap || post.replacedBy) showSwap(sent, post);
+  if (post.replacedBy) return;  // nothing of the old photo is planned while the new one is on its way
   if (!state.canPost || post.error || post.opened === false || !state.accounts.length) return;
   const form = item.querySelector(".send");
   form.hidden = false;
@@ -1223,6 +1238,18 @@ function showOrder(item, post) {
     postPlanner.inputs.set(post.draftSpecimen, inputs);
   });
   form.addEventListener("submit", (event) => sendOrder(event, post, sent));
+}
+
+// a post whose picture a new photo replaces: what it waits for, or that its time has passed
+function showSwap(sent, post) {
+  const job = post.replacedBy || post.swap.job;
+  const texts = [];
+  if (post.order) texts.push("Er geht zu dieser Zeit mit dem neuen Foto raus, wenn es bis dahin übernommen ist.");
+  else if (post.swap) texts.push(`Der Termin am ${POST_DATE.format(new Date(post.swap.dueAt))} Uhr ist vorbei.`);
+  if (!post.order) texts.push(post.replacedBy ? "Ein neues Foto ersetzt dieses Bild. Sobald es übernommen ist, lässt sich der Post einplanen."
+                                               : "Bitte neu einplanen.");
+  if (post.swap?.problem) texts.push(`Noch nicht möglich: ${post.swap.problem}`);
+  sent.append(` ${texts.join(" ")} `, link(`#job-${job}`, "Zum neuen Foto"));
 }
 
 function targetLine(post, id, target, sent) {
@@ -1312,6 +1339,18 @@ function showSelectedPost() {
   field("post-position").textContent = index < 0 ? "" : `${index + 1} von ${postPlanner.shown.length}`;
   field("post-prev").disabled = index <= 0;
   field("post-next").disabled = index < 0 || index >= postPlanner.shown.length - 1;
+}
+
+// a link to one post (#post-SPEC-...), in the current view or else in the one that holds every post
+function showPost(specimen) {
+  activate("posts");
+  const post = postPlanner.posts.find((entry) => entry.draftSpecimen === specimen);
+  if (post) {
+    if (!postPlanner.shown.includes(post)) field("post-view").value = "all";
+    postPlanner.selected = post.itemId;
+    listPosts(postPlanner.posts);
+    field("posts").scrollIntoView({block: "start"});
+  } else if (postPlanner.posts.length) field("posts-status").textContent = `Zu ${specimen} gibt es keinen Post mehr.`;
 }
 
 function movePost(delta) {
@@ -1537,5 +1576,5 @@ field("agenda-all").onclick = () => {
 };
 for (const id of ["view", "stage", "search"]) field(id).addEventListener("input", showRows);
 field("group-by").addEventListener("change", showStats);
-// a link to one job (#job-...) can only scroll once the jobs are there
-refresh().then(() => location.hash.startsWith("#job-") && follow());
+// a link to one job (#job-...) or post (#post-...) can only open it once the lists are there
+refresh().then(() => /^#(job|post)-/.test(location.hash) && follow());

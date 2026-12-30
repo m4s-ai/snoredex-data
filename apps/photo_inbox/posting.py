@@ -309,6 +309,25 @@ def order_view(order):
                         for account, target in order["targets"].items()}}
 
 
+def target_state(target):
+    """published, failed, pending or sending; one tried but still pending may have reached the uploader."""
+    status = target["status"]
+    return "sending" if status in ACTIVE or (status == "pending" and target.get("tried")) else status
+
+
+def order_state(order):
+    """How far an order has come: "planned" (never tried), "sending", "failed" on every account, "partial",
+    "posted", or None without one. Only a planned or failed one certainly shows nothing online."""
+    if not order:
+        return None
+    states = {target_state(target) for target in order["targets"].values()}
+    if "sending" in states or {"published", "pending"} <= states:
+        return "sending"
+    if "published" in states:
+        return "partial" if "failed" in states else "posted"
+    return "failed" if "failed" in states else "planned"
+
+
 def order_stage(order, item_id):
     """The posting stage after at least one of this order's selected targets has published."""
     if not order or order.get("itemId") != item_id:
