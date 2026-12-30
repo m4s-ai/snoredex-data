@@ -9,6 +9,7 @@ DATA_LICENCE = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
 DOWNLOADS = (("collector_catalogue.json", "application/json", "Catalogue as JSON"),
              ("snoredex.sqlite", "application/vnd.sqlite3", "Catalogue as an SQLite database"))
 NEWS_PATH, FEED_PATH = "new/", "feed.xml"  # what's new (#1790), as a page and as an Atom feed
+NAMES_PATH = "names/"  # what Snorlax is called in every language (#1794)
 CANONICAL = re.compile(r'<link rel="canonical" href="([^"]+)">')
 NOINDEX = '<meta name="robots" content="noindex">'
 

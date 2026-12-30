@@ -16,3 +16,33 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     }
   });
 }
+
+// A name or search term is copied from the button itself (#1794). Its words stand on the page as well, so
+// where the clipboard is missing the button stays hidden.
+const copyButtons = navigator.clipboard ? document.querySelectorAll("button[data-copy-text]") : [];
+const copyStatus = document.createElement("p");
+copyStatus.className = "sep";
+copyStatus.setAttribute("role", "status");
+if (copyButtons.length) document.body.append(copyStatus);
+
+async function copyText(button) {
+  let result = "Copied";
+  try {
+    await navigator.clipboard.writeText(button.dataset.copyText);
+  } catch {
+    result = "Not copied";
+  }
+  button.textContent = result;
+  copyStatus.textContent = `${result}: ${button.dataset.copyText}`;
+  clearTimeout(button.resetTimer);
+  button.resetTimer = setTimeout(() => {
+    button.textContent = button.dataset.label;
+    copyStatus.textContent = "";
+  }, 2000);
+}
+
+for (const button of copyButtons) {
+  button.dataset.label = button.textContent;
+  button.hidden = false;
+  button.addEventListener("click", () => copyText(button));
+}

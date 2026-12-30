@@ -594,6 +594,31 @@ def check_language_pages(browser, origin):
           and first_card == "../../" + urlsplit(addresses[0]).path.lstrip("/"), f"{len(addresses)} pages, {fits.count(False)} too wide")
 
 
+def check_copy_buttons(browser, origin):
+    """#1794: the names page is complete without JavaScript, fits a phone, and copying works by keyboard and is announced."""
+    page = browser.new_page(java_script_enabled=False, viewport={"width": 390, "height": 844})
+    page.goto(f"{origin}/index.html#languages")
+    page.locator('a[href="names/"]').click()
+    fits = page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    assert page.locator(".names td span").count() and not page.locator(".copy:visible").count()
+    page.close()
+    context = browser.new_context(viewport={"width": 390, "height": 844}, permissions=["clipboard-read", "clipboard-write"])
+    page, copied = context.new_page(), []
+    item = next(item["itemId"] for item in CANONICAL_ITEMS if item["localCardName"] == "Relaxo" and item["collectorNumber"])
+    for address in ("names/", f"cards/{item}/"):
+        page.goto(f"{origin}/{address}")
+        button = page.locator(".copy").first
+        assert button.bounding_box()["height"] >= 44
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        button.press("Enter")
+        page.locator("[role=status]", has_text="Copied: ").wait_for(state="attached")
+        assert button.inner_text() == "Copied"
+        copied.append(page.evaluate("navigator.clipboard.readText()") == button.get_attribute("data-copy-text"))
+    context.close()
+    check("names and search terms copy by keyboard and say so, and the names page works without JavaScript",
+          fits and all(copied), str(copied))
+
+
 def check_artwork_pages(browser, origin):
     """#1795: the artworks open from the menu without JavaScript, fit a phone and lead to their cards and back."""
     page = browser.new_page(java_script_enabled=False, viewport={"width": 390, "height": 844})
@@ -1648,6 +1673,7 @@ def check_features(browser, origin):
     check_loading_hint(browser, origin)
     check_translation(browser, origin)
     check_language_pages(browser, origin)
+    check_copy_buttons(browser, origin)
     check_artwork_pages(browser, origin)
     check_news_page(browser, origin)
     check_stepped_start(browser, origin)

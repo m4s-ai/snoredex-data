@@ -19,6 +19,7 @@ Every printing has its own static page at `cards/<itemId>/`, complete without Ja
 of the form `card.html?item=<itemId>` open it. Its social preview uses an exact owner photograph
 when one is available and the site's own graphic otherwise.
 One overview page per language at `languages/<language>/` lists all of its printings (#1760).
+`names/` lists the printed Snorlax names in every language, ready to copy (#1794); each card page copies its own search term.
 `artworks/` shows every documented artwork once, oldest first; an artwork with several printings has its own page at
 `artworks/<artworkGroupId>/` that lists them all by release date (#1795).
 `new/` shows the printings and owner photographs recorded in the last 90 days, `feed.xml` the same as an Atom feed (#1790).

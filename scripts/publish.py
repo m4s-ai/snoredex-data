@@ -29,6 +29,7 @@ from card_pages import SOCIAL_FILE, render_pages
 from collection import read_only
 from discovery import SHARE_IMAGE, robots, sitemap
 from language_pages import render_language_pages
+from name_page import render_name_page
 from news import render_news
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -252,7 +253,8 @@ def published_bytes(relative: str, pages: dict[str, str], published: set[str]) -
 
 def rendered_pages() -> dict[str, str]:
     """The files that exist only in the artifact: the static pages, the feed, the sitemap, robots.txt."""
-    pages = render_pages(ROOT) | render_language_pages(ROOT) | render_artwork_pages(ROOT) | render_news(ROOT)
+    pages = (render_pages(ROOT) | render_language_pages(ROOT) | render_artwork_pages(ROOT) | render_news(ROOT)
+             | render_name_page(ROOT))
     texts = [(ROOT / "index.html").read_text(encoding="utf-8"), *pages.values()]
     return pages | {"sitemap.xml": sitemap(texts), "robots.txt": robots(ASSET_BASE_URL)}
 

@@ -113,6 +113,7 @@ Reuse these classes from `site/app.css` before writing a new one.
 | Finish label | `.label[data-finish]` | the finish in words, with a small card that shows where the foil sits (`site/card.css`) |
 | Related cards | `.tiles` | small card pictures that link to other printings or to an artwork (`site/card.css`) |
 | Folded tiles | `.more-tiles` | the rest of a long tile list, opened by its reader (`site/card.css`) |
+| Copy button | `button.copy[data-copy-text]` | copies a name, or a search term made of words on the page, says "Copied" for two seconds and announces it; hidden without JavaScript (`site/card.css`) |
 | Card tile | `.view-tile`, `.view-caption`, `.view-badge` | a card picture with its facts |
 | Missing picture | `.view-placeholder` | hatched area that says what is missing, or that a picture did not load and the page needs a reload |
 | Text to copy | `.copy-text`, `button[data-copy]` | text a reader takes along, such as a correction report; stays selectable without JavaScript, the button announces "Copied". All of it carries `translate="no"`, so that every report arrives in the same words |
@@ -145,7 +146,7 @@ Reuse these classes from `site/app.css` before writing a new one.
 | Surface | Source | State |
 |---|---|---|
 | Collection and wanted list | `site/app.css`, `templates/` | the reference for this guide |
-| Card, language and artwork pages, "What's new" | `site/card.css`, `templates/card.html` | masthead, stage and tiles of this guide |
+| Card, language, names and artwork pages, "What's new" | `site/card.css`, `templates/card.html` | masthead, stage and tiles of this guide |
 | Photo inbox | `apps/photo_inbox/static/inbox.css` | the same colours, mark and petrol band; its own larger type and layout for thumbs |
 | Posts | [publishing rules](apps/photo_inbox/PUBLISHING.md), `verification/instagram_package.py` | the card photograph; where it does not fill the frame, on the one near-black `CANVAS` of the renderer |
 | CardCorpus comparison | `site/comparison.css` | local tool, not published; may keep its own look |

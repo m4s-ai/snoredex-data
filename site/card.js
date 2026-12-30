@@ -1,7 +1,7 @@
 "use strict";
 
 // The page is complete without this script (#1748). It only points the back link at the view the reader came from.
-const siteRoot = new URL("../../", location.href).href;
+const siteRoot = new URL(".", document.querySelector("#back-to-collection").href).href;
 const cameFrom = collectionReturnURL(document.referrer, siteRoot);
 const remembered = collectionReturnURL(rememberedCollection(), siteRoot);
 const withoutHash = (url) => url?.split("#")[0];
