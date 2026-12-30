@@ -199,11 +199,24 @@
 
 <section id="contribute">
   <h2>Help correct this</h2>
-  <p>Found something wrong or missing? Open a row&rsquo;s <strong>Info</strong> and choose
-  <strong>Report a correction</strong>, with positive evidence for that printing. For a card not in
-  the table, <a href="https://github.com/m4s-ai/snoredex-data/issues/new/choose">open a correction issue</a>
-  with a source or photo. A missing source entry is not proof of absence; pending means unresolved,
-  never unavailable.</p>
+  <p>Found something wrong? Open a row&rsquo;s <strong>Info</strong> and choose
+  <strong>Report a correction</strong>, with positive evidence for that printing. Without a GitHub
+  account, use <strong>Found a mistake?</strong> on the card&rsquo;s own page.</p>
+  <p>A card not in the table needs a source or photo too.
+  <a href="https://github.com/m4s-ai/snoredex-data/issues/new/choose">Open a correction issue</a>, or copy this
+  text and send it with your photo as a direct message to
+  <a href="{{correction_contact}}" rel="noopener">@SnoreDex on Instagram</a>:</p>
+<pre id="correction-text" class="copy-text" translate="no">Snoredex correction
+Card, set and number:
+Language and finish:
+What is wrong or missing:
+Source or photo:
+May Snoredex show your photo (yes/no):</pre>
+  <p class="copy-line"><button type="button" class="ghost" data-copy="correction-text" hidden>Copy text</button>
+  <span role="status"></span></p>
+  <p>The facts you report may be recorded in our public GitHub repository. Your name, profile and message
+  are not, and your photo is published only if you agree.</p>
+  <p>A missing source entry is not proof of absence; pending means unresolved, never unavailable.</p>
   <p><a href="https://github.com/m4s-ai/snoredex-data/blob/main/CONTRIBUTING.md">Contribution guide</a> ·
   <a href="https://github.com/m4s-ai/snoredex-data/blob/main/METHODOLOGY.md#how-a-claim-becomes-a-fact">Evidence ladder</a> ·
   <a href="https://github.com/m4s-ai/snoredex-data/issues">Open questions</a></p>
@@ -225,7 +238,7 @@
   {{grants_state}}. Both are noncommercial: this is source-available, not OSI open source.</p>
   <p><strong>Licensor: {{licensor}}.</strong> Credit this name under CC BY-NC-SA. For licensing or
   commercial use, contact <a href="{{licensor_contact}}" rel="noopener">@{{licensor}} on Instagram</a>;
-  corrections go to the <a href="#contribute">issue tracker</a>.</p>
+  for corrections, see <a href="#contribute">Help correct this</a>.</p>
   <p><strong>Not covered:</strong> Pok&eacute;mon card artwork and images, names, logos and trademarks,
   illustrator credits and illustrations, quoted source content and third-party photographs.</p>
   <p>Pok&eacute;mon and all related names are trademarks of Nintendo, Creatures Inc. and GAME FREAK
@@ -257,6 +270,7 @@
 {{block:data-labels}}
 <script src="site/labels.js"></script>
 <script src="site/navigation.js"></script>
+<script src="site/copy.js"></script>
 <script src="site/app.js"></script>
 </body>
 </html>

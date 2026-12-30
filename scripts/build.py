@@ -61,6 +61,7 @@ COVERAGE = {"candidateUniverseId": "cardmarket-search-2026-07-21",
             "scopeStatus": "legacy-not-all-locality-complete",
             "sourceCommit": "32d43304a9b87ceacd73f08119d312ae3003580c"}
 CORRECTION_URL_MAX_LENGTH = 6000
+CORRECTION_CONTACT = "https://www.instagram.com/snoredex/"  # for readers without a GitHub account (#1792)
 
 ITEM_FIELDS = (
     "itemId", "legacyChecklistIds", "active", "itemKind", "progressClass", "workId", "workMappingState",
@@ -839,7 +840,7 @@ def licence_slots() -> dict:
     licensor = str(decisions.get("licensor") or "undecided")
     granted = decisions.get("licenseGrantsApproved") is True
     return {"licensor": html.escape(licensor),
-            "licensor_contact": html.escape(licensor_contact(licensor)),
+            "licensor_contact": html.escape(licensor_contact(licensor)), "correction_contact": CORRECTION_CONTACT,
             "grants_state": f"<strong>in force</strong>, granted by {html.escape(licensor)}" if granted
             else "<strong>not yet operative</strong> until the owner records approval"}
 
