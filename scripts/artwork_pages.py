@@ -17,15 +17,18 @@ HEADING = "Snorlax card artworks, oldest first"
 ONE_LANGUAGE = "documented in one language so far"
 
 
-def latest_day(date: str | None) -> str:
+def latest_day(dated: dict) -> str:
     """The end of the recorded day, month or year. These pages say what came first, so "2006" must not stand before
     an exact day of 2006."""
-    return f"{date}-12-31"[:10] if date and len(date) == 4 else f"{date}-31"[:10] if date else UNDATED
+    date = dated.get("releaseDate")
+    if not date:
+        return UNDATED
+    return {"year": f"{date[:4]}-12-31", "month": f"{date[:7]}-31", "period": f"{date[:7]}-31"}.get(dated["releaseDatePrecision"], date)
 
 
 def release_key(item: dict, facts: dict, tables: dict) -> tuple:
     """Oldest first and undated last. One release day stays together, in the owner's language order."""
-    return (latest_day(dated_by(item, tables).get("releaseDate")), facts[item["itemId"]]["Release"], language_of(item, tables)["displayOrder"],
+    return (latest_day(dated_by(item, tables)), facts[item["itemId"]]["Release"], language_of(item, tables)["displayOrder"],
             natural_key(item["collectorNumber"]), variant_order(item), item["itemId"])
 
 

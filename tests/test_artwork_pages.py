@@ -55,15 +55,19 @@ class ArtworkPages(unittest.TestCase):
                 continue
             listed = CARD.findall(self.pages[artwork_path(group) + "index.html"])
             self.assertEqual(sorted(listed), sorted(row["itemId"] for row in rows), group)
-            dates = {row["itemId"]: dated_by(row, self.tables).get("releaseDate") for row in rows}
-            order = [latest_day(dates[item]) for item in listed]
+            dates = {row["itemId"]: latest_day(dated_by(row, self.tables)) for row in rows}
+            order = [dates[item] for item in listed]
             self.assertEqual(order, sorted(order), group)
 
     def test_an_imprecise_date_is_not_called_the_first(self):
-        self.assertEqual([latest_day(date) for date in ("2006-06-29", "2006-06", "2006", None)],
-                         ["2006-06-29", "2006-06-31", "2006-12-31", "9999-99-99"])
+        def day(date, precision):
+            return latest_day({"releaseDate": date, "releaseDatePrecision": precision})
+        self.assertEqual([day("2006-06-29", "day"), day("2006-06-01", "month"), day("2006-06-01", "period"), day("2006", "year"), latest_day({})],
+                         ["2006-06-29", "2006-06-31", "2006-06-31", "2006-12-31", "9999-99-99"])
         page = self.pages["artworks/snorlax-delta/index.html"]  # an Italian printing is dated "2006" only
         self.assertRegex(page, r"<dt>First printing</dt><dd><a [^>]+>29 Jun 2006 · Japanese</a>")
+        page = self.pages["artworks/hop-snorlax-cheering/index.html"]  # Portuguese ones are dated "≈ Mar 2025" only
+        self.assertRegex(page, r"<dt>First printing</dt><dd><a [^>]+>15 Mar 2025 · English</a>")
 
     def test_an_undated_printing_does_not_hide_the_latest_release(self):
         for group, rows in self.groups.items():
