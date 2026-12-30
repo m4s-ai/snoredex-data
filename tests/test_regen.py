@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -22,6 +23,15 @@ def selection_checks():
     for path in ("scripts/check.py", "collector_catalogue.schema.json", "data/schemas/sets.schema.json",
                  "templates/schema.sql", ".github/workflows/release-gate.yml", "new-file", "images/unexpected.py"):
         assert regen.selected_steps([path]) == regen.STEPS, path
+
+
+def type_check_checks():
+    typed = ("-m", "ty", "check")
+    assert typed in regen.STEPS
+    with patch.object(regen.importlib.util, "find_spec", return_value=None):
+        assert [step for step in regen.STEPS if regen.not_installed(step)] == [typed], "only ty may be missing"
+    with patch.object(regen.importlib.util, "find_spec", return_value=object()):
+        assert not any(regen.not_installed(step) for step in regen.STEPS)
 
 
 def working_tree_checks():
@@ -49,6 +59,7 @@ def working_tree_checks():
 
 def main():
     selection_checks()
+    type_check_checks()
     working_tree_checks()
     print("regen selection: live-data checks retained; code, unknown paths, renames and untracked files covered")
     return 0

@@ -1,0 +1,9 @@
+# The type check of scripts/ (AGENTS.md): regen.py runs it where ty is installed, CI always.
+[src]
+include = ["scripts"]
+
+[environment]
+python-version = "3.13"
+
+[terminal]
+error-on-warning = true

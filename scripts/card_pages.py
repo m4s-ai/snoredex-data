@@ -10,7 +10,7 @@ from build import ASSET_BASE_URL, FINISH_LABEL, SPECIMEN_DIR, mark_values, print
 from check import dump, load
 from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, breadcrumbs, language_path
 from image_size import image_size
-from labels import SOCIAL_ICONS, display_date, display_value, site_keys, site_kind, site_links
+from labels import SOCIAL_ICONS, display_date, display_value, kept_names, site_keys, site_kind, site_links
 from owner_photo import owner_specimen
 from page_titles import set_and_number, short_titles
 
@@ -183,7 +183,7 @@ def indexed(rows: list[dict], key: str) -> dict:
 def provider_categories(providers: list[dict]) -> dict[str, str]:
     """Each provider's category by host and by site name, so that a site's image server counts as the site."""
     hosts = [(host, row["category"]) for row in providers for host in row.get("hosts", [])]
-    names = {}
+    names: dict[str, str] = {}
     for host, category in hosts:
         *_, name = site_keys(f"https://{host}/")[0]
         if name not in SHARED_HOSTS:
@@ -194,7 +194,7 @@ def provider_categories(providers: list[dict]) -> dict[str, str]:
 def page_tables(model: dict) -> dict:
     """The model indexed for the card pages."""
     sets, images = model["sets"], model["images"]
-    tables = {"editions": indexed(sets["setEditions"], "setEditionId"),
+    tables: dict = {"editions": indexed(sets["setEditions"], "setEditionId"),
               "localSets": indexed(sets["localSets"], "localSetId"),
               "languages": indexed(sets["localizations"], "localizationId"),
               "events": indexed(sets["releaseEvents"], "releaseEventId"),
@@ -230,7 +230,7 @@ def card_name(item: dict) -> str:
     return f"{local} ({item['cardName']})" if local and local != item["cardName"] else item["cardName"]
 
 
-def printing_words(item: dict) -> list[str]:
+def printing_words(item: dict) -> list[str | None]:
     """Edition, finish, foil pattern and markings: what tells the printings of one card and language apart."""
     return [item["edition"], display_value(item["finish"]), display_value(item["foilPattern"]),
             *mark_values(item, "text")]
@@ -253,7 +253,7 @@ def card_facts(item: dict, tables: dict) -> list[tuple[str, str]]:
         ("Set", local_set["localSetName"]), ("Set code / number", joined(code, printed_number(item), by=" ")),
         ("Language", language_of(item, tables)["displayName"]),
         ("Release", display_date(dated.get("releaseDate"), dated.get("releaseDatePrecision"),
-                                 dated.get("releaseApproximate"))),
+                                 bool(dated.get("releaseApproximate")))),
         ("Edition", item["edition"]), ("Finish", display_value(item["finish"])),
         ("Foil pattern", display_value(item["foilPattern"])), ("Rarity", (item.get("rarity") or {}).get("display")),
         ("Artist", tables["artworks"][item["artworkGroupId"]]["artist"]),
@@ -261,6 +261,16 @@ def card_facts(item: dict, tables: dict) -> list[tuple[str, str]]:
         ("Distribution", (item["distribution"] or {}).get("name")), ("Card size", display_value(item["cardSize"])),
         ("Evidence status", display_value(item["finishVerificationStatus"]) if verified else "Open research")]
     return [(label, value) for label, value in facts if value and value != "unknown"]
+
+
+NAME_FACTS = ("Set", "Set code / number", "Artist", "Stamp / marking")
+
+
+def printed_names(item: dict, facts: dict) -> set[str]:
+    """Every name a line about this printing can hold; a browser's translation leaves them as printed (#1797)."""
+    marks = mark_values(item, "text")
+    return {joined(card_name(item), printed_number(item), by=" "), item["cardName"], printed_number(item),
+            *(facts[label] for label in NAME_FACTS if label in facts), *marks, *(f"{mark} stamp" for mark in marks)}
 
 
 def page_title(item: dict, facts: dict, extra: str | None = None) -> str:
@@ -286,7 +296,7 @@ def told_apart(titles: dict[str, str], facts: dict) -> dict[str, str]:
     return titles
 
 
-def title_parts(item: dict, facts: dict, title: str, own_code: str) -> dict[str, str]:
+def title_parts(item: dict, facts: dict, title: str, own_code: str) -> dict[str, str | None]:
     """What a card page's title chooses from, with the English card name; the page itself names the local one too."""
     printed_code = facts.get("Set code / number", "").split(" ")[0]
     return {
@@ -313,8 +323,8 @@ def page_description(item: dict, facts: dict, cameo: bool) -> str:
     source = f" from {facts['Set']}" if "Set" in facts else ""
     released = "" if facts["Release"] == "Undated" else f" Released {facts['Release']}."
     artist = f" Illustrated by {facts['Artist']}." if "Artist" in facts else ""
-    cameo = " Snorlax appears in the illustration." if cameo else ""
-    return (f"{named}{source}: {printed}.{released}{artist}{cameo} "
+    pictured = " Snorlax appears in the illustration." if cameo else ""
+    return (f"{named}{source}: {printed}.{released}{artist}{pictured} "
             "Evidence, sources and other printings of this Pokémon card.")
 
 
@@ -347,33 +357,33 @@ def single_image(path: str, exact: bool, root: Path) -> dict:
     return {"sizes": [{"path": path, "width": width, "height": height}], "exact": exact, "stamp": None}
 
 
-def figure_html(image: dict | None, name: str) -> str:
+def figure_html(image: dict | None, name: str, names: set[str]) -> str:
     """The card picture with its real proportions, so the facts keep their place while it loads (#1756)."""
     if not image:
         return '<figure><figcaption id="image-caption">Image unavailable</figcaption></figure>'
     largest, stamp = image["sizes"][-1], image["stamp"]
     srcset = ", ".join(f"{UP}{size['path']} {size['width']}w" for size in image["sizes"])
-    label = f'<span id="image-stamp" class="image-stamp">{escape(stamp)}</span>' if stamp else ""
+    label = f'<span id="image-stamp" class="image-stamp">{kept_names(stamp, names)}</span>' if stamp else ""
     caption = "" if image["exact"] else "Representative card image" + (f", stamped: {stamp}" if stamp else "")
     full = f"{UP}{escape(largest['path'])}"
     return (f'<figure><a href="{full}" title="Open the full-size image"><span class="stamped">'
             f'<img id="card-photo" src="{full}" srcset="{escape(srcset)}" sizes="(max-width: 36rem) 12.5rem, (max-width: 56rem) 16rem, 22rem" '
             f'width="{largest["width"]}" height="{largest["height"]}" fetchpriority="high" '
             f'alt="{escape("Card front: " + name)}">{label}</span></a>'
-            f'<figcaption id="image-caption">{escape(caption)}</figcaption></figure>')
+            f'<figcaption id="image-caption">{kept_names(caption, names)}</figcaption></figure>')
 
 
 def tile(row: dict, first: str, rest: str, tables: dict, root: Path, current: bool = False,
          share: dict | None = None) -> str:
     """Another printing as its small picture with two lines of text; the page's own one is marked, not linked."""
-    image = card_image(row, share, tables, root)
+    image, names = card_image(row, share, tables, root), printed_names(row, dict(card_facts(row, tables)))
     picture = '<span class="no-picture">No image yet</span>'
     if image:
         small = image["sizes"][0]
-        stamp = f'<span class="image-stamp" aria-hidden="true">{escape(image["stamp"])}</span>' if image["stamp"] else ""
+        stamp = f'<span class="image-stamp" aria-hidden="true">{kept_names(image["stamp"], names)}</span>' if image["stamp"] else ""
         picture = (f'<span class="stamped"><img loading="lazy" src="{UP}{escape(small["path"])}" width="{small["width"]}" '
                    f'height="{small["height"]}" alt="">{stamp}</span>')
-    text = f"<strong>{escape(first)}</strong>" + (f'<span class="sep"> · </span><span>{escape(rest)}</span>' if rest else "")
+    text = f"<strong>{kept_names(first, names)}</strong>" + (f'<span class="sep"> · </span><span>{kept_names(rest, names)}</span>' if rest else "")
     body = f'<span class="picture">{picture}</span><span class="tile-text">{text}</span>'
     return (f'<li aria-current="page">{body}</li>' if current else f'<li><a href="{UP}cards/{row["itemId"]}/">{body}</a></li>')
 
@@ -417,10 +427,11 @@ def search_term(item: dict, facts: dict) -> str:
     return joined(item["localCardName"] or item["cardName"], printed_number(item) or facts.get("Set"), by=" ")
 
 
-def fact_html(label: str, value: str, extra: str = "") -> str:
+def fact_html(label: str, value: str, names: set[str], extra: str = "") -> str:
     shown = link(UP + language_path(value), value) if label == "Language" else escape(value)
     status = f' data-status="{escape(value.lower())}"' if label == "Evidence status" else ""
-    return f"<div{status}><dt>{escape(label)}</dt><dd>{shown}</dd>{extra}</div>"
+    kept = ' translate="no"' if value in names else ""
+    return f"<div{status}><dt>{escape(label)}</dt><dd{kept}>{shown}</dd>{extra}</div>"
 
 
 def collection_filters(item: dict, language: str) -> list[tuple[str, dict]]:
@@ -441,7 +452,7 @@ def heading_html(item: dict, language: str) -> str:
     labels = "".join(f'<span class="sep"> · </span><a class="label" href="{UP}?{escape(urlencode(query))}#collection"'
                      + (f' data-finish="{escape(item["finish"])}"' if query.keys() & {"finish", "q"} else "")
                      + f">{escape(text)}</a>" for text, query in collection_filters(item, language))
-    return f'<h1><span class="name">{named}</span>{labels}</h1>'
+    return f'<h1><span class="name" translate="no">{named}</span>{labels}</h1>'
 
 
 def source_group(url: str, tables: dict) -> str:
@@ -469,15 +480,15 @@ def sources_html(item: dict, tables: dict) -> str:
 
 def card_page(template: Template, item: dict, share: dict | None, preview: str, titles: tuple[str, str], facts: dict,
               tables: dict, root: Path) -> str:
-    title, tab_title = titles
+    (title, tab_title), names = titles, printed_names(item, facts)
     details = [text for text in (printed_number(item), facts["Language"], display_value(item["finish"]),
                                  display_value(item["foilPattern"])) if text]
     heading = joined(card_name(item), *details)
     copy = f'<dd>{copy_button(search_term(item, facts), "Copy search term")}</dd>'
     content = "".join((
-        '<div class="stage"><div id="card-content">', figure_html(card_image(item, share, tables, root), card_name(item)),
+        '<div class="stage"><div id="card-content">', figure_html(card_image(item, share, tables, root), card_name(item), names),
         '<div class="card-info">', heading_html(item, facts["Language"]), '<dl id="card-facts">',
-        *(fact_html(label, value, copy if label == "Set code / number" else "") for label, value in facts.items()), "</dl>",
+        *(fact_html(label, value, names, copy if label == "Set code / number" else "") for label, value in facts.items()), "</dl>",
         section("card-posts", "Published posts", post_items(share or {})), "</div></div></div>",
         '<div class="card-more">',
         section("card-siblings", "Other printings of this card", sibling_items(item, tables, root), "tiles"),

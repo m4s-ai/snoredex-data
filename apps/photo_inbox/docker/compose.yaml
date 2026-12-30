@@ -38,6 +38,8 @@ services:
       - ${PHOTOS_DEPLOY_KEY_FILE:-/dev/null}:/run/secrets/photos_deploy_key:ro
       - ${SNOREDEX_DATA:?set SNOREDEX_DATA in .env}:/checkouts/snoredex-data:ro
       - ${SNOREDEX_PHOTOS:?set SNOREDEX_PHOTOS in .env}:/checkouts/snoredex-photos:ro
+      # what sync wrote after its last round (#1799)
+      - sync-status:/sync:ro
 
   sync:
     build:
@@ -63,5 +65,10 @@ services:
     volumes:
       - ${SNOREDEX_DATA}:/checkouts/snoredex-data
       - ${SNOREDEX_PHOTOS}:/checkouts/snoredex-photos
+      - sync-status:/sync
     depends_on:
       - inbox
+
+# only the sync status, no private data; Docker creates it
+volumes:
+  sync-status:

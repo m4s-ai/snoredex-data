@@ -36,9 +36,9 @@ def documented_names(model: dict, tables: dict) -> dict[str, list[tuple[dict, li
             for card, languages in ordered}
 
 
-def spellings(names: Counter) -> list[str]:
+def spellings(names: Counter[str]) -> list[str]:
     """The most frequent first. Names that differ in their spaces only are one spelling, shown as most often recorded."""
-    found = {}
+    found: dict[str, str] = {}
     for name in sorted(names, key=lambda name: (-names[name], name)):
         found.setdefault(name.replace(" ", ""), name)
     return list(found.values())

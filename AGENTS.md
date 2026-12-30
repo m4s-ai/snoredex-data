@@ -144,6 +144,8 @@ history audit needs a full clone, lives in CONTRIBUTING.md.
 - **LF line endings** (every text writer passes `newline="\n"`; publication audit X7), **no UTF-8
   BOM**, and only paths a Windows checkout can represent (X6).
 - **Complexity ceiling 15 per function** (`ruff.toml`).
+- **Type annotations in `scripts/` hold**: `python -m ty check` reports nothing (`ty.toml`). Correct the
+  annotation or the code; an exception (`# ty: ignore[rule]`) states its reason beside it.
 - **Standing rules belong in this file** or the document it names, not in a runtime's project
   instructions (owner decision, 2026-12-30).
 - **Active instructions are one live truth.** When new research invalidates guidance, reconcile
