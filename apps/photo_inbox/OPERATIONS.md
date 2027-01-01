@@ -365,8 +365,8 @@ Homelab) makes it reachable in the home network on port 8765 (`--port`). Uploads
     and the Python version in `inbox-image.yml`; a mismatch intentionally fails CI. Compare OCR,
     DNG and export results against approved examples before accepting tool changes. Automated base
     PRs compare both targets to the PR base with one Trivy database. New HIGH or CRITICAL IDs block that job; never auto-merge.
-    Before rollout also compare the actual running image IDs against candidates: rebuilding
-    the old recipe can already include newer Debian packages. Count shared layers only once.
+    Before rollout also compare the packages in the running images against the candidates (not the IDs, which
+    differ for equal content too): rebuilding the old recipe can already include newer Debian packages. Count shared layers only once.
   - **Recovery:** retain both old image IDs and the previous Compose file until health, version,
     OCR and sync checks pass. On failure stop the rollout, capture logs and restore the previous
     reviewed revision through a revert and the normal update procedure. Never remove the data
@@ -426,6 +426,18 @@ the owner or Hermes runs, never an agent (AGENTS.md). Hermes follows the skill
 it, run `sh update.sh` in that folder
 instead of the last line above. It pulls the checkout, then rebuilds and restarts with
 the commit the image is built from, and prints that commit.
+
+Compose restarts only a service whose image content or settings changed. `inbox` carries the commit, so every update
+restarts it; `sync` keeps running unless its own stage or settings changed. A `sync` container whose image ID differs from
+the tag `snoredex-inbox-sync` is therefore not outdated by itself: builds outside `update.sh` stamp their
+time into the image. Ask Compose, which compares the content; this changes nothing:
+
+```console
+docker compose --dry-run up -d --no-build --no-deps sync
+```
+
+`Running` means it matches the last built image and the current settings. On `Recreate` it does not: the same
+command without `--dry-run` renews it and leaves the inbox, and so a running intake, alone.
 
 Then check the version line at the foot of the page (also as JSON under `/version`, #666). After an
 update it must name the merged commit and say `Code aktuell`. It shows:
