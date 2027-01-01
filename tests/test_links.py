@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # PUBLIC-READINESS-AUDIT.md is a dated record kept unchanged for publication check P3.
 EXEMPT = ("verification/archive/", "verification/evidence/", "verification/history/PUBLIC-READINESS-AUDIT.md")
 # What scripts/build.py writes beside the pages, and the overviews scripts/publish.py adds; Git ignores it, so only a page may link it.
-BUILT = {"index.html", "collector_catalogue.json", "snoredex.sqlite", "snoredex-tracker-template.sqlite", "artworks", "names", "about"}
+BUILT = {"index.html", "collector_catalogue.json", "snoredex.sqlite", "snoredex-tracker-template.sqlite", "artworks", "names", "about", "."}
 ROOT_PAGES = ("templates/index.html", "site/gallery.html")  # rendered at the repository root
 PAGES = (*ROOT_PAGES, "templates/about.html")  # about/ lies one level deep, as its template does
 MARKDOWN_LINK = re.compile(r"\]\(([^)\s]+)\)")
