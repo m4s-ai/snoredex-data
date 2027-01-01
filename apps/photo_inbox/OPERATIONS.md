@@ -483,6 +483,10 @@ open the folder once, without deleting the volume:
 sudo chmod 0777 "$(docker volume inspect -f '{{.Mountpoint}}' <project>_sync-status)"
 ```
 
+Compose gives `sync` a healthcheck of its own (`sync-health.sh`): the container is unhealthy once `/sync/status`
+is missing or older than three `SYNC_SECONDS`, which is one round earlier than the page's warning. A volume
+that cannot be written shows there as an unhealthy container, not only as a silent page.
+
 ## Private data backup and isolated restore
 
 The collection owner or Homelab operator performs backup and restore. Keep the inbox, its

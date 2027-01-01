@@ -15,7 +15,7 @@ FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a63
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY apps/photo_inbox/docker/entrypoint.sh apps/photo_inbox/docker/sync.sh apps/photo_inbox/docker/
+COPY apps/photo_inbox/docker/entrypoint.sh apps/photo_inbox/docker/sync.sh apps/photo_inbox/docker/sync-health.sh apps/photo_inbox/docker/
 # a fixed, unprivileged user; PUID and PGID match the owner of the mounted folders on the host
 ARG PUID=1000
 ARG PGID=1000
