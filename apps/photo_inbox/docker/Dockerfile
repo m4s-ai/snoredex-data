@@ -20,11 +20,11 @@ COPY apps/photo_inbox/docker/entrypoint.sh apps/photo_inbox/docker/sync.sh apps/
 ARG PUID=1000
 ARG PGID=1000
 # /sync is the sync service's status folder, and a new volume takes its mode from here. The service runs as
-# PUID, or as another uid where a compose.override.yaml sets `user:`, so any uid may write it. It holds
-# nothing private, and the inbox mounts it read-only.
+# PUID, or as another uid where a compose.override.yaml sets `user:` (1000:1000 on the Homelab, which owns
+# it), so any uid may write it. It holds nothing private, and the inbox mounts it read-only.
 RUN groupadd --gid "${PGID}" inbox && useradd --uid "${PUID}" --gid inbox --no-create-home inbox \
  && mkdir -p /data /checkouts /sync && chown inbox:inbox /data /checkouts \
- && chmod 0777 /sync \
+ && chown 1000:1000 /sync && chmod 0777 /sync \
  && git config --system --add safe.directory '*'
 USER inbox
 
