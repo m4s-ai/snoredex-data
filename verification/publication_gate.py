@@ -48,8 +48,8 @@ def visibility_problems(decision: dict) -> list[str]:
     # The site's only correction affordance is a link into this repository's issue tracker. A
     # public site in front of a private tracker asks strangers for help and then 404s them, so
     # the two decisions are not independent. Check P8 in publication_audit.py mirrors this.
-    site = ROOT / "templates/index.html"
-    if (site.exists() and "github.com/m4s-ai/snoredex-data" in site.read_text(encoding="utf-8")
+    pages = [ROOT / "templates/index.html", ROOT / "templates/about.html"]
+    if (any("github.com/m4s-ai/snoredex-data" in page.read_text(encoding="utf-8") for page in pages if page.exists())
             and (visibility != "public" or published is not True)):
         problems.append(
             "the site links corrections to this repository, so repositoryVisibility must be "

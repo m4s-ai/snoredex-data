@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 EXEMPT = ("verification/archive/", "verification/evidence/", "verification/history/PUBLIC-READINESS-AUDIT.md")
 # What scripts/build.py writes beside the pages, and the overviews scripts/publish.py adds; Git ignores it, so only a page may link it.
 BUILT = {"index.html", "collector_catalogue.json", "snoredex.sqlite", "snoredex-tracker-template.sqlite", "artworks", "names", "about"}
-PAGES = ("templates/index.html", "site/gallery.html")
+ROOT_PAGES = ("templates/index.html", "site/gallery.html")  # rendered at the repository root
+PAGES = (*ROOT_PAGES, "templates/about.html")  # about/ lies one level deep, as its template does
 MARKDOWN_LINK = re.compile(r"\]\(([^)\s]+)\)")
 HTML_LINK = re.compile(r'(?:href|src)="([^"]+)"')
 # The site links documentation to its rendered GitHub view (Pages serves Markdown raw); those
@@ -43,7 +44,7 @@ def problems(files: dict[str, str]) -> list[str]:
     found = []
     for name, text in sorted(files.items()):
         for target in targets(name, text):
-            base = PurePosixPath("." if name in PAGES else PurePosixPath(name).parent)
+            base = PurePosixPath("." if name in ROOT_PAGES else PurePosixPath(name).parent)
             if target.startswith(REPO_BLOB):
                 base, target = PurePosixPath("."), target[len(REPO_BLOB):]
             elif re.match(r"[a-z]+:|//|\{\{", target):
