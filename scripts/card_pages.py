@@ -9,11 +9,12 @@ from urllib.parse import urlencode, urlsplit
 from build import (ASSET_BASE_URL, CATALOGUE_FAMILY, CORRECTION_CONTACT, FINISH_LABEL, SPECIMEN_DIR, completeness,
                    correction_link, mark_values, printed_number)
 from check import dump, load
-from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, artwork_path, breadcrumbs, language_path
+from discovery import ABOUT_PATH, SHARE_IMAGE, SHARE_IMAGE_ALT, artwork_path, breadcrumbs, language_path
 from image_size import image_size
 from labels import SOCIAL_ICONS, display_date, display_value, kept_names, site_keys, site_kind, site_links
 from owner_photo import owner_specimen
 from page_titles import set_and_number, short_titles
+from site_frame import COLLECTION, UP, fill
 
 ROOT = Path(__file__).resolve().parents[1]
 SOCIAL_FILE = "data/social.json"
@@ -23,7 +24,6 @@ PLATFORM_URLS = {"instagramPosts": re.compile(r"https://www\.instagram\.com/(?:p
                  "facebookPosts": re.compile(r"https://www\.facebook\.com/[\w./?=&%-]+", re.ASCII),
                  "threadsPosts": re.compile(r"https://www\.threads\.(?:net|com)/@[\w.]+/post/[\w-]+/?", re.ASCII)}
 PLATFORM_NAMES = {"instagramPosts": "Instagram", "facebookPosts": "Facebook", "threadsPosts": "Threads"}
-UP = "../../"  # from cards/<itemId>/ to the site root
 SHORT_ALIAS = re.compile(r"[a-zA-Z0-9-]+")
 SPECIMEN_ID = re.compile(r"SPEC-[0-9]{4,8}")
 # Sources are listed by what they are (evidence.json names each provider's category), the most official first.
@@ -534,7 +534,7 @@ def card_page(template: Template, item: dict, share: dict | None, preview: str, 
     heading = joined(card_name(item), *details)
     copy = f'<dd>{copy_button(search_term(item, facts), "Copy search term")}</dd>'
     content = "".join((
-        '<div class="stage"><div id="card-content">', figure_html(card_image(item, share, tables, root), card_name(item), names),
+        '<div class="stage">', BACK, '<div id="card-content">', figure_html(card_image(item, share, tables, root), card_name(item), names),
         '<div class="card-info">', heading_html(item, facts["Language"]), '<dl id="card-facts">',
         *(fact_html(label, value, names, copy if label == "Code / number" else "") for label, value in facts.items()), "</dl>",
         section("card-posts", "Published posts", post_items(share or {})), "</div></div></div>",
@@ -546,25 +546,35 @@ def card_page(template: Template, item: dict, share: dict | None, preview: str, 
     url = f"{ASSET_BASE_URL}cards/{item['itemId']}/"
     meta = preview_meta(preview, heading) + "\n" + breadcrumbs(
         [("Snoredex", ASSET_BASE_URL), (facts["Language"], ASSET_BASE_URL + language_path(facts["Language"])), (title, url)])
-    page = template.substitute(
+    page = fill(
+        template, COLLECTION,
         title=escape(title), tab_title=escape(tab_title), description=escape(page_description(item, facts, cameo)),
         url=url, meta=meta, content=content)
     # The section right above the footer has this card's own ways to report.
-    return page.replace(f'<p>Found a mistake? <a href="{UP}#contribute">Help correct this page</a></p>\n', "")
+    return page.replace(f'<p>Found a mistake? <a href="{UP}{ABOUT_PATH}#contribute">Help correct this page</a></p>\n', "")
 
 
-def page_intro(heading: str, text: str) -> str:
-    """The head of a page that shows no single card."""
-    return f'<div class="page-intro"><h1>{escape(heading)}</h1>{text}</div>'
+def trail(path: str, label: str, anchor: str = "") -> str:
+    """The way one step up, above the heading of every page that has one."""
+    return f'<p class="trail"><a{anchor} href="{UP}{path}">← {label}</a></p>'
+
+
+# site/card.js points it at the filtered view the reader came from.
+BACK = trail(COLLECTION, "Back to collection", ' id="back-to-collection"')
+
+
+def page_intro(heading: str, text: str, up: str = "") -> str:
+    """The head of a page that shows no single card; `up` is its trail."""
+    return f'<div class="page-intro">{up}<h1>{escape(heading)}</h1>{text}</div>'
 
 
 def retired_page(template: Template, item_id: str) -> str:
     """A retired printing keeps its address for old links and stays out of search results (#1753)."""
     gone = "This printing is no longer in the active collection."
-    return template.substitute(title="Retired printing", tab_title="Retired printing · Snoredex",
+    return fill(template, COLLECTION, title="Retired printing", tab_title="Retired printing · Snoredex",
                                description=gone,
                                url=ASSET_BASE_URL + f"cards/{item_id}/",
-                               meta='<meta name="robots" content="noindex">', content=page_intro("Retired printing", f'<p id="card-status">{gone}</p>'))
+                               meta='<meta name="robots" content="noindex">', content=page_intro("Retired printing", f'<p id="card-status">{gone}</p>', BACK))
 
 
 def render_pages(root: Path = ROOT, model: dict | None = None) -> dict[str, str]:

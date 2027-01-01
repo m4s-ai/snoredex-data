@@ -32,26 +32,33 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg);
   font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-header { padding: 14px 16px; background: var(--brand); color: var(--brand-ink); }
-header a, main { display: block; max-width: 40rem; margin: 0 auto; }
-header a { display: flex; align-items: center; gap: 10px; min-height: 44px; color: inherit; text-decoration: none;
-  font-size: 21px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem;
+  padding: 6px clamp(10px, 1.35vw, 26px); background: color-mix(in srgb, var(--brand), #000 16%); color: var(--brand-ink); }
+header a { display: flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; font-weight: 600; }
+header > a { gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+nav { display: flex; gap: 1.5rem; }
+nav a:hover { text-decoration: underline; text-underline-offset: .3em; }
+@media (max-width: 720px) { nav { gap: 1rem; } }
+@media (max-width: 480px) { nav { gap: 5px; width: 100%; justify-content: space-between; font-size: clamp(12px, 3.6vw, 15px); } }
+main { max-width: 40rem; margin: 0 auto; }
 header span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px;
   background: var(--cream); color: #1d5a65; font-size: 15px; letter-spacing: 0; text-transform: none; }
 main { padding: 40px 16px; }
 h1 { margin: 0 0 10px; font-size: 26px; line-height: 1.2; }
-main a { display: inline-block; padding: 10px 0; color: var(--accent); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 header :focus-visible { outline-color: var(--cream); }
 </style>
 </head>
 <body>
-<header><a href="https://www.snoredex.app/"><span aria-hidden="true">Zz</span>Snoredex</a></header>
+<header><a href="https://www.snoredex.app/"><span aria-hidden="true">Zz</span>Snoredex</a>
+<nav aria-label="Main"><a href="https://www.snoredex.app/#collection">Collection</a>
+<a href="https://www.snoredex.app/artworks/">Artworks</a>
+<a href="https://www.snoredex.app/languages/">Languages</a>
+<a href="https://www.snoredex.app/new/">What's new</a>
+<a href="https://www.snoredex.app/about/">About</a></nav></header>
 <main>
   <h1>Page not found</h1>
   <p>This address is not part of Snoredex. A card link may have been mistyped.</p>
-  <p><a href="https://www.snoredex.app/">Open the collection</a> ·
-  <a href="https://www.snoredex.app/index.html?view=grid#collection">Open collection grid</a></p>
 </main>
 </body>
 </html>

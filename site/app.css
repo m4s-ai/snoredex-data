@@ -63,50 +63,48 @@ summary:focus-visible {
 
 .wrap { max-width: 192rem; margin: 0 auto; padding: 0 clamp(10px, 1.35vw, 26px) 64px; }
 
-header.masthead { border-bottom: 1px solid var(--line); background: var(--brand); color: var(--brand-ink); }
-header.masthead .wrap { padding-top: 20px; padding-bottom: 0; }
+/* The bar at the top of every page, with the one menu (scripts/site_frame.py). It spans the screen, so that it stays
+ * in place from page to page. Where the menu does not fit it scrolls sideways, and a cut entry shows there is more. */
+.site-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem;
+  padding: 6px clamp(10px, 1.35vw, 26px); background: color-mix(in srgb, var(--brand), #000 16%); color: var(--brand-ink); }
+.site-bar a { color: inherit; text-decoration: none; }
+/* More specific than the ring of .card-page in card.css, which is chosen for light surfaces. */
+header.site-bar :focus-visible { outline-color: var(--cream); }
+.site-bar .wordmark { margin: 0; font-size: 20px; }
+.site-bar .mark { width: 34px; height: 34px; font-size: 15px; }
+.site-menu { display: flex; gap: 1.5rem; max-width: 100%; overflow-x: auto; scrollbar-width: none; font-size: 16px; }
+.site-menu a { flex: none; display: inline-flex; align-items: center; min-height: 44px; border-bottom: 3px solid transparent;
+  border-top: 3px solid transparent; font-weight: 600; }
+.site-menu a:hover { border-bottom-color: var(--brand-ink); }
+.site-menu a[aria-current] { border-bottom-color: var(--cream); }
+header.site-bar .site-menu :focus-visible { outline-offset: -2px; }
+@media (max-width: 720px) { .site-menu { gap: 1rem; } }
+.foot-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.foot-links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+.masthead { border-bottom: 1px solid var(--line); background: var(--brand); color: var(--brand-ink); }
+.masthead .wrap { padding-block: 16px; }
 .masthead-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-header.masthead a { color: inherit; }
+.masthead a { color: inherit; }
 /* The focus colour is chosen for light surfaces; on the petrol band it would vanish (about 1.1:1). */
-header.masthead :focus-visible { outline-color: var(--cream); }
-header.masthead .tagline { color: inherit; opacity: .92; }
-header.masthead .stat .k { color: inherit; opacity: .85; }
+.masthead :focus-visible { outline-color: var(--cream); }
+.masthead .tagline { color: inherit; opacity: .92; }
+.masthead .stat .k { color: inherit; opacity: .85; }
 .wordmark { text-transform: uppercase; letter-spacing: .05em; font-stretch: condensed; font-weight: 800; font-size: 28px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; vertical-align: top; }
 .mark { display: inline-grid; place-items: center; width: 2.12em; height: 2.12em; border-radius: 9px; flex: none;
   background: var(--cream); color: #1d5a65; font-size: 18px; letter-spacing: 0; text-transform: none; }
 .latest { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center;
   padding: 10px 14px 10px 10px; border-radius: 12px; background: rgba(0, 0, 0, .18); text-decoration: none; }
-.news { flex: 0 1 320px; display: grid; justify-items: start; }
-.news .latest { width: 100%; box-sizing: border-box; }
-.news-link { display: inline-flex; align-items: center; min-height: 32px; margin-top: 4px; font-weight: 600; text-underline-offset: .2em; }
+.masthead-row > .latest { flex: 0 1 320px; }
 .latest img { width: 84px; border-radius: 6px; display: block; }
 .latest small { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
 .latest strong { display: block; }
 .latest:hover strong { text-decoration: underline; }
-@media (max-width: 720px) { .masthead-row { flex-direction: column; align-items: stretch; } .news { flex-basis: auto; } }
+@media (max-width: 720px) { .masthead-row { flex-direction: column; align-items: stretch; } .masthead-row > .latest { flex-basis: auto; } }
 .masthead-copy { min-width: 0; }
 h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
 .tagline { color: var(--muted); margin: 0 0 14px; max-width: 68ch; }
-nav.sections details > ul { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0; }
-nav.sections summary { list-style: none; }
-nav.sections summary::-webkit-details-marker { display: none; }
-nav.sections a {
-  display: block; padding: 8px 12px; text-decoration: none; color: inherit;
-  border-bottom: 2px solid transparent; font-weight: 500;
-}
-nav.sections a:hover { border-bottom-color: var(--cream); }
-
-/* Overflow navigation (#123). Native details keeps the links available without JavaScript and
- * supplies the compact disclosure on narrow screens. */
-.nav-toggle {
-  display: none; align-items: center; gap: 8px;
-  padding: 8px 12px; border: 1px solid var(--control-line); border-radius: 6px;
-  background: var(--bg); color: var(--fg); font: inherit; font-weight: 600; cursor: pointer;
-}
-.nav-toggle:hover { border-color: var(--accent); }
-.nav-toggle-icon { font-size: 15px; line-height: 1; }
-
 section { scroll-margin-top: 12px; padding-top: 28px; }
 h2 { font-size: 20px; margin: 0 0 10px; }
 h3 { font-size: 16px; margin: 20px 0 8px; }
@@ -542,29 +540,16 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   }
   .col-evidence { max-width: 11rem; }
   .col-more { width: 1%; }
-
-  /* #123 — native details owns the compact disclosure; desktop remains visible without JS. */
-  nav.sections .nav-toggle { display: inline-flex; }
-  nav.sections details > ul { display: none; }
-  nav.sections details[open] > ul { display: flex; flex-direction: column; gap: 0; margin-top: 6px; }
-  nav.sections details[open] a { padding: 10px 4px; border-bottom: 1px solid var(--line); }
 }
 
 /* Stack filter fields on narrow screens. */
 @media (max-width: 480px) {
-  header.masthead .wrap { padding-block: 12px; position: relative; container-type: inline-size; }
-  .wordmark { display: flow-root; font-size: 21px; overflow-wrap: anywhere; }
-  /* the room of the absolutely placed Sections button; enlarged text drops the name below it (#1740) */
-  .wordmark::before { content: ""; float: right; width: 5.25em; height: 1.55em; }
+  .masthead .wrap { padding-block: 12px; }
+  .wordmark { font-size: 21px; overflow-wrap: anywhere; }
   .mark { font-size: 15px; }
-  nav.sections .nav-toggle {
-    position: absolute; top: 12px; right: 10px; font-size: 13px;
-    color: inherit; background: transparent; padding: 8px;
-  }
-  @container (max-width: 270px) {
-    .wordmark::before { display: none; }
-    nav.sections .nav-toggle { position: static; margin-top: 8px; }
-  }
+  .site-bar { padding-bottom: 0; }
+  /* all five entries fit from 320px on */
+  .site-menu { gap: 5px; width: 100%; justify-content: space-between; font-size: clamp(12px, 3.6vw, 15px); }
   .masthead .tagline { margin: 9px 0; font-size: 14px; line-height: 1.4; }
   .stats.headline { align-items: center; gap: 5px 12px; margin: 0; }
   .stats.headline .stat .n { font-size: 15px; }
@@ -573,8 +558,6 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   .headline .phone-panel[open] { width: 100%; }
   .headline .latest { margin-top: 8px; grid-template-columns: 35% minmax(0, 1fr); overflow-wrap: anywhere; }
   .headline .latest img { max-width: 100%; }
-  .headline .news-link { min-height: 44px; margin: 0; font-size: 14px; }
-  .news:empty { display: none; }
   #collection { padding-top: 14px; }
   #collection h2 { display: inline-block; margin: 0; }
   #collection > .count { float: right; margin: 6px 0; }
@@ -588,11 +571,11 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
   .view-switch button { padding: 9px 5px; }
   .phone-tools { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
   /* Everything a thumb operates is at least 44px high; fields use 16px, because iOS zooms into smaller ones (#1776). */
-  nav.sections .nav-toggle, nav.sections details[open] a, .phone-panel > summary, .facet-menu > summary, .facet-option,
+  .phone-panel > summary, .facet-menu > summary, .facet-option,
   .view-switch button, .binder-bar button, button.ghost, .matrix-hit, #rows .rowmore, .chip button { min-height: 44px; }
   #rows .rowmore, .chip button, .matrix-hit { min-width: 44px; }
   :is(.field, .binder-bar) :is(input, select), .facet-search { min-height: 44px; font-size: 16px; }
-  .phone-panel > summary, .facet-option, nav.sections details[open] a { align-content: center; }
+  .phone-panel > summary, .facet-option { align-content: center; }
   .chip { padding-block: 0; }
   .phone-panel > summary { overflow-wrap: anywhere; cursor: pointer; list-style: none; }
   .phone-panel > summary::-webkit-details-marker { display: none; }
@@ -720,7 +703,8 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
 
   /* ponytail: print is a seven-column summary; use TSV for the full matrix.
    * Add a dedicated print layout only if a full paper audit is needed. */
-  header.masthead, main > section:not(#collection), .controls, #collection > .count, details,
+  .site-bar { padding-inline: 0; background: none; color: #000; }
+  .site-menu, .foot-links, .masthead, main > section:not(#collection), .controls, #collection > .count, details,
   .collection-view, .view-switch,
   .card-preview, .lang-evidence-popover, .language-legend,
   .secondary, td.img, th.img,

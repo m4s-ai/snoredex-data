@@ -39,6 +39,7 @@ jobs:
             /scripts/collector_deployment.py
             /publication-decisions.json
             /templates/index.html
+            /templates/about.html
       - name: Require explicit publication decisions
         env:
           GH_TOKEN: ${{ github.token }}

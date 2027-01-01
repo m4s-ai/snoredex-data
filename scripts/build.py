@@ -28,13 +28,14 @@ from urllib.parse import quote, urlencode
 sys.dont_write_bytecode = True  # the build leaves no __pycache__ in the checkout
 import collection  # noqa: E402
 from derived import DATE_FIELDS, available_finishes, completeness, dated_editions  # noqa: E402
-from discovery import NEWS_PATH, SHARE_IMAGE, SHARE_IMAGE_ALT, dataset, feed_link, language_path  # noqa: E402
+from discovery import SHARE_IMAGE, SHARE_IMAGE_ALT, dataset, feed_link  # noqa: E402
 from json_schema import vocabulary  # noqa: E402
 from labels import PAGE_LABELS, kept_names  # noqa: E402
 from image_size import image_size  # noqa: E402
 from owner_photo import owner_specimen  # noqa: E402
 from table_images import SPECIMEN_DIR, row_image, shows_face, thumb_path  # noqa: E402
 from wanted import wanted_points  # noqa: E402
+from site_frame import COLLECTION, MARK, foot_links, menu  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -715,12 +716,6 @@ def goal_links(rows: list) -> str:
     return "\n      ".join(links)
 
 
-def language_links(rows: list) -> str:
-    """The overview page of every language with a printing (#1760), in the owner's order."""
-    names = dict.fromkeys(row["languageLabel"] for row in sorted(rows, key=lambda row: row["languageOrder"]))
-    return " · ".join(f'<a href="{language_path(name)}">{html.escape(name)}</a>' for name in names)
-
-
 def render(template: str, slots: dict) -> str:
     """Fill every {{name}} slot exactly; an unfilled or unknown slot is an error."""
     pattern = r"\{\{([a-z_:-]+)\}\}"
@@ -760,7 +755,7 @@ def source_counts(claims: dict, evidence: dict) -> dict:
 
 
 def page_counts(document: dict, claims: dict, evidence: dict) -> dict:
-    """The index page's counts, over the language claims, finish units and items."""
+    """The about page's counts, over the language claims, finish units and items."""
     rows = claims["languageClaims"]
     status = Counter(row["applicationStatus"] for row in rows)
     units = claims["finishUnits"]
@@ -810,19 +805,18 @@ def credited_photo(model: dict, specimen: dict | None, asset: dict, item_id: str
 
 
 def latest_photo_html(rows: list, owner_items: dict) -> str:
-    """The newest owner photograph among the table's printings, linked to its card page, and the way to all that is new."""
-    news = f'<a class="news-link" href="{NEWS_PATH}">What\'s new</a>'
+    """The newest owner photograph among the table's printings, linked to its card page."""
     photographed = [row for row in rows if row["rowId"] in owner_items and row.get("image")]
     if not photographed:
-        return f'<div class="news">{news}</div>'
+        return ""
     row = max(photographed, key=lambda row: owner_items[row["rowId"]])
     where = " · ".join(filter(None, (row["setName"], row["number"], row["languageLabel"])))
     renditions = ", ".join(f"{path} {width}w" for path, width in row.get("imageRenditions", ())[:2])
     responsive = f' srcset="{html.escape(renditions)}" sizes="84px"' if renditions else ""
-    return (f'<div class="news"><a class="latest" href="cards/{html.escape(row["rowId"])}/">'
+    return (f'<a class="latest" href="cards/{html.escape(row["rowId"])}/">'
             f'<img src="{html.escape(row["image"])}"{responsive} alt="{html.escape("Owner photo: " + row["name"] + ", " + where)}">'
             f'<span><small>Latest owner photo</small><strong translate="no">{html.escape(row["name"])}</strong>'
-            f'{kept_names(where, {row["setName"], row["number"]})}</span></a>{news}</div>')
+            f'{kept_names(where, {row["setName"], row["number"]})}</span></a>')
 
 
 def headline_stats(rows: list, owner_items: dict, specimens: dict) -> list:
@@ -842,7 +836,6 @@ def licence_slots() -> dict:
     licensor = str(decisions.get("licensor") or "undecided")
     granted = decisions.get("licenseGrantsApproved") is True
     return {"licensor": html.escape(licensor),
-            "licensor_contact": html.escape(licensor_contact(licensor)), "correction_contact": CORRECTION_CONTACT,
             "grants_state": f"<strong>in force</strong>, granted by {html.escape(licensor)}" if granted
             else "<strong>not yet operative</strong> until the owner records approval"}
 
@@ -867,21 +860,16 @@ def owner_marked(rows: list, owner_items: dict) -> list:
     return [row | {"imageKind": "owner"} if row["rowId"] in owner_items else row for row in rows]
 
 
-def index_page(rows: list, parts: dict, meta: dict, counts: dict, owner_items: dict, specimens: dict,
+def index_page(rows: list, parts: dict, meta: dict, owner_items: dict, specimens: dict,
                fingerprint: str) -> str:
-    research = [(len(rows), "confirmed printings")] + [(counts[key], label) for key, label in STAT_LABELS]
     return render(INDEX_TEMPLATE.read_text(encoding="utf-8"), {
         "header": INDEX_HEADER, "headline": stats_html(headline_stats(rows, owner_items, specimens)),
         "latest": latest_photo_html(rows, owner_items), "goals": goal_links(rows),
         "site_version": SITE_VERSION, "contract_version": CATALOGUE_META["schemaVersion"],
         "data_as_of": html.escape(meta["dataAsOf"]),
-        "stats": stats_html(research),
-        "needs_evidence": counts["languageClaimsNeedingEvidence"],
-        "open_claims_note": open_claims_note(counts["openLegacyClaims"]),
-        "claims_attributed": counts["claimsAttributed"], "evidence_records": counts["evidenceRecords"],
-        "unique_urls": counts["uniqueUrls"], "non_url_classes": counts["nonUrlEvidenceClasses"],
         **licence_slots(), **discovery_slots(meta["dataAsOf"]),
-        "language_links": language_links(rows), "static_cards": static_cards(rows), "row_scripts": row_scripts(parts), "block:data-coverage": json_block("data-coverage", COVERAGE),
+        "mark": MARK, "menu": menu("", COLLECTION, exact=True), "foot_links": foot_links(""),
+        "static_cards": static_cards(rows), "row_scripts": row_scripts(parts), "block:data-coverage": json_block("data-coverage", COVERAGE),
         "block:data-meta": json_block("data-meta", {"catalogueFingerprint": fingerprint, "rowParts": list(parts)}),
         "block:data-labels": json_block("data-labels", PAGE_LABELS),
     })
@@ -1157,8 +1145,7 @@ def build_into(out: Path) -> str:
     # The pages state no build time; the published site reads its publication time from the deployment record.
     texts = {
         "collector_catalogue.json": catalogue_text(document),
-        "index.html": index_page(rows, parts, printings_doc["meta"],
-                                 page_counts(document, claims, evidence), owner_items, specimens,
+        "index.html": index_page(rows, parts, printings_doc["meta"], owner_items, specimens,
                                  document["meta"]["catalogueFingerprint"]),
         "gallery.html": gallery_page(),
         "wanted.html": wanted_page(wanted_points(document, claims, images, sets, rows), printings_doc["meta"]),

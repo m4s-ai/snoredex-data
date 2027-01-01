@@ -5,13 +5,14 @@ from pathlib import Path
 from string import Template
 
 from build import ASSET_BASE_URL, UNDATED, natural_key, printed_number, variant_order
-from card_pages import (UP, card_facts, card_image, dated_by, figure_html, joined, language_of, link, page_intro,
-                        page_tables, preview_meta, printed_names, printing_words, read_social, section, tile_body, told_apart)
+from card_pages import (card_facts, card_image, dated_by, figure_html, joined, language_of, link, page_intro,
+                        page_tables, preview_meta, printed_names, printing_words, read_social, section, tile_body, told_apart, trail)
 from check import load
 from discovery import artwork_path, breadcrumbs
 from labels import kept_names
 from language_pages import counted
 from page_titles import cut
+from site_frame import UP, fill
 
 HEADING = "Snorlax card artworks, oldest first"
 ONE_LANGUAGE = "documented in one language so far"
@@ -118,7 +119,7 @@ def fact_list(group: str, items: list[dict], facts: dict, tables: dict) -> str:
 
 def filled(template: Template, title: str, text: str, path: str, content: str, trail: list[tuple[str, str]]) -> str:
     url = ASSET_BASE_URL + path
-    return template.substitute(title=escape(title), tab_title=escape(cut(title)), description=escape(text), url=url, content=content,
+    return fill(template, artwork_path(), exact=path == artwork_path(), title=escape(title), tab_title=escape(cut(title)), description=escape(text), url=url, content=content,
                                meta=preview_meta("", title) + "\n" + breadcrumbs([("Snoredex", ASSET_BASE_URL), *trail, (title, url)]))
 
 
@@ -140,8 +141,7 @@ def artwork_page(template: Template, group: str, items: list[dict], origin: str,
     days = "".join(f'<h3>{escape(day)}</h3><ul class="tiles">{"".join(tiles[item["itemId"]] for item in released)}</ul>'
                    for day, released in groupby(items, key=lambda item: facts[item["itemId"]]["Release"]))
     text = f"Every documented printing of this Pokémon card artwork, oldest first: {', '.join(coverage(items, tables))}."
-    content = (f'<div class="stage"><div id="card-content">{figure_html(pictured(items, shares, tables, root), name, names)}<div class="card-info">'
-               f'<p class="all-artworks">{link(UP + artwork_path(), "All artworks")}</p>'
+    content = (f'<div class="stage">{trail(artwork_path(), "All artworks")}<div id="card-content">{figure_html(pictured(items, shares, tables, root), name, names)}<div class="card-info">'
                f'<h1><span class="name" translate="no">{escape(name)}</span> <span class="origin">{origin_html(origin.removeprefix(name).strip(), first)}</span></h1>'
                f'{fact_list(group, items, facts, tables)}</div></div></div>'
                '<div class="card-more"><section id="printings" class="dated"><h2>All printings with this artwork, oldest first</h2>'

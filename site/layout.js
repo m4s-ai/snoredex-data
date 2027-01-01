@@ -1,3 +1,7 @@
+// These sections stood below the table until 2027-01; links saved to them open their own page.
+if (["#about", "#methodology", "#contribute", "#sources", "#license"].includes(location.hash)) location.replace("about/" + location.hash);
+else if (location.hash === "#languages") location.replace("languages/");
+
 /* The phone and narrow-screen arrangement of the collection page. It needs no data, so templates/index.html
  * calls arrangePage() as soon as the controls are parsed: waiting for the table's rows moved the whole page
  * under a reader who had already seen it (#1757). */
@@ -51,7 +55,6 @@ function arrangePage() {
         if (focused && focused !== document.activeElement && focused.isConnected) focused.focus();
         return;
       }
-      move($(".news-link"), $(".headline"));
       group($(".headline"), "Collection details", ".headline .stat:nth-child(n+3), .latest");
       move($("#count"), $("#collection"), controls);
       $(".view-switch").after(toolbar);
@@ -59,24 +62,12 @@ function arrangePage() {
       group(toolbar, "Sort", "#collection-mobile-sort");
       group(toolbar, "Actions", "#reset, #export-tsv, #print-filtered");
       // The intro and the language key stay in the collection section, next to the cards they explain.
-      group(toolbar, "About", "#collection > p:first-of-type, #collection-table-legend");
+      group(toolbar, "Help", "#collection > p:first-of-type, #collection-table-legend");
     }
 
     sync();
     phone.addEventListener("change", sync);
   }
 
-  function initSectionNav() {
-    const details = $("#section-nav-disclosure");
-    const narrow = window.matchMedia("(max-width: 720px)");
-    const sync = () => { details.open = !narrow.matches; };
-    sync();
-    narrow.addEventListener("change", sync);
-    details.addEventListener("click", (event) => {
-      if (event.target.closest("a") && narrow.matches) details.open = false;
-    });
-  }
-
-  initSectionNav();
   initPhoneLayout();
 }

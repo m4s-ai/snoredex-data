@@ -33,7 +33,7 @@ class LanguagePages(unittest.TestCase):
         self.assertEqual(len(self.pages), len(self.printings) + 1, "two languages share an address")
 
     def test_the_index_links_every_language_with_its_count(self):
-        listed = re.findall(r'<li><a href="\.\./(languages/[a-z-]+/)">(.*?)</a> (\d+)</li>', self.pages["languages/index.html"])
+        listed = re.findall(r'<li><a href="\.\./(languages/[a-z-]+/)">.*?<strong>(.*?)</strong>.*?<span>(\d+) printings?</span>', self.pages["languages/index.html"])
         self.assertEqual({(path, unescape(name), int(number)) for path, name, number in listed},
                          {(language_path(name), name, len(items)) for name, items in self.printings.items()})
         self.assertIn(f"<loc>{ASSET_BASE_URL}languages/</loc>", rendered_pages()["sitemap.xml"])
@@ -63,12 +63,10 @@ class LanguagePages(unittest.TestCase):
     def test_pages_are_distinct_canonical_and_reachable(self):
         self.assertEqual(len({re.search("<title>(.*?)</title>", page)[1] for page in self.pages.values()}), len(self.pages))
         published = rendered_pages()
-        home = (ROOT / "index.html").read_text(encoding="utf-8")
         for name in self.printings:
             address = ASSET_BASE_URL + language_path(name)
             self.assertIn(f'<link rel="canonical" href="{address}">', self.pages[language_path(name) + "index.html"])
             self.assertIn(f"<loc>{address}</loc>", published["sitemap.xml"])
-            self.assertIn(f'<a href="{language_path(name)}">', home)
             card = published[f"cards/{self.printings[name][0]}/index.html"]
             self.assertIn(f'<a href="../../{language_path(name)}">', card)
 

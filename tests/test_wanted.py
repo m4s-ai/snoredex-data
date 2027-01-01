@@ -302,7 +302,7 @@ def main() -> int:
     # linked from nowhere: no published page, script or document names it
     pages = [p for p in publish.FILES if p.endswith((".html", ".md")) and p != "wanted.html"]
     texts = pages + [f"site/{f.name}" for f in (ROOT / "site").iterdir() if f.suffix in (".js", ".css", ".html")
-                     and f.name != "wanted.js"] + ["templates/index.html", "templates/card.html",
+                     and f.name != "wanted.js"] + ["templates/index.html", "templates/about.html", "templates/card.html",
                                                    "scripts/card_pages.py"]
     linking = [path for path in texts if "wanted.html" in (ROOT / path).read_text(encoding="utf-8")]
     assert not linking, linking

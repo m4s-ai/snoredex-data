@@ -125,7 +125,7 @@ class News(unittest.TestCase):
         self.assertNotIn("../../", page)
         self.assertRegex(home, r'<link rel="alternate" type="application/atom\+xml"[^>]* href="feed.xml">')
         self.assertRegex(page, r'<link rel="alternate" type="application/atom\+xml"[^>]* href="../feed.xml">')
-        self.assertIn('<a class="news-link" href="new/">', home)
+        self.assertIn('<a href="new/">', home)
         self.assertIn('<a href="../feed.xml">', page)
         self.assertEqual(unescape(re.search("<h1>(.*?)</h1>", page)[1]), "What's new")
 

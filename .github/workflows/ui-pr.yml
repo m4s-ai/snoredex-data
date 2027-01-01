@@ -7,12 +7,14 @@ on:
     # before every deploy, and the release gate checks the built pages on every pull request.
     paths:
       - templates/index.html
+      - templates/about.html
       - templates/card.html
       - templates/wanted.html
       - templates/schema.sql
       - card.html
       - 404.html
       - comparison.html
+      - scripts/about_page.py
       - scripts/artwork_pages.py
       - scripts/card_pages.py
       - scripts/cardcorpus_snapshot.py
@@ -30,6 +32,7 @@ on:
       - scripts/owner_photo.py
       - scripts/page_titles.py
       - scripts/publish.py
+      - scripts/site_frame.py
       - scripts/table_images.py
       - scripts/wanted.py
       - data/social.json

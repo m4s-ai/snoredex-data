@@ -1,0 +1,103 @@
+<section id="about">
+  <h2>How to read the data</h2>
+  <p>Each row of the <a href="../#collection">collection</a> is one physical Snorlax printing, with the sources that confirm it. A printing is listed
+  only once evidence shows that exact card. The catalogue grows as evidence arrives, so it is not yet
+  complete.</p>
+  <h3>Research status</h3>
+  <div class="stats">
+    {{stats}}
+  </div>
+
+  <div class="callout">
+    <strong>How to read it</strong>
+    <ul>
+      <li><strong>Physical cards only.</strong> Code cards are left out. Language and finish are
+      confirmed separately: a confirmed language says nothing about the finish.</li>
+      <li><strong>Open is not absent.</strong> A card missing from a source is a gap, not proof.
+      Only the collection owner rules a printing out; until then a conflict stays disputed.</li>
+      <li><strong>ES is European Spanish, ES-LA Latin American Spanish.</strong> They are separate
+      editions, and localized releases keep their own set codes and numbers.</li>
+      <li><strong>Evidence must show the exact card.</strong> {{needs_evidence}} claims still need it;
+      they stay in the data exports and out of the collection.</li>
+      {{open_claims_note}}
+    </ul>
+    <p><a href="https://github.com/m4s-ai/snoredex-data/blob/main/DATA-GUIDE.md#scope-and-caveats--read-before-using">Scope and caveats</a> ·
+      <a href="https://github.com/m4s-ai/snoredex-data/blob/main/METHODOLOGY.md">Methodology</a></p>
+  </div>
+</section>
+
+<section id="methodology">
+  <h2>Data exports</h2>
+  <ul>
+    <li><a href="../collector_catalogue.json">collector_catalogue.json</a> — the catalogue (contract {{contract_version}})</li>
+    <li><a href="../snoredex.sqlite">snoredex.sqlite</a> — the same data as an SQLite database</li>
+    <li><a href="../snoredex-tracker-template.sqlite">snoredex-tracker-template.sqlite</a> — a blank tracker for your own collection</li>
+    <li><a href="https://github.com/m4s-ai/snoredex-data/blob/main/DATABASE.md">DATABASE.md</a> — schema and example queries</li>
+    <li><a href="../data/printings.json">data/printings.json</a> — one record per printing</li>
+    <li><a href="../data/sets.json">data/sets.json</a> — sets, languages, set codes and release events</li>
+    <li><a href="../data/images.json">data/images.json</a> — card images and artwork groups</li>
+    <li><a href="../data/evidence.json">data/evidence.json</a> — sources and language evidence</li>
+    <li><a href="../data/sources.json">data/sources.json</a> — sources of rarities, sets and finishes</li>
+    <li><a href="../data/claims.json">data/claims.json</a> — language claims, release rows and finish evidence</li>
+    <li><a href="../data/owner_adjudications.json">data/owner_adjudications.json</a> — collection-owner decisions</li>
+  </ul>
+  <p><a href="https://github.com/m4s-ai/snoredex-data">Repository</a> ·
+  <a href="https://github.com/m4s-ai/snoredex-data/blob/main/README.md">Documentation</a> ·
+  <a href="https://github.com/m4s-ai/snoredex-data/blob/main/DATA-GUIDE.md">Data guide</a></p>
+</section>
+
+<section id="contribute">
+  <h2>Help correct this</h2>
+  <p>Found something wrong? In the <a href="../#collection">collection</a>, open a row&rsquo;s <strong>Info</strong> and choose
+  <strong>Report a correction</strong>, with positive evidence for that printing. Without a GitHub
+  account, use <strong>Found a mistake?</strong> on the card&rsquo;s own page.</p>
+  <p>A card not in the collection needs a source or photo too.
+  <a href="https://github.com/m4s-ai/snoredex-data/issues/new/choose">Open a correction issue</a>, or copy this
+  text and send it with your photo as a direct message to
+  <a href="{{correction_contact}}" rel="noopener">@SnoreDex on Instagram</a>:</p>
+<pre id="correction-text" class="copy-text" translate="no">Snoredex correction
+Card, set and number:
+Language and finish:
+What is wrong or missing:
+Source or photo:
+May Snoredex show your photo (yes/no):</pre>
+  <p class="copy-line"><button type="button" class="ghost" data-copy="correction-text" hidden>Copy text</button>
+  <span role="status"></span></p>
+  <p>The facts you report may be recorded in our public GitHub repository. Your name, profile and message
+  are not, and your photo is published only if you agree.</p>
+  <p>A missing source entry is not proof of absence; pending means unresolved, never unavailable.</p>
+  <p><a href="https://github.com/m4s-ai/snoredex-data/blob/main/CONTRIBUTING.md">Contribution guide</a> ·
+  <a href="https://github.com/m4s-ai/snoredex-data/blob/main/METHODOLOGY.md#how-a-claim-becomes-a-fact">Evidence ladder</a> ·
+  <a href="https://github.com/m4s-ai/snoredex-data/issues">Open questions</a></p>
+</section>
+
+<section id="sources">
+  <h2>Sources</h2>
+  <p>{{claims_attributed}} claims rest on {{evidence_records}} distinct sources
+  ({{unique_urls}} web pages and {{non_url_classes}} other kinds of evidence). A source confirms only
+  what it shows; leaving something out never proves it does not exist.</p>
+  <p><a href="../data/evidence.json">All sources as data</a> ·
+  <a href="https://github.com/m4s-ai/snoredex-data/blob/main/METHODOLOGY.md#how-a-claim-becomes-a-fact">How sources are graded</a></p>
+</section>
+
+<section id="license">
+  <h2>License and notices</h2>
+  <p>Code is under <strong>PolyForm Noncommercial 1.0.0</strong>; the data selection, arrangement,
+  annotations, documentation and site text are under <strong>CC BY-NC-SA 4.0</strong>. The grants are
+  {{grants_state}}. Both are noncommercial: this is source-available, not OSI open source.</p>
+  <p><strong>Licensor: {{licensor}}.</strong> Credit this name under CC BY-NC-SA. For licensing or
+  commercial use, contact <a href="{{licensor_contact}}" rel="noopener">@{{licensor}} on Instagram</a>;
+  for corrections, see <a href="#contribute">Help correct this</a>.</p>
+  <p><strong>Not covered:</strong> Pok&eacute;mon card artwork and images, names, logos and trademarks,
+  illustrator credits and illustrations, quoted source content and third-party photographs.</p>
+  <p>Pok&eacute;mon and all related names are trademarks of Nintendo, Creatures Inc. and GAME FREAK
+  inc. &copy; Pok&eacute;mon / Nintendo / Creatures / GAME FREAK. Card images come from the sources
+  named with each card and are shown for identification.</p>
+  <p><strong>Unofficial fan project.</strong> Not affiliated with, endorsed or sponsored by Nintendo,
+  Creatures Inc., GAME FREAK inc., The Pok&eacute;mon Company, Cardmarket or any other rights holder
+  or source named here.</p>
+  <p><strong>No warranty.</strong> This records evidence, not a complete print list. Check
+  independently before relying on it for buying, grading, insurance or valuation.</p>
+  <p><a href="https://github.com/m4s-ai/snoredex-data/blob/main/LICENSE.md">Full licensing scope</a> ·
+  <a href="https://github.com/m4s-ai/snoredex-data/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a></p>
+</section>

@@ -6,9 +6,10 @@ from string import Template
 import re
 
 from build import ASSET_BASE_URL
-from card_pages import UP, copy_button, language_of, link, page_intro, page_tables, preview_meta
+from card_pages import copy_button, language_of, link, page_intro, page_tables, preview_meta, trail
 from check import documented, load
-from discovery import NAMES_PATH, breadcrumbs, language_path
+from discovery import LANGUAGES_PATH, NAMES_PATH, breadcrumbs, language_path
+from site_frame import UP, fill
 
 TITLE = "Snorlax names in every language"
 LEVEL = re.compile(r"\s(?:Lv|LV|Niv)\.\s?(?:\d+|X)$")  # "Snorlax Lv.35", "Ronflex Niv. 37"
@@ -63,9 +64,10 @@ def render_name_page(root: Path, model: dict | None = None) -> dict[str, str]:
     intro = (f"<p>{text} Every name comes from a documented printing. Snorlax V, GX, ex and cards with a level "
              "carry the same name and have no list of their own.</p>")
     url = ASSET_BASE_URL + NAMES_PATH
-    page = Template((root / "templates/card.html").read_text(encoding="utf-8")).substitute(
+    page = fill(
+        Template((root / "templates/card.html").read_text(encoding="utf-8")), LANGUAGES_PATH,
         title=TITLE, tab_title=f"{TITLE} · Snoredex", description=escape(text), url=url,
         meta=preview_meta("", TITLE) + "\n" + breadcrumbs([("Snoredex", ASSET_BASE_URL), (TITLE, url)]),
-        content=page_intro(TITLE, intro) + '<div class="card-more name-tables">'
+        content=page_intro(TITLE, intro, trail(LANGUAGES_PATH, "All languages")) + '<div class="card-more name-tables">'
         + "".join(names_table(card, languages) for card, languages in cards.items()) + "</div>")
     return {NAMES_PATH + "index.html": page.replace(UP, "../")}  # the template serves pages two levels deep

@@ -41,7 +41,7 @@ class Discovery(unittest.TestCase):
 
     def test_sitemap_lists_each_indexable_page_once(self):
         cards = [f"{ASSET_BASE_URL}cards/{item_id}/" for item_id in self.active]
-        cards += [ASSET_BASE_URL + name.removesuffix("index.html") for name in self.pages if name.startswith(("languages/", "artworks/", "names/", "new/"))]
+        cards += [ASSET_BASE_URL + name.removesuffix("index.html") for name in self.pages if name.startswith(("languages/", "artworks/", "names/", "new/", "about/"))]
         listed = self.listed()
         self.assertEqual(len(listed), len(set(listed)))
         self.assertEqual({ASSET_BASE_URL, *cards}, set(listed))
