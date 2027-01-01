@@ -475,8 +475,8 @@ A status folder the service cannot write looks like a silent sync: `docker compo
 `cannot create /sync/status.new: Permission denied` while the pulls keep working, because `sync.sh` writes
 the status only after the round. The volume takes its owner from the image's `/sync` folder, and `sync`
 runs as the uid that owns the checkouts (`user: "1000:1000"` in `compose.override.yaml`), not as `PUID`;
-the image creates `/sync` for that uid. A volume made before that change keeps the old owner. Give it the
-sync's uid once, without deleting it:
+the image creates `/sync` for that uid. A volume made before that change keeps the old owner, even after a
+rebuild or an update — the `chown` below is then required once per installation:
 
 ```console
 sudo chown 1000:1000 "$(docker volume inspect -f '{{.Mountpoint}}' <project>_sync-status)/_data"
