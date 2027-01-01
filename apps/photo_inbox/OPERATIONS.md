@@ -473,13 +473,13 @@ intake run is not blocked; it uses its own clones.
 
 A status folder the service cannot write looks like a silent sync: `docker compose logs sync` then shows
 `cannot create /sync/status.new: Permission denied` while the pulls keep working, because `sync.sh` writes
-the status only after the round. The volume takes its owner from the image's `/sync` folder, and `sync`
-runs as the uid that owns the checkouts (`user: "1000:1000"` in `compose.override.yaml`), not as `PUID`;
-the image creates `/sync` for that uid. A volume made before that change keeps the old owner, even after a
-rebuild or an update — the `chown` below is then required once per installation:
+the status only after the round. A new volume takes its mode from the image's `/sync` folder, which every uid
+may write: `sync` runs as `PUID`, or as another uid where a `compose.override.yaml` sets `user:`. A volume
+made before that change keeps its old owner and mode, even after a rebuild or an update. Only if the log shows
+that line, open it once, without deleting it:
 
 ```console
-sudo chown 1000:1000 "$(docker volume inspect -f '{{.Mountpoint}}' <project>_sync-status)/_data"
+sudo chmod 0777 "$(docker volume inspect -f '{{.Mountpoint}}' <project>_sync-status)"
 ```
 
 ## Private data backup and isolated restore

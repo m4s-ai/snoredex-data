@@ -19,12 +19,12 @@ COPY apps/photo_inbox/docker/entrypoint.sh apps/photo_inbox/docker/sync.sh apps/
 # a fixed, unprivileged user; PUID and PGID match the owner of the mounted folders on the host
 ARG PUID=1000
 ARG PGID=1000
-# /sync is the sync service's status folder. That service runs as the uid owning the checkouts on the host
-# (user: "1000:1000" in compose.override.yaml), not as PUID, so /sync must belong to that uid; the inbox
-# only reads it.
+# /sync is the sync service's status folder, and a new volume takes its mode from here. The service runs as
+# PUID, or as another uid where a compose.override.yaml sets `user:`, so any uid may write it. It holds
+# nothing private, and the inbox mounts it read-only.
 RUN groupadd --gid "${PGID}" inbox && useradd --uid "${PUID}" --gid inbox --no-create-home inbox \
  && mkdir -p /data /checkouts /sync && chown inbox:inbox /data /checkouts \
- && chown 1000:1000 /sync \
+ && chmod 0777 /sync \
  && git config --system --add safe.directory '*'
 USER inbox
 
