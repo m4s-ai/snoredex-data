@@ -427,6 +427,18 @@ it, run `sh update.sh` in that folder
 instead of the last line above. It pulls the checkout, then rebuilds and restarts with
 the commit the image is built from, and prints that commit.
 
+Compose restarts only a service whose image content changed. `inbox` carries the commit, so every update
+restarts it; `sync` keeps running unless its own stage changed. A `sync` container whose image ID differs from
+the tag `snoredex-inbox-sync` is therefore not outdated by itself: builds outside `update.sh` stamp their
+time into the image. Ask Compose, which compares the content; this changes nothing:
+
+```console
+docker compose --dry-run up -d --no-build --no-deps sync
+```
+
+`Running` means it is current. `Recreate` means it is outdated: the same command without `--dry-run` renews
+it and leaves the inbox, and so a running intake, alone.
+
 Then check the version line at the foot of the page (also as JSON under `/version`, #666). After an
 update it must name the merged commit and say `Code aktuell`. It shows:
 
