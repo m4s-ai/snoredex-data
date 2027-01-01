@@ -5,7 +5,7 @@ from pathlib import Path
 from string import Template
 
 from build import ASSET_BASE_URL, UNDATED, natural_key, printed_number, variant_order
-from card_pages import (card_facts, card_image, card_shaped, dated_by, figure_html, joined, language_of, link, page_intro,
+from card_pages import (card_facts, card_image, dated_by, figure_html, joined, language_of, link, page_intro,
                         page_tables, preview_meta, printed_names, printing_words, read_social, section, tile_body, told_apart, trail)
 from check import load
 from discovery import artwork_path, breadcrumbs
@@ -49,6 +49,12 @@ def origins(groups: dict, facts: dict, tables: dict) -> dict[str, str]:
         texts[group] = joined(items[0]["cardName"], artist and f"by {artist},", f"first in {first.get('Set', 'an unnamed set')}", by=" ")
         firsts[group] = first
     return told_apart(texts, firsts)
+
+
+def card_shaped(image: dict) -> bool:
+    """A picture near the 63:88 of a card; a cropped photograph does not stand for an artwork while another exists."""
+    size = image["sizes"][-1]
+    return 1.25 <= size["height"] / size["width"] <= 1.55
 
 
 def pictured(items: list[dict], shares: dict, tables: dict, root: Path) -> dict | None:

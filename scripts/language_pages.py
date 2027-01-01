@@ -6,7 +6,7 @@ from pathlib import Path
 from string import Template
 
 from build import ASSET_BASE_URL, UNDATED, natural_key, printed_number, release_sort, variant_order
-from card_pages import (card_facts, card_image, card_name, card_shaped, dated_by, joined, language_of, link, page_intro, page_tables,
+from card_pages import (card_facts, card_image, card_name, dated_by, joined, language_of, link, page_intro, page_tables,
                         preview_meta, printed_names, printing_words, section, tile_body, told_apart, trail)
 from check import load
 from discovery import LANGUAGES_PATH, NAMES_PATH, breadcrumbs, language_path
@@ -99,10 +99,12 @@ def language_page(template: Template, name: str, items: list[dict], facts: dict,
 
 def cover(items: list[dict], tables: dict, root: Path, used: set[str]) -> dict | None:
     """The language's picture in the overview: its newest plain Snorlax card with a picture of its own. An artwork that
-    already stands for another language gives way while there is another choice."""
+    already stands for another language gives way while there is another choice, and so does a photo that shows more
+    or less than the card."""
     def rank(item: dict, image: dict) -> tuple:
-        group = item["artworkGroupId"]
-        return tables["artworks"][group]["cameo"], item["cardName"] != PLAIN, not image["exact"], not card_shaped(image), group in used
+        group, size = item["artworkGroupId"], image["sizes"][-1]
+        uncropped = round(abs(size["height"] / size["width"] - 88 / 63), 1)
+        return tables["artworks"][group]["cameo"], item["cardName"] != PLAIN, not image["exact"], uncropped, group in used
     found = [(item, image) for item in reversed(items) if (image := card_image(item, None, tables, root))]
     if not found:
         return None

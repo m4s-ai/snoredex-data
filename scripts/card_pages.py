@@ -376,12 +376,6 @@ def figure_html(image: dict | None, name: str, names: set[str]) -> str:
             f'<figcaption id="image-caption">{caption}</figcaption></figure>')
 
 
-def card_shaped(image: dict) -> bool:
-    """A picture near the 63:88 of a card; a cropped photograph does not stand for an artwork while another exists."""
-    size = image["sizes"][-1]
-    return 1.25 <= size["height"] / size["width"] <= 1.55
-
-
 def tile_body(image: dict | None, first: str, rest: list[str], names: set[str]) -> str:
     """A small picture with its lines of text, the first one in bold; `names` stay as printed in a translation."""
     picture = '<span class="no-picture">No image yet</span>'
