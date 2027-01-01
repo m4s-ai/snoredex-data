@@ -74,8 +74,8 @@ mv verification/photo_inbox/docker/.env apps/photo_inbox/docker/.env
 sh apps/photo_inbox/docker/update.sh
 ```
 
-`update.sh` pulls `main` fast-forward, rebuilds the images, restarts
-the containers whose content changed (always `inbox`) and prints that commit in its short form.
+`update.sh` pulls `main` fast-forward, rebuilds the images from that commit, restarts the containers whose
+image content or settings changed (always `inbox`) and prints the commit in its short form.
 
 If it fails, stop and send the owner its last lines:
 - If the pull is not a fast-forward, the checkout has local changes or another branch. Never
@@ -97,9 +97,10 @@ Within two minutes:
   running, and the owner decides.
 - `sync.state` is `ok` and no checkout under `sync.checkouts` has a `cause`; right after the start it can be `unknown` until the first round is done. Send the
   owner any other state with its cause. Clean up nothing in a checkout yourself.
-- `docker compose ps` shows `inbox` and `sync` running. `sync` keeps its old container when its own files did not
-  change; another image ID alone is no fault. In doubt run the dry run from
-  [the deployment notes](../../../apps/photo_inbox/OPERATIONS.md#container-on-the-homelab): `Running` means current, so recreate nothing.
+- `docker compose ps` shows `inbox` and `sync` running. `sync` keeps its old container when its image content and
+  settings did not change; another image ID alone is no fault. In doubt run the dry run from
+  [the deployment notes](../../../apps/photo_inbox/OPERATIONS.md#container-on-the-homelab): on `Running` recreate nothing,
+  on `Recreate` tell the owner.
 - `curl -fsS "$INBOX/jobs"` answers, and no job newly reads "Unterbrochen durch einen Neustart".
 
 If a check fails, send the owner what failed and the last 50 lines of
