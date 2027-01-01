@@ -2,7 +2,7 @@
 """The house writing rules in the active documents and page templates.
 
 Same files as test_links.py. Fenced and inline code is skipped. Exit 1 lists every finding.
-R1: documents assert no catalogue counts; the page and the database compute them (AGENTS.md).
+R1: documents assert no catalogue counts; the page and the database compute them.
 R2: link text names the site, never the full URL.
 """
 from __future__ import annotations

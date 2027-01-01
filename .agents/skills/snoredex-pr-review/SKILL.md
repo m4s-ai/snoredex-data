@@ -104,28 +104,19 @@ If the same flaw survives three attempts, stop and report it instead of polishin
 
 ## Snoredex-specific findings
 
-Flag these when the diff introduces them; they are bugs here even when the code runs:
+The documents above own the rules on evidence, absence, ids and authority; a diff that breaks one is a bug even
+when the code runs. Look beyond them for:
 
-- Evidence graded by its neighbour: a `providerId`, `corroborated` or specimen authority that
-  the claim itself does not rest on (check.py rules "S13" and "S14"), or a Cardmarket
-  filter/offer/count used as positive evidence.
-- An absence argument: a contradiction, `not-printed` or finish decision derived from a source's
-  silence or a missing row, an external provider with `supportsAbsence=true`, or `pending`
-  described as absent.
 - A finish inferred from a language confirmation, a V-token meaning carried across sets, a
   European Spanish claim read as LATAM, or a recorded set size overruling a distribution rarity.
-- A `--check` path that writes, or a dependency that is not pinned or is missing where the code runs
-  (CI, the inbox lock).
-- A removed or re-keyed `itemId` that the commit does not name and justify.
+- A `--check` path that writes, or a dependency missing where the code runs (CI, the inbox lock).
 - A test or selftest case that cannot fail, a pinned value or exception list in
   `tests/test_agent_rules.py` changed to silence it, or a rule stated more strictly (or loosely) than the
   check that enforces it.
-- In the photo inbox: a changed route, JSON field or state-file format that `static/inbox.js` or
-  the state already on the Homelab still uses; an outside-service error classified as the wrong
-  kind (a refusal retried automatically, or an outage left waiting for the owner's click); a
-  public text, commit or photograph that carries a private host, token or GPS data.
-- Code, a skill or a workflow that lets an agent act beyond the AGENTS.md authority table
-  (posting, `update.sh`, merging, publishing).
+- In the photo inbox: a changed route, JSON field or state-file format that `static/inbox.js` or the state
+  already on the Homelab still uses; an outside-service error classified as the wrong kind (a refusal retried automatically, or an
+  outage left waiting for the owner's click); a public text, commit or photograph that carries a private
+  host, token or GPS data.
 - Active instructions left contradicting the change in another live document.
 
 Do not flag: code style without documented standard, pre-existing issues outside the diff, or a lone
