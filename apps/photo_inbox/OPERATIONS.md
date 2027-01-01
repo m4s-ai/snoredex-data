@@ -239,11 +239,154 @@ schedule a post by themselves.
 
 **Posting (#646, owner decisions 2026-11-24).** With `--uploader` pointing at the owner's upload
 service and its key in the environment variable `UPLOADER_KEY` (never in a file, the repository or a
-log), each draft offers the SnoreDex accounts on Instagram, Facebook and Threads, all preselect
+log), each draft offers the SnoreDex accounts on Instagram, Facebook and Threads, all preselected,
+and a time; the uploader's other accounts never appear and cannot be posted to (owner decision
+2026-11-25). The list shows at once; an opened draft's send form follows when the uploader names the
+accounts. Only the owner's click posts: "Jetzt posten" at once after a confirmation, "Einplanen"
+at the chosen time without an extra confirmation, and "Neues nehmen" for a post already planned (see above). The order freezes the draft the owner saw in
+`.posts/<SPEC>/` inside the data folder, so a later catalogue change never alters it; a draft that changed since the page loaded is
+refused. A queue thread sends every due order: it uploads the images to the uploader, which serves
+them to Meta under an unguessable URL, and starts one job per account. Orders live on disk, so a
+scheduled post survives a restart. Every job carries a `clientRef` the uploader deduplicates on, so
+a restart between sending and recording never posts twice. The page shows each account's state and
+permalink. The Posts tab and the overview show “Teilweise veröffentlicht” after the first successful
+target, then “gepostet” once all selected targets have published. Partial posts stay under “Offen”
+in the Posts tab. Every post with a target still to go is listed above the Posts tab with its time
+and accounts, soonest first, carries the badge “eingeplant” (“wird gesendet” once due), comes first
+in each view it belongs to and has a view “Eingeplant” of its own. A job that failed before
+publishing shows its reason and can be sent again, as a new attempt. A planned order can be taken
+back until it goes; a sent post cannot. When a filed photo is moved to another printing (the owner tells an agent, who changes the records on `main`), the queue withdraws that photo's planned order that was never sent, so the old printing's caption and link never go out; the post is then prepared again for the new printing once it has its short link. In an order already sent to some accounts, the others are held with a note that the post needs a fresh approval; a send that had started is only matched to its job, and a published post keeps its link. While the catalogue cannot be read, no account is sent for the first time or again (#1469). One order per draft. The queue touches only accounts still
+to send or still running: a published or failed one costs no call to the uploader and no write, and
+an order is written only when one of its accounts changed. An `order.json` that cannot be read is
+logged under its SPEC and shown at its own post; the other orders go on (#676).
 
-... [OUTPUT TRUNCATED - 12,776 chars omitted out of 62,703 total] ...
+Uploader failures include the HTTP method and API path, for example
+`Uploader POST /api/v1/media: HTTP 404` (#741). JSON error details remain visible;
+HTML error pages, request bodies and the API key are not copied into that message.
 
-der `/checkouts`.
+### Recording published links
+
+With the intake runner enabled, its worker checks published
+orders after each intake run and otherwise once a minute. It gathers their links by printing and
+platform (`instagramPosts`, `facebookPosts`, `threadsPosts`), freezes a batch in
+`.work/permalinks/intake-run.json`, and imports it in the runner's own checkout. The mounted
+catalogue checkout stays read-only. It validates the complete result before replacing `social.json`,
+runs `regen.py --base origin/main`, commits, audits the final head at the shared push boundary, and opens or reuses a data PR through the same branch
+and exact-head required-check guards as intake. A failed or still-running target contributes no
+link; a broken order is logged under its SPEC and the others go on. Repeated links are added only
+once.
+
+A restart or lost response resumes the saved batch and its PR. Targets published meanwhile join the
+next batch. Once the unchanged batch is on main, subsequent checks make no Git/API call or write.
+Errors and the PR number/head remain beside the batch; a failure is retried on the next worker turn.
+This starts no post and no immediate Pages run. It marks merged links for the next common nightly
+deployment (D06, #679). `sync` brings them into the inbox sooner. Their public data, short-link
+target and preview are reconciled after the common deployment. The phone/test-account acceptance in
+#646 remains separate.
+
+Without a runner, the existing local import from the data folder or its read-only share is available
+for an authorized data PR (AGENTS.md):
+
+```console
+python apps/photo_inbox/permalinks.py I:\
+```
+
+## HTTP API
+
+A JPEG is decoded completely. A DNG is checked at header level only (a TIFF whose first IFD carries
+`DNGVersion`); the intake derives the cleaned public copy from it. Intake takes the described jobs.
+
+| Request | Does |
+|---|---|
+| `GET /health` | 200 `{"ok": true}` while the data folder and the trash exist and the data folder is writable, else 503; the container's health check, which neither renders the page nor reads Git (#1477) |
+| `GET /version` | the running code, the mounted checkouts, the tools and, under `sync`, whether the checkouts are kept current (#666, #681, #1799) |
+| `POST /uploads` | one photo as `application/octet-stream`; 201 new, 200 already there |
+| `GET /jobs` | every job, newest first |
+| `GET /runs` | every intake run the jobs record, newest first, and the last nightly round (#685) |
+| `POST /jobs/<id>/intake` | "Übernehmen": queues the job for the intake run, 202; 409 when it is not ready or already running, 503 without a runner |
+| `GET /jobs/<id>/preview?size=400\|1600` | the cached preview JPEG |
+| `POST /jobs/<id>` | JSON `{"specimen", "note", "itemId", "base"}`: saves the description; another printing drops approved corners. With `base` (`specimenHint`, `note`, `itemId` as the page showed them) only the changed fields are saved, and a field changed elsewhere meanwhile answers 409 (#1470) |
+| `GET /jobs/<id>/corners` | the photo's upright size, the suggested card quads and the approved corners |
+| `POST /jobs/<id>/corners` | JSON `{"corners"}`: approves them and reads the number; 400 without printing or for invalid corners, 409 when filed |
+| `POST /jobs/<id>/corners/agent` | JSON `{"corners", "by"}`: an agent's frame as fractions of width and height, snapped to the card's edges and offered first; with `"exact": true` kept as sent; never an approval; 400 for an invalid frame or no name |
+| `POST /jobs/<id>/item/agent` | JSON `{"candidates", "by", "reading"}`: one to five active itemIds, the best first, and what the agent read; shown beside the printing field, never an assignment; 400 for an invalid suggestion, 409 when the photo has a printing, 503 without catalogue |
+| `POST /jobs/<id>/number` | the owner confirms the printing although the number read differs; 400 without a mismatch |
+| `GET /jobs/<id>/closeup?box=x0,y0,x1,y1` | that part of the upright photo, at most 3200 px, shadows lifted, for the corner review; 400 outside the photo |
+| `GET /jobs/<id>/cover?c=x1,y1,…` | the post's title image from these corners; a printing's render that cannot be read tones it with the gallery's median render instead and is logged as "cover tone of <itemId>" |
+| `DELETE /jobs/<id>` | moves an unfiled job to the trash; 409 when filed or without catalogue |
+| `GET /trash` | the trashed jobs; it deletes nothing: anything older than 30 days is deleted at startup and then hourly (#1477) |
+| `GET /trash/<id>/preview?size=400\|1600` | the preview of a trashed job |
+| `POST /trash/<id>/restore` | puts a trashed job back |
+| `DELETE /trash/<id>` | deletes a trashed job for good; 409 when filed or without catalogue |
+| `GET /overview` | every active printing with its stage, links and jobs (needs `--repo`) |
+| `GET /posts` | every shared printing, with its draft where it is built already and its order; it builds nothing (needs `--repo` and `--photos`) |
+| `GET /posts/<SPEC>` | that printing's draft, built now unless it is built for its current inputs (#678) |
+| `GET /posts/<SPEC>/image?n=1` | that draft's post image, `n` counting the carousel |
+| `GET /accounts` | the uploader's SnoreDex accounts on Instagram, Facebook and Threads (needs `--uploader`) |
+| `POST /posts/<SPEC>/order` | JSON `{"draft", "accounts", "at"}`: posts now (`at` null) or at that time; 409 for a changed draft or a second order |
+| `DELETE /posts/<SPEC>/order` | takes back a planned order; 409 once it was sent |
+| `POST /posts/<SPEC>/retry` | JSON `{"account"}`: sends a failed job again |
+
+## Run
+
+```console
+pip install -r apps/photo_inbox/requirements.lock
+python apps/photo_inbox/app.py --data-dir <private folder outside Git> --host 0.0.0.0 --repo <checkout of main> --photos <checkout of snoredex-photos> --uploader <uploader base URL>
+```
+
+Set `UPLOADER_KEY` in the environment for `--uploader`.
+
+Without `--host` the service listens on loopback only; `--host 0.0.0.0` (or a reverse proxy on the
+Homelab) makes it reachable in the home network on port 8765 (`--port`). Uploads are limited to
+200 MB, and JPEGs to 60 megapixels.
+
+## Container on the Homelab
+
+`docker/` holds the manifest the Homelab runs:
+
+- `Dockerfile` builds two images from the repository root. `packages` installs the locked wheels
+  with Python 3.15 on Trixie and removes pip, ensurepip and the unused Tk bindings. Only its
+  `/usr/local` tree enters `inbox`. The shared Debian Trixie Slim stage `sync` contains Git,
+  CA certificates and the entrypoint, but no SSH, Python, OCR or application modules. Both mount
+  `/tmp` as tmpfs, run read-only, drop every capability and forbid privilege escalation, so a
+  finding that needs root or a mount capability is unreachable. Drill any tool change with
+  `docker run --rm --cap-drop ALL`. It runs `sync` by default. Both mounted checkouts must use
+  HTTPS origins. The deploy key and SSH
+  client are only for the inbox's archive push. The builder also drops Python development
+  headers, IDLE, bytecode caches and NumPy test data. Git retains its package dependencies
+  and licence files. `inbox` adds the runtime libraries and starts the web app. Both run as
+  the same unprivileged user. The web health check belongs only to `inbox`.
+  - **Build:** `docker compose build inbox sync` in the Docker folder with the operator settings.
+    `update.sh` still builds both on deployment. Do not copy the inbox tag onto the sync service.
+    Test both Git pulls with disposable clones. Check the inbox with `toolchain.py --check` and
+    `docker/smoke.py` on a disposable data volume, never against live uploads.
+  - **Updates:** Dependabot checks the Dockerfile weekly and proposes changes by PR, not by
+    deployment. Keep both base digests pinned. For Python changes also review `toolchain.json`
+    and the Python version in `inbox-image.yml`; a mismatch intentionally fails CI. Compare OCR,
+    DNG and export results against approved examples before accepting tool changes. Automated base
+    PRs compare both targets to the PR base with one Trivy database. New HIGH or CRITICAL IDs block that job; never auto-merge.
+    Before rollout also compare the actual running image IDs against candidates: rebuilding
+    the old recipe can already include newer Debian packages. Count shared layers only once.
+  - **Recovery:** retain both old image IDs and the previous Compose file until health, version,
+    OCR and sync checks pass. On failure stop the rollout, capture logs and restore the previous
+    reviewed revision through a revert and the normal update procedure. Never remove the data
+    or checkout volumes. Before the split both services used the same image.
+  - **Contents:** Python 3.15, the inbox's packages (OpenCV and NumPy for the corners, jsonschema for the data checks), Tesseract
+    with the collection's languages for the number check, and git.
+  - **Fixed tools** (#681, owner decision D04): the base image is named by its digest, and
+    `requirements.lock` pins every Python package, dependencies included; `requirements.txt` keeps
+    the ranges the lock is chosen from. `toolchain.json` records the rest of the accepted state: the
+    Python version of that base, Tesseract's version and the languages. Debian's packages, Tesseract
+    among them, follow Trixie's updates and are not pinned.
+  - **Repository code:** the image holds only the code the inbox runs or imports.
+    `Dockerfile.dockerignore` excludes data, images, evidence and `.env*` files, including backups.
+    Keep operator backups outside the build context. Treat earlier images as sensitive.
+  - **User:** it runs as an unprivileged user whose `PUID` and `PGID` match the owner of the mounted
+    folders.
+- `compose.yaml` runs two services: `inbox`, and `sync`, which `git pull`s both checkouts every ten
+  minutes, fast-forward only.
+  - `inbox` gets the private data folder at `/data`, and the checkouts of snoredex-data and
+    snoredex-photos (branch `main`) read-only under `/checkouts`.
   - The inbox notices a changed catalogue by itself.
   - A change to the inbox's own code or requirements needs a rebuild.
   - After each round `sync` writes a status into the small volume `sync-status`, which the inbox reads
