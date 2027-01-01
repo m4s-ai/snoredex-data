@@ -482,6 +482,10 @@ rebuild or an update — the `chown` below is then required once per installatio
 sudo chown 1000:1000 "$(docker volume inspect -f '{{.Mountpoint}}' <project>_sync-status)/_data"
 ```
 
+Compose gives `sync` a healthcheck of its own (`sync-health.sh`): the container is unhealthy once `/sync/status`
+is missing or older than three `SYNC_SECONDS`, which is one round earlier than the page's warning. A volume
+that cannot be written shows there as an unhealthy container, not only as a silent page.
+
 ## Private data backup and isolated restore
 
 The collection owner or Homelab operator performs backup and restore. Keep the inbox, its
