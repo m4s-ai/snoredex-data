@@ -51,6 +51,16 @@ jobs:
               if command -v "$tool"; then exit 1; fi
             done'
           docker run --rm --entrypoint python snoredex-inbox -c 'import importlib.util; assert importlib.util.find_spec("pip") is None'
+      # Two places decide this and know nothing of each other: user: in compose.override.yaml and the owner
+      # the Dockerfile gives /sync. A volume created from the image inherits it, so check it here (#1799).
+      - name: /sync belongs to the uid the sync service runs as (#1799)
+        run: |
+          docker volume create sync-owner
+          trap 'docker volume rm -f sync-owner' EXIT
+          docker run --rm -u 1000:1000 -v sync-owner:/sync --entrypoint sh snoredex-inbox-sync -ec '
+            test "$(stat -c %u:%g /sync)" = 1000:1000
+            touch /sync/probe'
+          docker run --rm -u 10001:10001 -v sync-owner:/sync:ro --entrypoint sh snoredex-inbox -c 'test -r /sync/probe'
       - name: The .env with the uploader key stays out of the image
         run: docker run --rm --entrypoint sh snoredex-inbox -ec 'test -z "$(find /app -name ".env*")"'
       - name: The image has the accepted tools and OCR languages (#681)
