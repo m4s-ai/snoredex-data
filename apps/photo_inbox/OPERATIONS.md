@@ -471,15 +471,16 @@ Git's own message is in `docker compose logs sync`. Nothing repairs a checkout b
 files may be somebody's work: look at `git status` there, keep what is needed and clean up by hand. The
 intake run is not blocked; it uses its own clones.
 
-A status folder the service cannot write looks like a silent sync: `docker compose logs sync` then shows
-`cannot create /sync/status.new: Permission denied` while the pulls keep working, because `sync.sh` writes
-the status only after the round. The volume takes its owner from the image's `/sync` folder, and `sync`
-runs as the uid that owns the checkouts (`user: "1000:1000"` in `compose.override.yaml`), not as `PUID`;
-the image creates `/sync` for that uid. A volume made before that change keeps the old owner, even after a
-rebuild or an update — the `chown` below is then required once per installation:
+`Sync unbekannt` that stays after the first round usually means that the service cannot write its status
+folder. `docker compose logs sync` then shows `cannot create /sync/status.new: Permission denied`, while the
+pulls keep working, because `sync.sh` writes the status only after the round. In the image every uid may write
+`/sync`, because `sync` runs as `PUID`, or as another uid where a `compose.override.yaml` sets `user:`. Docker
+passes that on to a new or still empty volume when it creates the container, so an update repairs those. A
+volume that already holds a status keeps its owner and mode. If the log still shows that line after an update,
+open the folder once, without deleting the volume:
 
 ```console
-sudo chown 1000:1000 "$(docker volume inspect -f '{{.Mountpoint}}' <project>_sync-status)/_data"
+sudo chmod 0777 "$(docker volume inspect -f '{{.Mountpoint}}' <project>_sync-status)"
 ```
 
 Compose gives `sync` a healthcheck of its own (`sync-health.sh`): the container is unhealthy once `/sync/status`

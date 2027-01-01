@@ -113,6 +113,16 @@ jobs:
           expect changed
           docker stop -t 1 sync
           expect silent
+      # A compose.override.yaml can run sync as the checkouts' owner instead of PUID: a new volume must let it write.
+      - name: The sync service writes its status as any user (#1799)
+        run: |
+          set -euo pipefail
+          for user in 1000:1000 4321:4321; do
+            docker run --rm --read-only --cap-drop ALL --user "$user" -v "sync-as-${user%:*}:/sync" \
+              --entrypoint sh snoredex-inbox-sync apps/photo_inbox/docker/sync.sh /sync/status 600
+            docker run --rm --read-only -v "sync-as-${user%:*}:/sync:ro" --entrypoint grep snoredex-inbox \
+              -qx "seconds 600" /sync/status
+          done
       - name: Reject new HIGH or CRITICAL CVEs in automated base updates
         if: github.event.pull_request.user.login == 'dependabot[bot]'
         env:
