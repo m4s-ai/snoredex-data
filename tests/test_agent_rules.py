@@ -27,6 +27,7 @@ EVIDENCE_NAME = re.compile(r"\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*")
 
 RULE_ID = re.compile(r"\b([A-Z]{1,3})([1-9]\d?)\b")
 RULE_MENTION = re.compile(r"\brules? [\"“]?([A-Z]{1,3}[1-9]\d?)\b|\(([A-Z]{1,3}[1-9]\d?)\)")
+RECORDS = ("verification/archive/", "verification/evidence/", "verification/history/")  # not active code
 NO_RULE = {"L3", "L4", "P0", "A4"}  # gate levels, a review priority and a paper size
 FENCE = re.compile(r"```.*?```", re.S)
 SPAN = re.compile(r"`[^`\n]*`")
@@ -34,6 +35,9 @@ COMMAND = re.compile(r"\bpython ((?:[\w.-]+/)*[\w-]+\.py)\b([^\n`#]*)")
 PATH_SPAN = re.compile(r"`((?:[\w.-]+/)+[\w.-]+\.(?:py|sh|json|md|css|js|html|sql|ya?ml|toml|lock))`")
 
 EXCEPTION = re.compile(r"#\s*(noqa: *C901|ty: *ignore\[[^\]]*\])(.*)")
+OPENERS = {"Path", "pathlib.Path", "open", "io.open", "os.listdir", "sqlite3.connect"}
+BOM = b"\xef\xbb\xbf"
+TEXT = (".md", ".py", ".js", ".css", ".html", ".sql", ".sh", ".yml", ".yaml", ".toml", ".json", ".txt")
 MIXED = re.compile(r"color-mix\([^()]*(?:\([^()]*\)[^()]*)*\)")  # shades a variable with plain black or white
 HEX = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 # Literal colours older than the check. Give a new colour a variable instead of a line here.
@@ -79,7 +83,7 @@ def rule_mentions(files: dict[str, str], known: set[str]) -> list[str]:
         prose = SPAN.sub("", FENCE.sub("", text))
         named = {a or b for a, b in RULE_MENTION.findall(prose)}
         named |= {prefix + number for prefix, number in RULE_ID.findall(prose) if prefix in prefixes}
-        found += [f"{name}: rule {rule} does not exist in the code" for rule in sorted(named - known - NO_RULE)]
+        found += [f"{name}: rule {rule} does not exist in the code (a set code goes in backticks)" for rule in sorted(named - known - NO_RULE)]
     return found
 
 
@@ -90,7 +94,7 @@ def commands(files: dict[str, str], sources: dict[str, str], tracked: set[str]) 
     found = []
     for name, text in files.items():
         for script, rest in COMMAND.findall(text):
-            if script not in tracked:
+            if script not in sources:
                 found.append(f"{name}: python {script} does not exist")
                 continue
             found += [f"{name}: {script} has no {flag}" for flag in re.findall(r"(?<!\S)--[a-z][\w-]*", rest)
@@ -116,10 +120,20 @@ def code_rules(sources: dict[str, str]) -> list[str]:
 
 
 def opens_relative(call: ast.Call) -> bool:
-    if not isinstance(call.func, ast.Name) or call.func.id not in {"Path", "open"} or not call.args:
+    """Path("x"), open(f"x/{y}"), sqlite3.connect("x") and the like, or the working directory itself."""
+    called = ast.unparse(call.func)
+    if called.endswith("Path.cwd") or called == "os.getcwd":
+        return True
+    if called not in OPENERS or not call.args:
         return False
     first = call.args[0]
-    return isinstance(first, ast.Constant) and isinstance(first.value, str) and not first.value.startswith("/")
+    if isinstance(first, ast.JoinedStr):
+        first = first.values[0] if first.values else first
+    return isinstance(first, ast.Constant) and isinstance(first.value, str) and not first.value.startswith(("/", ":"))
+
+
+def byte_order_marks(starts: dict[str, bytes]) -> list[str]:
+    return [f"{name}: starts with a UTF-8 BOM; save it without" for name, start in starts.items() if start == BOM]
 
 
 def without_print(css: str) -> str:
@@ -166,38 +180,43 @@ def selftest() -> None:
     for change in ({".claude/skills/a/SKILL.md": pointer.replace("x", "y", 1)}, {"CLAUDE.md": "@AGENTS.md\nPush.\n"},
                    {".agents/skills/b/SKILL.md": skill}, {".claude/skills/a/SKILL.md": skill}):
         assert len(shims(good | change)) == 1, change
-    assert rule_mentions({"a.md": "Rule S13, rule AR1, (ZZ9), S99. `S98` MA6 L4"}, {"S13"}) == [
-        "a.md: rule AR1 does not exist in the code", "a.md: rule S99 does not exist in the code",
-        "a.md: rule ZZ9 does not exist in the code"]
+    assert [line.split(" does")[0] for line in rule_mentions({"a.md": "Rule S13, rule AR1, (ZZ9), S99. `S98` MA6 L4"}, {"S13"})] == [
+        "a.md: rule AR1", "a.md: rule S99",
+        "a.md: rule ZZ9"]
     seeded = commands({"a.md": "`python x/a.py --ok --no` `python gone.py` `x/gone.json` `other/file.json`"},
                       {"x/a.py": 'add("--ok")'}, {"x/a.py"})
     assert seeded == ["a.md: x/a.py has no --no", "a.md: python gone.py does not exist", "a.md: x/gone.json does not exist"], seeded
     marks = "a = 1  # noqa: " + "C901\nb = 1  # ty: " + "ignore[x]\nc = 1  # noqa: " + "C901  (routes inside)\n"
     assert [line.split(": ")[0] for line in code_rules({"a.py": marks})] == ["a.py:1", "a.py:2"]
-    assert len(code_rules({"a.py": 'Path("data/x.json")\nopen("y")\nPath(__file__)\nopen(name)\n'})) == 2
+    assert len(code_rules({"a.py": 'Path("data/x.json")\nopen(f"y/{z}")\nio.open("y")\nPath.cwd()\n'
+                                    'Path(__file__)\nopen(name)\nsqlite3.connect(":memory:")\np.open("w")\n'})) == 4
+    assert len(byte_order_marks({"a.md": BOM, "b.md": b"# A"})) == 1
     css = ":root { --a: #123456; }\n/* #124 */ a { color: #abcdef; background: color-mix(in srgb, var(--a), #000 16%); }\n@media print { a { color: #000; } }\n#fab { top: 0; }"
     assert literal_colours({"a.css": css}) == ["a.css: #abcdef is a literal colour; use a variable"]
     assert evidence_names(["verification/evidence/2026-12-30-a-b/x", "verification/evidence/old_1/x"], 1) == []
     assert evidence_names(["verification/evidence/Bad 1/x"], 0)
     session = "https://claude." + "ai/code/session_01AbC"
     assert private_links(f"see {session}\nRequested" + " by **Someone**\nClaude-" + "Session: x") and not private_links(
-        "Generated with [Claude Code](https://claude.com/claude-code), https://claude." + "ai/code")
+        "sorted, as\nrequested by the owner. Generated with [Claude Code](https://claude.com/claude-code), https://claude." + "ai/code")
 
 
 def main() -> int:
     selftest()
-    tracked = set(git("ls-files").splitlines())
+    # New files count before they are added, as in regen.py; deleted ones do not.
+    tracked = {name for name in git("ls-files", "-co", "--exclude-standard").splitlines() if (ROOT / name).is_file()}
     read = lambda names: {name: (ROOT / name).read_text(encoding="utf-8")  # noqa: E731
-                          for name in sorted(names) if (ROOT / name).is_file()}
+                          for name in sorted(names)}
     documents = read(name for name in tracked if name.endswith(".md") and not name.startswith(PROSE_EXEMPT))
-    sources = read(name for name in tracked if name.endswith(".py")
-                   and not name.startswith(("verification/archive/", "verification/evidence/", "verification/history/")))
+    scripts = read(name for name in tracked if name.endswith(".py"))
+    sources = {name: text for name, text in scripts.items() if not name.startswith(RECORDS)}
     texts = documents | sources | read(name for name in tracked if name.startswith((".github/", "templates/", "site/", "tests/"))
                                        and name.endswith((".yml", ".html", ".js", ".css", ".json", ".txt")))
     found = shims(documents)
     found += rule_mentions(documents, known_rules(sources["verification/publication_audit.py"]))
-    found += commands(documents, sources, tracked)
+    found += commands(documents, scripts, tracked)
     found += code_rules(sources)
+    starts = {name: (ROOT / name).read_bytes()[:3] for name in tracked if name.endswith(TEXT) and not name.startswith(RECORDS)}
+    found += byte_order_marks(starts)
     found += literal_colours(read(("site/app.css", "site/card.css")))
     found += evidence_names([name for name in tracked if name.startswith("verification/evidence/")], OLD_EVIDENCE_NAMES)
     found += [f"{name}: a built or ignored file is tracked; git rm --cached it" for name in

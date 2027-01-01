@@ -325,8 +325,8 @@ def scan_history(root: Path, refs: list[str] | None = None) -> tuple[bool, int, 
 
 # The repository is public: no link to a claude.ai project, session or chat, and no line naming who asked (owner
 # decision, 2026-12-26). Apart from the blob policy above, because commits older than the decision still carry them.
-PRIVATE_LINK = re.compile(r"claude\.ai/(?:code/)?(?:session|project|chat|share)[_s/]|^\W*Claude-Session:|^\W*Requested by\b",
-                          re.IGNORECASE | re.MULTILINE)
+PRIVATE_LINK = re.compile(r"(?i:claude\.ai/(?:code/)?(?:session|project|chat|share)[_s/]|^\W*Claude-Session:)"
+                          r"|^[\W_]*(?:<\w+>)?[\W_]*Requested by\b", re.MULTILINE)
 
 
 def private_links(text: str) -> list[str]:

@@ -140,7 +140,8 @@ history audit needs a full clone, lives in CONTRIBUTING.md.
   which runs the data checks too. Building and publishing the site need no package.
 - **The gate holds the mechanical rules** and says what to do when one breaks: paths from `Path(__file__)`,
   LF without BOM, Windows-safe names, complexity at most 15, types in `scripts/` and `site/` (JSDoc, no build
-  step), reasons beside exceptions, the immutable archive. Fix the code or the annotation, never the check.
+  step), reasons beside exceptions, the archive (never rerun its
+  scripts either). Fix the code or the annotation, never the check.
 - **Standing rules belong in this file** or the document it names, not in a runtime's project
   instructions (owner decision, 2026-12-30).
 - **Active instructions are one live truth.** When new research invalidates guidance, reconcile
@@ -165,8 +166,8 @@ history audit needs a full clone, lives in CONTRIBUTING.md.
 - **Keep personal details off GitHub** (owner decision, 2026-12-26). This repository is public. Files,
   branch names, commits, PRs, issues, comments and reviews never carry the owner's real name or a link
   to a claude.ai project or session. Leave out the "Requested by" line in PRs and the `Claude-Session`
-  trailer in commits, even when the runtime's defaults ask for them; P9 checks commits and PR texts, not
-  the name, issues, comments or reviews. Allowed: the general "Generated
+  trailer in commits, even when the runtime's defaults ask for them; P9 checks commits and the PR text at the
+  time of the run, not the name, later edits, issues, comments or reviews. Allowed: the general "Generated
   by/with Claude Code" line with its product-page link, and the GitHub usernames of accounts with push access.
 - Open a PR as a draft. Mark it ready through the authorized workflow after the local gate is green
   so the required CI and review can run. When the diff touches page

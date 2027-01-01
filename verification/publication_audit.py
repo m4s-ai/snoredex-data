@@ -125,7 +125,7 @@ def personal_details(candidate: str) -> None:
         found = ["the commits since origin/main could not be read; run git fetch origin main"]
     found += [f"{name}: {link}" for name in ("PR_BRANCH", "PR_TITLE", "PR_BODY") for link in private_links(os.environ.get(name, ""))]
     check("P9", "New commits and the pull request name no claude.ai project or session and not who asked", "FAIL",
-          not found, f"{found[:5]}. Reword the commit message or edit the pull request (AGENTS.md, Git and publication)")
+          not found, f"{found[:5]}. Reword the commit message, or edit the pull request and re-run the failed job (AGENTS.md, Git and publication)")
 
 
 def tracker_reachability(decisions: dict) -> None:
@@ -199,8 +199,8 @@ def portability() -> None:
           f"Rename the file and every reference to it.")
     names = (raw.decode("utf-8", errors="surrogateescape") for raw in tracked)
     sources = {name: (ROOT / name).read_text(encoding="utf-8") for name in names
-               if name.endswith(".py") and name.startswith(("scripts/", "verification/"))
-               and not name.startswith("verification/archive/") and (ROOT / name).exists()}
+               if name.endswith(".py") and name.startswith(("scripts/", "verification/", "apps/"))
+               and not name.startswith(("verification/archive/", "apps/photo_inbox/test_")) and (ROOT / name).exists()}
     writers = crlf_prone_writers(sources)
     check("X7", "Text writers pin LF line endings", "FAIL", not writers,
           f"{len(writers)} write_text/open(..., 'w') call(s) without newline=: {writers[:10]}. Pass newline=\"\\n\".")

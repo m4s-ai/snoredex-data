@@ -7,7 +7,7 @@
 
 Exit code is non-zero when any step fails. The browser suite (tests/test_site.py) and the
 Pages artifact steps (publish.py, gate_manifest.py, publication_gate.py) stay in the workflows.
-P6/P7 run once on the final commit with verification/publication_audit.py. With no --base, all
+P6, P7 and P9 run once on the final commit with verification/publication_audit.py. With no --base, all
 selftests run. CI uses --base only for PRs; the weekly and L4 publication runs always use the full suite.
 """
 from __future__ import annotations
@@ -122,7 +122,7 @@ def main() -> int:
         if subprocess.run([sys.executable, *command], cwd=ROOT, env=env).returncode:
             print(f"regen.py: FAILED at {' '.join(command)}")
             return 1
-    print("regen.py: OK. Outputs, selected checks and publication tree pass; P6/P7 require the final commit audit.")
+    print("regen.py: OK. Outputs, selected checks and publication tree pass; P6, P7 and P9 require the final commit audit.")
     return 0
 
 
