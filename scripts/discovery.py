@@ -10,6 +10,7 @@ DOWNLOADS = (("collector_catalogue.json", "application/json", "Catalogue as JSON
              ("snoredex.sqlite", "application/vnd.sqlite3", "Catalogue as an SQLite database"))
 NEWS_PATH, FEED_PATH = "new/", "feed.xml"  # what's new (#1790), as a page and as an Atom feed
 LANGUAGES_PATH = "languages/"  # the overview pages' own index
+ABOUT_PATH = "about/"  # how to read the data, its exports, sources and licence, and how to correct it
 NAMES_PATH = "names/"  # what Snorlax is called in every language (#1794)
 CANONICAL = re.compile(r'<link rel="canonical" href="([^"]+)">')
 NOINDEX = '<meta name="robots" content="noindex">'

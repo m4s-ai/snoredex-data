@@ -6,13 +6,14 @@ from string import Template
 import xml.etree.ElementTree as ET
 
 from build import ASSET_BASE_URL, printed_number
-from card_pages import (UP, card_facts, card_name, joined, link, page_intro, page_tables, preview_meta, printing_words,
+from card_pages import (card_facts, card_name, joined, link, page_intro, page_tables, preview_meta, printing_words,
                         read_social, shared_photo, tile)
 from check import documented, load
 from discovery import FEED_PATH, NEWS_PATH, breadcrumbs, feed_link
 from labels import display_date
 from language_pages import chronological_key, counted
 from owner_photo import owner_specimen
+from site_frame import UP, fill
 
 DAYS = 90
 SHOWN = 12  # tiles of one group before the rest folds away
@@ -96,7 +97,8 @@ def news_page(root: Path, days: dict, since: str, shares: dict, tables: dict) ->
              f'<p class="feed-link">{link(UP + FEED_PATH, "Subscribe to the feed (Atom)")}</p>')
     listed = "".join(day_html(day, groups, shares, tables, root) for day, groups in days.items())
     url = ASSET_BASE_URL + NEWS_PATH
-    page = Template((root / "templates/card.html").read_text(encoding="utf-8")).substitute(
+    page = fill(
+        Template((root / "templates/card.html").read_text(encoding="utf-8")), NEWS_PATH, exact=True,
         title=escape(TITLE), tab_title=escape(f"{TITLE} · Snoredex"), description=escape(text), url=url,
         meta="\n".join((preview_meta("", TITLE), feed_link(UP), breadcrumbs([("Snoredex", ASSET_BASE_URL), (TITLE, url)]))),
         content=page_intro(TITLE, intro) + f'<div class="card-more">{listed or "<p>Nothing new in this time.</p>"}</div>')

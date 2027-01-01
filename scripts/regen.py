@@ -40,6 +40,7 @@ STEPS = (
     ("tests/test_name_page.py",),
     ("tests/test_artwork_pages.py",),
     ("tests/test_news.py",),
+    ("tests/test_site_frame.py",),
     ("tests/test_yourls.py",),
     ("-m", "ruff", "check", "--no-cache", "."),
     ("-m", "ty", "check"),  # ty.toml: scripts/ only; skipped with a note where ty is not installed
@@ -63,7 +64,7 @@ CORE_STEPS = {("scripts/check.py",), ("scripts/build.py",), ("tests/test_links.p
               ("tests/test_build_summary.py",), ("tests/test_collector_fixture.py",), ("tests/test_wanted.py",),
               ("tests/test_owner_photo.py",), ("tests/test_card_pages.py",), ("tests/test_discovery.py",),
               ("tests/test_language_pages.py",), ("tests/test_name_page.py",), ("tests/test_artwork_pages.py",), ("tests/test_news.py",),
-              ("tests/test_yourls.py",),
+              ("tests/test_site_frame.py",), ("tests/test_yourls.py",),
               ("verification/publication_audit.py", "--tree-only")}
 DATA_ONLY_PATHS = ("data/*.json", "images/**", "verification/evidence/**", "*.md", "publication-decisions.json")
 

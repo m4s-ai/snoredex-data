@@ -23,7 +23,7 @@ a shared link shows.
 
 | Element | Rule |
 |---|---|
-| Name | "Snoredex" in running text. The masthead's `.wordmark` sets it in capitals through CSS, never in the markup |
+| Name | "Snoredex" in running text. The bar's `.wordmark` sets it in capitals through CSS, never in the markup |
 | Mark | "Zz" in a rounded square. Cream on petrol when it stands alone (`favicon.svg`), petrol on cream on a petrol surface (`.mark`, `share-preview.png`) |
 | Petrol | `#1d5a65`, from Snorlax's body: masthead, selected controls, links in light mode |
 | Cream | `#f2e6c8`, from Snorlax's belly: the mark, and accents on petrol |
@@ -98,8 +98,10 @@ Reuse these classes from `site/app.css` before writing a new one.
 
 | Block | Class | Use |
 |---|---|---|
-| Masthead | `header.masthead`, `.brand`, `.mark`, `.wordmark` | the petrol band at the top of a page |
-| Compact masthead | `header.masthead.card-bar` | one line with mark, wordmark and links, on card, language and artwork pages and "What's new" |
+| Bar with the menu | `.site-bar`, `.site-menu`, `.brand`, `.mark`, `.wordmark` | the top of every published page, built by `scripts/site_frame.py`: the same five entries in the same order and place, each a page of its own, the reader's place underlined in cream. On a phone the menu is a second line that shows every entry |
+| Way up | `.trail` | one link above the heading of a page below a menu entry, such as "← All languages" |
+| Foot links | `.foot-links` | the pages and sections that are not in the menu, at the foot of every page |
+| Masthead | `.masthead` | the petrol band under the collection's bar; the wanted list's heading |
 | Page frame | `.wrap` | page width and side margins |
 | Panel | `.controls`, `.callout` | grouped controls; a note with an accent edge |
 | Secondary button | `button.ghost` | actions beside the content |
@@ -111,7 +113,7 @@ Reuse these classes from `site/app.css` before writing a new one.
 | Stage | `.stage`, `.page-intro` | the petrol area that shows one card centred on a cream disc that holds all of it, or a page heading (`site/card.css`) |
 | Filter link | `a.label` | the language, finish or foil pattern under a card's name; opens the collection filtered to it (`site/card.css`) |
 | Finish label | `.label[data-finish]` | the finish in words, with a small card that shows where the foil sits (`site/card.css`) |
-| Related cards | `.tiles` | small card pictures that link to other printings or to an artwork (`site/card.css`) |
+| Related cards | `.tiles` | small card pictures that link to other printings or to an artwork; `.tiles.large` for an overview of few entries, such as the languages (`site/card.css`) |
 | Folded tiles | `.more-tiles` | the rest of a long tile list, opened by its reader (`site/card.css`) |
 | Copy button | `button.copy[data-copy-text]` | copies a name, or a search term made of words on the page, says "Copied" for two seconds and announces it; hidden without JavaScript (`site/card.css`) |
 | Card tile | `.view-tile`, `.view-caption`, `.view-badge` | a card picture with its facts |
@@ -150,7 +152,7 @@ Reuse these classes from `site/app.css` before writing a new one.
 | Surface | Source | State |
 |---|---|---|
 | Collection and wanted list | `site/app.css`, `templates/` | the reference for this guide |
-| Card, language, names and artwork pages, "What's new" | `site/card.css`, `templates/card.html` | masthead, stage and tiles of this guide |
+| Card, language, names and artwork pages, "What's new", "About" | `site/card.css`, `templates/card.html`, `templates/about.html` | bar, stage and tiles of this guide |
 | Photo inbox | `apps/photo_inbox/static/inbox.css` | the same colours, mark and petrol band; its own larger type and layout for thumbs |
 | Posts | [publishing rules](apps/photo_inbox/PUBLISHING.md), `verification/instagram_package.py` | the card photograph; where it does not fill the frame, on the one near-black `CANVAS` of the renderer |
 | CardCorpus comparison | `site/comparison.css` | local tool, not published; may keep its own look |

@@ -62,12 +62,12 @@ EXPECTED_ROWS = len(CANONICAL_ITEMS)
 #
 # Floating previews and pinned columns need visible boundaries against the content beneath them.
 THEME_SURFACES = [
-    ("masthead heading", ".masthead h1", "color", "text", 4.5),
+    ("masthead heading", ".site-bar h1", "color", "text", 4.5),
     ("masthead tagline", ".masthead .tagline", "color", "text", 4.5),
-    ("navigation link", "nav.sections a", "color", "text", 4.5),
-    ("section heading", "#about h2", "color", "text", 4.5),
-    ("body text", "#about p", "color", "text", 4.5),
-    ("body link", "#methodology a", "color", "text", 4.5),
+    ("navigation link", ".site-menu a", "color", "text", 4.5),
+    ("section heading", "#collection h2", "color", "text", 4.5),
+    ("body text", "#collection > p", "color", "text", 4.5),
+    ("body link", "#collection > p a", "color", "text", 4.5),
     ("statistic value", ".stat .n", "color", "text", 4.5),
     ("statistic label", ".stat .k", "color", "text", 4.5),
     ("callout text", ".callout", "color", "text", 4.5),
@@ -94,7 +94,7 @@ THEME_SURFACES = [
     ("treatment badge", "#rows .treatment", "color", "text", 4.5),
     ("language present", "td.col-language", "color", "text", 4.5),
     ("legend text", ".language-legend", "color", "text", 4.5),
-    ("sources link", "#sources a", "color", "text", 4.5),
+    ("footer link", "footer.sitefoot a", "color", "text", 4.5),
     ("footer text", "footer.sitefoot", "color", "text", 4.5),
 ]
 
@@ -590,8 +590,8 @@ def check_translation(browser, origin):
 def check_language_pages(browser, origin):
     """#1760: a language's overview works without JavaScript, fits a phone and leads to its cards."""
     page = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 844})
-    page.goto(f"{origin}/index.html#languages")
-    addresses = page.locator("#languages + p a").evaluate_all("(links) => links.map((link) => link.href)")
+    page.goto(f"{origin}/languages/")
+    addresses = page.locator("#languages .tiles a").evaluate_all("(links) => links.map((link) => link.href)")
     fits, first_card = [], ""
     for address in addresses:
         page.goto(address)
@@ -610,8 +610,8 @@ def check_language_pages(browser, origin):
 def check_copy_buttons(browser, origin):
     """#1794: the names page is complete without JavaScript, fits a phone, and copying works by keyboard and is announced."""
     page = browser.new_page(java_script_enabled=False, viewport={"width": 390, "height": 844})
-    page.goto(f"{origin}/index.html#languages")
-    page.locator('a[href="names/"]').click()
+    page.goto(f"{origin}/languages/")
+    page.locator('.page-intro a[href="../names/"]').click()
     fits = page.evaluate("document.documentElement.scrollWidth === innerWidth")
     assert page.locator(".names td span").count() and not page.locator(".copy:visible").count()
     page.close()
@@ -632,11 +632,46 @@ def check_copy_buttons(browser, origin):
           fits and all(copied), str(copied))
 
 
+def check_menu(browser, origin):
+    """Every kind of page has the same menu in the same place, says where the reader is and shows every entry on a
+    phone. Links saved to the sections that once stood below the table still find them."""
+    item = CANONICAL_ITEMS[0]["itemId"]
+    places = {"index.html": ("Collection", "page"), "artworks/": ("Artworks", "page"), "languages/": ("Languages", "page"),
+              "new/": ("What's new", "page"), "about/": ("About", "page"), "languages/japanese/": ("Languages", "true"),
+              "names/": ("Languages", "true"), f"cards/{item}/": ("Collection", "true"), "card.html": ("Collection", "true")}
+    page = browser.new_page()
+    for width in (1280, 390, 320):
+        page.set_viewport_size({"width": width, "height": 844})
+        seen = {}
+        for path in places:
+            page.goto(f"{origin}/{path}")
+            seen[path] = page.evaluate("""() => {
+              const links = [...document.querySelectorAll('.site-menu a')], boxes = links.map((link) => link.getBoundingClientRect());
+              const here = links.filter((link) => link.hasAttribute('aria-current'));
+              return {names: links.map((link) => link.textContent), here: here.map((link) => [link.textContent, link.getAttribute('aria-current')]),
+                      top: Math.round(boxes[0].top), inside: boxes.every((box) => box.left >= 0 && box.right <= innerWidth && box.height >= 44)};
+            }""")
+        first = seen["index.html"]
+        check(f"every page has the same menu, all of it in view and marked with the reader's place, at {width}px",
+              all(found["names"] == ["Collection", "Artworks", "Languages", "What's new", "About"] and found["inside"]
+                  and found["top"] == first["top"] and found["here"] == [list(places[path])] for path, found in seen.items()), str(seen))
+    for anchor, target in (("languages", "languages/"), ("about", "about/#about"), ("license", "about/#license")):
+        page.goto(f"{origin}/index.html#{anchor}")
+        page.wait_for_url(f"{origin}/{target}")
+    check("links saved to the former sections of the collection page open their new pages", True)
+    page.goto(f"{origin}/index.html?q=jungle#collection")
+    page.locator("#rows a[href^='cards/']").first.click()
+    page.locator("#card-facts").wait_for()
+    page.wait_for_function("() => document.querySelector('#menu-collection').href.includes('q=jungle')")
+    check("the menu's Collection leads back to the filtered view", True)
+    page.close()
+
+
 def check_artwork_pages(browser, origin):
     """#1795: the artworks open from the menu without JavaScript, fit a phone and lead to their cards and back."""
     page = browser.new_page(java_script_enabled=False, viewport={"width": 390, "height": 844})
     page.goto(f"{origin}/index.html")
-    page.locator("#section-nav-list a[href='artworks/']").click()
+    page.locator(".site-menu a[href='artworks/']").click()
     fits = [page.evaluate("document.documentElement.scrollWidth === innerWidth")]
     columns = page.locator(".tiles").first.evaluate("(list) => getComputedStyle(list).gridTemplateColumns.split(' ').length")
     addresses = page.locator(".tiles a[href*='/artworks/']").evaluate_all("(links) => links.map((link) => link.href)")
@@ -656,7 +691,7 @@ def check_news_page(browser, origin):
     """#1790: what's new works without JavaScript, fits a phone, unfolds a long day and leads to its cards."""
     page = browser.new_page(java_script_enabled=False, viewport={"width": 390, "height": 844})
     page.goto(f"{origin}/index.html")
-    page.locator(".news-link").click()
+    page.locator(".site-menu a[href='new/']").click()
     fits = page.evaluate("document.documentElement.scrollWidth === innerWidth")
     folded = page.locator(".more-tiles").first
     if folded.count():
@@ -668,7 +703,7 @@ def check_news_page(browser, origin):
         page.locator(".news-day .tiles a").first.click()
         assert page.locator("#card-facts").count() == 1
     page.close()
-    check("what's new opens from the masthead, fits a phone and links its cards", address == f"{origin}/new/" and fits, address)
+    check("what's new opens from the menu, fits a phone and links its cards", address == f"{origin}/new/" and fits, address)
 
 
 def check_card_image_loading(browser, origin):
@@ -1417,13 +1452,13 @@ def check_stepped_start(browser, origin):
     for name, act in {
             "printing": "() => window.dispatchEvent(new Event('beforeprint'))",
             "the browser's find": "() => document.body.dispatchEvent(new KeyboardEvent('keydown', {key: 'f', ctrlKey: true, bubbles: true}))",
-            "a jump within the page": "() => document.querySelector('#section-nav a[href=\"#license\"]').click()",
+            "a jump within the page": "() => document.querySelector('#menu-collection').click()",
             "the same view again": "() => document.querySelector('.view-switch [data-view=list]').click()"}.items():
         start()
         page.evaluate(act)
         check(f"{name} gets the whole table", page.evaluate(count) == EXPECTED_ROWS
               and page.locator("#collection-table[aria-busy]").count() == 0, str(page.evaluate(count)))
-    check("a link further down the page gets the whole table", start("/index.html#license") == EXPECTED_ROWS)
+    check("a link further down the page gets the whole table", start("/index.html#count") == EXPECTED_ROWS)
     start()
     page.fill("#f-q", "jungle")
     settle(page)
@@ -1478,7 +1513,7 @@ def check_loading_hint(browser, origin):
 
 
 def check_enlarged_text(browser, origin):
-    """#1740: at 200 % text the Sections button stays clear of the wordmark and nothing scrolls sideways."""
+    """#1740: at 200 % text the menu stays clear of the wordmark and nothing scrolls sideways."""
     page = browser.new_page()
     for width in (320, 390, 480):
         page.set_viewport_size({"width": width, "height": 844})
@@ -1489,11 +1524,11 @@ def check_enlarged_text(browser, origin):
               [...document.querySelectorAll('body, body *')]
                 .map(node => [node, parseFloat(getComputedStyle(node).fontSize)])
                 .forEach(([node, was]) => { node.style.fontSize = was * size + 'px'; });
-              const [a, b] = ['.brand', '#nav-toggle'].map(s => document.querySelector(s).getBoundingClientRect());
+              const [a, b] = ['.brand', '.site-menu'].map(s => document.querySelector(s).getBoundingClientRect());
               return {overlap: a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
                       beyond: document.documentElement.scrollWidth - innerWidth};
             }""", size)
-            check(f"wordmark and Sections button stay apart at {width}px and {size * 100} % text",
+            check(f"wordmark and menu stay apart at {width}px and {size * 100} % text",
                   not found["overlap"] and found["beyond"] <= 0, str(found))
     page.close()
 
@@ -1730,6 +1765,7 @@ def check_features(browser, origin):
     check_translation(browser, origin)
     check_language_pages(browser, origin)
     check_copy_buttons(browser, origin)
+    check_menu(browser, origin)
     check_artwork_pages(browser, origin)
     check_news_page(browser, origin)
     check_stepped_start(browser, origin)
@@ -1796,8 +1832,7 @@ def main(part: str) -> int:
         # --- UI audit phases 1-2 (#1304): collection first, collector wording ---
         layout = page.evaluate("""() => ({
           headline: [...document.querySelectorAll('.masthead .stats.headline .k')].map((k) => k.textContent),
-          collectionFirst: document.querySelector('#collection').compareDocumentPosition(
-            document.querySelector('#about')) === Node.DOCUMENT_POSITION_FOLLOWING,
+          collectionFirst: document.querySelector('main').firstElementChild.id === 'collection',
           links: siteLinks(['https://www.ebay.de/itm/1', 'https://www.ebay.com/itm/2',
                             'https://i.ebayimg.com/x.jpg']).map(([label]) => label).join(' | '),
           edition: document.querySelector('#rows td.col-edition[title="No edition mark"]')?.textContent,
@@ -1945,21 +1980,21 @@ def main(part: str) -> int:
 
         # --- UI audit phase 6 (#1304): identity, latest owner photo, designed placeholders ---
         identity = page.evaluate("""() => ({
-          word: document.querySelector('.masthead h1.wordmark')?.textContent.replace(/ +/g, ' ').trim(),
+          word: document.querySelector('.site-bar h1.wordmark')?.textContent.replace(/ +/g, ' ').trim(),
           latest: document.querySelector('.masthead a.latest')?.getAttribute('href'),
           photo: document.querySelector('.masthead a.latest img')?.getAttribute('src'),
         })""")
-        page.locator('#section-nav-list a[href="#about"]').focus()
+        page.locator('.site-menu a[href="about/"]').focus()
         page.keyboard.press("Shift+Tab")  # keyboard modality, so :focus-visible applies as for a reader
         focus_ring = page.evaluate("""() => ({
           visible: document.activeElement.matches(':focus-visible'),
           ring: getComputedStyle(document.activeElement).outlineColor,
-          band: getComputedStyle(document.querySelector('header.masthead')).backgroundColor,
+          band: getComputedStyle(document.querySelector('.site-bar')).backgroundColor,
         })""")
         page.evaluate("document.activeElement.blur()")
-        check("keyboard focus in the petrol masthead stands out (WCAG 2.2 non-text contrast 3:1)",
+        check("keyboard focus in the petrol bar stands out (WCAG 2.2 non-text contrast 3:1)",
               focus_ring["visible"] and contrast_ratio(focus_ring["ring"], focus_ring["band"]) >= 3, str(focus_ring))
-        check("the masthead carries the wordmark and links the newest owner photo to its card page",
+        check("the page head carries the wordmark and links the newest owner photo to its card page",
               (identity["word"] or "").startswith("ZzSnoredex") and (identity["latest"] or "").startswith("cards/item-")
               and (identity["photo"] or "").startswith(("images/previews/SPEC-", "images/gallery/")), str(identity))
         gallery_view = browser.new_page()
@@ -2546,8 +2581,10 @@ def main(part: str) -> int:
               "correction links must carry rowId, not the generated row number")
 
         # Short guidance links the authoritative contracts instead of duplicating them.
-        contribute_text = " ".join((page.text_content("#contribute") or "").lower().split())
-        contribute_links = page.eval_on_selector_all(
+        about = browser.new_page()
+        about.goto(origin + "/about/#contribute")
+        contribute_text = " ".join((about.text_content("#contribute") or "").lower().split())
+        contribute_links = about.eval_on_selector_all(
             "#contribute a", "els => els.map(e => e.getAttribute('href'))")
         check("correction guidance retains the positive-evidence boundary and domain links",
               "positive evidence" in contribute_text and "not proof of absence" in contribute_text
@@ -2555,8 +2592,9 @@ def main(part: str) -> int:
               and {BLOB + "CONTRIBUTING.md", BLOB + "METHODOLOGY.md#how-a-claim-becomes-a-fact",
                    "https://github.com/m4s-ai/snoredex-data/issues"} <= set(contribute_links), contribute_text)
         check("entries outside the confirmed table have a visible general correction route",
-              page.locator('#contribute a[href="https://github.com/m4s-ai/snoredex-data/issues/new/choose"]').is_visible()
+              about.locator('#contribute a[href="https://github.com/m4s-ai/snoredex-data/issues/new/choose"]').is_visible()
               and "blank_issues_enabled: true" in (ROOT / ".github/ISSUE_TEMPLATE/config.yml").read_text(encoding="utf-8"))
+        about.close()
 
         # Native printing uses the current filter without building another document.
         page.fill("#f-q", "EXS")
@@ -2837,58 +2875,9 @@ def main(part: str) -> int:
         # UI audit 2026-12-01 (D2): a flex-basis meant as width became a 260px height once stacked.
         search_height = page.evaluate("document.querySelector('#f-q').closest('.field').getBoundingClientRect().height")
         check("the stacked search field keeps its natural height", search_height < 90, f"{search_height}px")
-        # --- #123: section navigation collapses behind a disclosure on a phone ---
-        nav_collapsed = page.evaluate("""() => ({
-          toggleShown: getComputedStyle(document.querySelector('#nav-toggle')).display !== 'none',
-          listShown: getComputedStyle(document.querySelector('#section-nav-list')).display !== 'none',
-          open: document.querySelector('#section-nav-disclosure').open,
-        })""")
-        check("narrow viewport collapses the section navigation behind a toggle",
-              nav_collapsed["toggleShown"] and not nav_collapsed["listShown"]
-              and not nav_collapsed["open"], str(nav_collapsed))
-
-        page.locator("#nav-toggle").click()
-        settle(page)
-        nav_opened = page.evaluate("""() => ({
-          listShown: getComputedStyle(document.querySelector('#section-nav-list')).display !== 'none',
-          open: document.querySelector('#section-nav-disclosure').open,
-        })""")
-        check("the section-navigation toggle opens the list and reports its state",
-              nav_opened["listShown"] and nav_opened["open"], str(nav_opened))
-
-        page.locator('#section-nav-list a[href="#methodology"]').click()
-        settle(page)
-        check("following a section link closes the navigation again",
-              page.evaluate(
-                  "() => document.querySelector('#section-nav-disclosure').open")
-              is False,
-              "the panel stayed open, so the target scrolled under it")
-
-        # Leaving the breakpoint must restore the plain list — the toggle is display:none there and
-        # could not undo a collapsed state.
         check_desktop_sources(page)
         page.set_viewport_size({"width": 1280, "height": 900})
         settle(page)
-        nav_wide = page.evaluate("""() => ({
-          toggleShown: getComputedStyle(document.querySelector('#nav-toggle')).display !== 'none',
-          listShown: getComputedStyle(document.querySelector('#section-nav-list')).display !== 'none',
-          open: document.querySelector('#section-nav-disclosure').open,
-          links: document.querySelectorAll('#section-nav-list a').length,
-        })""")
-        check("a wide viewport restores the full section navigation",
-              not nav_wide["toggleShown"] and nav_wide["listShown"] and nav_wide["open"]
-              and nav_wide["links"] == 7,
-              str(nav_wide))
-
-        page.locator('#section-nav-list a[href="#about"]').click()
-        settle(page)
-        check("a desktop section link keeps the navigation open",
-              page.evaluate("""() => {
-                const disclosure = document.querySelector('#section-nav-disclosure');
-                return disclosure.open
-                  && getComputedStyle(document.querySelector('#section-nav-list')).display !== 'none';
-              }"""),
-              "the desktop section link closed the always-visible navigation")
 
         # --- #1304 phase 7: keystrokes inside one frame render once, with the last value ---
         coalesced = page.evaluate("""async () => {

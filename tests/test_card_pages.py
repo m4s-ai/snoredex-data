@@ -16,6 +16,7 @@ from image_size import image_size  # noqa: E402
 from labels import display_date, display_value, site_links  # noqa: E402
 from page_titles import TITLE_LENGTH, set_and_number, short_titles  # noqa: E402
 from page_rows import TranslatableText, read_rows  # noqa: E402
+from about_page import render_about_page  # noqa: E402
 
 
 def found(pattern: str, page: str) -> str:
@@ -86,8 +87,8 @@ class CardPages(unittest.TestCase):
                 self.assertIn(part, message, item_id)
             self.assertIn(f'href="{CORRECTION_CONTACT}"', page)
             self.assertNotIn("#contribute", page)
-        for text in ("index.html", "CONTRIBUTING.md"):  # every place names the same profile
-            self.assertIn(CORRECTION_CONTACT, (ROOT / text).read_text(encoding="utf-8"))
+        for text in (render_about_page(ROOT)["about/index.html"], (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")):  # every place names the same profile
+            self.assertIn(CORRECTION_CONTACT, text)
 
     def test_a_translation_leaves_the_printed_names_alone(self):
         for item_id, item in self.active.items():
