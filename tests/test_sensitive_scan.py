@@ -147,6 +147,12 @@ def verify_ref_scopes(root: Path) -> None:
         git(root, "update-ref", "refs/remotes/origin/pull/42/head", base)
         git(root, "update-ref", "refs/pull/43/head", personal)
         assert publication_audit.commit_emails(scan.history_refs(root, published=True)) == [MAIL], "native pull head included"
+        git(root, "update-ref", branch, base)
+        for message in ("Plain\n\nGenerated with Claude Code", "Work\n\nClaude-" + "Session: x"):
+            git(root, "commit", "-q", "--allow-empty", "-m", message)
+        found = scan.new_message_links(root, "HEAD", base)
+        assert len(found) == 1 and found[0].endswith("Claude-" + "Session:"), found
+        assert scan.new_message_links(root, base, base) == [], "a message already on the base is not new"
     finally:
         publication_audit.ROOT = original
     git(root, "update-ref", branch, base)

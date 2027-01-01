@@ -54,13 +54,14 @@ STEPS = (
     ("apps/photo_inbox/test_posting.py",),
     ("tests/test_links.py",),
     ("tests/test_prose.py",),
+    ("tests/test_agent_rules.py",),
     ("verification/publication_audit.py", "--tree-only"),
 )
 
 # What reads the live data runs whenever the data changes, so a conflict shows in that pull request and not
 # first in the publication run, which always takes every step.
 CORE_STEPS = {("scripts/check.py",), ("scripts/build.py",), ("tests/test_links.py",),
-              ("tests/test_prose.py",), ("scripts/expect.py", "--baseline"),
+              ("tests/test_prose.py",), ("tests/test_agent_rules.py",), ("scripts/expect.py", "--baseline"),
               ("tests/test_build_summary.py",), ("tests/test_collector_fixture.py",), ("tests/test_wanted.py",),
               ("tests/test_owner_photo.py",), ("tests/test_card_pages.py",), ("tests/test_discovery.py",),
               ("tests/test_language_pages.py",), ("tests/test_name_page.py",), ("tests/test_artwork_pages.py",), ("tests/test_news.py",),

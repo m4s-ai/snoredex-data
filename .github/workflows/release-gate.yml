@@ -128,6 +128,10 @@ jobs:
         shell: bash
         env:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          # Dependabot quotes foreign release notes.
+          PR_BODY: ${{ github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.body || '' }}
         run: python verification/publication_audit.py --candidate "${PR_HEAD}"
 
       - name: Browser tests

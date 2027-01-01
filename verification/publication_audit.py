@@ -4,11 +4,12 @@
 L1 and P1-P3: the licence texts and publication documents; P4: the tracked tree carries nothing
 sensitive; P5: the publication decisions are complete; P6 and P7: the candidate's full ancestry
 (a shallow clone fails P6), plus fetched origin refs and tags with --published; P8: the site's
-correction links reach a public tracker; X6 and X7: the
+correction links reach a public tracker; P9: no new commit, nor the pull request CI passes in
+PR_BRANCH, PR_TITLE and PR_BODY, links a claude.ai session or names who asked; X6 and X7: the
 tracked tree checks out on Windows and its text writers pin LF. Exit 0 when no FAIL check fires.
 
     python verification/publication_audit.py
-    python verification/publication_audit.py --tree-only  # pre-commit tree checks, no P6/P7 claim
+    python verification/publication_audit.py --tree-only  # pre-commit tree checks, no P6/P7/P9 claim
     python verification/publication_audit.py --published  # also fetched branches, PR heads and tags
 """
 from __future__ import annotations
@@ -17,12 +18,13 @@ import ast
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-from sensitive_scan import history_refs, scan_history, scan_tree
+from sensitive_scan import history_refs, new_message_links, private_links, scan_history, scan_tree
 
 ROOT = Path(__file__).resolve().parent.parent
 WINDOWS_INVALID_NAME = re.compile(r'[<>:"|?*\x00-\x1f]')
@@ -116,6 +118,16 @@ def audit_history(decisions: dict, published: bool, candidate: str) -> None:
     history(decisions, refs)
 
 
+def personal_details(candidate: str) -> None:
+    try:
+        found = new_message_links(ROOT, candidate)
+    except (OSError, subprocess.CalledProcessError):
+        found = ["the commits since origin/main could not be read; run git fetch origin main"]
+    found += [f"{name}: {link}" for name in ("PR_BRANCH", "PR_TITLE", "PR_BODY") for link in private_links(os.environ.get(name, ""))]
+    check("P9", "New commits and the pull request name no claude.ai project or session and not who asked", "FAIL",
+          not found, f"{found[:5]}. Reword the commit message or edit the pull request (AGENTS.md, Git and publication)")
+
+
 def tracker_reachability(decisions: dict) -> None:
     pages = [ROOT / "templates/index.html", ROOT / "templates/about.html"]
     site = "".join(page.read_text(encoding="utf-8") for page in pages if page.exists())
@@ -197,7 +209,7 @@ def portability() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     scope = parser.add_mutually_exclusive_group()
-    scope.add_argument("--tree-only", action="store_true", help="check the working tree; defer P6/P7 until after commit")
+    scope.add_argument("--tree-only", action="store_true", help="check the working tree; defer P6/P7/P9 until after commit")
     scope.add_argument("--published", action="store_true", help="also audit fetched origin branches, PR heads and tags")
     parser.add_argument("--candidate", default="HEAD", metavar="REF", help="real candidate commit (PR head in CI), default HEAD")
     args = parser.parse_args()
@@ -213,6 +225,7 @@ def main() -> int:
           "publication gate enforces approval before deployment")
     if not args.tree_only:
         audit_history(decisions, args.published, args.candidate)
+        personal_details(args.candidate)
     tracker_reachability(decisions)
     portability()
     failures = 0

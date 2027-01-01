@@ -106,9 +106,6 @@ If the same flaw survives three attempts, stop and report it instead of polishin
 
 Flag these when the diff introduces them; they are bugs here even when the code runs:
 
-- A committed build output (`collector_catalogue.json`, `index.html`, `gallery.html`, `wanted.html`,
-  `collection-rows-*.js`,
-  the two `.sqlite` files). Git ignores them; `scripts/build.py` makes them from their sources.
 - Evidence graded by its neighbour: a `providerId`, `corroborated` or specimen authority that
   the claim itself does not rest on (check.py rules "S13" and "S14"), or a Cardmarket
   filter/offer/count used as positive evidence.
@@ -117,13 +114,12 @@ Flag these when the diff introduces them; they are bugs here even when the code 
   described as absent.
 - A finish inferred from a language confirmation, a V-token meaning carried across sets, a
   European Spanish claim read as LATAM, or a recorded set size overruling a distribution rarity.
-- A `--check` path that writes, a script that resolves paths from the working directory instead
-  of `Path(__file__)`, a dependency that is not pinned or
-  is missing where the code runs (CI, the inbox lock), CRLF or a UTF-8 BOM.
+- A `--check` path that writes, or a dependency that is not pinned or is missing where the code runs
+  (CI, the inbox lock).
 - A removed or re-keyed `itemId` that the commit does not name and justify.
-- A check.py rule without a negative case, a test or selftest case that cannot fail, a
-  complexity exception (`noqa: C901`) added without a reason, an edited archive file, or a rule stated more
-  strictly (or loosely) than the check that enforces it.
+- A test or selftest case that cannot fail, a pinned value or exception list in
+  `tests/test_agent_rules.py` changed to silence it, or a rule stated more strictly (or loosely) than the
+  check that enforces it.
 - In the photo inbox: a changed route, JSON field or state-file format that `static/inbox.js` or
   the state already on the Homelab still uses; an outside-service error classified as the wrong
   kind (a refusal retried automatically, or an outage left waiting for the owner's click); a

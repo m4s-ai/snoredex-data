@@ -1,6 +1,6 @@
 ---
 name: snoredex-ui-audit
-description: Audit the generated static Snoredex UI for responsive layout, accessibility, interaction, dark mode, print and image behavior, or inspect the artwork records in data/images.json for issue-based corrections.
+description: Audit the static Snoredex pages (table, gallery, card detail and share pages) or the photo inbox's browser UI for responsive layout, accessibility, interaction, dark mode, print and image behaviour, or inspect the artwork records in data/images.json for issue-based corrections. Read-only unless the owner also asks for the fixes.
 ---
 
 <!-- doc: role=Claude Code discovery shim for the snoredex-ui-audit skill; stage=task -->

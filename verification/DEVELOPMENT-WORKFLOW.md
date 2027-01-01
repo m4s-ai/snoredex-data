@@ -39,4 +39,4 @@ build checks validate the merge tree. Main pushes, the weekly run and the L4 pub
 the history in a job of its own beside the gate; a deploy waits for both. That job adds fetched
 permanent PR heads and tags with `--published`, excluding only synthetic PR merge refs.
 Matching-policy changes invalidate cached blob findings; comments and cache or Git code changes
-do not.
+do not. The pull-request gate also runs P9 over the new commit messages, branch name, title and body.
