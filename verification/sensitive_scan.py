@@ -323,6 +323,23 @@ def scan_history(root: Path, refs: list[str] | None = None) -> tuple[bool, int, 
     return False, len(candidates), sorted(hits.union(messages))
 
 
+# The repository is public: no link to a claude.ai project, session or chat, and no line naming who asked (owner
+# decision, 2026-12-26). Apart from the blob policy above, because commits older than the decision still carry them.
+PRIVATE_LINK = re.compile(r"(?i:claude\.ai/(?:code/)?(?:session|project|chat|share)[_s/]|^\W*Claude-Session:)"
+                          r"|^[\W_]*(?:<\w+>)?[\W_]*Requested by\b", re.MULTILINE)
+
+
+def private_links(text: str) -> list[str]:
+    return [match.group(0).strip() for match in PRIVATE_LINK.finditer(text)]
+
+
+def new_message_links(root: Path, candidate: str, base: str = "origin/main") -> list[str]:
+    """The commits `candidate` adds to `base` whose message carries one; GitHub shows messages like files."""
+    log = _git(root, "log", "-z", "--format=%H%n%B", f"{base}..{candidate}").decode("utf-8", errors="replace")
+    entries = (entry.partition("\n") for entry in log.split("\0") if entry)
+    return [f"{sha[:10]}: {link}" for sha, _, text in entries for link in private_links(text)]
+
+
 def git_blob_sha(data: bytes) -> str:
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 

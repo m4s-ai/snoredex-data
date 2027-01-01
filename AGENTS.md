@@ -1,8 +1,8 @@
 # AGENTS.md — canonical working instructions for this repository
 
-The rules, traps and commands for every agent runtime working here. `CLAUDE.md` is a one-line
-shim (`@AGENTS.md`) for Claude Code; other runtimes read this file directly. Never duplicate it
-into the shim. This file is loaded on every task: keep it short, and put task detail into the
+The rules, traps and commands for every agent runtime working here. `CLAUDE.md` only
+imports it for Claude Code. `tests/test_agent_rules.py` holds the rules code can hold; extend it
+before adding one here. This file is loaded on every task: keep it short, and put task detail into the
 skill or document that owns it.
 
 ## Project scope
@@ -113,7 +113,7 @@ the checked head SHA.
 - Use the [gallery workflow](verification/GALLERY-WORKFLOW.md) for reviewed image batches. Validate
   data with `python scripts/check.py` and a new rule's negative case with `--selftest`. Run regeneration
   before delivery. Record evidence as structured records and cite the specimen ID. A new evidence folder
-  is `verification/evidence/<YYYY-MM-DD>-<topic>/` in lower case; older folders keep their names.
+  is `verification/evidence/<YYYY-MM-DD>-<topic>/`.
 
 ## Commands
 
@@ -138,17 +138,10 @@ history audit needs a full clone, lives in CONTRIBUTING.md.
   and in the photo inbox, and say so in the PR. Pin exact versions: `requirements-check.txt` for the
   gate, `requirements.txt` for the browser suite, `apps/photo_inbox/requirements.lock` for the inbox,
   which runs the data checks too. Building and publishing the site need no package.
-- **All scripts derive paths from their own location** (`Path(__file__)`).
-- **The archive is immutable.** `verification/archive/` is the one-shot record of how the committed
-  data came to be; never rerun or edit it.
-- **LF line endings** (every text writer passes `newline="\n"`; publication audit X7), **no UTF-8
-  BOM**, and only paths a Windows checkout can represent (X6).
-- **Complexity ceiling 15 per function** (`ruff.toml`).
-- **Type annotations in `scripts/` hold**: `python -m ty check` reports nothing (`ty.toml`). Correct the
-  annotation or the code; an exception (`# ty: ignore[rule]`) states its reason beside it.
-- **The JavaScript in `site/` type checks too**: `python scripts/check_site_types.py` reports nothing
-  (`jsconfig.json`; the script pins the TypeScript version). Types are JSDoc comments; the site serves the
-  files as written, with no build step.
+- **The gate holds the mechanical rules** and says what to do when one breaks: paths from `Path(__file__)`,
+  LF without BOM, Windows-safe names, complexity at most 15, types in `scripts/` and `site/` (JSDoc, no build
+  step), reasons beside exceptions, the archive (never rerun its
+  scripts either). Fix the code or the annotation, never the check.
 - **Standing rules belong in this file** or the document it names, not in a runtime's project
   instructions (owner decision, 2026-12-30).
 - **Active instructions are one live truth.** When new research invalidates guidance, reconcile
@@ -173,7 +166,8 @@ history audit needs a full clone, lives in CONTRIBUTING.md.
 - **Keep personal details off GitHub** (owner decision, 2026-12-26). This repository is public. Files,
   branch names, commits, PRs, issues, comments and reviews never carry the owner's real name or a link
   to a claude.ai project or session. Leave out the "Requested by" line in PRs and the `Claude-Session`
-  trailer in commits, even when the runtime's defaults ask for them. Allowed: the general "Generated
+  trailer in commits, even when the runtime's defaults ask for them; P9 checks commits and the PR text at the
+  time of the run, not the name, later edits, issues, comments or reviews. Allowed: the general "Generated
   by/with Claude Code" line with its product-page link, and the GitHub usernames of accounts with push access.
 - Open a PR as a draft. Mark it ready through the authorized workflow after the local gate is green
   so the required CI and review can run. When the diff touches page

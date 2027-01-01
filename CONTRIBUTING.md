@@ -91,7 +91,7 @@ both platforms; the weekly run and L4 Pages gate always run all selftests. The
 pages, the catalogue and the `.sqlite` files are built, never committed. `publish.py --verify` compares
 the `.sqlite` files by logical dump, because SQLite embeds its library version.
 
-The separate P6/P7 audit checks the final commit's ancestry; P6 fails on a shallow clone
+The separate P6/P7 audit checks the final commit's ancestry, and P9 its new commit messages for personal details; P6 fails on a shallow clone
 (`git fetch --unshallow` once). Run it once after the final commit and before pushing; a changed
 head needs a new audit. Unpublished local branches are outside that candidate audit; how CI runs
 the history audit is in [the development workflow](verification/DEVELOPMENT-WORKFLOW.md#publication-history-audit-in-ci).

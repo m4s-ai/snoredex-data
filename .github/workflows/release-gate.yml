@@ -128,7 +128,16 @@ jobs:
         shell: bash
         env:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
-        run: python verification/publication_audit.py --candidate "${PR_HEAD}"
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_API: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        # The text as it stands now, so that a re-run sees an edit. Dependabot's body quotes foreign release notes.
+        run: |
+          set -euo pipefail
+          PR_TITLE=$(gh api "${PR_API}" --jq .title)
+          PR_BODY=$(gh api "${PR_API}" --jq 'select(.user.login != "dependabot[bot]") | .body // ""')
+          export PR_TITLE PR_BODY
+          python verification/publication_audit.py --candidate "${PR_HEAD}"
 
       - name: Browser tests
         if: runner.os == 'Linux' && env.GATE_LEVEL == 'L4'
