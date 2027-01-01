@@ -471,12 +471,13 @@ Git's own message is in `docker compose logs sync`. Nothing repairs a checkout b
 files may be somebody's work: look at `git status` there, keep what is needed and clean up by hand. The
 intake run is not blocked; it uses its own clones.
 
-A status folder the service cannot write looks like a silent sync: `docker compose logs sync` then shows
-`cannot create /sync/status.new: Permission denied` while the pulls keep working, because `sync.sh` writes
-the status only after the round. A new volume takes its mode from the image's `/sync` folder, which every uid
-may write: `sync` runs as `PUID`, or as another uid where a `compose.override.yaml` sets `user:`. A volume
-made before that change keeps its old owner and mode, even after a rebuild or an update. Only if the log shows
-that line, open it once, without deleting it:
+`Sync unbekannt` that stays after the first round usually means that the service cannot write its status
+folder. `docker compose logs sync` then shows `cannot create /sync/status.new: Permission denied`, while the
+pulls keep working, because `sync.sh` writes the status only after the round. In the image every uid may write
+`/sync`, because `sync` runs as `PUID`, or as another uid where a `compose.override.yaml` sets `user:`. Docker
+passes that on to a new or still empty volume when it creates the container, so an update repairs those. A
+volume that already holds a status keeps its owner and mode. If the log still shows that line after an update,
+open the folder once, without deleting the volume:
 
 ```console
 sudo chmod 0777 "$(docker volume inspect -f '{{.Mountpoint}}' <project>_sync-status)"
