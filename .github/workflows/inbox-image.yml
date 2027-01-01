@@ -51,6 +51,10 @@ jobs:
               if command -v "$tool"; then exit 1; fi
             done'
           docker run --rm --entrypoint python snoredex-inbox -c 'import importlib.util; assert importlib.util.find_spec("pip") is None'
+      # compose.override.yaml on the Homelab runs the sync as 1000:1000 (#1799). Without a volume /sync is the
+      # image's own directory, so this fails if the Dockerfile gives it another owner again.
+      - name: The sync can write its status as the uid it runs as (#1799)
+        run: docker run --rm --network none --user 1000:1000 --entrypoint sh snoredex-inbox-sync -ec 'touch /sync/written'
       - name: The .env with the uploader key stays out of the image
         run: docker run --rm --entrypoint sh snoredex-inbox -ec 'test -z "$(find /app -name ".env*")"'
       - name: The image has the accepted tools and OCR languages (#681)
