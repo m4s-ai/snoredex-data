@@ -81,6 +81,10 @@ figure > #image-caption:first-child { grid-area: 1 / 1; display: grid; place-con
 .card-more h2 { margin: 0 0 1rem; font-size: 1.5rem; line-height: 1.2; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1.5rem 1.25rem; margin: 0; padding: 0; list-style: none; }
 .tiles.large { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 2rem 1.5rem; }
+/* Pictures of slightly different proportions stand on one line with their texts. */
+.tiles.large :is(.picture, .stamped) { display: grid; grid-template-rows: minmax(0, 1fr); align-items: end; justify-items: start; }
+.tiles.large .stamped { height: 100%; }
+.tiles.large img { width: auto; max-width: 100%; }
 .tiles.large strong { font-size: 1.1rem; }
 .tiles a { display: block; color: inherit; text-decoration: none; }
 .tiles .picture { display: grid; align-items: end; aspect-ratio: 63 / 88; }
@@ -146,7 +150,7 @@ figure > #image-caption:first-child { grid-area: 1 / 1; display: grid; place-con
   .card-page { --card: min(12.5rem, calc((100vw - 2rem) / 1.84)); }
   .stage h1 .label { min-height: 44px; }
   #card-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; }
-  .tiles.large { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+  .tiles.large { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 1.5rem 1rem; }
   .tiles { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 1.25rem 1rem; }
 }
 /* Copy buttons (#1794): on the stage in cream, on a plain page as a quiet button. */

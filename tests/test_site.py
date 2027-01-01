@@ -70,8 +70,6 @@ THEME_SURFACES = [
     ("body link", "#collection > p a", "color", "text", 4.5),
     ("statistic value", ".stat .n", "color", "text", 4.5),
     ("statistic label", ".stat .k", "color", "text", 4.5),
-    ("callout text", ".callout", "color", "text", 4.5),
-    ("callout rule", ".callout", "borderLeftColor", "boundary", 3.0),
     ("filter label", ".field label", "color", "text", 4.5),
     ("filter input text", "#f-q", "color", "text", 4.5),
     ("filter input border", "#f-q", "borderTopColor", "boundary", 3.0),
@@ -99,6 +97,10 @@ THEME_SURFACES = [
 ]
 
 # Composite transparent backgrounds before measuring contrast.
+ABOUT_SURFACES = [  # these stand on the About page only
+    ("callout text", ".callout", "color", "text", 4.5),
+    ("callout rule", ".callout", "borderLeftColor", "boundary", 3.0),
+]
 MEASURE_SURFACES = """(surfaces) => {
   const parse = (value) => {
     const parts = (value.match(/[\\d.]+/g) || []).map(Number);
@@ -649,12 +651,19 @@ def check_menu(browser, origin):
               const links = [...document.querySelectorAll('.site-menu a')], boxes = links.map((link) => link.getBoundingClientRect());
               const here = links.filter((link) => link.hasAttribute('aria-current'));
               return {names: links.map((link) => link.textContent), here: here.map((link) => [link.textContent, link.getAttribute('aria-current')]),
-                      top: Math.round(boxes[0].top), inside: boxes.every((box) => box.left >= 0 && box.right <= innerWidth && box.height >= 44)};
+                      top: Math.round(boxes[0].top), lefts: boxes.map((box) => Math.round(box.left)), inside: boxes.every((box) => box.left >= 0 && box.right <= innerWidth && box.height >= 44)};
             }""")
         first = seen["index.html"]
         check(f"every page has the same menu, all of it in view and marked with the reader's place, at {width}px",
               all(found["names"] == ["Collection", "Artworks", "Languages", "What's new", "About"] and found["inside"]
-                  and found["top"] == first["top"] and found["here"] == [list(places[path])] for path, found in seen.items()), str(seen))
+                  and found["top"] == first["top"] and found["lefts"] == first["lefts"] and found["here"] == [list(places[path])] for path, found in seen.items()), str(seen))
+    page.goto(f"{origin}/languages/")
+    page.keyboard.press("Tab")
+    page.keyboard.press("Tab")
+    ring = page.evaluate("""() => { const style = getComputedStyle(document.activeElement);
+      return [style.outlineColor, getComputedStyle(document.querySelector('.page-intro')).backgroundColor, style.outlineOffset]; }""")
+    check("the keyboard focus in the menu stands out and is not cut off on every page (WCAG 2.2 non-text contrast 3:1)",
+          contrast_ratio(ring[0], ring[1]) >= 3 and ring[2] == "-2px", str(ring))
     for anchor, target in (("languages", "languages/"), ("about", "about/#about"), ("license", "about/#license")):
         page.goto(f"{origin}/index.html#{anchor}")
         page.wait_for_url(f"{origin}/{target}")
@@ -2097,10 +2106,13 @@ def main(part: str) -> int:
                   'beforeend', '<span class="pill not-applicable">not applicable</span>');
               }
             }""")
-            surfaces = theme_page.evaluate(MEASURE_SURFACES, THEME_SURFACES)
+            about_page = theme_context.new_page()
+            about_page.goto(origin + "/about/")
+            surfaces = theme_page.evaluate(MEASURE_SURFACES, THEME_SURFACES) + about_page.evaluate(MEASURE_SURFACES, ABOUT_SURFACES)
+            about_page.close()
             surface_failures = []
             for surface, (label, _selector, _property, _mode, threshold) in zip(
-                    surfaces, THEME_SURFACES):
+                    surfaces, THEME_SURFACES + ABOUT_SURFACES):
                 if surface.get("missing"):
                     surface_failures.append(f"{label}: not rendered")
                     continue
@@ -2111,7 +2123,7 @@ def main(part: str) -> int:
                         f"({surface['value']} on {surface['against']})")
             check(f"every {scheme}-mode surface meets its WCAG 2.2 AA contrast threshold",
                   not surface_failures,
-                  f"{len(surface_failures)}/{len(THEME_SURFACES)} failing: "
+                  f"{len(surface_failures)}/{len(surfaces)} failing: "
                   f"{'; '.join(surface_failures[:6])}")
 
             theme_page.fill("#f-q", "")

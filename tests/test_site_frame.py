@@ -33,7 +33,7 @@ class SiteFrame(unittest.TestCase):
         old = (ROOT / "card.html").read_text(encoding="utf-8")
         self.assertIn(menu("", MENU[0][0]).replace('"#collection"', '"index.html#collection"'), old)
         missing = (ROOT / "404.html").read_text(encoding="utf-8")
-        self.assertEqual(links(ASSET_BASE_URL, missing.split("<h1>")[1]), list(MENU))
+        self.assertEqual(links(ASSET_BASE_URL, re.search("<nav.*?</nav>", missing, re.S)[0]), list(MENU))
 
 
 if __name__ == "__main__":

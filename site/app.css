@@ -68,15 +68,17 @@ summary:focus-visible {
 .site-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem;
   padding: 6px clamp(10px, 1.35vw, 26px); background: color-mix(in srgb, var(--brand), #000 16%); color: var(--brand-ink); }
 .site-bar a { color: inherit; text-decoration: none; }
-.site-bar :focus-visible { outline-color: var(--cream); }
+/* More specific than the ring of .card-page in card.css, which is chosen for light surfaces. */
+header.site-bar :focus-visible { outline-color: var(--cream); }
 .site-bar .wordmark { margin: 0; font-size: 20px; }
 .site-bar .mark { width: 34px; height: 34px; font-size: 15px; }
 .site-menu { display: flex; gap: 1.5rem; max-width: 100%; overflow-x: auto; scrollbar-width: none; font-size: 16px; }
 .site-menu a { flex: none; display: inline-flex; align-items: center; min-height: 44px; border-bottom: 3px solid transparent;
-  border-top: 3px solid transparent; font-weight: 500; }
+  border-top: 3px solid transparent; font-weight: 600; }
 .site-menu a:hover { border-bottom-color: var(--brand-ink); }
-.site-menu a[aria-current] { border-bottom-color: var(--cream); font-weight: 700; }
-.site-menu :focus-visible { outline-offset: -2px; }
+.site-menu a[aria-current] { border-bottom-color: var(--cream); }
+header.site-bar .site-menu :focus-visible { outline-offset: -2px; }
+@media (max-width: 720px) { .site-menu { gap: 1rem; } }
 .foot-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
 .foot-links a { display: inline-flex; align-items: center; min-height: 44px; }
 
@@ -701,6 +703,7 @@ tr.rowdetail > td { white-space: normal; background: var(--panel); }
 
   /* ponytail: print is a seven-column summary; use TSV for the full matrix.
    * Add a dedicated print layout only if a full paper audit is needed. */
+  .site-bar { padding-inline: 0; background: none; color: #000; }
   .site-menu, .foot-links, .masthead, main > section:not(#collection), .controls, #collection > .count, details,
   .collection-view, .view-switch,
   .card-preview, .lang-evidence-popover, .language-legend,
