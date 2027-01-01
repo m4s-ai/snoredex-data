@@ -81,39 +81,19 @@ current record. They qualify coverage, not the positive card records already ret
 
 ## The catalogue contract
 
-`collector_catalogue.json` was made for an external collector app that keys personal state by
-`itemId`. That app is paused, so the format may change without regard to it
-([project scope](AGENTS.md#project-scope)). The catalogue's collections are `localizations`,
-`localSets`, `setEditions`, `works`, `artworks`, `setRelationTypes`, `setRelations`, `items` and
-`assets`, plus `meta` and `counts`; the JSON schema is
-[`collector_catalogue.schema.json`](collector_catalogue.schema.json). `meta.catalogueFingerprint`
-hashes the whole document, and `meta.assetAttribution` holds for every asset.
+`collector_catalogue.json` was made for an external collector app that is paused, so its format may change
+without regard to it ([project scope](AGENTS.md#project-scope)). The
+[JSON schema](collector_catalogue.schema.json) declares its fields. Beyond the fields of `data/` it derives
+dates, set codes, availability, `finishFamily` and source links. Three things are easy to misread:
 
-Beyond the fields of `data/`, the catalogue derives:
+- `cardmarketSetCodes` on a local set is bookkeeping, never evidence.
+- A localization missing from `knownLocalizationIds`, or an edition with `availability`
+  `unresolved-placeholder`, is unknown, never absent.
+- Items with `active: false` stay for traceability and are left out of the table, the gallery and the kind and
+  progress counts.
 
-- on `localSets` the Cardmarket bookkeeping `cardmarketSetCodes` (through the legacy claims its
-  printings cite, an x code included; never evidence), the `availabilityGroupId` of the sets joined by
-  availability-merging relations and their `knownLocalizationIds` (a missing localization is unknown,
-  never absent);
-- on `setEditions` the `printedSetCode` and `localityMarker`, `availability` (`established`,
-  `unresolved-placeholder`, or `not-printed` only beside an owner adjudication) and the
-  `releaseSource` of its release event;
-- on `items` the set, language and release date resolved from the edition, `finishFamily`, `imageScope`,
-  `sourceLinks` and the sort keys. The illustrator and `cameo` stand on the item's artwork.
-
-Contract 3.0.0 names the language of a localization by `languageCode` alone; `language` and
-`languageTag` are gone. Contract 2.0.0 dropped what was empty, repeated or left over from the predecessor: `evidenceLinks`
-(the same list as `sourceLinks`), `correctionLink`, `cardReleaseId`, `physicalPrintingId`,
-`finishGroupId`, `languageId`, `identityState`, the two Cardmarket variant fields of a set, the set
-code and name repeated on an edition, the attribution repeated on each asset, `previousFingerprint`
-and `qualitySummary`, whose `counts` now stand on their own. `artworkGroup` became `artworkGroupId`,
-`artworks` gained `artist`, and set, edition and event ids got one spelling (rule ID1).
-
-An `itemId` is stored verbatim and never recomputed. No migration routes are published, so between
-two catalogue versions an item can be removed or re-keyed, and a consumer sees that as an id that is
-gone and one that is new. Items with `active: false` stay in the catalogue for traceability, but are
-excluded from the table and gallery. In `counts`, `items` counts all retained records, `activeItems`
-and `inactiveItems` split that total, and the kind and progress totals count active items only.
+An `itemId` is stored verbatim and never recomputed. An item can still be removed or re-keyed between two
+versions; a consumer sees an id that is gone and one that is new.
 
 ## The files in `data/`
 
@@ -132,18 +112,17 @@ and database are built from these files and add only derived fields.
 
 ### data/printings.json
 
-`printings`: one record per catalogue item.
-`itemId` (stable), `addedAt` (see [the recorded day](#the-day-a-printing-was-added)), `legacyChecklistIds` (old tracker keys, unique), `active`, `itemKind`,
-`progressClass`, `workId` and `workMappingState`, `artworkGroupId` (the illustration it shows; compared by
-image, never inferred from name, attacks or work), `setEditionId` (the set edition the item belongs
-to), `sourcePrintingId` and `finishUnitId` (its finish-store printing), `sourceClaimRefs` (the claims behind it: `CLAIM:legacy:` names a
-language claim, `CLAIM:specimen:` a specimen and `CLAIM:reviewed-positive-evidence:` a source, rule SR4;
-`CLAIM:source-first:` is the identity key of a printing from outside the legacy baseline), `cardName` and `localCardName`, `collectorNumber` and
-`collectorNumberDenominator` (as printed), `edition` and `editionAssignmentStatus`,
-`finishVerificationStatus`, `finish`, `foilPattern`, `markings` (`kind`, `role`,
-`text`), `distribution`, `cardSize`, `errorClass`, `rarity` (display text, normalized id, evidence
-status, claim refs), `completenessEvidence` (the owner decision that closed its finish list; the
-catalogue derives `completenessStatus` from it), and `imageAssetId`. `releaseDate`, `releaseDatePrecision` and `releaseApproximate` appear only where the
+`printings`: one record per catalogue item. What the names do not say:
+
+- `legacyChecklistIds` are old tracker keys, `sourcePrintingId` and `finishUnitId` the item's finish-store printing.
+- `artworkGroupId` is the illustration, compared by image, never inferred from name, attacks or work.
+- `sourceClaimRefs` are the claims behind it: `CLAIM:legacy:` names a language claim, `CLAIM:specimen:` a
+  specimen and `CLAIM:reviewed-positive-evidence:` a source (rule SR4). `CLAIM:source-first:` is the identity
+  key of a printing from outside the legacy baseline.
+- `collectorNumber` and its denominator stand as printed.
+- `completenessEvidence` is the owner decision that closed the finish list.
+
+`releaseDate`, `releaseDatePrecision` and `releaseApproximate` appear only where the
 item's date differs from its set edition's (rule D4); a copy of the edition's day would claim a
 precision or exactness the edition does not have. A run card is never dated before its own set edition
 (rule D2): an earlier date is another locality's start carried over; promos, distributions and
@@ -175,139 +154,42 @@ requires one or the other and holds the day between `trackedSince` and `dataAsOf
 
 ### data/sets.json
 
-`localizations` (locality-qualified languages: `WEST/es-ES` and
-`LATAM/es-419` are distinct; their `displayOrder` is the language order of the table and
-gallery), `languages` (every language a claim, finish unit or localization names), `localSets` (a set or
-product of one locality, with its source references; never one resting on a claim the owner
-adjudicated `not-printed`, rule LS1), `setEditions` (a local set released in one
-localization, with its release date where known) and `works` (card text, by `cardKey`).
+Sets, their editions and dates, printed codes, markers, set relations and finish rules. The fields are declared in
+[`sets.schema.json`](data/schemas/sets.schema.json), and `scripts/check.py` explains each rule it enforces.
+These points need judgement:
 
-`productKind: "promo-series"` identifies a numbering series for individually distributed promos.
-Its editions have no shared launch date, so the research list asks for dates on undated printings.
-
-`localSetCode` is a legacy value that mixes Cardmarket bookkeeping, the locality marker and the
-printed code; it stays as it is. The set code is recorded on three levels instead: `baseSetCode` on a
-local set (language-independent, without marker or regulation mark: `ma3`, `s2`; for a Prize Pack the
-owner's set identity, `PPS8 JTG`), and per edition the `localityMarker` and the `printedSetCode` in
-`setEditionCodes`. A set without `baseSetCode` has none established.
-
-Six further collections describe sets rather than cards. The database carries each as a table
-(2.2.0). The catalogue (1.1.0) carries `setRelationTypes` and `setRelations` as they are and derives
-set fields from two others (`setEditionCodes`, `releaseEvents`, see the catalogue contract above);
-`cardmarketVariantSets` and `localityMarkers` stay out of it. Finish-rule definitions, assignments and
-exception profiles are source data used by `scripts/expect.py` and the wanted list.
-
-- `setEditionCodes` — the set code an edition prints, at most one record per `setEditionId`:
-  `printedSetCode` exactly as printed, without the regulation mark (`ma3 T`, `JTG DE`, `s2`, `XY10`
-  from a set-mark badge); `printedBaseCode` only where the printed base differs from the set's
-  `baseSetCode` (`JTG` on `PPS8 JTG`); `localityMarker` (null: the card shows the code without a
-  marker); and the proof: `providerId`, `sourceRef` (`specimen:SPEC-nnnn` or null), `sourceUrl`,
-  `evidence` (required, at least 20 characters, without a specimen; null with one, whose
-  observation is the evidence), `corroborated` and `checkedAt`.
-
-  Reading the code: the code font prints a lowercase letter as a small capital, so read the case
-  from the letter's height against the digits (a letter at x-height is lowercase, one at digit
-  height uppercase), never from its shape, and only where the image is sharp enough to compare
-  them. A locality marker is told by its own glyph style, not by spacing (the F in `sv2a F`, the C
-  in `cs1D C`). A promo whose code box shows only PROMO takes its code from the collector number
-  (`S-P` from `030/S-P`, `SWSH` from `SWSH032`, `XY` from `XY179`; owner ruling 2026-11-15). Where a
-  card prints no code at all (the Wizards promo number `49`, Diamond & Pearl's set symbol), only
-  the collection owner may assign the recognized code (`WP`, `DP`), recorded as an
-  `owner-attestation`; without that ruling the edition has no record.
-
-  PC1 holds the proof at tier 1-2, resting on a specimen, a URL or the owner; PC2 holds the marker
-  to the one registered for the edition's localization; PC3 holds a cited specimen to the edition's
-  language and to showing the code verbatim (it does not apply to an owner attestation); PC4 holds
-  the printed code to the base (printed or the set's) plus a space and the marker; PC5 keeps
-  markers and regulation marks out of a base code; PC6 lets a set carry a `baseSetCode` only where
-  an edition of it has a printed code.
-
-- `releaseEvents` — the dated release of a set edition and its source. A `setEditions` record with
-  a date names its `releaseEventId`; the date, `releaseDatePrecision` and `releaseApproximate` stand
-  only in the event, and the build carries them to the edition. An edition without an event has no date established, and a
-  date is never derived from the cards of a set. Each event records `providerId`, `sourceUrl`,
-  `sourceRef` (a retained file under `verification/evidence/` or null), `evidence` (the page and
-  field or the quoted wording) and `checkedAt` (the retrieval date, null where none was recorded).
-  RE1 holds the source checkable or strong, as E3 does for claims: without a URL the provider is
-  tier 1 or 2. RE3 keeps no event without an edition. The date is the release in that edition's
-  language and locality. Where none is found, the international date may stand in as a placeholder
-  with `releaseApproximate: true` and an `evidence` text that says so (owner rule 2026-11-16), until a
-  local date replaces it; in the West each language has its own
-  event, and an official source outranks a wiki. A date known only to its month is stored on the 1st (D1). Promo series have no single
-  launch and no event; a promo item carries its own date. A box purchase promo (in the box or given
-  with its purchase) ships with the release it belongs to and takes that edition's date, unlike a
-  campaign with a third-party maker or an event, which is dated by its own source (owner decision
-  2026-12-07). An event's id is its edition's id with `EVENT:` in front, or that of one of the
-  editions it dates.
-
-  Set, edition and event ids spell their record (rule ID1): `LOCALSET:<locality>:<set code>`,
-  `EDITION:<locality>:<language tag>:<set code>` and `EVENT:…`, with every other character of the code
-  than letters, digits, `.` and `-` written as `-`. Correcting a set code renames them in the same change.
-
-- `cardmarketVariantSets` — Cardmarket bookkeeping. Cardmarket files alternative versions of a card
-  under an `x`-prefixed copy of the set (`xm2a` beside `m2a`). That copy is not a set: its cards
-  belong to the base set's editions, and it never becomes a local set, an edition or a release event
-  (owner ruling 2026-11-16). Each record names the `variantOfLocalSetId`, the `cardmarketSetCode` and
-  the `variantPrefix`; the Cardmarket code stays on the legacy products. Rule V1 holds the code equal
-  to the prefix plus the base code; V2 keeps any local set from carrying it.
-- `localityMarkers` — the marker a localization prints after the set code (`F` Traditional Chinese,
-  `C` Simplified Chinese, `I` Indonesian, `T` Thai, `LA` Latin American Spanish, `EN`, `DE`, `FR`,
-  `IT`, `ES`, `PT` in the West), one per localization. A marker enters only with its proof:
-  `sourceRef` cites a specimen of that language whose observation shows the marker (rule LM1). A localization without a record has
-  no marker established, which does not mean it prints none.
-- `setRelationTypes` — the registry of relation types: `symmetric` (no direction; the pair is stored
-  in id order), `mergesAvailability` (the two sets count as one for language availability),
-  `requiresCoverage` (the relation must state `coverage`), `status` (`active` or `retired`, which
-  stays valid for existing relations) and `addedAt`. A new type is a new record, not a code change;
-  the rules read these properties, never a type's name, and a type is never removed while a
-  relation uses it.
-- `setRelations` — relations between local sets, mostly across localities, each decided by the owner
-  case by case (`decidedBy`). `relationId` is `SETREL-` plus four digits, assigned by hand, never
-  renumbered or reused. A relation names `fromLocalSetId`, `toLocalSetId` and its `relationType`
-  (for a directed type `from` is the derived set, a catch-up or combined set, and `to` its source),
-  `coverage` (`full`, `partial` or null), `cardRange` and `note` for a partial one, `differences`
-  (`finish`, `card-list`, `features`) and its evidence: `basis` (`source-stated` with a tier 1-3
-  `providerId` and a `sourceUrl`, or `owner-attested` with `owner-attestation`; a `sourceUrl` is
-  always a URL or null), `sourceRef` (a
-  retained file under `verification/evidence/` or null), `evidence` (what the source says about both
-  lists) and `checkedAt`. Rules R1 to R4 hold the shape: two different sets once per type, a source
-  that is never tier 5, at most one availability-merging partner per locality, and coverage where
-  the type requires it. Promo series of the same name in different localities get no relation. A
-  family of the same list across localities is a star around its Japanese set (without one, around
-  the smallest id); a different numbering of the same cards stays `identical-list` with a `note`. A
-  similar code, a shared Cardmarket set or a run match is only a candidate, never a relation.
-- `finishRules` — the shared rules in `data/sets.json`.
-  Each rule has a `ruleId`, `name`, `byRarity` and `basis` with a `sourceRef` to the approved inventory.
-  `byRarity` holds the `expects` and `excludes` arrays for each covered rarity class. An omitted class
-  has no clause. The rule's `basis` records approval of the definition. Applied exclusions still need
-  evidence for the particular local set.
-- `localSets[].finishRule` — the optional assignment for a local set. It names a `ruleId`, the evidence
-  `basis` and its set-wide `adjudicationId` or retained `sourceRef` with `providerId`, `sourceUrl` and
-  `evidence`. An assignment that only adds expectations uses a null exclusion basis and null exclusion
-  evidence fields. `itemIdsByRarity` holds the supporting catalogue item IDs for each rarity class.
-  Expectations and the wanted list share the assignment lookup. A set-specific profile takes precedence
-  for its own class. FP1 and FP2 check each assigned clause using the local set's evidence. FR1 requires
-  a defined rule and FR2 permits one assignment per set and locality. FR3 reports unused rules as a note.
-  The collector catalogue and SQLite contracts keep their current versions.
-- `finishProfiles` — set-specific exceptions with `profileId` (`FINPROF-` plus four digits),
-  `localSetId`, `rarityClass`, `expects`, `excludes`, `itemIds`, the same exclusion evidence fields
-  as the assignment, and `note`. Both formats use the classes `low`, `rare`, `holo-rare`, `special`,
-  `promo` and `unknown` from `expect.py`.
-- A rule for a whole rarity class lives in `data/owner_adjudications.json`
-  `rarityFinishRules`, not in a profile: `rarityClass`, `availableFinishes`, `rejectedFinishes` and the
-  owner's ruling, optionally narrowed by `regions` (`west`, `asia`, `cn`), `before` (covers only cards
-  released earlier), `from` (covers only cards released on that day or later; under either bound an undated
-  card stays outside) and `exceptSets` (local set codes). `expect.py`
-  `rule_holds` applies the scope. The wanted list opens no rejected finish for a finish unit whose printings
-  are all set cards the rule covers, and rule O1 stops the build on such a printing that shows one. The
-  `special` class is holo only; Western Commons and Uncommons, and Western Rares before Scarlet & Violet,
-  are never standard holo (owner decisions, 2026-12-17), nor are Asian Commons and Uncommons outside the
-  excepted special and Set A products (owner decision, 2026-12-18).
-- `languageFinishRules` in the same file carry a confirmed finish between the languages of one local set
-  (owner decision, 2026-12-27): `regions` (only `west`), `from` (the set's first release) and optional
-  `exceptSets`. The wanted list then drops the "Finish rests on owner attestation" point of a set card whose
-  number and make are confirmed in another language. The printing keeps `owner-attested`. Its
-  [limits](METHODOLOGY.md#finishes-foil-patterns-and-stamps) stand in the methodology.
+- **Localizations** are languages with a locality: `WEST/es-ES` and `LATAM/es-419` are distinct.
+- **Set code:** `localSetCode` is a legacy mix and stays as it is. Use `baseSetCode` of the set
+  (`ma3`, without marker or regulation mark; for a Prize Pack the owner's set identity, `PPS8 JTG`) and
+  `printedSetCode` of the edition in `setEditionCodes`. Without a value, none is established.
+- **Reading a printed code** (`ma3 T`, `JTG DE`, `XY10`): record it exactly as printed, without the regulation
+  mark. The font prints a lowercase letter as a small capital, so read the case from its height against the
+  digits, never from its shape, and only on a sharp image. A locality marker is told by its glyph style, not by
+  spacing (the F in `sv2a F`, the C in `cs1D C`). A box that shows only PROMO takes the code from the
+  collector number (`S-P` from `030/S-P`, `SWSH` from `SWSH032`). Where a card prints no code at all, only the
+  owner may assign the recognized one (`WP`, `DP`), as an `owner-attestation`.
+- **Locality markers** are the letters after the set code (`F` Traditional Chinese, `C` Simplified Chinese, `I`
+  Indonesian, `T` Thai, `LA` Latin American Spanish, the language code in the West). One enters only with a
+  specimen that shows it; a localization without a record may still print one.
+- **Release dates** stand only in `releaseEvents`, one per language and locality, and an official source outranks a
+  wiki. Never derive a date from the cards of a set. Where no local date is found, the international date may stand
+  in with `releaseApproximate: true` and an `evidence` text that says so, until a local date replaces it. A promo
+  series has no launch and no event; a promo item carries its own date. A box purchase promo takes the date of the
+  release it ships with; a campaign with a third-party maker or an event is dated by its own source.
+- **Ids** spell their record (rule ID1): `LOCALSET:<locality>:<set code>`, `EDITION:<locality>:<language tag>:<set code>`
+  and `EVENT:…`. Correcting a set code renames them in the same change.
+- **Cardmarket's `x` sets** (`xm2a` beside `m2a`) are no sets: their cards belong to the base set's editions. They are
+  recorded only in `cardmarketVariantSets`.
+- **Set relations** are decided by the owner case by case (`decidedBy`). For a directed type, `from` is the derived set
+  and `to` its source. Promo series of the same name in different localities get no relation. A family of the same
+  list is a star around its Japanese set, or without one around the smallest id; another numbering of the same cards stays `identical-list` with a `note`.
+  A similar code, a shared Cardmarket set or a run match is only a candidate. A relation's number is never reused, and
+  a new type is a new record, because the rules read its properties, never its name.
+- **Finish rules:** `finishRules` holds the approved definitions, `localSets[].finishRule` assigns one to a set with the
+  evidence for that set, and `finishProfiles` holds set-specific exceptions, which win for their own class. Rules for a
+  whole rarity class (`rarityFinishRules`) and between languages (`languageFinishRules`) live in
+  `data/owner_adjudications.json`; the [methodology](METHODOLOGY.md#finishes-foil-patterns-and-stamps) says what they
+  cover.
 
 ### data/images.json
 

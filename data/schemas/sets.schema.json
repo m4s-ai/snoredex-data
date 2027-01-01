@@ -61,6 +61,7 @@
             "type": "string"
           },
           "displayOrder": {
+            "description": "The language order of the table and gallery.",
             "type": "integer"
           }
         }
@@ -121,6 +122,7 @@
             ]
           },
           "baseSetCode": {
+            "description": "The set code without locality marker and regulation mark.",
             "type": "string"
           },
           "localSetName": {
@@ -385,12 +387,14 @@
             "type": "string"
           },
           "printedBaseCode": {
+            "description": "The printed base, only where it differs from the baseSetCode of the set.",
             "type": [
               "string",
               "null"
             ]
           },
           "localityMarker": {
+            "description": "The marker printed after the base code; null where the card shows none.",
             "type": [
               "string",
               "null"
@@ -534,12 +538,15 @@
             "type": "string"
           },
           "symmetric": {
+            "description": "The relation has no direction; its pair is stored in id order.",
             "type": "boolean"
           },
           "mergesAvailability": {
+            "description": "The two sets count as one for language availability.",
             "type": "boolean"
           },
           "requiresCoverage": {
+            "description": "A relation of this type must state its coverage.",
             "type": "boolean"
           },
           "status": {
