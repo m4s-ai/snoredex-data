@@ -9,9 +9,8 @@ Run commands from the data repository root. Start with [local startup](#run) or
 A nightly run skips unreadable job records and writes the short job identifier and error class to
 the service log. The page's lists leave such a record out and name it above the list, in the trash too, and the
 inbox still starts. The files are left in place for operator inspection. If the round itself aborts,
-the next scheduled round still runs. For interruption while queuing a batch, the inbox's normal
-restart recovery makes persisted queued/running jobs retryable with their saved approvals and
-checkpoints. Avoid editing approvals or replaying external steps by hand.
+the next scheduled round still runs. After an interruption while queuing a batch, the inbox's restart
+carries persisted queued/running jobs on with their saved approvals and checkpoints. Avoid editing approvals or replaying external steps by hand.
 
 ## How the inbox works
 
@@ -698,7 +697,7 @@ request, and the printing's image and share row stay as they are.
   outage, instead of being excluded as refused. The job keeps one line of the error; the full output
   of `intake.py` and of a failed gate script goes to the inbox's container log. Red CI, a refused photo, a catalogue conflict or a failed public check wait for „Erneut
   versuchen“. A start by the owner or the nightly round grants the two retries again. A restart of
-  the inbox drops a pending retry; the next nightly round takes the batch up.
+  the inbox starts a pending retry's 15 minutes anew.
 
 The shared round's record and its per-group `alias-<n>/intake-run.json` distinguish completed work
 from reused aliases. The Läufe tab links each job to its deployment and alias verification run and
@@ -745,7 +744,12 @@ selftests regardless of changed paths.
   follows only a run that clearly failed, or once GitHub lists every run since the dispatch, ten
   minutes on, and none carries the token. Until then the job says it is unresolved.
 
-A restart of the container marks a cut-off run as interrupted.
+A restart of the container, an update's included, carries a cut-off run on by itself: the run is queued
+again with its frozen approval, in the old order, and starts at the step it was at. A batch is queued once, as
+a whole. Lock files a killed git left in the run's own clones are removed first. After three restarts in a row
+without an end or a new start by the button or the night, the run stays at "Unterbrochen durch einen Neustart"
+and waits for „Erneut versuchen“, so a run that brings the inbox down cannot do so forever. A run that had
+failed stays failed.
 
 An approval holds for exactly one printing (owner decision D01, 2026-11-25, #672). Queuing, by the
 button or the night, freezes the photo's hash, its printing and its corners in `intake-run.json`:

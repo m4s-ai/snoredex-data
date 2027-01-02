@@ -1020,12 +1020,74 @@ def recovers_and_queues_once():
     with TemporaryDirectory() as temp:
         root, data, photos = setup(temp)
         runner.write_state(root / JOB, {"status": "running", "step": "merge", "done": ["intake"]})
-        make(root, StandIn(data), data, photos).start()  # the restarted inbox; its queue stays empty
+        make(root, StandIn(data), data, photos).recover()
         state = runner.read_state(root / JOB)
         assert state["status"] == "failed" and "Neustart" in state["error"] and state["done"] == ["intake"], state
         run = make(root, StandIn(data), data, photos)  # not started: the job stays queued
         assert run.submit(JOB) and not run.submit(JOB), "a queued job is not queued again"
         assert runner.read_state(root / JOB)["status"] == "queued"
+
+
+def restarted(root, github, data, photos):
+    """The inbox as a restart brings it up, its worker not running yet."""
+    run = make(root, github, data, photos)
+    with patch.object(runner.threading, "Thread"):
+        run.start()
+    return run
+
+
+def resumes_after_restart():
+    """A restart, an update's included, carries a cut-off run on by itself at the step it was at."""
+    with TemporaryDirectory() as temp:
+        root, data, photos = setup(temp)
+        github = StandIn(data)
+        github.script["pages.yml"], github.fail_poll = [(3, "success")], 1
+        try:
+            go(root, github, data, photos)
+            raise AssertionError("the stand-in cuts the run off")
+        except Crash:
+            pass
+        approved = runner.read_state(root / JOB)["approval"]
+        locks = [root / runner.WORK / "snoredex-data/.git" / name for name in ("index.lock", "refs/heads/main.lock")]
+        for lock in locks:
+            lock.write_text("", encoding="utf-8")  # left by the git the restart killed
+        run = restarted(root, github, data, photos)
+        state = runner.read_state(root / JOB)
+        assert state["status"] == "queued" and state["error"] is None and state["resumes"] == 1, state
+        assert state["approval"] == approved, "the approval stays the frozen one"
+        assert not any(lock.exists() for lock in locks), "no lock of a dead git stops the run"
+        assert not run.submit(JOB), "a resumed job is not queued twice"
+        run.process_next(timeout=0)
+        assert runner.read_state(root / JOB)["status"] == "done"
+        assert [name for name, _ in github.dispatched] == ["pages.yml", "yourls-pilot.yml"], "Pages ran once"
+        assert restarted(root, github, data, photos).jobs.empty(), "a finished run stays finished"
+    with TemporaryDirectory() as temp:
+        root, data, photos = setup(temp)
+        assert make(root, StandIn(data), data, photos).submit(JOB)
+        for _ in range(runner.RESUMES):
+            assert restarted(root, StandIn(data), data, photos).jobs.qsize() == 1
+        run = restarted(root, StandIn(data), data, photos)
+        state = runner.read_state(root / JOB)
+        assert run.jobs.empty() and state["status"] == "failed" and "Neustart" in state["error"], \
+            "a run that keeps bringing the inbox down waits for the owner"
+        assert restarted(root, StandIn(data), data, photos).jobs.empty(), "and keeps waiting"
+        assert run.submit(JOB) and runner.read_state(root / JOB)["resumes"] == 0, "the owner's start counts anew"
+    with TemporaryDirectory() as temp:  # a failure is a decision, and a job in the trash has nothing to file
+        root, data, photos = setup(temp)
+        runner.write_state(root / JOB, {"status": "failed", "step": "merge", "error": "CI rot", "done": ["intake"]})
+        gone = root / ("1" * 64)
+        gone.mkdir()
+        runner.write_state(gone, {"status": "queued", "done": []})
+        assert restarted(root, StandIn(data), data, photos).jobs.empty()
+        assert runner.read_state(root / JOB)["error"] == "CI rot" and runner.read_state(gone)["status"] == "failed"
+    with TemporaryDirectory() as temp:  # in the order they were queued, the running one first
+        root, data, photos = setup(temp)
+        for name, status, queued in (("d", "queued", "2"), ("e", "running", "1"), ("f", "queued", "1")):
+            folder = root / (name * 64)
+            folder.mkdir()
+            (folder / "job.json").write_text("{}", encoding="utf-8")
+            runner.write_state(folder, {"status": status, "queuedAt": queued})
+        assert [job[0] for job in restarted(root, StandIn(data), data, photos).jobs.queue] == ["e", "f", "d"]
 
 
 def starts_with_damaged_run():
@@ -1180,6 +1242,7 @@ def main():
     github_client()
     required_checks()
     recovers_and_queues_once()
+    resumes_after_restart()
     starts_with_damaged_run()
     run_record()
     page_button()

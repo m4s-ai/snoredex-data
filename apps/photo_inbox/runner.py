@@ -6,7 +6,7 @@ runs, `Provision Snoredex short links` verifies the card's alias, and the alias 
 pull request merged on green CI. The Posts tab builds the draft once `sync` has pulled main.
 
 Every finished step is written beside the job (`intake-run.json`), so a run that stops anywhere starts
-again where it stopped: the archive copy is found again by its bytes (`intake.py`), an existing pull
+again where it stopped, by itself after a restart of the inbox: the archive copy is found again by its bytes (`intake.py`), an existing pull
 request is reused, a merged one is not merged twice, a recorded alias is not recorded twice.
 
 A branch on GitHub is never overwritten unless it holds a commit this run pushed (#674), and a pull
@@ -75,6 +75,7 @@ FAILED = {"failure", "cancelled", "timed_out", "action_required", "startup_failu
 PASSED = {"success", "neutral", "skipped"}  # what GitHub accepts for a required check
 # GitHub lists a run as it accepts its dispatch: a request token no listed run carries after this started none
 GRACE = timedelta(minutes=10)
+RESUMES = 3  # restarts in a row that carry a run on by themselves: one that brings the inbox down must end
 IDENTITY = {"GIT_AUTHOR_NAME": "SnoreDex inbox", "GIT_COMMITTER_NAME": "SnoreDex inbox",
             "GIT_AUTHOR_EMAIL": "snoredex-inbox@users.noreply.github.com",
             "GIT_COMMITTER_EMAIL": "snoredex-inbox@users.noreply.github.com"}
@@ -336,12 +337,14 @@ class Runner:
             if "intake" not in state.get("done", []):
                 state["approval"] = approval(self.root / job_id)
             write_state(self.root / job_id, dict(state, status="queued", error=None, origin=origin,
-                                                 queuedAt=now(), startedAt=None, finishedAt=None))
+                                                 queuedAt=now(), startedAt=None, finishedAt=None, resumes=0))
             self.jobs.put(job_id)
             return True
 
     def recover(self):
-        """A run a restart cut off stops where it was; the button or the night starts it again."""
+        """Mark the runs a restart cut off and return their jobs, in the order they were queued; `resume`
+        carries them on, and one it leaves waits for the button or the night."""
+        cut = []
         for path in self.root.glob(f"*/{STATE}"):
             try:
                 state = read_state(path.parent)
@@ -352,9 +355,37 @@ class Runner:
             if interrupted:
                 write_state(path.parent, dict(state, status="failed", error="Unterbrochen durch einen Neustart.",
                                               finishedAt=now()))
+                cut.append((state.get("queuedAt") or "", state["status"] != "running", path.parent.name))
+        return [job_id for *_, job_id in sorted(cut)]
+
+    def resume(self, cut):
+        """Queue the runs a restart cut off again, each with the approval it was queued with. What a run
+        finished stays done, so it carries on at the step it was at. A batch is queued once, as a whole."""
+        from night_batch import resume_batch, resume_waiting
+        for job_id in cut:
+            try:
+                state = read_state(self.root / job_id)
+                if state.get("batch") and not state.get("batchExcluded"):
+                    resume_batch(self, state["batch"])
+                elif state.get("resumes", 0) < RESUMES and (self.root / job_id / "job.json").is_file():
+                    write_state(self.root / job_id, dict(state, status="queued", error=None, startedAt=None,
+                                                         finishedAt=None, resumes=state.get("resumes", 0) + 1))
+                    self.waiting.add(job_id)
+                    self.jobs.put(job_id)
+            except Exception as error:  # noqa: BLE001 - one broken record must not stop the start
+                print(f"Neustart: {job_id[:12]} nicht fortgesetzt ({type(error).__name__}).", flush=True)
+        resume_waiting(self)
+
+    def unlock(self):
+        """Drop the lock files a killed git left in the runner's own clones, which nothing else uses: each
+        would stop every later run."""
+        for clone in (self.data, self.photos):
+            for lock in (clone / ".git").rglob("*.lock"):
+                lock.unlink(missing_ok=True)
 
     def start(self):
-        self.recover()
+        self.unlock()
+        self.resume(self.recover())
 
         def loop():
             while True:

@@ -266,6 +266,63 @@ def interrupted_dispatch_and_results():
             assert github.opened == 2 and filings() == 2
 
 
+def restarted(root, github, data, photos):
+    """The inbox as a restart brings it up, its worker not running yet."""
+    run = make(root, github, data, photos)
+    with patch.object(runner.threading, "Thread"):
+        run.start()
+    return run
+
+
+def resumes_after_restart():
+    """A restart carries a cut-off batch on once, as a whole, and keeps an outage's pending retry."""
+    with TemporaryDirectory() as temp:
+        root, data, photos, jobs, _items = setup(temp, count=2)
+        github = GitHub(data)
+        run = make(root, github, data, photos)
+        run.night_round(lambda: jobs)
+        github.lose_answer = 1
+        try:
+            run.process_next(timeout=0)
+            raise AssertionError("the stand-in cuts the batch off")
+        except Crash:
+            pass
+        run = restarted(root, github, data, photos)
+        assert run.jobs.qsize() == 1, "two photos, one batch"
+        assert all(runner.read_state(root / job)["status"] == "queued" for job in jobs)
+        run.process_next(timeout=0)
+        assert all(runner.read_state(root / job)["status"] == "done" for job in jobs)
+        assert len(dispatched(github, "pages.yml")) == len(dispatched(github, "yourls-pilot.yml")) == 1
+        assert github.opened == 2 and filings() == 2
+        assert restarted(root, github, data, photos).jobs.empty(), "a finished batch stays finished"
+    for count in (1, 0):  # with a photo, and a batch that only publishes, which no job names
+        with TemporaryDirectory() as temp:
+            root, data, photos, jobs, _items = setup(temp, count=count)
+            run = make(root, GitHub(data), data, photos)
+            if not count:
+                night_batch.defer(run, ["item"])
+            run.night_round(lambda jobs=jobs: jobs)
+            for _ in range(runner.RESUMES):
+                assert restarted(root, GitHub(data), data, photos).jobs.qsize() == 1, count
+            assert restarted(root, GitHub(data), data, photos).jobs.empty(), "the restarts in a row are limited"
+            run = make(root, GitHub(data), data, photos)
+            run.night_round(lambda jobs=jobs: jobs)
+            assert run.jobs.qsize() == 1, "the nightly round takes it up again"
+    with TemporaryDirectory() as temp:
+        root, data, photos, jobs, _items = setup(temp, count=1)
+        github = GitHub(data)
+        run = make(root, github, data, photos)
+        run.public_head = raising(TimeoutError("timed out"))
+        run.night_round(lambda: jobs)
+        run.process_next(timeout=0)
+        run = restarted(root, github, data, photos)
+        assert run.jobs.empty() and [seconds for seconds, _action in run.timers] == [900], run.timers
+        run.timers.pop()[1]()
+        run.process_next(timeout=0)
+        assert runner.read_state(root / jobs[0])["status"] == "done"
+        assert not restarted(root, github, data, photos).timers, "a used retry is not scheduled again"
+
+
 def wrong_artifact_and_foreign_branch():
     with TemporaryDirectory() as temp:
         root, data, photos, jobs, _items = setup(temp, count=2)
@@ -667,6 +724,7 @@ def main():
     partial_and_restart()
     reused_and_button()
     interrupted_dispatch_and_results()
+    resumes_after_restart()
     wrong_artifact_and_foreign_branch()
     refused_and_public_check()
     public_reconciliation()

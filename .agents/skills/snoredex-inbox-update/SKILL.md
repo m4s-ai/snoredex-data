@@ -42,15 +42,16 @@ fail on it. `unknown`, or no `sync` at all, is normal before the first update th
 
 ## 2. Is now a safe moment?
 
-A restart cuts off a running intake run. The run then stops as "Unterbrochen durch einen Neustart"
-and needs another "Erneut versuchen" (A00, #654).
+A restart cuts off a running intake run. The new container carries it on by itself, at most three restarts in
+a row; after that it stops as "Unterbrochen durch einen Neustart" and needs another "Erneut versuchen" (A00,
+#654). Still choose a quiet moment:
 
 - Read `curl -fsS "$INBOX/jobs"`. If any job has `intake.run.status` `queued` or `running`, do not
   update. Tell the owner which job is running (first 12 characters of its id) and at which step, and
   wait for their word.
 - The nightly round starts runs at 03:00 UTC. Between 02:55 and the end of that round's runs, wait.
-- A batch that an outage stopped retries itself 15 minutes later; a restart drops that retry and
-  leaves the batch to the next nightly round ([shared nightly round](../../../apps/photo_inbox/OPERATIONS.md#shared-nightly-round-679)). If a job's
+- A batch that an outage stopped retries itself 15 minutes later; a restart
+  starts those 15 minutes anew ([shared nightly round](../../../apps/photo_inbox/OPERATIONS.md#shared-nightly-round-679)). If a job's
   `intake.run.error` contains "Neuer Versuch automatisch", tell the owner and wait for
   their word.
 - Posting needs no pause: the uploader keeps every send, and the inbox follows it again after a
