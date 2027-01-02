@@ -83,8 +83,9 @@ def members(state):
     return [job for job in state.get("active", state["jobs"]) if job not in state.get("excluded", [])]
 
 
-def queue_member(run, batch, state, job):
-    """Queue one member of a batch again with its frozen approval, unless it is gone or left out."""
+def queue_member(run, batch, state, job, resumed=False):
+    """Queue one member of a batch again with its frozen approval, unless it is gone or left out. One a
+    restart cut off keeps its place in the order."""
     if not re.fullmatch(r"[0-9a-f]{64}", job):
         raise ValueError("Invalid nightly job id")
     current = runner.read_state(run.root / job)
@@ -93,22 +94,24 @@ def queue_member(run, batch, state, job):
     if "intake" not in current.get("done", []):
         current["approval"] = state["approvals"][job]
     current.update(status="queued", batch=batch, batchExcluded=False, origin="night", error=None,
-                   queuedAt=runner.now(), startedAt=None, finishedAt=None)
+                   queuedAt=resumed and current.get("queuedAt") or runner.now(), startedAt=None, finishedAt=None)
     runner.write_state(run.root / job, current)
     run.waiting.add(job)
 
 
-def enqueue(run, batch, automatic=False):
+def enqueue(run, batch, automatic=False, resumed=False):
     path = folder(run, batch)
     state = runner.read_state(path)
     jobs = members(state)
     marker = "night:" + batch
     if state.get("status") == "done" or marker in run.waiting or any(job in run.waiting for job in jobs):
         return False
+    for job in jobs:  # an unreadable member stops here, before another one is marked as queued
+        excluded(runner.read_state(run.root / job), batch)
     for job in jobs:
-        queue_member(run, batch, state, job)
+        queue_member(run, batch, state, job, resumed)
     # a start by the owner or the nightly round grants the automatic retries again
-    runner.write_state(path, dict(state, status="queued", retryToken=None, 
+    runner.write_state(path, dict(state, status="queued", retryToken=None,
                                 **({} if automatic else {"autoRetries": 0, "resumes": 0})))
     run.waiting.add(marker)
     run.jobs.put(marker)
@@ -121,7 +124,7 @@ def resume_batch(run, batch):
     state = runner.read_state(path)
     if "night:" + batch not in run.waiting and state.get("resumes", 0) < runner.RESUMES:
         runner.write_state(path, dict(state, resumes=state.get("resumes", 0) + 1))
-        enqueue(run, batch, automatic=True)
+        enqueue(run, batch, automatic=True, resumed=True)
 
 
 def resume_waiting(run):
@@ -690,7 +693,7 @@ class Batch:
             self.state["autoRetries"] = count + 1
             message += f" Neuer Versuch automatisch in 15 Minuten ({count + 1} von {RETRIES})."
             self.runner.later(RETRY_DELAY, lambda: retry_later(self.runner, self.batch, token))
-        self.state.update(status="failed", error=message, finishedAt=runner.now())
+        self.state.update(status="failed", error=message, finishedAt=runner.now(), resumes=0)
         self.save()
         for job in members(self.state):
             path = self.runner.root / job

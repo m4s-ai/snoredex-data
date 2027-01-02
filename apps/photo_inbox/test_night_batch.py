@@ -321,6 +321,32 @@ def resumes_after_restart():
         run.process_next(timeout=0)
         assert runner.read_state(root / jobs[0])["status"] == "done"
         assert not restarted(root, github, data, photos).timers, "a used retry is not scheduled again"
+    with TemporaryDirectory() as temp:  # an attempt that came to its end starts the count of restarts anew
+        root, data, photos, jobs, _items = setup(temp, count=1)
+        run = make(root, GitHub(data), data, photos)
+        run.night_round(lambda: jobs)
+        for _ in range(runner.RESUMES):
+            run = restarted(root, GitHub(data), data, photos)
+        run.public_head = raising(TimeoutError("timed out"))
+        run.process_next(timeout=0)
+        run.timers.pop()[1]()
+        assert restarted(root, GitHub(data), data, photos).jobs.qsize() == 1
+    with TemporaryDirectory() as temp:  # the order survives a second restart
+        root, data, photos, jobs, _items = setup(temp, count=2)
+        run = make(root, GitHub(data), data, photos)
+        with patch.object(runner, "now", return_value="2027-01-01T03:00:00+00:00"):
+            run.night_round(lambda: jobs[:1])
+        run.submit(jobs[1])
+        for _ in range(2):
+            order = list(restarted(root, GitHub(data), data, photos).jobs.queue)
+            assert order[0].startswith("night:") and order[1] == jobs[1], order
+    with TemporaryDirectory() as temp:  # a damaged member leaves its neighbour startable, not "queued" for ever
+        root, data, photos, jobs, _items = setup(temp, count=2)
+        make(root, GitHub(data), data, photos).night_round(lambda: jobs)
+        (root / jobs[1] / runner.STATE).write_text("{", encoding="utf-8")
+        run = restarted(root, GitHub(data), data, photos)
+        assert run.jobs.empty() and not run.waiting, run.waiting
+        assert runner.read_state(root / jobs[0])["status"] == "failed"
 
 
 def wrong_artifact_and_foreign_branch():
